@@ -9,72 +9,82 @@
 
     <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <!-- Hero Section -->
-      <div class="glass-card mesh-gradient animate-mesh p-8 border-none overflow-hidden relative group">
-        <!-- Subtle noise overlay for texture -->
-        <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-
-        <div class="flex items-start justify-between flex-wrap gap-6">
-          <div class="flex-1">
-            <!-- Logo & Status Badge -->
-            <div class="flex items-center gap-4 mb-5">
-              <div class="w-16 h-16 p-2">
+      <!-- Hero Section (Cosmic Vibe) -->
+      <div class="glass-card relative overflow-hidden group border-none">
+        <!-- Animated Background Mesh -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/40 via-purple-900/40 to-pink-900/40 animate-mesh opacity-40"></div>
+        <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] dark:mix-blend-overlay"></div>
+        
+        <div class="relative z-10 p-8 flex items-start justify-between flex-wrap gap-8">
+          <div class="flex-1 space-y-6">
+            <!-- Header Group -->
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 p-2 bg-white rounded-2xl shadow-premium">
                 <img 
                   src="@/assets/images/university-of-greenwich.jpg" 
                   alt="Greenwich" 
                   class="w-full h-full object-contain"
                 />
               </div>
-              <div class="h-10 w-px bg-gray-200 dark:bg-gray-700"></div>
-              <div class="px-3 py-1.5 rounded-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 flex items-center gap-2 neon-glow-success">
-                <span class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span>
-                <span class="text-xs font-semibold text-green-700 dark:text-green-400 uppercase tracking-wide">{{ $t('student.active_registration') }}</span>
+              <div class="h-10 w-px bg-white/20"></div>
+              <div class="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-sm flex items-center gap-2 shadow-glow">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.1em]">{{ $t('student.active_registration') }}</span>
               </div>
             </div>
             
-            <!-- Welcome Message -->
-            <h1 class="text-4xl font-extrabold text-white mb-2 drop-shadow-md">
-              {{ $t('student.welcome') }}, {{ user?.fullName || 'Student' }}!
-            </h1>
-            <p class="text-white/80 text-lg mb-6 drop-shadow-sm font-medium">{{ $t('student.graduation_ceremony') }}</p>
+            <div class="space-y-2">
+              <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
+                {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">{{ user?.fullName || 'Student' }}</span>!
+              </h1>
+              <p class="text-gray-600 dark:text-gray-400 text-xl font-medium">{{ $t('student.graduation_ceremony') }}</p>
+            </div>
             
-            <!-- Progress Bar -->
-            <div class="max-w-md bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 shadow-xl">
-              <div class="flex justify-between items-center mb-2">
-                <span class="text-sm font-bold text-white">{{ $t('student.journey_progress') }}</span>
-                <span class="text-sm font-medium text-white/90">{{ completedTasks }}/{{ checklist.length }} {{ $t('student.steps') }}</span>
+            <!-- Progress Tracker -->
+            <div class="max-w-md glass p-5 rounded-2xl border-white/50 dark:border-white/5 shadow-premium">
+              <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">{{ $t('student.journey_progress') }}</span>
+                <span class="px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold">
+                  {{ completedTasks }}/{{ checklist.length }} Steps
+                </span>
               </div>
-              <div class="h-2.5 rounded-full bg-white/20 overflow-hidden relative">
+              <div class="h-3 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden relative">
                 <div 
-                  class="h-full bg-white shadow-[0_0_15px_rgba(255,255,255,0.8)] transition-all duration-1000 ease-out neon-glow-info"
+                  class="h-full bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500 shadow-glow transition-all duration-1000 ease-out"
                   :style="{ width: progressPercentage + '%' }"
                 ></div>
               </div>
-              <p class="text-xs text-white/70 mt-2 font-bold tracking-tight">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
+              <div class="flex items-center justify-between mt-3">
+                 <p class="text-xs font-bold text-gray-900 dark:text-white">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
+                 <span class="text-[10px] text-gray-400 font-medium uppercase tracking-tighter italic">Almost there!</span>
+              </div>
             </div>
           </div>
           
-          <!-- Countdown Card -->
-          <div class="glass-card p-6 min-w-[220px] border-white/20 text-center relative z-10">
-            <p class="text-xs uppercase tracking-[0.2em] mb-4 font-black text-white/60 drop-shadow-sm">{{ $t('student.ceremony_in') }}</p>
-            <div class="grid grid-cols-3 gap-3 mb-4">
-              <div class="text-center group-hover:scale-110 transition-transform duration-500">
-                <div class="text-4xl font-black text-white mb-1 drop-shadow-lg">{{ countdown.days }}</div>
-                <p class="text-[10px] uppercase tracking-widest text-white/60 font-bold">{{ $t('student.days') }}</p>
+          <!-- Countdown (Premium Style) -->
+          <div class="glass p-8 rounded-3xl border-white/60 dark:border-white/5 text-center min-w-[240px] shadow-glow transform hover:scale-105 transition-transform duration-500">
+            <p class="text-[10px] uppercase tracking-[0.3em] mb-6 font-black text-blue-600 dark:text-blue-400">{{ $t('student.ceremony_in') }}</p>
+            <div class="grid grid-cols-3 gap-4 mb-6">
+              <div class="space-y-1">
+                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.days }}</div>
+                <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.days') }}</p>
               </div>
-              <div class="text-center group-hover:scale-110 transition-transform duration-500 delay-75">
-                <div class="text-4xl font-black text-white mb-1 drop-shadow-lg">{{ countdown.hours }}</div>
-                <p class="text-[10px] uppercase tracking-widest text-white/60 font-bold">{{ $t('student.hours') }}</p>
+              <div class="space-y-1">
+                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.hours }}</div>
+                <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.hours') }}</p>
               </div>
-              <div class="text-center group-hover:scale-110 transition-transform duration-500 delay-150">
-                <div class="text-4xl font-black text-white mb-1 drop-shadow-lg">{{ countdown.mins }}</div>
-                <p class="text-[10px] uppercase tracking-widest text-white/60 font-bold">{{ $t('student.mins') }}</p>
+              <div class="space-y-1">
+                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.mins }}</div>
+                <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.mins') }}</p>
               </div>
             </div>
-            <div class="pt-4 border-t border-white/20">
-              <p class="text-sm font-black text-white flex items-center justify-center gap-2 drop-shadow-sm">
-                <span class="material-symbols-outlined text-white text-lg">event</span>
-                {{ ceremonyDate ? new Date(ceremonyDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Loading...' }}
-              </p>
+            <div class="pt-5 border-t border-gray-100 dark:border-gray-800 flex items-center justify-center gap-3">
+                <div class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                  <span class="material-symbols-outlined text-blue-600 text-lg">calendar_month</span>
+                </div>
+                <span class="text-sm font-black text-gray-900 dark:text-white tracking-widest">
+                  {{ ceremonyDate ? new Date(ceremonyDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) : 'MAR 13' }}
+                </span>
             </div>
           </div>
         </div>
@@ -82,7 +92,7 @@
 
 
 
-      <!-- Stats Cards -->
+      <!-- Stats Cards (Premium v2) -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <template v-if="loading">
           <div v-for="i in 5" :key="i" class="glass-card p-5 h-28 flex flex-col justify-between border-transparent">
@@ -94,261 +104,282 @@
           <div
             v-for="stat in stats"
             :key="stat.label"
-            class="glass-card p-5 hover-lift group border-transparent"
+            class="glass p-5 rounded-2xl hover-lift group border-transparent relative overflow-hidden"
           >
-            <div class="flex items-start justify-between mb-3">
+            <!-- Decorative circle -->
+            <div class="absolute -top-4 -right-4 w-12 h-12 rounded-full opacity-10 group-hover:scale-150 transition-transform duration-700" :class="stat.iconBgClass"></div>
+            
+            <div class="flex items-start justify-between mb-4 relative z-10">
               <div 
-                class="w-10 h-10 rounded-lg flex items-center justify-center text-white"
+                class="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg"
                 :class="stat.iconBgClass"
               >
                 <span class="material-symbols-outlined text-xl">{{ stat.icon }}</span>
               </div>
-              <span v-if="stat.badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase" :class="stat.badgeClass">{{ stat.badge }}</span>
+              <span v-if="stat.badge" class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm" :class="stat.badgeClass">{{ stat.badge }}</span>
             </div>
-            <p class="text-3xl font-bold text-gray-900 dark:text-white mb-1">{{ stat.value }}</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">{{ stat.label }}</p>
+            <p class="text-3xl font-black text-gray-900 dark:text-white mb-1 italic tracking-tighter">{{ stat.value }}</p>
+            <p class="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-[0.1em]">{{ stat.label }}</p>
           </div>
         </template>
       </div>
 
 
 
-      <!-- Journey Checklist -->
-      <div class="flex flex-col gap-6">
-        <div class="glass-card p-6 border-transparent">
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-              <span class="material-symbols-outlined text-gray-900 dark:text-white">checklist</span>
-              Your Journey
-            </h2>
-            <div class="px-3 py-1 rounded bg-gray-100 dark:bg-gray-700">
-              <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ completedTasks }}/{{ checklist.length }}</span>
+        <!-- Journey Checklist -->
+        <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+          <div class="flex items-center justify-between mb-8">
+            <div class="space-y-1">
+              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+                <span class="material-symbols-outlined text-blue-600">checklist</span>
+                Your Journey
+              </h2>
+              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Graduation Milestones</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 shadow-sm">
+              <span class="text-sm font-black text-blue-600 dark:text-blue-400">{{ completedTasks }} / {{ checklist.length }}</span>
             </div>
           </div>
 
-          <div class="space-y-3">
+          <div class="grid grid-cols-1 gap-4">
             <template v-if="loading">
-               <div v-for="i in 5" :key="i" class="p-4 rounded-2xl border-2 border-gray-100 dark:border-gray-800 flex items-center gap-4">
-                  <SkeletonLoader width="32px" height="32px" variant="circle" />
-                  <SkeletonLoader width="40px" height="40px" />
+               <div v-for="i in 5" :key="i" class="p-5 rounded-3xl border border-gray-100 dark:border-gray-800 flex items-center gap-5">
+                  <SkeletonLoader width="40px" height="40px" variant="circle" />
                   <div class="flex-1 space-y-2">
-                    <SkeletonLoader width="60%" height="16px" />
-                    <SkeletonLoader width="40%" height="12px" />
+                    <SkeletonLoader width="60%" height="18px" />
+                    <SkeletonLoader width="40%" height="14px" />
                   </div>
                </div>
             </template>
             <template v-else>
               <div
-                v-for="item in checklist"
+                v-for="(item, index) in checklist"
                 :key="item.label"
                 @click="!item.locked && $router.push(item.path)"
-                class="group p-4 rounded-2xl border-2 transition-all relative overflow-hidden"
+                class="group p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden"
                 :class="[
                   item.locked 
-                    ? 'bg-gray-50/50 dark:bg-gray-900/50 border-gray-100 dark:border-gray-800 opacity-60 cursor-not-allowed' 
+                    ? 'bg-gray-50/30 dark:bg-gray-900/10 border-gray-100/50 dark:border-gray-800/30 opacity-60 cursor-not-allowed' 
                     : item.completed
-                      ? 'bg-green-50/50 dark:bg-green-900/10 border-green-100 dark:border-green-800/50 hover:border-green-200 cursor-pointer'
-                      : 'bg-white/50 dark:bg-gray-800/50 border-gray-100 dark:border-gray-700 hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 cursor-pointer'
+                      ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100/50 dark:border-emerald-800/20 hover:border-emerald-300 cursor-pointer shadow-sm hover:shadow-glow'
+                      : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-700 hover:border-blue-500/50 hover:shadow-premium hover:-translate-y-1 cursor-pointer'
                 ]"
               >
-                <!-- Background progress line for the whole list (visual only) -->
-                <div v-if="checklist.indexOf(item) !== checklist.length - 1" class="absolute left-[2.25rem] top-12 bottom-0 w-1 bg-gray-100 dark:bg-gray-800 z-0 hidden md:block"></div>
-                <div class="flex items-center gap-4">
-                  <div class="w-8 h-8 rounded flex items-center justify-center font-bold text-sm" 
-                    :class="item.completed ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'">
-                    {{ checklist.indexOf(item) + 1 }}
+                <div class="flex items-center gap-5 relative z-10">
+                  <!-- Step Number -->
+                  <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-inner" 
+                    :class="item.completed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'">
+                    {{ (index + 1).toString().padStart(2, '0') }}
                   </div>
                   
-                  <div class="w-10 h-10 rounded-xl flex items-center justify-center relative z-10 transition-transform group-hover:scale-110 shadow-lg" :class="{
-                    'bg-primary text-white': !item.locked && !item.completed,
-                    'bg-green-500 text-white shadow-green-500/20': item.completed,
-                    'bg-gray-200 text-gray-400 dark:bg-gray-700': item.locked
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-lg" :class="{
+                    'bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-glow': !item.locked && !item.completed,
+                    'bg-emerald-500 text-white shadow-emerald-500/20': item.completed,
+                    'bg-gray-200 text-gray-400 dark:bg-gray-800': item.locked
                   }">
                     <span v-if="item.locked" class="material-symbols-outlined text-xl">lock</span>
-                    <span v-else-if="item.completed" class="material-symbols-outlined text-xl">check</span>
+                    <span v-else-if="item.completed" class="material-symbols-outlined text-xl italic font-black">done_all</span>
                     <span v-else class="material-symbols-outlined text-xl">{{ item.icon }}</span>
                   </div>
 
                   <div class="flex-1 min-w-0">
-                    <p class="font-semibold text-base" :class="{
+                    <p class="font-black text-lg tracking-tight mb-0.5" :class="{
                       'text-gray-900 dark:text-white': !item.locked,
-                      'text-gray-500 dark:text-gray-500': item.locked,
-                      'text-green-600 dark:text-green-400': item.completed
+                      'text-gray-400 dark:text-gray-600': item.locked,
+                      'text-emerald-600 dark:text-emerald-400': item.completed
                     }">
                       {{ item.label }}
                     </p>
-                    <p class="text-sm text-gray-500 truncate">{{ item.description }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-500 font-medium tracking-tight">{{ item.description }}</p>
                   </div>
 
+                  <!-- Action / Status Badge -->
                   <button
                     v-if="!item.completed && !item.locked"
-                    class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold transition-colors"
+                    class="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-black dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 text-xs font-black transition-all shadow-lg active:scale-95"
                     @click.stop="$router.push(item.path)"
                   >
                     {{ item.action }}
                   </button>
-                  <div v-else-if="item.completed" class="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm font-semibold">
-                    <span>Completed</span>
-                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                  <div v-else-if="item.completed" class="flex flex-col items-center">
+                    <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-1">
+                      <span class="material-symbols-outlined text-sm">verified</span>
+                    </div>
+                    <span class="text-[8px] font-black uppercase text-emerald-500/80 tracking-widest">Success</span>
                   </div>
+                  <div v-else class="text-[10px] font-black text-gray-300 dark:text-gray-700 uppercase tracking-widest">Locked</div>
                 </div>
               </div>
             </template>
           </div>
         </div>
-        <div v-if="registrationData" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-3 mb-6">
-            <span class="material-symbols-outlined text-gray-900 dark:text-white">inventory_2</span>
-            Item Collection Status
-          </h2>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button 
-              @click="toggleCollection('invitation')"
-              :disabled="updatingCollection"
-              class="group/item p-4 rounded-xl border-2 transition-all flex items-center gap-4 text-left w-full"
-              :class="registrationData.invitationCollected 
-                ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100 dark:border-emerald-800/50 hover:border-emerald-200' 
-                : 'bg-gray-50 dark:bg-gray-900 border-gray-100 dark:border-gray-800 hover:border-emerald-200'">
-              <div class="w-12 h-12 rounded-full flex items-center justify-center transition-all group-hover/item:scale-110"
-                :class="registrationData.invitationCollected ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-gray-200 dark:bg-gray-700 text-gray-400'">
-                <span class="material-symbols-outlined text-2xl">{{ registrationData.invitationCollected ? 'check_circle' : 'mail' }}</span>
-              </div>
-              <div class="flex-1">
-                <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Invitation Card</p>
-                <p class="font-black text-lg" :class="registrationData.invitationCollected ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">
-                  {{ registrationData.invitationCollected ? 'YES' : 'NO' }}
-                </p>
-              </div>
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
-                  :class="registrationData.invitationCollected ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 dark:border-gray-600'">
-                  <span class="material-symbols-outlined text-[14px]" v-if="registrationData.invitationCollected">check</span>
-                </div>
-                <span class="text-[8px] font-bold uppercase tracking-tighter" :class="registrationData.invitationCollected ? 'text-emerald-500' : 'text-gray-400'">
-                  {{ registrationData.invitationCollected ? 'Collected' : 'Pending' }}
-                </span>
-              </div>
-            </button>
-
-            <!-- Wristband -->
-            <button 
-              @click="toggleCollection('wristband')"
-              :disabled="updatingCollection"
-              class="group/item p-4 rounded-xl border-2 transition-all flex items-center gap-4 text-left w-full"
-              :class="registrationData.wristbandCollected 
-                ? 'bg-blue-50 dark:bg-blue-900/10 border-blue-100 dark:border-blue-800/50 hover:border-blue-200' 
-                : 'bg-gray-50 dark:bg-gray-900 border-gray-100 dark:border-gray-800 hover:border-blue-200'">
-              <div class="w-12 h-12 rounded-full flex items-center justify-center transition-all group-hover/item:scale-110"
-                :class="registrationData.wristbandCollected ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'bg-gray-200 dark:bg-gray-700 text-gray-400'">
-                <span class="material-symbols-outlined text-2xl">{{ registrationData.wristbandCollected ? 'check_circle' : 'watch' }}</span>
-              </div>
-              <div class="flex-1">
-                <p class="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Wristband</p>
-                <p class="font-black text-lg" :class="registrationData.wristbandCollected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'">
-                  {{ registrationData.wristbandCollected ? 'YES' : 'NO' }}
-                </p>
-              </div>
-              <div class="flex flex-col items-center gap-1">
-                <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors"
-                  :class="registrationData.wristbandCollected ? 'bg-blue-500 border-blue-500 text-white' : 'border-gray-300 dark:border-gray-600'">
-                  <span class="material-symbols-outlined text-[14px]" v-if="registrationData.wristbandCollected">check</span>
-                </div>
-                <span class="text-[8px] font-bold uppercase tracking-tighter" :class="registrationData.wristbandCollected ? 'text-blue-500' : 'text-gray-400'">
-                  {{ registrationData.wristbandCollected ? 'Collected' : 'Pending' }}
-                </span>
-              </div>
-            </button>
-          </div>
-
-          <div v-if="registrationData.collectionConfirmedAt" class="mt-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 flex items-center gap-2">
-            <span class="material-symbols-outlined text-gray-400 text-sm">info</span>
-            <p class="text-[10px] font-medium text-gray-500 uppercase tracking-wider">
-              Confirmed on {{ formatDate(registrationData.collectionConfirmedAt) }} by {{ registrationData.collectionConfirmedBy?.fullName || 'Self Confirmed' }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Refund Status (Back Phí) -->
-        <div v-if="registrationData && registrationData.isDepositRefunded" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-3 mb-6">
-            <span class="material-symbols-outlined text-emerald-600">payments</span>
-            Deposit Refund Status (Back Phí)
-          </h2>
-          
-          <div class="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-900/10 border-2 border-emerald-100 dark:border-emerald-800/50 flex flex-col md:flex-row items-center gap-6">
-            <div class="w-16 h-16 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <span class="material-symbols-outlined text-3xl">check_circle</span>
+        <!-- Logistics and Payments Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Item Collection Status -->
+          <div v-if="registrationData" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+            <div class="mb-8">
+              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+                <span class="material-symbols-outlined text-purple-600">inventory_2</span>
+                Logistics Status
+              </h2>
+              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Collection Status</p>
             </div>
-            <div class="flex-1 text-center md:text-left">
-              <p class="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-1">Refund Completed</p>
-              <h3 class="text-2xl font-black text-gray-900 dark:text-white">
-                {{ formatCurrency(registrationData.refundAmount) }}
-              </h3>
-              <p class="text-sm text-gray-500 mt-1">
-                Successfully processed on {{ formatDate(registrationData.refundDate) }}
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <!-- Invitation Card -->
+              <button 
+                @click="toggleCollection('invitation')"
+                :disabled="updatingCollection"
+                class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
+                :class="registrationData.invitationCollected 
+                  ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/50 shadow-sm' 
+                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 hover:border-emerald-500/30 shadow-sm hover:shadow-premium'">
+                
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover/item:scale-110 shadow-lg"
+                  :class="registrationData.invitationCollected ? 'bg-emerald-500 text-white shadow-emerald-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
+                  <span class="material-symbols-outlined text-2xl">{{ registrationData.invitationCollected ? 'verified' : 'mail' }}</span>
+                </div>
+                <div class="flex-1">
+                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Invitation</p>
+                  <p class="font-black text-sm tracking-tight" :class="registrationData.invitationCollected ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">
+                    {{ registrationData.invitationCollected ? 'COLLECTED' : 'PENDING' }}
+                  </p>
+                </div>
+              </button>
+
+              <!-- Wristband -->
+              <button 
+                @click="toggleCollection('wristband')"
+                :disabled="updatingCollection"
+                class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
+                :class="registrationData.wristbandCollected 
+                  ? 'bg-blue-500/5 dark:bg-blue-500/10 border-blue-500/20 hover:border-blue-500/50 shadow-sm' 
+                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 hover:border-blue-500/30 shadow-sm hover:shadow-premium'">
+                
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover/item:scale-110 shadow-lg"
+                  :class="registrationData.wristbandCollected ? 'bg-blue-500 text-white shadow-blue-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
+                  <span class="material-symbols-outlined text-2xl">{{ registrationData.wristbandCollected ? 'watch' : 'stadium' }}</span>
+                </div>
+                <div class="flex-1">
+                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Wristband</p>
+                  <p class="font-black text-sm tracking-tight" :class="registrationData.wristbandCollected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'">
+                    {{ registrationData.wristbandCollected ? 'COLLECTED' : 'PENDING' }}
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            <div v-if="registrationData.collectionConfirmedAt" class="p-4 bg-gray-50/50 dark:bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400">
+                <span class="material-symbols-outlined text-sm">history</span>
+              </div>
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-relaxed">
+                Confirmed by {{ registrationData.collectionConfirmedBy?.fullName || 'Academic Office' }} on <span class="text-blue-600">{{ formatDateShort(registrationData.collectionConfirmedAt) }}</span>
               </p>
             </div>
-            <div class="px-6 py-3 bg-white dark:bg-gray-800 rounded-xl border border-emerald-200 dark:border-emerald-800 font-bold text-emerald-700 dark:text-emerald-400">
-              SUCCESS
+          </div>
+
+          <!-- Refund Status (Compact & Premium) -->
+          <div v-if="registrationData && registrationData.isDepositRefunded" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+             <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full mix-blend-multiply filter blur-3xl"></div>
+             
+             <div class="mb-8">
+              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+                <span class="material-symbols-outlined text-emerald-500">account_balance_wallet</span>
+                Deposit Refund
+              </h2>
+              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Transaction Completed</p>
             </div>
+            
+            <div class="p-6 rounded-3xl bg-emerald-500/5 dark:bg-emerald-500/10 border-2 border-emerald-500/20 flex items-center gap-6 relative z-10">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-glow shadow-emerald-500/40">
+                <span class="material-symbols-outlined text-3xl font-black italic">payments</span>
+              </div>
+              <div class="flex-1">
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">AMOUNT REFUNDED</p>
+                <div class="flex items-baseline gap-2">
+                  <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">
+                    {{ formatCurrency(registrationData.refundAmount) }}
+                  </h3>
+                  <span class="text-emerald-500/40 text-[10px] font-black italic tracking-tighter">VND</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-[9px] font-bold text-gray-400 dark:text-gray-600 mt-4 text-center uppercase tracking-widest italic">
+              Processed on {{ formatDateShort(registrationData.refundDate) }}
+            </p>
           </div>
         </div>
       </div>
 
-      <!-- Timeline -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-bold mb-6 flex items-center gap-3 text-gray-900 dark:text-white">
-          <span class="material-symbols-outlined text-gray-900 dark:text-white">calendar_month</span>
-          Important Dates
-        </h2>
+      <!-- Timeline Section -->
+      <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+        <div class="mb-8">
+          <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+            <span class="material-symbols-outlined text-indigo-500">auto_awesome_motion</span>
+            Important Timeline
+          </h2>
+          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Ceremony Schedule & Deadlines</p>
+        </div>
 
         <div class="grid md:grid-cols-4 gap-6">
           <div
             v-for="(event, index) in timeline"
             :key="event.title"
-            class="relative p-4 rounded-lg border transition-all"
+            class="relative p-6 rounded-3xl border-2 transition-all duration-300 hover:shadow-premium group/event"
             :class="[
-              event.status === 'completed' ? 'bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-800' : 
-              event.status === 'active' ? 'bg-white dark:bg-gray-800 border-gray-900 dark:border-white ring-1 ring-gray-900 dark:ring-white' :
-              'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700'
+              event.status === 'completed' ? 'bg-gray-50/50 dark:bg-gray-900/20 border-gray-100 dark:border-gray-800/50 opacity-80' : 
+              event.status === 'active' ? 'bg-white dark:bg-gray-800 border-indigo-500 shadow-glow ring-4 ring-indigo-500/10' :
+              'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-700'
             ]"
           >
-            <!-- Badge -->
-            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase mb-3" :class="event.badgeClass">
-              {{ event.badge }}
-            </span>
-            
-            <h3 class="font-bold text-gray-900 dark:text-white mb-1">{{ event.title }}</h3>
-            <p class="text-xs text-gray-500 mb-3">{{ event.description }}</p>
-            
-            <div class="flex flex-col gap-1.5 text-xs text-gray-600 dark:text-gray-400">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">calendar_today</span>
-                <span>{{ event.date }}</span>
+            <!-- Status Badge -->
+            <div class="flex justify-between items-start mb-6">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-lg" :class="event.badgeClass.includes('green') ? 'bg-emerald-500 shadow-emerald-500/20' : event.badgeClass.includes('amber') ? 'bg-amber-500 shadow-amber-500/20' : 'bg-indigo-500 shadow-indigo-500/20'">
+                <span class="material-symbols-outlined text-xl">{{ event.icon }}</span>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">schedule</span>
-                <span>{{ event.time }}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sm">location_on</span>
-                <span>{{ event.location }}</span>
-              </div>
-              <a 
-                v-if="event.mapLink" 
-                :href="event.mapLink" 
-                target="_blank" 
-                class="flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline mt-1"
-              >
-                <span class="material-symbols-outlined text-sm">map</span>
-                View Map
-              </a>
+              <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-gray-100 dark:bg-gray-900/50 text-gray-500">
+                {{ event.status }}
+              </span>
             </div>
+            
+            <h3 class="font-black text-lg text-gray-900 dark:text-white mb-2 tracking-tight line-clamp-1 group-hover/event:text-indigo-600 transition-colors">{{ event.title }}</h3>
+            <p class="text-[10px] text-gray-500 dark:text-gray-400 mb-6 font-medium leading-relaxed line-clamp-2">{{ event.description }}</p>
+            
+            <div class="space-y-3 pt-4 border-t border-gray-50 dark:border-gray-800/50">
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-lg bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400">
+                  <span class="material-symbols-outlined text-sm">calendar_month</span>
+                </div>
+                <span class="text-[11px] font-black tracking-tight text-gray-700 dark:text-gray-300">{{ event.date }}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-lg bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400">
+                  <span class="material-symbols-outlined text-sm">schedule</span>
+                </div>
+                <span class="text-[11px] font-black tracking-tight text-gray-700 dark:text-gray-300">{{ event.time }}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-lg bg-gray-50 dark:bg-gray-900 flex items-center justify-center text-gray-400">
+                  <span class="material-symbols-outlined text-sm">location_on</span>
+                </div>
+                <span class="text-[11px] font-black tracking-tight text-gray-700 dark:text-gray-300 line-clamp-1">{{ event.location }}</span>
+              </div>
+            </div>
+            
+            <a 
+              v-if="event.mapLink" 
+              :href="event.mapLink" 
+              target="_blank" 
+              class="mt-6 w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gray-50 hover:bg-indigo-50 dark:bg-gray-900 dark:hover:bg-indigo-900/20 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-black uppercase tracking-widest transition-all border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
+            >
+              <span class="material-symbols-outlined text-sm">map</span>
+              Navigate
+            </a>
           </div>
         </div>
       </div>
-    </div>
+    
 
 
   </ResponsiveLayout>

@@ -1,17 +1,12 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
-    <!-- Sticky Top Navigation -->
-    <div class="sticky top-0 z-40 bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 shadow-sm px-4 md:px-6 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-4">
-        <router-link to="/staff" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </router-link>
-        <h1 class="text-xl font-black text-gray-900 dark:text-white">Finance Management</h1>
-      </div>
-    </div>
-
+  <ResponsiveLayout
+    :navigation="navigation"
+    :bottom-navigation="bottomNavigation"
+    :page-title="'Finance Management'"
+  >
+  <div class="min-h-screen bg-transparent pb-10">
     <!-- Main Content Flow -->
-    <div class="w-full px-4 md:px-8 py-6 space-y-6">
+    <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
       <!-- Hero Section -->
       <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-8 lg:p-10 shadow-2xl text-white">
         <div class="absolute inset-0">
@@ -284,6 +279,7 @@
       </div>
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
@@ -291,8 +287,24 @@ import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
 const { t } = useI18n();
+
+const navigation = [
+  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
+  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
+  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
+  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
+];
+const bottomNavigation = navigation.slice(0, 5);
+
 const toast = useToast();
 
 const refundData = ref([]);

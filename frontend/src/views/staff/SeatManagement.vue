@@ -1,36 +1,10 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
-    <!-- Sticky Top Navigation -->
-    <div 
-      :class="[
-        'sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl transition-all duration-500',
-        isFocusMode ? '-translate-y-full opacity-0 pointer-events-none absolute' : 'translate-y-0 opacity-100'
-      ]"
-    >
-      <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-      <div class="flex items-center gap-4">
-        <router-link to="/staff" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </router-link>
-        <div class="flex items-center gap-3">
-          <h1 class="text-xl font-black text-gray-900 dark:text-white">Seat Assignments</h1>
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded bg-red-500/10 border border-red-500/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-            <span class="text-[10px] font-black text-red-500 uppercase tracking-tighter">Live Monitor</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button 
-          @click="isFocusMode = true" 
-          class="btn glass-card border-white/10 text-xs py-1.5 px-4 flex items-center gap-2 hover:bg-white/20"
-        >
-          <span class="material-symbols-outlined text-sm text-primary">visibility_off</span>
-          Focus Mode
-        </button>
-      </div>
-    </div>
+  <ResponsiveLayout
+    :navigation="navigation"
+    :bottom-navigation="bottomNavigation"
+    :page-title="$t('staff.nav_seat')"
+  >
+  <div class="min-h-screen bg-transparent pb-10">
 
     <!-- Exit Focus Mode Button -->
     <div 
@@ -69,8 +43,17 @@
           </div>
           <div class="flex flex-col items-end">
             <p class="text-white/80 text-lg font-medium drop-shadow-sm mb-2 text-right">Monitor guest seat bookings and venue capacity</p>
-            <div class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-xs font-black uppercase tracking-widest">
-              Real-time synchronization active
+            <div class="flex items-center gap-3">
+              <button 
+                @click="isFocusMode = true" 
+                class="btn glass-card border-white/10 text-xs py-1.5 px-4 flex items-center gap-2 hover:bg-white/20 text-white"
+              >
+                <span class="material-symbols-outlined text-sm">visibility_off</span>
+                Focus Mode
+              </button>
+              <div class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-xs font-black uppercase tracking-widest">
+                Real-time synchronization active
+              </div>
             </div>
           </div>
         </div>
@@ -351,14 +334,31 @@
       </div>
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onActivated } from 'vue';
 import { useI18n } from 'vue-i18n';
-const { t } = useI18n();
 import api from '@/services/api';
 import SkeletonLoader from '@/components/SkeletonLoader.vue';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const { t } = useI18n();
+
+const navigation = [
+  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
+  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
+  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
+  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
+];
+const bottomNavigation = navigation.slice(0, 5);
 
 const isFocusMode = ref(false);
 // Drag to scroll logic

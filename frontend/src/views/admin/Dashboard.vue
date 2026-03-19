@@ -5,134 +5,182 @@
     :page-title="$t('admin.dashboard')"
     :show-notifications="true"
   >
-    <div class="w-full max-w-7xl mx-auto px-4 py-6">
-      <!-- Header -->
-      <div class="glass-card mesh-gradient animate-mesh p-6 lg:p-8 border-none text-white mb-6 shadow-2xl relative overflow-hidden group">
-        <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] pointer-events-none"></div>
-        <div class="relative z-10 flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="material-symbols-outlined text-white/80">admin_panel_settings</span>
-              <span class="text-xs font-black uppercase tracking-[0.2em] text-white/70">Admin Portal</span>
+    <div class="w-full max-w-7xl mx-auto px-4 py-8">
+      <!-- Header Section -->
+      <div class="glass-card mb-10 border-none relative overflow-hidden group min-h-[220px] flex items-center p-10 lg:p-14">
+        <!-- Animated Background Elements -->
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-pink-600/20 dark:from-blue-600/40 dark:via-purple-600/40 dark:to-pink-600/40 animate-mesh opacity-50"></div>
+        <div class="absolute top-[-20%] right-[-10%] w-[50%] h-[150%] bg-blue-500/10 blur-[120px] rounded-full animate-pulse-slow"></div>
+        <div class="absolute bottom-[-20%] left-[-10%] w-[50%] h-[150%] bg-purple-500/10 blur-[120px] rounded-full animate-pulse-slow" style="animation-delay: 2s"></div>
+        
+        <div class="relative z-10 w-full">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div class="max-w-2xl">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping"></span>
+                  <span class="text-[10px] font-black uppercase tracking-widest text-blue-600 dark:text-blue-400">System Live</span>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">v2.4.0-pro</span>
+              </div>
+              <h1 class="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white mb-4 tracking-tighter leading-tight">
+                System <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600">Intelligence</span> Overview
+              </h1>
+              <p class="text-gray-500 dark:text-gray-400 font-medium text-lg max-w-lg leading-relaxed">
+                Centralized control for ceremony operations, student metrics, and financial reconciliations.
+              </p>
             </div>
-            <h1 class="text-4xl font-black mb-2 drop-shadow-lg font-lexend">System Overview</h1>
-            <p class="text-white/80 font-medium italic">Manage students, registrations, and ceremony operations</p>
+
+            <div class="flex items-center gap-4">
+              <div class="glass p-6 rounded-3xl border-white/50 dark:border-white/5 shadow-premium text-center min-w-[140px]">
+                <p class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Health Index</p>
+                <p class="text-3xl font-black text-emerald-500">98.2<span class="text-sm opacity-50">%</span></p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Quick Stats -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <!-- Quick Stats Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <div
           v-for="stat in stats"
           :key="stat.label"
-          class="glass-card p-5 border-transparent hover-lift group"
+          class="glass-card p-8 border-none shadow-premium hover-lift group relative overflow-hidden"
         >
-          <div class="flex items-center justify-between mb-3">
-            <div :class="['w-12 h-12 rounded-xl flex items-center justify-center', stat.bgColor]">
-              <span class="material-symbols-outlined text-2xl" :class="stat.textColor">{{ stat.icon }}</span>
+          <!-- Decoration -->
+          <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full opacity-5 group-hover:opacity-10 transition-opacity" :class="stat.bgColor"></div>
+          
+          <div class="flex flex-col h-full relative z-10">
+            <div class="flex items-center justify-between mb-8">
+              <div :class="['w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform duration-500', stat.bgColor]">
+                <span class="material-symbols-outlined text-3xl text-white">{{ stat.icon }}</span>
+              </div>
+              <div :class="['px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-sm', stat.trend.class.includes('green') ? 'bg-emerald-500/10 text-emerald-600' : 'bg-blue-500/10 text-blue-600']">
+                 {{ stat.trend.text }}
+              </div>
             </div>
-            <span :class="['text-xs font-bold px-2 py-1 rounded-full', stat.trend.class]">
-              {{ stat.trend.text }}
-            </span>
-          </div>
-          <p class="text-3xl font-bold text-gray-900 dark:text-white mb-1">{{ stat.value }}</p>
-          <p class="text-sm text-gray-500 dark:text-gray-400">{{ stat.label }}</p>
-        </div>
-      </div>
-
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <!-- Registration Trends -->
-        <div class="glass-card p-6 border-transparent">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Registration Trends</h2>
-          <div style="height: 300px">
-            <Chart type="line" :data="registrationChartData" />
-          </div>
-        </div>
-
-        <!-- Status Distribution -->
-        <div class="glass-card p-6 border-transparent">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Status Distribution</h2>
-          <div style="height: 300px">
-            <Chart type="doughnut" :data="statusChartData" />
+            
+            <p class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">{{ stat.label }}</p>
+            <div class="flex items-baseline gap-2">
+              <h3 class="text-4xl font-black text-gray-900 dark:text-white tracking-tighter leading-none">
+                {{ stat.value.split('/')[0] }}
+              </h3>
+              <span v-if="stat.value.includes('/')" class="text-sm font-bold text-gray-400">/ {{ stat.value.split('/')[1] }}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Management Shortcuts -->
-      <div class="mb-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Management</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Management Row -->
+      <div class="mb-12">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-1.5 h-6 bg-blue-600 rounded-full"></div>
+          <h2 class="text-xl font-black text-gray-900 dark:text-white uppercase tracking-wider">Management Console</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <button
             v-for="shortcut in managementShortcuts"
             :key="shortcut.label"
             @click="$router.push(shortcut.path)"
-            class="flex flex-col items-start p-6 glass-card border-transparent hover:border-primary/50 transition-all group press-feedback"
+            class="flex flex-col items-start p-8 glass-card border-none hover:shadow-premium group transition-all duration-300 relative overflow-hidden text-left"
           >
-            <div :class="['w-12 h-12 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform', shortcut.bgColor]">
-              <span class="material-symbols-outlined text-2xl" :class="shortcut.textColor">{{ shortcut.icon }}</span>
+            <!-- Hover Effect Background -->
+            <div class="absolute inset-0 bg-blue-600/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+            
+            <div :class="['w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-500 relative z-10', shortcut.bgColor]">
+              <span class="material-symbols-outlined text-3xl" :class="shortcut.textColor">{{ shortcut.icon }}</span>
             </div>
-            <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ shortcut.label }}</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400">{{ shortcut.description }}</p>
+            <h3 class="text-lg font-black text-gray-900 dark:text-white mb-2 tracking-tight relative z-10">{{ shortcut.label }}</h3>
+            <p class="text-xs font-bold text-gray-400 dark:text-gray-500 leading-relaxed relative z-10">{{ shortcut.description }}</p>
+            
+            <div class="mt-6 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-blue-600 group-hover:gap-4 transition-all relative z-10">
+              Access Module
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </div>
           </button>
         </div>
       </div>
 
       <!-- Two Column Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Recent Activities -->
-        <div class="lg:col-span-2">
-          <div class="glass-card p-6 border-transparent">
-            <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white">Recent Activities</h2>
-              <button class="text-primary text-sm font-semibold hover:underline">View All</button>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Stats / Trends -->
+        <div class="lg:col-span-2 space-y-8">
+          <!-- Charts -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+             <div class="glass-card p-8 border-none shadow-premium">
+                <h2 class="text-lg font-black text-gray-900 dark:text-white mb-6 uppercase tracking-wider">Registration Growth</h2>
+                <div style="height: 250px" class="opacity-80">
+                  <Chart type="line" :data="registrationChartData" />
+                </div>
+             </div>
+             <div class="glass-card p-8 border-none shadow-premium">
+                <h2 class="text-lg font-black text-gray-900 dark:text-white mb-6 uppercase tracking-wider">Status Distribution</h2>
+                <div style="height: 250px" class="opacity-80">
+                  <Chart type="doughnut" :data="statusChartData" />
+                </div>
+             </div>
+          </div>
+
+          <!-- Recent Activities -->
+          <div class="glass-card p-8 border-none shadow-premium">
+            <div class="flex items-center justify-between mb-8">
+              <h2 class="text-lg font-black text-gray-900 dark:text-white uppercase tracking-wider">Real-time Activity</h2>
+              <button class="px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-600 text-[10px] font-black uppercase tracking-widest hover:bg-blue-500/20 transition-all">Archive</button>
             </div>
-            <div class="space-y-3">
+            <div class="space-y-4">
               <div
                 v-for="activity in recentActivities"
                 :key="activity.id"
-                class="flex items-start gap-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg"
+                class="flex items-center gap-6 p-5 bg-white/40 dark:bg-white/5 rounded-3xl border border-white/50 dark:border-white/5 group hover:border-blue-500/30 transition-all"
               >
-                <div :class="['w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0', activity.iconBg]">
-                  <span class="material-symbols-outlined text-white text-lg">{{ activity.icon }}</span>
+                <div :class="['w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md transform group-hover:rotate-12 transition-transform text-white', activity.iconBg]">
+                  <span class="material-symbols-outlined text-xl">{{ activity.icon }}</span>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="font-semibold text-sm text-gray-900 dark:text-white">{{ activity.title }}</p>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ activity.description }}</p>
-                  <p class="text-xs text-gray-400 mt-1">{{ activity.time }}</p>
+                  <div class="flex items-center justify-between mb-1">
+                    <p class="font-black text-sm text-gray-900 dark:text-white tracking-tight uppercase">{{ activity.title }}</p>
+                    <p class="text-[10px] font-bold text-gray-400 italic">{{ activity.time }}</p>
+                  </div>
+                  <p class="text-xs font-bold text-gray-500 dark:text-gray-400 line-clamp-1">{{ activity.description }}</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- System Status -->
+        <!-- Sidebar Actions -->
         <div class="space-y-6">
-          <!-- System Health -->
-          <div class="glass-card mesh-gradient animate-mesh p-6 border-none text-white shadow-lg relative overflow-hidden">
-            <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-            <div class="relative z-10 flex items-start gap-3">
-              <span class="material-symbols-outlined text-3xl">verified</span>
-              <div>
-                <h3 class="font-bold text-lg mb-1">All Systems Healthy</h3>
-                <p class="text-sm text-green-100">Last checked: Just now</p>
+          <!-- System Integrity -->
+          <div class="glass-card bg-gradient-to-br from-emerald-500 to-teal-600 p-8 border-none text-white shadow-premium relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+            <div class="relative z-10">
+              <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center mb-6">
+                <span class="material-symbols-outlined text-2xl">verified_user</span>
+              </div>
+              <h3 class="font-black text-2xl mb-2 tracking-tighter italic">System Integrity</h3>
+              <p class="text-emerald-100 text-xs font-bold uppercase tracking-widest mb-6 whitespace-nowrap overflow-hidden">Operational Reliability 100%</p>
+              <div class="h-1.5 w-full bg-white/20 rounded-full overflow-hidden">
+                <div class="h-full bg-white w-full animate-pulse-slow"></div>
               </div>
             </div>
           </div>
 
           <!-- Quick Actions -->
-          <div class="glass-card p-6 border-transparent">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
-            <div class="space-y-2">
+          <div class="glass-card p-8 border-none shadow-premium">
+            <h3 class="text-md font-black text-gray-900 dark:text-white mb-6 uppercase tracking-wider">Quick Operations</h3>
+            <div class="space-y-3">
               <button
                 v-for="action in quickActions"
                 :key="action.label"
                 @click="$router.push(action.path)"
-                class="w-full flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-primary/10 transition-colors text-left"
+                class="group w-full flex items-center justify-between p-4 rounded-2xl bg-gray-50 hover:bg-blue-50 dark:bg-gray-900 dark:hover:bg-blue-900/20 text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-all border border-transparent hover:border-blue-100 dark:hover:border-blue-800"
               >
-                <span class="material-symbols-outlined text-primary">{{ action.icon }}</span>
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ action.label }}</span>
+                <div class="flex items-center gap-4">
+                  <span class="material-symbols-outlined text-xl">{{ action.icon }}</span>
+                  <span class="text-xs font-black uppercase tracking-tight">{{ action.label }}</span>
+                </div>
+                <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">add_circle</span>
               </button>
             </div>
           </div>

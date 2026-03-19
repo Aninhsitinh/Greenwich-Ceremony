@@ -1,33 +1,10 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
-    <!-- Sticky Top Navigation -->
-    <div 
-      :class="[
-        'sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl transition-all duration-500',
-        isFocusMode ? '-translate-y-full opacity-0 pointer-events-none absolute' : 'translate-y-0 opacity-100'
-      ]"
-    >
-      <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-      <div class="flex items-center gap-4">
-        <router-link to="/staff" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </router-link>
-        <div class="flex items-center gap-3">
-          <h1 class="text-xl font-black text-gray-900 dark:text-white">{{ $t('staff.ceremony_monitor') }}</h1>
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded bg-blue-500/10 border border-blue-500/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-            <span class="text-[10px] font-black text-blue-500 uppercase tracking-tighter">Live Sync</span>
-          </div>
-        </div>
-      </div>
-      <button 
-        @click="isFocusMode = true" 
-        class="btn glass-card border-white/10 text-xs py-1.5 px-4 flex items-center gap-2 hover:bg-white/20 press-feedback"
-      >
-        <span class="material-symbols-outlined text-sm text-primary">visibility_off</span>
-        Focus Mode
-      </button>
-    </div>
+  <ResponsiveLayout
+    :navigation="navigation"
+    :bottom-navigation="bottomNavigation"
+    :page-title="$t('staff.ceremony_monitor')"
+  >
+  <div class="min-h-screen bg-transparent pb-10">
 
     <!-- Exit Focus Mode Button -->
     <div 
@@ -56,14 +33,23 @@
           <h2 class="text-2xl font-black text-gray-900 dark:text-white">Ceremony Monitor</h2>
           <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5 italic">Real-time procession management with bi-directional sync</p>
         </div>
-        <div class="flex items-center gap-2 px-4 py-2 rounded-full glass-card border-none shadow-lg"
-          :class="ceremonyConnected
-            ? 'neon-glow-success'
-            : 'neon-glow-error'">
-          <span class="w-2.5 h-2.5 rounded-full" :class="ceremonyConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'"></span>
-          <span class="text-[10px] font-black tracking-widest uppercase" :class="ceremonyConnected ? 'text-green-500' : 'text-red-500'">
-            {{ ceremonyConnected ? 'Live Sync Active' : 'Disconnected' }}
-          </span>
+        <div class="flex flex-col md:flex-row items-end md:items-center gap-3 md:gap-4">
+          <button 
+            @click="isFocusMode = true" 
+            class="btn glass-card border-white/10 text-xs py-1.5 px-4 flex items-center gap-2 hover:bg-white/20 press-feedback"
+          >
+            <span class="material-symbols-outlined text-sm text-primary">visibility_off</span>
+            Focus Mode
+          </button>
+          <div class="flex items-center gap-2 px-4 py-2 rounded-full glass-card border-none shadow-lg"
+            :class="ceremonyConnected
+              ? 'neon-glow-success'
+              : 'neon-glow-error'">
+            <span class="w-2.5 h-2.5 rounded-full" :class="ceremonyConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'"></span>
+            <span class="text-[10px] font-black tracking-widest uppercase" :class="ceremonyConnected ? 'text-green-500' : 'text-red-500'">
+              {{ ceremonyConnected ? 'Live Sync Active' : 'Disconnected' }}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -221,15 +207,32 @@
       </div>
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
-const { t } = useI18n();
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { io } from 'socket.io-client';
 import api from '@/services/api';
 import draggable from 'vuedraggable';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const { t } = useI18n();
+
+const navigation = [
+  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
+  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
+  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
+  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
+];
+const bottomNavigation = navigation.slice(0, 5);
 
 const isFocusMode = ref(false);
 
