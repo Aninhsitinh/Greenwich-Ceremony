@@ -7,6 +7,7 @@ import Toast from "vue-toastification"
 import "vue-toastification/dist/index.css"
 import i18n from './i18n'
 import { registerSW } from 'virtual:pwa-register'
+import vue3GoogleLogin from 'vue3-google-login'
 
 registerSW({ immediate: true })
 
@@ -17,5 +18,8 @@ app.use(pinia)
 app.use(router)
 app.use(Toast)
 app.use(i18n)
+app.use(vue3GoogleLogin, {
+    clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+})
 
 app.mount('#app')

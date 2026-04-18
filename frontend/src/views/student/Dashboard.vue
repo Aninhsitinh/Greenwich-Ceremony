@@ -426,6 +426,11 @@ const formatDateShort = (date) => {
     return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 };
 
+const formatCurrency = (amount) => {
+  if (!amount) return '0';
+  return new Intl.NumberFormat('vi-VN').format(amount);
+};
+
 const generateShareCard = async () => {
     isGeneratingCard.value = true;
     try {

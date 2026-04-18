@@ -78,14 +78,12 @@ export const importStudents = async (req, res, next) => {
                         continue;
                     }
 
-                    const salt = await bcrypt.genSalt(10);
-                    const hashedPassword = await bcrypt.hash('123456', salt);
-
+                    // No password needed - students login via Google OAuth
                     user = await prisma.user.create({
                         data: {
                             ...userData,
-                            password: hashedPassword,
-                            role: 'student'
+                            role: 'student',
+                            authProvider: 'google'
                         }
                     });
                 } else {
@@ -215,14 +213,12 @@ export const importPayments = async (req, res, next) => {
                         continue;
                     }
 
-                    const salt = await bcrypt.genSalt(10);
-                    const hashedPassword = await bcrypt.hash('123456', salt);
-
+                    // No password needed - students login via Google OAuth
                     user = await prisma.user.create({
                         data: {
                             ...userData,
-                            password: hashedPassword,
-                            role: 'student'
+                            role: 'student',
+                            authProvider: 'google'
                         }
                     });
                 } else {

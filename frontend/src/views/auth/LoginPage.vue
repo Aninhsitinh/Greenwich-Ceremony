@@ -25,122 +25,18 @@
           {{ error }}
         </Alert>
 
-        <!-- Role Selector -->
-        <div class="mb-6">
-          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{{ $t('auth.login') }}</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              @click="selectedRole = 'student'"
-              class="h-12 flex items-center justify-center gap-2 rounded-lg font-medium transition-all border text-sm"
-              :class="selectedRole === 'student'
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900 dark:border-white'
-                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600'"
-            >
-              <span class="material-symbols-outlined text-xl">person</span>
-              Student
-            </button>
-            <button
-              type="button"
-              @click="selectedRole = 'staff'"
-              class="h-12 flex items-center justify-center gap-2 rounded-lg font-medium transition-all border text-sm"
-              :class="selectedRole === 'staff'
-                ? 'bg-gray-900 text-white border-gray-900 dark:bg-white dark:text-gray-900 dark:border-white'
-                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600'"
-            >
-              <span class="material-symbols-outlined text-xl">badge</span>
-              Staff
-            </button>
-            <button
-              type="button"
-              @click="selectedRole = 'mc'"
-              class="h-12 flex items-center justify-center gap-2 rounded-lg font-medium transition-all border text-sm"
-              :class="selectedRole === 'mc'
-                ? 'bg-purple-700 text-white border-purple-600'
-                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600'"
-            >
-              <span class="material-symbols-outlined text-xl">mic</span>
-              MC
-            </button>
-          </div>
-        </div>
-
-        <!-- Login Form -->
-        <form @submit.prevent="handleLogin" class="space-y-4">
-          <!-- Email -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ $t('auth.email') }}</label>
-            <input
-              v-model="form.email"
-              type="email"
-              required
-              :placeholder="selectedRole === 'student' ? 'student@greenwich.edu' : 'staff@greenwich.edu'"
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent transition-all"
-            />
-          </div>
-
-          <!-- Password -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ $t('auth.password') }}</label>
-            <div class="relative">
-              <input
-                v-model="form.password"
-                :type="showPassword ? 'text' : 'password'"
-                required
-                placeholder="Enter your password"
-                class="w-full px-4 py-2 pr-12 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent transition-all"
-              />
-              <button
-                type="button"
-                @click="showPassword = !showPassword"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                <span class="material-symbols-outlined text-xl">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Remember & Forgot -->
-          <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input
-                v-model="form.rememberMe"
-                type="checkbox"
-                class="w-4 h-4 border-gray-300 rounded text-gray-900 focus:ring-gray-900 dark:focus:ring-white"
-              />
-              <span class="text-sm text-gray-600 dark:text-gray-400">{{ $t('common.save') !== 'Save' ? $t('common.save') : 'Remember me' }}</span>
-            </label>
-            <router-link
-              to="/forgot-password"
-              class="text-sm font-medium text-gray-900 dark:text-white hover:underline transition-colors"
-            >
-              {{ $t('auth.forgot_password') }}
-            </router-link>
-          </div>
-
-          <!-- Login Button -->
-          <button
-            type="submit"
-            :disabled="loading"
-            class="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            <Loading v-if="loading" class="w-5 h-5" />
-            <template v-else>
-              <span>{{ $t('auth.sign_in') }}</span>
-            </template>
-          </button>
-        </form>
-
-
-
-        <!-- Staff Note -->
-        <div v-if="selectedRole === 'staff'" class="mt-6 p-4 bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700 rounded-lg">
-          <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-gray-500 dark:text-gray-400">info</span>
-            <div class="text-xs text-gray-600 dark:text-gray-300">
-              <p class="font-semibold mb-1 text-gray-900 dark:text-white">Staff Access</p>
-              <p>Use your university staff credentials. Contact IT for assistance.</p>
-            </div>
+        <!-- Google Sign-In Button (Primary) -->
+        <div>
+          <GoogleLogin
+            :callback="handleGoogleLogin"
+            :error="handleGoogleError"
+            prompt
+            auto-login
+            class="google-login-wrapper"
+          />
+          <div v-if="googleLoading" class="flex items-center justify-center gap-2 mt-3 text-sm text-gray-500">
+            <Loading class="w-4 h-4" />
+            <span>Đang xác thực với Google...</span>
           </div>
         </div>
       </div>
@@ -159,68 +55,53 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import Alert from '@/components/Alert.vue';
 import Loading from '@/components/Loading.vue';
+import { GoogleLogin } from 'vue3-google-login';
 
 const router = useRouter();
 const authStore = useAuthStore();
 
-const selectedRole = ref('student');
-const form = ref({
-  email: '',
-  password: '',
-  rememberMe: false
-});
-
-const showPassword = ref(false);
-const loading = ref(false);
+const googleLoading = ref(false);
 const error = ref('');
 
-const handleLogin = async () => {
+// Role redirect map
+const redirectMap = {
+  admin: '/admin',
+  staff: '/staff',
+  mc: '/mc/dashboard',
+  student: '/student',
+};
+
+// Route appropriately based on backend-provided role
+const validateAndRedirect = (role) => {
+  router.push(redirectMap[role] || '/student');
+  return true;
+};
+
+// Google Login callback
+const handleGoogleLogin = async (response) => {
   error.value = '';
-  loading.value = true;
+  googleLoading.value = true;
 
   try {
-    await authStore.login({
-      email: form.value.email,
-      password: form.value.password
-    });
-    
+    await authStore.googleLogin(response.credential);
     const role = authStore.userRole;
-    
-    // Role validation
-    if (selectedRole.value === 'staff' && role === 'student') {
-      error.value = 'This is not a staff account. Please select "Student".';
-      await authStore.logout();
-      loading.value = false;
-      return;
-    }
-
-    if (selectedRole.value === 'student' && (role === 'staff' || role === 'admin' || role === 'mc')) {
-      error.value = 'This is a staff/MC account. Please select the correct role.';
-      await authStore.logout();
-      loading.value = false;
-      return;
-    }
-
-    if (selectedRole.value === 'mc' && role !== 'mc') {
-      error.value = 'This account does not have MC access.';
-      await authStore.logout();
-      loading.value = false;
-      return;
-    }
-    
-    // Redirect
-    const redirectMap = {
-      admin: '/admin',
-      staff: '/staff',
-      mc: '/mc/dashboard',
-      student: '/student',
-    };
-    router.push(redirectMap[role] || '/student');
+    validateAndRedirect(role);
   } catch (err) {
-    console.error('Login error:', err);
-    error.value = err.response?.data?.message || 'Invalid email or password. Please try again.';
+    console.error('Google login error:', err);
+    error.value = err.response?.data?.message || 'Google sign-in failed. Your email may not be registered in the system.';
   } finally {
-    loading.value = false;
+    googleLoading.value = false;
   }
 };
+
+const handleGoogleError = () => {
+  error.value = 'Google sign-in was cancelled or failed. Please try again.';
+};
 </script>
+
+<style scoped>
+.google-login-wrapper {
+  display: flex;
+  justify-content: center;
+}
+</style>

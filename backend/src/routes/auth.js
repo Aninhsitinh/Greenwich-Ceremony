@@ -3,6 +3,7 @@ import { body } from 'express-validator';
 import {
     register,
     login,
+    googleLogin,
     getMe,
     updateProfile,
     forgotPassword,
@@ -46,6 +47,7 @@ const resetPasswordValidation = [
 // Routes
 // router.post('/register', registerValidation, validate, register);
 router.post('/login', loginValidation, validate, login);
+router.post('/google', googleLogin);
 router.get('/me', protect, getMe);
 router.put('/profile', protect, updateProfile);
 router.put('/change-password', protect, changePassword);

@@ -4,6 +4,7 @@ import { formatResponse, generateOTP } from '../utils/helpers.js';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { sendOTPEmail } from '../utils/emailService.js';
+import { verifyGoogleToken } from '../config/googleAuth.js';
 
 // @desc    Register new user
 // @route   POST /api/auth/register
@@ -133,6 +134,13 @@ export const login = async (req, res, next) => {
 
         console.log(`[Login] User found: ${user.fullName} (ID: ${user.id})`);
 
+        // If user only has Google auth and no password, redirect them
+        if (!user.password && user.authProvider === 'google') {
+            return res.status(400).json(
+                formatResponse(false, 'This account uses Google Sign-In. Please use the "Sign in with Google" button.')
+            );
+        }
+
         // Check password
         const isPasswordMatch = await bcrypt.compare(password, user.password);
 
@@ -155,6 +163,97 @@ export const login = async (req, res, next) => {
 
         // Generate token
         const token = generateToken(user.id);
+
+        res.status(200).json(
+            formatResponse(true, 'Login successful', {
+                token,
+                user: {
+                    id: user.id,
+                    studentId: user.studentId,
+                    email: user.email,
+                    fullName: user.fullName,
+                    role: user.role,
+                    profilePhoto: user.profilePhoto,
+                    phone: user.phone,
+                    major: user.major,
+                    classOf: user.classOf,
+                },
+            })
+        );
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Google OAuth Login
+// @route   POST /api/auth/google
+// @access  Public
+export const googleLogin = async (req, res, next) => {
+    try {
+        const { idToken } = req.body;
+
+        if (!idToken) {
+            return res.status(400).json(
+                formatResponse(false, 'Google ID token is required')
+            );
+        }
+
+        // Verify Google token
+        let googleUser;
+        try {
+            googleUser = await verifyGoogleToken(idToken);
+        } catch (error) {
+            console.error('[Google Login] Token verification failed:', error.message);
+            return res.status(401).json(
+                formatResponse(false, 'Invalid Google token')
+            );
+        }
+
+        console.log(`[Google Login] Verified Google user: ${googleUser.email}`);
+
+        // Find user by email in the whitelist (database)
+        let user = await prisma.user.findUnique({
+            where: { email: googleUser.email }
+        });
+
+        if (!user) {
+            console.log(`[Google Login] Email not in whitelist: ${googleUser.email}`);
+            return res.status(403).json(
+                formatResponse(false, 'Your email is not registered in the system. Please contact staff for assistance.')
+            );
+        }
+
+        // Check if user is active
+        if (user.status !== 'active') {
+            return res.status(403).json(
+                formatResponse(false, 'Account is inactive or suspended')
+            );
+        }
+
+        // Update user with Google info (googleId, profilePhoto if not set)
+        const updateData = {};
+        if (!user.googleId) {
+            updateData.googleId = googleUser.googleId;
+        }
+        if (!user.profilePhoto && googleUser.picture) {
+            updateData.profilePhoto = googleUser.picture;
+        }
+        if (user.authProvider === 'local' && !user.password) {
+            // User was imported via Excel without password, mark as google auth
+            updateData.authProvider = 'google';
+        }
+
+        if (Object.keys(updateData).length > 0) {
+            user = await prisma.user.update({
+                where: { id: user.id },
+                data: updateData,
+            });
+        }
+
+        // Generate JWT token
+        const token = generateToken(user.id);
+
+        console.log(`[Google Login] Success for: ${user.email} (${user.role})`);
 
         res.status(200).json(
             formatResponse(true, 'Login successful', {

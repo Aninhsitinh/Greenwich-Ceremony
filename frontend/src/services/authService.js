@@ -11,6 +11,16 @@ export const authService = {
         return response.data;
     },
 
+    // Google OAuth Login
+    async googleLogin(idToken) {
+        const response = await api.post('/auth/google', { idToken });
+        if (response.data.success) {
+            localStorage.setItem('token', response.data.data.token);
+            localStorage.setItem('user', JSON.stringify(response.data.data.user));
+        }
+        return response.data;
+    },
+
     // Logout
     logout() {
         localStorage.removeItem('token');

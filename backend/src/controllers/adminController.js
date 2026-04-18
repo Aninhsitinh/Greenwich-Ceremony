@@ -1,6 +1,5 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
-import bcrypt from 'bcryptjs';
 
 // @desc    Get all users with their roles, statuses, and creation dates
 // @route   GET /api/admin/users
@@ -133,16 +132,12 @@ export const createStaffAccount = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'An account with this email already exists.'));
         }
 
-        // Hash default password '123456'
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash('123456', salt);
-
-        // Create the staff user
+        // Create the staff user with Google Auth Provider
         const newStaff = await prisma.user.create({
             data: {
                 email,
                 fullName,
-                password: hashedPassword,
+                authProvider: 'google',
                 role: 'staff'
             },
             select: {
@@ -155,7 +150,7 @@ export const createStaffAccount = async (req, res, next) => {
         });
 
         res.status(201).json(
-            formatResponse(true, 'Staff account created successfully with default password "123456"', { user: newStaff })
+            formatResponse(true, 'Staff account created successfully and ready for Google Login', { user: newStaff })
         );
     } catch (error) {
         next(error);
