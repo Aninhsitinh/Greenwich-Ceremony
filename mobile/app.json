@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Stitch Ceremony",
+    "slug": "stitch-ceremony-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.webp",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.webp",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stitch.ceremony"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.webp",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.stitch.ceremony"
+    },
+    "web": {
+      "favicon": "./assets/favicon.webp"
+    }
+  }
+}
