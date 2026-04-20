@@ -58,7 +58,7 @@ export const getAvailableSeats = async (req, res, next) => {
 
         // Get venue capacity
         const settings = await prisma.systemSettings.findFirst();
-        const capacity = settings ? settings.venueCapacity : 600;
+        const capacity = settings ? settings.venueCapacity : 872;
 
         res.status(200).json(
             formatResponse(true, 'Seats retrieved successfully', {
@@ -79,22 +79,22 @@ export const bookSeat = async (req, res, next) => {
     try {
         const { seatNumber, seatType, guestName, guestRelation, guestPhone } = req.body;
 
-        // NEW LOGIC: Paired seat format [row].[group].[type] (e.g., a.1.1)
-        const seatParts = seatNumber.split('.');
-        if (seatParts.length !== 3) {
-            return res.status(400).json(formatResponse(false, 'Invalid seat format. Expected Row.Group.Type (e.g., a.1.1)'));
+        // NEW FORMAT: Section-RowCol (e.g., L1-A1)
+        if (!seatNumber.includes('-')) {
+            return res.status(400).json(formatResponse(false, 'Invalid seat format. Expected Section-RowCol (e.g., L1-A1)'));
         }
 
-        const rowLetter = seatParts[0].toLowerCase();
-        const seatGroup = parseInt(seatParts[1]);
-        const seatSubtype = parseInt(seatParts[2]); // 1: Student, 2: Guest
+        const [section, seatId] = seatNumber.split('-');
+        const rowLetter = seatId.charAt(0).toLowerCase();
+        const seatCol = parseInt(seatId.substring(1));
+        const seatSubtype = (seatCol % 2 === 1) ? 1 : 2; // Odd: Student, Even: Guest
 
         // Enforce seatType based on seatSubtype
         if (seatSubtype === 1 && seatType !== 'student') {
-            return res.status(400).json(formatResponse(false, 'Seat X.Y.1 must be booked as "student"'));
+            return res.status(400).json(formatResponse(false, 'Odd numbered seats must be booked as "student"'));
         }
         if (seatSubtype === 2 && seatType !== 'guest') {
-            return res.status(400).json(formatResponse(false, 'Seat X.Y.2 must be booked as "guest"'));
+            return res.status(400).json(formatResponse(false, 'Even numbered seats must be booked as "guest"'));
         }
 
         // Check if seat is already booked
@@ -151,12 +151,17 @@ export const bookSeat = async (req, res, next) => {
                 return res.status(400).json(formatResponse(false, 'Please book your student seat first'));
             }
 
-            const studentSeatParts = myStudentSeat.seatNumber.split('.');
-            const studentRow = studentSeatParts[0].toLowerCase();
-            const studentGroup = parseInt(studentSeatParts[1]);
+            // In new system, guest seat is usually (student seat number + 1) if student is odd
+            const studentSeatNum = myStudentSeat.seatNumber;
+            const [sSection, sSeatId] = studentSeatNum.split('-');
+            const sRow = sSeatId.charAt(0).toLowerCase();
+            const sCol = parseInt(sSeatId.substring(1));
 
-            if (rowLetter !== studentRow || seatGroup !== studentGroup) {
-                return res.status(400).json(formatResponse(false, `You must book guest seat ${studentRow}.${studentGroup}.2 to match your student seat`));
+            const expectedGuestCol = sCol + 1;
+            const expectedGuestSeatId = `${sSection}-${sRow.toUpperCase()}${expectedGuestCol}`;
+
+            if (seatNumber !== expectedGuestSeatId) {
+                return res.status(400).json(formatResponse(false, `You must book guest seat ${expectedGuestSeatId} to match your student seat`));
             }
 
             const existingGuestSeat = await prisma.seatBooking.findFirst({
@@ -177,8 +182,9 @@ export const bookSeat = async (req, res, next) => {
                 userId: req.user.id,
                 seatNumber,
                 seatType,
+                seatSection: section,
                 rowLetter,
-                seatGroup,
+                seatGroup: Math.ceil(seatCol / 2),
                 guestName,
                 guestRelation,
                 guestPhone,

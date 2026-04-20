@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <div class="min-h-screen bg-white dark:bg-gray-900 flex items-center justify-center p-4">
     <div class="w-full max-w-md">
       <!-- Logo/Header -->
       <div class="text-center mb-8">
         <div class="inline-flex items-center gap-2 mb-4">
-          <img src="@/assets/images/2022-Greenwich-Eng.webp" alt="University of Greenwich" class="h-16 w-auto object-contain" />
+          <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="University of Greenwich" class="h-16 w-auto object-contain" />
         </div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Reset Password</h1>
         <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">Follow the steps to recover your account</p>

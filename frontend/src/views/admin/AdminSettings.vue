@@ -1,8 +1,9 @@
 <template>
-  <div class="w-full max-w-4xl mx-auto space-y-6">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Settings">
+  <div class="w-full max-w-4xl mx-auto space-y-6 pb-24">
     
     <!-- Profile Header / Hero -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
+    <div class="glass-card rounded-3xl p-8 border-transparent shadow-sm">
       <div class="flex flex-col md:flex-row items-center gap-8">
         
         <!-- Avatar Section -->
@@ -66,7 +67,7 @@
     </div>
 
     <!-- Edit Mode - Form -->
-    <div v-if="isEditing" class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 animate-fade-in">
+    <div v-if="isEditing" class="glass-card rounded-3xl p-8 shadow-sm border-transparent animate-fade-in relative">
       <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
         <span class="material-symbols-outlined text-gray-900 dark:text-white">edit_square</span>
         <h2 class="text-lg font-bold text-gray-900 dark:text-white">Edit Information</h2>
@@ -103,26 +104,36 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-4 pt-4">
-          <button
-            type="submit"
-            :disabled="saving"
-            class="flex-1 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
-          >
-            <div v-if="saving" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-            <span v-else>Save Changes</span>
-          </button>
-          <button
-            type="button"
-            @click="cancelEdit"
-            :disabled="saving"
-            class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
-          >
-            Cancel
-          </button>
         </div>
       </form>
     </div>
+
+    <!-- Floating Action Bar for Edit Mode -->
+    <transition name="slide-up">
+      <div v-if="isEditing" class="fixed bottom-0 sm:bottom-6 left-0 sm:left-1/2 sm:ml-40 lg:ml-0 sm:-translate-x-1/2 w-full sm:w-auto z-[60] px-4">
+        <div class="glass-card shadow-[0_-10px_40px_rgba(0,0,0,0.1)] dark:shadow-glow p-4 border-transparent flex flex-col sm:flex-row items-center justify-between gap-4 rounded-t-3xl sm:rounded-full bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl w-full">
+            <span class="text-sm font-bold text-gray-700 dark:text-gray-300 hidden sm:block whitespace-nowrap pl-4">Unsaved Changes</span>
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                @click="cancelEdit"
+                :disabled="saving"
+                class="flex-1 sm:flex-none px-6 py-2.5 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-full font-bold hover:bg-gray-100 dark:hover:bg-gray-800 transition-all text-sm"
+              >
+                Cancel
+              </button>
+              <button
+                @click="saveProfile"
+                :disabled="saving"
+                class="flex-1 sm:flex-none px-8 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full font-bold shadow-glow hover:shadow-glow-strong hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm"
+              >
+                <div v-if="saving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <span v-else>Save Changes</span>
+              </button>
+            </div>
+        </div>
+      </div>
+    </transition>
 
     <!-- Success Message -->
     <div 
@@ -249,6 +260,7 @@
       </div>
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
@@ -257,6 +269,19 @@ import { useAuthStore } from '@/stores/auth';
 import SystemSettings from '@/components/SystemSettings.vue';
 import api from '@/services/api';
 import { authService } from '@/services/authService';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const navigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
+
+const bottomNavigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
 
 const authStore = useAuthStore();
 

@@ -1086,3 +1086,8 @@ body.dark {
     }
 }
 
+
+/* Fade Slide Transition */
+.fade-slide-enter-active, .fade-slide-leave-active { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.fade-slide-enter-from { opacity: 0; transform: translateY(10px) scale(0.99); }
+.fade-slide-leave-to { opacity: 0; transform: translateY(-10px) scale(0.99); }

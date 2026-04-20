@@ -1,5 +1,6 @@
 <template>
-  <div class="space-y-6">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Accounts">
+    <div class="space-y-6">
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Accounts</h1>
@@ -15,7 +16,7 @@
     </div>
 
     <!-- Filters and Search -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700">
+    <div class="glass-card p-4 border-transparent shadow-sm">
       <div class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1 relative">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
@@ -47,10 +48,10 @@
     </div>
 
     <!-- Users Table -->
-    <div v-else class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div v-else class="glass-card shadow-premium border-transparent overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm whitespace-nowrap">
-          <thead class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 font-medium border-b border-gray-200 dark:border-gray-700">
+          <thead class="bg-gray-50/50 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 font-medium border-b border-gray-100 dark:border-gray-800/50">
             <tr>
               <th class="px-6 py-4">User</th>
               <th class="px-6 py-4">Student ID</th>
@@ -58,7 +59,7 @@
               <th class="px-6 py-4">Created At</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tbody class="divide-y divide-gray-100 dark:divide-gray-800/50">
             <tr v-if="users.length === 0">
               <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                 <span class="material-symbols-outlined text-4xl mb-2">person_off</span>
@@ -141,12 +142,12 @@
         </div>
       </div>
     </div>
-
   </div>
+  </ResponsiveLayout>
 
   <!-- Add Staff Modal -->
-  <div v-if="showAddStaffModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700">
+  <div v-if="showAddStaffModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in">
+    <div class="glass-card p-6 w-full max-w-md shadow-2xl border border-white/10">
       <div class="flex items-center justify-between mb-6">
         <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <span class="material-symbols-outlined">person_add</span>
@@ -182,7 +183,7 @@
         <div class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg flex items-start gap-3 mt-4">
           <span class="material-symbols-outlined text-blue-500 text-lg shrink-0">info</span>
           <p class="text-xs text-blue-700 dark:text-blue-300">
-            The account will be created with the staff role and a default password of <strong>123456</strong>. They can change it later.
+            The account will be created with the staff role. They can log in immediately using the "Sign in with Google" button.
           </p>
         </div>
 
@@ -214,6 +215,19 @@ import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import { formatDate } from '@/utils/helpers';
 import Loading from '@/components/Loading.vue';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const navigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
+
+const bottomNavigation = [ // Optional for mobile
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
 
 const toast = useToast();
 

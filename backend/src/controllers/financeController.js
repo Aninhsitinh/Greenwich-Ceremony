@@ -21,14 +21,16 @@ export const getRefundStatus = async (req, res, next) => {
                         payments: {
                             where: {
                                 paymentType: 'graduation_package',
-                                status: 'completed'
+                                status: { in: ['completed', 'pending'] }
                             },
                             select: {
                                 id: true,
                                 amount: true,
                                 transactionId: true,
                                 status: true,
+                                paymentType: true,
                                 paymentMethod: true,
+                                receiptUrl: true,
                                 createdAt: true
                             }
                         }

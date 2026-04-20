@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
     <!-- Header -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
       <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <router-link to="/" class="flex items-center gap-3">
           <img 
-            src="@/assets/images/university-of-greenwich.jpg" 
+            src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
             alt="Greenwich Vietnam" 
             class="w-10 h-10 object-contain"
           />
@@ -110,12 +110,12 @@
             </p>
             <div class="flex flex-wrap items-center gap-8">
               <img 
-                src="@/assets/images/FPT_Education_logo.svg.png" 
+                src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
                 alt="FPT Education" 
                 class="h-12 object-contain"
               />
               <img 
-                src="@/assets/images/2022-Greenwich-Eng.webp" 
+                src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
                 alt="University of Greenwich" 
                 class="h-12 object-contain"
               />

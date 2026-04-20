@@ -6,9 +6,10 @@
   >
     <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <!-- Hero Section -->
-      <div class="glass-card mesh-gradient animate-mesh p-8 border-none overflow-hidden relative group">
+      <div class="rounded-3xl backdrop-blur-md shadow-premium border border-white/10 bg-gradient-to-r from-emerald-900 via-teal-900 to-slate-900 dark:from-emerald-950 dark:via-gray-900 dark:to-black p-8 overflow-hidden relative group">
         <!-- Subtle noise overlay for texture -->
-        <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20 mix-blend-overlay pointer-events-none"></div>
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-[80px] pointer-events-none"></div>
         <div class="flex items-start justify-between relative z-10">
           <div>
             <div class="flex items-center gap-3 mb-4">

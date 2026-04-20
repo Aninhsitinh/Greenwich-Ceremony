@@ -7,7 +7,7 @@ import { sendPaymentOTP } from '../utils/emailService.js';
 // @access  Private
 export const createPayment = async (req, res, next) => {
     try {
-        const { amount, paymentType, paymentMethod, transactionId, status, items, notes } = req.body;
+        const { amount, paymentType, paymentMethod, transactionId, status, items, notes, receiptUrl } = req.body;
 
         const payment = await prisma.payment.create({
             data: {
@@ -17,6 +17,7 @@ export const createPayment = async (req, res, next) => {
                 paymentMethod,
                 transactionId,
                 status: status || 'pending',
+                receiptUrl: receiptUrl || null,
                 // Prisma Json type needs to be a valid JSON object or array. Wait, in schema it's `Json?`.
                 items: items || [],
                 notes,

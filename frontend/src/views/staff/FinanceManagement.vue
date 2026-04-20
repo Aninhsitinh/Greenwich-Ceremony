@@ -4,6 +4,7 @@
     :bottom-navigation="bottomNavigation"
     :page-title="'Finance Management'"
   >
+  <ConfettiEffect ref="confettiRef" />
   <div class="min-h-screen bg-transparent pb-10">
     <!-- Main Content Flow -->
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
@@ -29,7 +30,7 @@
       </div>
 
       <!-- Stats Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-gray-700">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-500">
@@ -63,6 +64,52 @@
             </div>
           </div>
         </div>
+        <!-- Live: Pending Payment Receipts -->
+        <div class="rounded-2xl p-6 shadow-lg border-2 transition-all"
+          :class="pendingPaymentsCount > 0 
+            ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700' 
+            : 'bg-white dark:bg-gray-800 border-gray-100 dark:border-gray-700'"
+        >
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center"
+                :class="pendingPaymentsCount > 0 ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'"
+              >
+                <span class="material-symbols-outlined">receipt_long</span>
+              </div>
+              <!-- Live pulse dot -->
+              <span v-if="pendingPaymentsCount > 0" class="absolute -top-1 -right-1 flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+              </span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Awaiting Review</p>
+              <p class="text-2xl font-black" :class="pendingPaymentsCount > 0 ? 'text-amber-600' : 'text-gray-900 dark:text-white'">
+                {{ pendingPaymentsCount }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- New Submission Alert Banner -->
+      <div v-if="newSubmissionsAlert && pendingPaymentsCount > 0"
+        class="flex items-center justify-between gap-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 rounded-2xl px-6 py-4 animate-fade-in"
+      >
+        <div class="flex items-center gap-3">
+          <span class="flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-3 w-3 rounded-full bg-amber-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+          </span>
+          <span class="material-symbols-outlined text-amber-600">notifications_active</span>
+          <p class="font-bold text-amber-800 dark:text-amber-300">
+            <strong>{{ pendingPaymentsCount }}</strong> payment receipt(s) are awaiting your review — open an invoice and check the receipt image to Approve or Reject.
+          </p>
+        </div>
+        <button @click="newSubmissionsAlert = false" class="text-amber-600 hover:text-amber-800 transition-colors flex-shrink-0">
+          <span class="material-symbols-outlined">close</span>
+        </button>
       </div>
 
       <!-- Search & Filters -->
@@ -208,7 +255,7 @@
     <!-- Invoice Detail Modal -->
     <div v-if="showInvoiceModal && selectedRegForInvoice" class="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="showInvoiceModal = false"></div>
-      <div class="relative bg-white dark:bg-gray-800 rounded-3xl w-full max-w-lg p-8 shadow-2xl overflow-hidden">
+      <div class="relative bg-white dark:bg-gray-800 rounded-3xl w-full max-w-2xl p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <!-- Decoration -->
         <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full -mr-16 -mt-16"></div>
         
@@ -243,21 +290,73 @@
               <div 
                 v-for="payment in selectedRegForInvoice.user.payments" 
                 :key="payment.id"
-                class="p-4 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-indigo-300 transition-colors"
+                class="p-4 rounded-2xl border-2 transition-colors"
+                :class="payment.status === 'pending' 
+                  ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-900/10' 
+                  : payment.status === 'completed'
+                    ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-900/10'
+                    : 'border-dashed border-gray-200 dark:border-gray-700'"
               >
-                <div class="flex justify-between items-center mb-2">
-                  <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-black rounded uppercase">Graduation Package</span>
+                <div class="flex justify-between items-center mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-black rounded uppercase"
+                      :class="payment.status === 'pending' 
+                        ? 'bg-amber-100 text-amber-700' 
+                        : payment.status === 'completed'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-red-100 text-red-700'"
+                    >
+                      {{ payment.status }}
+                    </span>
+                    <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-black rounded uppercase">{{ payment.paymentType || 'Graduation Package' }}</span>
+                  </div>
                   <span class="font-black text-gray-900 dark:text-white">{{ formatCurrency(payment.amount) }}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-4 text-[11px]">
                   <div>
                     <p class="text-gray-400 uppercase font-bold text-[9px]">Transaction ID</p>
-                    <p class="font-mono text-gray-700 dark:text-gray-300">{{ payment.transactionId }}</p>
+                    <p class="font-mono text-gray-700 dark:text-gray-300">{{ payment.transactionId || 'N/A' }}</p>
                   </div>
                   <div class="text-right">
                     <p class="text-gray-400 uppercase font-bold text-[9px]">Payment Date</p>
                     <p class="text-gray-700 dark:text-gray-300">{{ formatDate(payment.createdAt) }}</p>
                   </div>
+                </div>
+
+                <!-- Receipt Image Section -->
+                <div v-if="payment.receiptUrl" class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-2">Transfer Receipt</p>
+                  <div class="relative group cursor-pointer" @click="openReceiptLightbox(payment.receiptUrl)">
+                    <img 
+                      :src="payment.receiptUrl" 
+                      alt="Payment Receipt" 
+                      class="w-full max-h-48 object-contain rounded-xl border border-gray-200 dark:border-gray-600 bg-white"
+                    />
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 rounded-xl transition-all flex items-center justify-center">
+                      <span class="material-symbols-outlined text-white text-3xl opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg">zoom_in</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Approve/Reject Buttons for Pending Payments -->
+                <div v-if="payment.status === 'pending'" class="mt-3 pt-3 border-t border-amber-200 dark:border-amber-800 flex gap-2">
+                  <button 
+                    @click="approvePayment(payment)"
+                    :disabled="approvingPaymentId === payment.id"
+                    class="flex-1 py-2.5 bg-emerald-600 text-white text-xs font-black rounded-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-md"
+                  >
+                    <div v-if="approvingPaymentId === payment.id" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <span class="material-symbols-outlined text-sm" v-else>check_circle</span>
+                    Approve
+                  </button>
+                  <button 
+                    @click="rejectPayment(payment)"
+                    :disabled="approvingPaymentId === payment.id"
+                    class="flex-1 py-2.5 bg-red-600 text-white text-xs font-black rounded-xl hover:bg-red-700 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-md"
+                  >
+                    <span class="material-symbols-outlined text-sm">cancel</span>
+                    Reject
+                  </button>
                 </div>
               </div>
             </div>
@@ -278,16 +377,25 @@
         </div>
       </div>
     </div>
+
+    <!-- Receipt Lightbox (Full Screen Image Viewer) -->
+    <div v-if="showReceiptLightbox" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md" @click.self="showReceiptLightbox = false">
+      <button @click="showReceiptLightbox = false" class="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors z-10">
+        <span class="material-symbols-outlined text-2xl">close</span>
+      </button>
+      <img :src="lightboxImageUrl" alt="Receipt Full View" class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl" />
+    </div>
   </div>
   </ResponsiveLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ConfettiEffect from '@/components/ConfettiEffect.vue';
 
 const { t } = useI18n();
 
@@ -318,6 +426,9 @@ const filterStatus = ref('all');
 const selectedIds = ref([]);
 const showInvoiceModal = ref(false);
 const selectedRegForInvoice = ref(null);
+const pendingPaymentsCount = ref(0);
+const newSubmissionsAlert = ref(false);
+const confettiRef = ref(null);
 
 const refundedCount = computed(() => refundData.value.filter(r => r.isDepositRefunded).length);
 const pendingCount = computed(() => refundData.value.filter(r => !r.isDepositRefunded).length);
@@ -356,24 +467,93 @@ const toggleSelectAll = (event) => {
   }
 };
 
-const loadRefundData = async () => {
-  loading.value = true;
+const loadRefundData = async (silent = false) => {
+  if (!silent) loading.value = true;
   try {
     const response = await api.get('/finance/refunds');
     if (response.data.success) {
-      refundData.value = response.data.data;
+      const newData = response.data.data;
+      
+      // Count pending payments across all students
+      const newPendingCount = newData.reduce((total, reg) => {
+        return total + (reg.user.payments?.filter(p => p.status === 'pending').length || 0);
+      }, 0);
+
+      // If new pending payments appeared, alert staff
+      if (silent && newPendingCount > pendingPaymentsCount.value) {
+        const added = newPendingCount - pendingPaymentsCount.value;
+        toast.info(`📥 ${added} new payment receipt${added > 1 ? 's' : ''} submitted — review now!`);
+        newSubmissionsAlert.value = true;
+      }
+      
+      pendingPaymentsCount.value = newPendingCount;
+      refundData.value = newData;
     }
   } catch (error) {
-    console.error('Error loading finance data:', error);
-    toast.error('Failed to load refund records');
+    if (!silent) {
+      console.error('Error loading finance data:', error);
+      toast.error('Failed to load refund records');
+    }
   } finally {
-    loading.value = false;
+    if (!silent) loading.value = false;
   }
 };
 
 const openInvoiceModal = (reg) => {
   selectedRegForInvoice.value = reg;
   showInvoiceModal.value = true;
+};
+
+// Receipt Lightbox
+const showReceiptLightbox = ref(false);
+const lightboxImageUrl = ref('');
+
+const openReceiptLightbox = (url) => {
+  lightboxImageUrl.value = url;
+  showReceiptLightbox.value = true;
+};
+
+// Approve/Reject Payment
+const approvingPaymentId = ref(null);
+
+const approvePayment = async (payment) => {
+  approvingPaymentId.value = payment.id;
+  try {
+    const response = await api.put(`/payments/${payment.id}`, {
+      status: 'completed'
+    });
+    if (response.data.success) {
+      payment.status = 'completed';
+      toast.success('Payment approved successfully!');
+      // 🎉 Confetti on approval!
+      confettiRef.value?.fire();
+    }
+  } catch (error) {
+    console.error('Error approving payment:', error);
+    toast.error('Failed to approve payment');
+  } finally {
+    approvingPaymentId.value = null;
+  }
+};
+
+const rejectPayment = async (payment) => {
+  if (!confirm('Are you sure you want to reject this payment?')) return;
+  
+  approvingPaymentId.value = payment.id;
+  try {
+    const response = await api.put(`/payments/${payment.id}`, {
+      status: 'failed'
+    });
+    if (response.data.success) {
+      payment.status = 'failed';
+      toast.success('Payment rejected');
+    }
+  } catch (error) {
+    console.error('Error rejecting payment:', error);
+    toast.error('Failed to reject payment');
+  } finally {
+    approvingPaymentId.value = null;
+  }
 };
 
 const processSingleRefund = async (reg) => {
@@ -454,7 +634,18 @@ const formatDate = (date) => {
   return new Date(date).toLocaleDateString('vi-VN');
 };
 
+// Auto-polling every 10 seconds
+let financePollingInterval = null;
+
 onMounted(() => {
   loadRefundData();
+  // Poll silently every 10s to detect new student payments
+  financePollingInterval = setInterval(() => {
+    loadRefundData(true);
+  }, 10000);
+});
+
+onUnmounted(() => {
+  if (financePollingInterval) clearInterval(financePollingInterval);
 });
 </script>

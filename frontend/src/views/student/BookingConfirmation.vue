@@ -16,6 +16,20 @@
       
 
 
+    <!-- Journey Timeline -->
+    <JourneyTimeline
+      v-if="!loading"
+      :isRegistered="true"
+      :paymentPending="paymentPending"
+      :paymentApproved="paymentCompleted"
+      :hasTicket="false"
+      :isCheckedIn="false"
+      class="sticky top-14 z-30 shadow-sm"
+    />
+
+    <!-- Confetti Effect -->
+    <ConfettiEffect ref="confettiRef" />
+
       <!-- Loading State -->
       <div v-if="loading" class="glass-card p-12 text-center border-transparent">
         <div class="spinner spinner-primary mx-auto mb-4"></div>
@@ -89,10 +103,11 @@
 
         <!-- Payment Actions -->
         <div class="lg:col-span-1">
-          <div v-if="totalAmount > 0 && !paymentCompleted" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden">
+          <!-- Pay Now Button -->
+          <div v-if="totalAmount > 0 && !paymentCompleted && !paymentPending" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden">
             <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
             <h3 class="font-extrabold text-gray-900 dark:text-white mb-4 font-lexend">Complete Payment</h3>
-            <p class="text-sm text-gray-500 mb-6 font-medium">Proceed to our secure gateway to choose your payment method.</p>
+            <p class="text-sm text-gray-500 mb-6 font-medium">Scan QR code to transfer via TPBank and upload your receipt.</p>
             
             <button 
               @click="navigateToGateway"
@@ -103,20 +118,49 @@
             </button>
           </div>
 
-          <!-- Successful Payment State -->
-          <div v-if="paymentCompleted" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 text-center sticky top-24 animate-fade-in">
+          <!-- Pending Staff Review State -->
+          <div v-else-if="paymentPending" class="bg-white dark:bg-gray-800 rounded-2xl border-2 border-amber-200 dark:border-amber-800 p-8 text-center sticky top-24 animate-fade-in">
+            <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+              <span class="material-symbols-outlined text-3xl">hourglass_top</span>
+            </div>
+            
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+              Awaiting Verification
+            </h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              Your payment receipt has been submitted. Staff will verify and approve it shortly.
+            </p>
+
+            <div class="bg-amber-50 dark:bg-amber-900/10 rounded-xl p-4 mb-6 text-sm border border-amber-100 dark:border-amber-800">
+              <div class="flex justify-between py-2 border-b border-amber-100 dark:border-amber-800">
+                <span class="text-gray-500">Transaction ID</span>
+                <span class="font-mono font-bold text-gray-900 dark:text-white">{{ transactionId }}</span>
+              </div>
+              <div class="flex justify-between py-2">
+                <span class="text-gray-500">Status</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400">Pending Review</span>
+              </div>
+            </div>
+
+            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
+              Return to Dashboard
+            </button>
+          </div>
+
+          <!-- Approved Payment State -->
+          <div v-else-if="paymentCompleted" class="bg-white dark:bg-gray-800 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800 p-8 text-center sticky top-24 animate-fade-in">
             <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
               <span class="material-symbols-outlined text-3xl">check</span>
             </div>
             
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Payment Successful
+              Payment Approved
             </h2>
             <p class="text-gray-500 dark:text-gray-400 mb-6">
               Your booking is confirmed.
             </p>
 
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 mb-6 text-sm">
+            <div class="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 mb-6 text-sm">
               <div class="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700">
                 <span class="text-gray-500">Transaction ID</span>
                 <span class="font-mono font-bold text-gray-900 dark:text-white">{{ transactionId }}</span>
@@ -127,7 +171,7 @@
               </div>
             </div>
 
-            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
+            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
               Return to Dashboard
             </button>
           </div>
@@ -138,11 +182,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import JourneyTimeline from '@/components/JourneyTimeline.vue';
+import ConfettiEffect from '@/components/ConfettiEffect.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -153,8 +199,10 @@ const loading = ref(true);
 const gownCollection = ref(null);
 const seatBookings = ref([]);
 const paymentCompleted = ref(false);
+const paymentPending = ref(false);
 const transactionId = ref('');
 const paidAmount = ref(0);
+const confettiRef = ref(null);
 
 // ... Navigation constants
 const navigation = computed(() => [
@@ -195,16 +243,22 @@ const loadBookingData = async () => {
       console.log('No seat bookings found');
     }
 
-    // Check for existing successful payments
+    // Check for existing payments (pending or completed)
     try {
         const paymentRes = await api.get('/payments/my-payments');
         if (paymentRes.data.success && paymentRes.data.data.payments.length > 0) {
             const completedPayment = paymentRes.data.data.payments.find(p => p.status === 'completed');
+            const pendingPayment = paymentRes.data.data.payments.find(p => p.status === 'pending');
             if (completedPayment) {
                 paymentCompleted.value = true;
-     localStorage.removeItem('current_txn_id');
+                paymentPending.value = false;
+                localStorage.removeItem('current_txn_id');
                 transactionId.value = completedPayment.transactionId;
                 paidAmount.value = completedPayment.amount;
+            } else if (pendingPayment) {
+                paymentPending.value = true;
+                transactionId.value = pendingPayment.transactionId;
+                paidAmount.value = pendingPayment.amount;
             }
         }
     } catch (err) {
@@ -274,11 +328,64 @@ onMounted(async () => {
      transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s) { s = 'TXN-' + (authStore.user?.studentId || Date.now().toString().slice(-8)); localStorage.setItem('current_txn_id', s); } return s; })();
   }
 
-  // Check for return from Payment Gateway (Success)
+  // Check for return from Payment Gateway
   if (route.query.status === 'success' && route.query.transactionId) {
      paymentCompleted.value = true;
      localStorage.removeItem('current_txn_id');
+  } else if (route.query.status === 'pending_review' && route.query.transactionId) {
+     paymentPending.value = true;
+     localStorage.removeItem('current_txn_id');
   }
+
+  // Auto-polling: if payment is pending, check every 5s for staff approval
+  if (paymentPending.value) {
+    startPaymentPolling();
+  }
+});
+
+// Polling logic
+let pollingInterval = null;
+
+const startPaymentPolling = () => {
+  if (pollingInterval) return; // avoid duplicate intervals
+  pollingInterval = setInterval(async () => {
+    try {
+      const paymentRes = await api.get('/payments/my-payments');
+      if (paymentRes.data.success) {
+        const payments = paymentRes.data.data.payments;
+        const completedPayment = payments.find(p => p.status === 'completed');
+        const pendingPayment = payments.find(p => p.status === 'pending');
+        
+        if (completedPayment) {
+          // Staff approved! Fire confetti + update UI
+          paymentPending.value = false;
+          paymentCompleted.value = true;
+          transactionId.value = completedPayment.transactionId;
+          paidAmount.value = completedPayment.amount;
+          stopPaymentPolling();
+          // 🎉 Confetti!
+          setTimeout(() => confettiRef.value?.fire(), 300);
+        } else if (!pendingPayment) {
+          // Payment was rejected / removed
+          paymentPending.value = false;
+          stopPaymentPolling();
+        }
+      }
+    } catch (err) {
+      console.error('Polling error:', err);
+    }
+  }, 5000); // check every 5 seconds
+};
+
+const stopPaymentPolling = () => {
+  if (pollingInterval) {
+    clearInterval(pollingInterval);
+    pollingInterval = null;
+  }
+};
+
+onUnmounted(() => {
+  stopPaymentPolling();
 });
 </script>
 

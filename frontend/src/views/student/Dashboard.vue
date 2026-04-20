@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
@@ -21,7 +21,7 @@
             <div class="flex items-center gap-5">
               <div class="w-14 h-14 p-2 bg-white rounded-2xl shadow-premium">
                 <img 
-                  src="@/assets/images/university-of-greenwich.jpg" 
+                  src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
                   alt="Greenwich" 
                   class="w-full h-full object-contain"
                 />
@@ -227,15 +227,13 @@
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <!-- Invitation Card -->
-              <button 
-                @click="toggleCollection('invitation')"
-                :disabled="updatingCollection"
+              <div 
                 class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
                 :class="registrationData.invitationCollected 
-                  ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20 hover:border-emerald-500/50 shadow-sm' 
-                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 hover:border-emerald-500/30 shadow-sm hover:shadow-premium'">
+                  ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20 shadow-sm' 
+                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 shadow-sm'">
                 
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover/item:scale-110 shadow-lg"
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-lg"
                   :class="registrationData.invitationCollected ? 'bg-emerald-500 text-white shadow-emerald-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
                   <span class="material-symbols-outlined text-2xl">{{ registrationData.invitationCollected ? 'verified' : 'mail' }}</span>
                 </div>
@@ -245,18 +243,16 @@
                     {{ registrationData.invitationCollected ? 'COLLECTED' : 'PENDING' }}
                   </p>
                 </div>
-              </button>
+              </div>
 
               <!-- Wristband -->
-              <button 
-                @click="toggleCollection('wristband')"
-                :disabled="updatingCollection"
+              <div 
                 class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
                 :class="registrationData.wristbandCollected 
-                  ? 'bg-blue-500/5 dark:bg-blue-500/10 border-blue-500/20 hover:border-blue-500/50 shadow-sm' 
-                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 hover:border-blue-500/30 shadow-sm hover:shadow-premium'">
+                  ? 'bg-blue-500/5 dark:bg-blue-500/10 border-blue-500/20 shadow-sm' 
+                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 shadow-sm'">
                 
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all group-hover/item:scale-110 shadow-lg"
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-lg"
                   :class="registrationData.wristbandCollected ? 'bg-blue-500 text-white shadow-blue-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
                   <span class="material-symbols-outlined text-2xl">{{ registrationData.wristbandCollected ? 'watch' : 'stadium' }}</span>
                 </div>
@@ -266,7 +262,7 @@
                     {{ registrationData.wristbandCollected ? 'COLLECTED' : 'PENDING' }}
                   </p>
                 </div>
-              </button>
+              </div>
             </div>
 
             <div v-if="registrationData.collectionConfirmedAt" class="p-4 bg-gray-50/50 dark:bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-3">

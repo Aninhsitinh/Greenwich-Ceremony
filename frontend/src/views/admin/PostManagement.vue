@@ -1,5 +1,6 @@
 
 <template>
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Posts">
   <div class="space-y-6">
     <div class="flex justify-between items-center">
       <div>
@@ -20,19 +21,19 @@
       <div class="w-8 h-8 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
     </div>
 
-    <div v-else-if="posts.length === 0" class="bg-white dark:bg-gray-800 rounded-xl p-12 text-center border border-gray-100 dark:border-gray-700">
-      <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
-        <span class="material-symbols-outlined text-3xl text-gray-400">article</span>
-      </div>
-      <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-2">No posts yet</h3>
-      <p class="text-gray-500 dark:text-gray-400 mb-6">Start by creating your first post.</p>
-    </div>
+    <EmptyState 
+      v-else-if="posts.length === 0" 
+      icon="article" 
+      title="No Posts Yet" 
+      description="Start by creating your first post."
+    />
 
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <div
         v-for="post in posts"
         :key="post.id"
-        class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow group"
+        class="glass-card overflow-hidden border-transparent hover:shadow-premium transition-shadow group flex flex-col cursor-pointer"
+        @click="openModal(post)"
       >
         <!-- Image Placeholder -->
         <div class="h-48 bg-gray-200 dark:bg-gray-700 relative overflow-hidden">
@@ -139,7 +140,7 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cover Image</label>
             <div class="space-y-3">
                 <!-- Preview -->
-                <div v-if="form.coverImage" class="relative group w-full h-48 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600">
+                <div v-if="form.coverImage" class="relative group w-full h-48 bg-gray-100/50 dark:bg-gray-800/50 rounded-xl overflow-hidden border border-gray-200/50 dark:border-gray-700/50">
                     <img :src="form.coverImage" alt="Preview" class="w-full h-full object-cover" />
                     <button 
                         @click="form.coverImage = ''"
@@ -152,7 +153,7 @@
                 </div>
 
                 <!-- Upload Input -->
-                <div v-else class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer relative">
+                <div v-else class="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer relative">
                     <input 
                         type="file" 
                         accept="image/*"
@@ -209,11 +210,26 @@
       </div>
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import EmptyState from '@/components/EmptyState.vue';
+
+const navigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
+
+const bottomNavigation = [ // Optional for mobile
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
+];
 
 const posts = ref([]);
 const loading = ref(true);

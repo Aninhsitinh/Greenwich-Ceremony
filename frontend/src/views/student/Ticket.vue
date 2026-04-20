@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
     <!-- Sticky Top Navigation -->
     <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
@@ -65,7 +65,7 @@
                     <p class="text-white/70 text-sm">Graduation Ceremony {{ ceremonyYear }}</p>
                 </div>
                 <div class="w-16 h-16 bg-white rounded-lg p-2 flex items-center justify-center">
-                    <img src="@/assets/images/university-of-greenwich.jpg" alt="Logo" class="w-full h-full object-contain" />
+                    <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-full h-full object-contain" />
                 </div>
                 </div>
                 

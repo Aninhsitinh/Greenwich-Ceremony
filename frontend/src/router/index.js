@@ -101,11 +101,6 @@ const routes = [
                 component: () => import('@/views/student/PaymentGateway.vue'),
             },
             {
-                path: 'gateway-simulation',
-                name: 'StudentSimulatedGateway',
-                component: () => import('@/views/student/SimulatedGateway.vue'),
-            },
-            {
                 path: 'notifications',
                 name: 'StudentNotifications',
                 component: () => import('@/views/student/Notifications.vue'),
@@ -190,17 +185,11 @@ const routes = [
     // Admin Routes
     {
         path: '/admin',
-        component: () => import('@/views/admin/AdminLayout.vue'),
         meta: { requiresAuth: true, role: 'admin' },
         children: [
             {
                 path: '',
                 redirect: '/admin/users',
-            },
-            {
-                path: 'dashboard',
-                name: 'AdminDashboard',
-                component: () => import('@/views/admin/PostManagement.vue'),
             },
             {
                 path: 'users',

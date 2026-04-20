@@ -249,6 +249,7 @@ model SeatBooking {
   user           User              @relation(fields: [userId], references: [id])
   seatNumber     String
   seatType       TicketType
+  seatSection    String?           // e.g., 'L1', 'L2', 'CL', 'CR', 'R1', 'R2'
   rowLetter      String?           // e.g., 'a', 'b'...
   seatGroup      Int?              // e.g., 1, 2... (Pair group)
   guestName      String?

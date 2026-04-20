@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
     <!-- Header -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
       <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <router-link to="/" class="flex items-center gap-3">
           <img 
-            src="@/assets/images/university-of-greenwich.jpg" 
+            src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
             alt="Greenwich Vietnam" 
             class="w-10 h-10 object-contain"
           />

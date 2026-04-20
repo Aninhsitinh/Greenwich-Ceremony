@@ -1,7 +1,7 @@
 <template>
   <div id="app">
     <RouterView v-slot="{ Component }">
-      <transition name="page-fade" mode="out-in">
+      <transition name="fade-slide" mode="out-in">
         <component :is="Component" />
       </transition>
     </RouterView>
@@ -31,4 +31,19 @@ onMounted(async () => {
 #app {
   min-height: 100vh;
 }
+
+/* Page transition */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
 </style>
+
