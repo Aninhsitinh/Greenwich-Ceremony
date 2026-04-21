@@ -2,15 +2,21 @@ import nodemailer from 'nodemailer';
 
 // Create reusable transporter
 const createTransporter = () => {
-    return nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT,
-        secure: false, // true for 465, false for other ports
+    const smtpConfig = {
+        host: process.env.SMTP_HOST || 'smtp.gmail.com',
+        port: parseInt(process.env.SMTP_PORT) || 587,
+        secure: false,
         auth: {
             user: process.env.SMTP_USER,
             pass: process.env.SMTP_PASS
         }
-    });
+    };
+
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+        console.error('❌ [EMAIL] SMTP_USER or SMTP_PASS is missing from environment variables!');
+    }
+
+    return nodemailer.createTransport(smtpConfig);
 };
 
 // Send contact form email
