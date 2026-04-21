@@ -103,8 +103,6 @@
             <p class="text-xs text-gray-500 mt-1">Email cannot be changed contact support.</p>
           </div>
         </div>
-
-        </div>
       </form>
     </div>
 
