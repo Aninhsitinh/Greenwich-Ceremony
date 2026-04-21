@@ -36,8 +36,8 @@ const corsOptions = {
             callback(null, true);
         } else {
             // Production strict check against FRONTEND_URL
-            const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
-            if (origin === allowedOrigin) {
+            const allowedOrigin = process.env.FRONTEND_URL || 'https://greenwich-ceremony-hrae.vercel.app';
+            if (origin === allowedOrigin || !origin) {
                 callback(null, true);
             } else {
                 callback(new Error('Not allowed by CORS'));
