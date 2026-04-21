@@ -28,6 +28,9 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
+// Trust Render's reverse proxy (required for rate limiting to work correctly)
+app.set('trust proxy', 1);
+
 // Setup CORS options
 const corsOptions = {
     origin: function (origin, callback) {
