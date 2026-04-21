@@ -204,6 +204,7 @@ export const googleLogin = async (req, res, next) => {
             googleUser = await verifyGoogleToken(idToken);
         } catch (error) {
             console.error('[Google Login] Token verification failed:', error.message);
+            console.error('[Google Login] Full Error stack:', error);
             return res.status(401).json(
                 formatResponse(false, 'Invalid Google token')
             );

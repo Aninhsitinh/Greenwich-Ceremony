@@ -22,4 +22,7 @@ app.use(vue3GoogleLogin, {
     clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 })
 
+// Debugging Environment Variable in production
+console.log('[Google Auth] Client ID starts with:', import.meta.env.VITE_GOOGLE_CLIENT_ID ? import.meta.env.VITE_GOOGLE_CLIENT_ID.substring(0, 5) + '...' : 'MISSING');
+
 app.mount('#app')

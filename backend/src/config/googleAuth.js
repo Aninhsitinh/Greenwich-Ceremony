@@ -5,6 +5,10 @@ dotenv.config();
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 
+if (!GOOGLE_CLIENT_ID) {
+    console.error('❌ [AUTH] GOOGLE_CLIENT_ID is not defined in environment variables!');
+}
+
 const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 /**

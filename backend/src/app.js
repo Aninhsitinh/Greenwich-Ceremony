@@ -57,8 +57,17 @@ const io = new Server(httpServer, {
 connectDB();
 
 // Middleware
-app.use(helmet()); // Security headers
+app.use(helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    contentSecurityPolicy: false, // Optional: more permissive for development/simplicity
+}));
 app.use(cors(corsOptions));
+
+// Production Logging for debugging
+if (process.env.NODE_ENV === 'production') {
+    if (!process.env.GOOGLE_CLIENT_ID) console.error('⚠️ [CORE] GOOGLE_CLIENT_ID is missing in Render settings!');
+    if (!process.env.JWT_SECRET) console.error('⚠️ [CORE] JWT_SECRET is missing in Render settings!');
+}
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
