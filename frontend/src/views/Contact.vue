@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
     <!-- Header -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
@@ -43,8 +43,8 @@
                 <div>
                   <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Address</h3>
                   <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    20 Cộng Hòa, Phường Bảy Hiền<br />
-                    Quận Tân Bình, TP. Hồ Chí Minh<br />
+                    20 C?ng H?a, Ph�?ng B?y Hi?n<br />
+                    Qu?n T�n B?nh, TP. H? Ch� Minh<br />
                     Vietnam
                   </p>
                 </div>
@@ -72,7 +72,7 @@
                   <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Hotline & Phone</h3>
                   <div class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white flex flex-col gap-1">
                     <p>Hotline: <a href="tel:0933108554">0933.108.554</a> - <a href="tel:0971294545">0971.294.545</a></p>
-                    <p>Điện thoại: <a href="tel:02873002266">028.7300.2266</a></p>
+                    <p>�i?n tho?i: <a href="tel:02873002266">028.7300.2266</a></p>
                   </div>
                 </div>
               </div>
@@ -191,7 +191,7 @@
     <footer class="bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8">
       <div class="max-w-7xl mx-auto px-6 text-center">
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          © 2026 FPT Greenwich Vietnam. All rights reserved.
+          � 2026 FPT Greenwich Vietnam. All rights reserved.
         </p>
       </div>
     </footer>

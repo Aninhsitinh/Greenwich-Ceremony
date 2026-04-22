@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="flex h-screen overflow-hidden bg-gray-50/50 dark:bg-[#0a0f1d] transition-colors duration-500 relative">
     <!-- Role-based glowing background mesh for dark mode -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden dark:block">

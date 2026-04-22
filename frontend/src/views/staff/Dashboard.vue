@@ -371,7 +371,7 @@ const recentActivity = computed(() => {
     const timeAgo = getTimeAgo(new Date(reg.createdAt));
     
     return {
-      id: reg._id,
+      id: reg.id,
       icon: 'how_to_reg',
       iconBgClass: 'bg-indigo-600',
       title: 'New Registration',

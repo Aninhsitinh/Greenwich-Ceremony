@@ -69,7 +69,7 @@
             <tr
               v-else
               v-for="user in users"
-              :key="user._id"
+              :key="user.id"
               class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
             >
               <td class="px-6 py-4">
@@ -98,7 +98,7 @@
               <td class="px-6 py-4">
                  <select
                   v-model="user.role"
-                  @change="updateUserRole(user._id, user.role)"
+                  @change="updateUserRole(user.id, user.role)"
                   class="px-3 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-xs font-bold w-fit appearance-none cursor-pointer focus:ring-0"
                   :class="[
                     user.role === 'admin' ? 'text-purple-600 dark:text-purple-400' : 

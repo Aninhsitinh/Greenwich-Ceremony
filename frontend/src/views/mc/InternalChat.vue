@@ -31,7 +31,7 @@
         <div
           v-else
           v-for="msg in messages"
-          :key="msg._id || msg.id"
+          :key="msg.id || msg.id"
           :class="['flex gap-3', msg.senderId === currentUserId ? 'flex-row-reverse' : 'flex-row']"
         >
           <!-- Avatar -->
@@ -126,7 +126,7 @@ const pingAudio = ref(null);
 
 const ROOM_ID = 'ceremony_internal';
 
-const currentUserId = computed(() => authStore.user?.id || authStore.user?._id);
+const currentUserId = computed(() => authStore.user?.id || authStore.user?.id);
 const currentUserRole = computed(() => authStore.user?.role);
 
 // A simple notification sound
@@ -206,7 +206,7 @@ const sendMessage = async () => {
 const handleIncomingMessage = (msg) => {
   if (msg.roomId !== ROOM_ID) return;
   
-  const exists = messages.value.find(m => (m._id || m.id) === (msg._id || msg.id));
+  const exists = messages.value.find(m => (m.id || m.id) === (msg.id || msg.id));
   if (!exists) {
     messages.value.push(msg);
   }

@@ -45,7 +45,7 @@
             <span class="material-symbols-outlined text-5xl text-gray-300 group-hover:text-indigo-400 mb-2 transition-colors">cloud_upload</span>
             <p class="font-bold text-gray-600 dark:text-gray-400" v-if="!files.students">Drop your Excel file here or click to browse</p>
             <p class="font-bold text-indigo-600" v-else>{{ files.students.name }}</p>
-            <p class="text-[10px] text-gray-400 mt-2">Required: Student ID, Full Name, Ceremony Date, Gown Size</p>
+            <p class="text-[10px] text-gray-400 mt-2">Required: Student ID, Name, Major, Class Of, Email</p>
           </div>
 
           <button 

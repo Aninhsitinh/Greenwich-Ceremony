@@ -37,11 +37,11 @@
         <button
           v-else
           v-for="conv in filteredConversations"
-          :key="conv.student._id"
+          :key="conv.student.id"
           @click="selectConversation(conv)"
           :class="[
             'w-full text-left p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors',
-            selectedStudent?._id === conv.student._id ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-primary' : 'border-l-4 border-l-transparent'
+            selectedStudent?.id === conv.student.id ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-primary' : 'border-l-4 border-l-transparent'
           ]"
         >
           <div class="flex justify-between items-start mb-1">
@@ -95,7 +95,7 @@
           <div
             v-else
             v-for="msg in messages"
-            :key="msg._id"
+            :key="msg.id"
             :class="['flex gap-3', msg.senderRole !== 'student' ? 'flex-row-reverse' : 'flex-row']"
           >
             <!-- Avatar -->
@@ -232,8 +232,8 @@ let typingTimeout = null;
 
 const checkOnlineStatus = () => {
     if (selectedStudent.value) {
-        socketService.checkOnlineStatus([selectedStudent.value._id], (statusMap) => {
-            isStudentOnline.value = statusMap[selectedStudent.value._id] || false;
+        socketService.checkOnlineStatus([selectedStudent.value.id], (statusMap) => {
+            isStudentOnline.value = statusMap[selectedStudent.value.id] || false;
         });
     }
 };
@@ -289,7 +289,7 @@ const scrollToBottom = async () => {
 const selectConversation = async (conv) => {
     // Leave previous room
     if (selectedStudent.value) {
-        socketService.leaveRoom(selectedStudent.value._id);
+        socketService.leaveRoom(selectedStudent.value.id);
     }
 
     selectedStudent.value = conv.student;
@@ -299,19 +299,19 @@ const selectConversation = async (conv) => {
     conv.lastMessage.isRead = true;
 
     // Join new room
-    socketService.joinRoom(selectedStudent.value._id);
+    socketService.joinRoom(selectedStudent.value.id);
     checkOnlineStatus();
     
     // Fetch History
     loadingMessages.value = true;
     try {
-        const response = await api.get(`/chat/${selectedStudent.value._id}/messages`);
+        const response = await api.get(`/chat/${selectedStudent.value.id}/messages`);
         if (response.data.success) {
             messages.value = response.data.data.messages;
             scrollToBottom();
             
             // Mark server messages as read async
-            api.put(`/chat/${selectedStudent.value._id}/read`).catch(console.error);
+            api.put(`/chat/${selectedStudent.value.id}/read`).catch(console.error);
         }
     } catch (error) {
         console.error('Failed to load messages:', error);
@@ -324,9 +324,9 @@ const sendMessage = () => {
     if (!newMessage.value.trim() || !selectedStudent.value) return;
 
     socketService.sendChatMessage({
-        roomId: selectedStudent.value._id, // Room is the student ID
-        receiverId: selectedStudent.value._id, 
-        senderId: authStore.user.id || authStore.user._id,
+        roomId: selectedStudent.value.id, // Room is the student ID
+        receiverId: selectedStudent.value.id, 
+        senderId: authStore.user.id,
         senderRole: authStore.user.role,
         text: newMessage.value.trim()
     });
@@ -337,19 +337,19 @@ const sendMessage = () => {
 const handleTyping = () => {
     if (!selectedStudent.value) return;
     
-    socketService.sendTyping(selectedStudent.value._id);
+    socketService.sendTyping(selectedStudent.value.id);
     if (typingTimeout) clearTimeout(typingTimeout);
 };
 
 const handleIncomingMessage = (msg) => {
     // If the message belongs to the active conversation, push it
-    if (selectedStudent.value && msg.roomId === selectedStudent.value._id) {
+    if (selectedStudent.value && msg.roomId === selectedStudent.value.id) {
         messages.value.push(msg);
         scrollToBottom();
         
         // Mark as read if user is currently looking at this
         if (msg.senderRole === 'student') {
-            api.put(`/chat/${selectedStudent.value._id}/read`).catch(console.error);
+            api.put(`/chat/${selectedStudent.value.id}/read`).catch(console.error);
         }
     }
     
@@ -358,7 +358,7 @@ const handleIncomingMessage = (msg) => {
 };
 
 const updateConversationList = (msg) => {
-    const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId || c.student._id === msg.roomId);
+    const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId || c.student.id === msg.roomId);
     
     if (existingIndex !== -1) {
         // Update existing
@@ -366,7 +366,7 @@ const updateConversationList = (msg) => {
         conv.lastMessage = {
             message: msg.text || msg.message,
             createdAt: msg.timestamp || msg.createdAt,
-            isRead: msg.senderRole !== 'student' || (selectedStudent.value && selectedStudent.value._id === msg.roomId),
+            isRead: msg.senderRole !== 'student' || (selectedStudent.value && selectedStudent.value.id === msg.roomId),
             senderRole: msg.senderRole
         };
         // Move to top
@@ -379,7 +379,7 @@ const updateConversationList = (msg) => {
 };
 
 const handleTypingIndicator = (data) => {
-    if (selectedStudent.value && data.roomId === selectedStudent.value._id) {
+    if (selectedStudent.value && data.roomId === selectedStudent.value.id) {
         isTyping.value = true;
         if (typingTimeout) clearTimeout(typingTimeout);
         typingTimeout = setTimeout(() => {
@@ -389,20 +389,20 @@ const handleTypingIndicator = (data) => {
 };
 
 const handleUserOnline = (data) => {
-    if (selectedStudent.value && selectedStudent.value._id === data.userId) {
+    if (selectedStudent.value && selectedStudent.value.id === data.userId) {
         isStudentOnline.value = true;
     }
 };
 
 const handleUserOffline = (data) => {
-    if (selectedStudent.value && selectedStudent.value._id === data.userId) {
+    if (selectedStudent.value && selectedStudent.value.id === data.userId) {
         isStudentOnline.value = false;
     }
 };
 
 const handleReadReceipt = (data) => {
     // Update local messages array
-    if (selectedStudent.value && data.roomId === selectedStudent.value._id) {
+    if (selectedStudent.value && data.roomId === selectedStudent.value.id) {
         messages.value.forEach(m => {
             if (m.senderRole !== 'student' && !m.isRead) {
                 m.isRead = true;
@@ -411,7 +411,7 @@ const handleReadReceipt = (data) => {
     }
     
     // Also update the conversations list preview so it says read
-    const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId || c.student._id === data.roomId);
+    const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId || c.student.id === data.roomId);
     if (existingIndex !== -1) {
         conversations.value[existingIndex].lastMessage.isRead = true;
     }
@@ -419,7 +419,7 @@ const handleReadReceipt = (data) => {
 
 onMounted(() => {
     if (!socketService.isConnected()) {
-        socketService.connect(authStore.token, authStore.user?.id || authStore.user?._id);
+        socketService.connect(authStore.token, authStore.user?.id);
     }
     
     fetchConversations();
@@ -433,7 +433,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     if (selectedStudent.value) {
-        socketService.leaveRoom(selectedStudent.value._id);
+        socketService.leaveRoom(selectedStudent.value.id);
     }
     socketService.off('chat:message', handleIncomingMessage);
     socketService.off('chat:typing', handleTypingIndicator);

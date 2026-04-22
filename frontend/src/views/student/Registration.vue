@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
@@ -303,7 +303,7 @@ const submitRegistration = async () => {
     };
 
     if (editing.value) {
-      await api.put(`/registrations/${registration.value.id || registration.value._id}`, data);
+      await api.put(`/registrations/${registration.value.id || registration.value.id}`, data);
       successMessage.value = 'Registration updated successfully!';
       editing.value = false;
       await loadRegistration();
@@ -338,7 +338,7 @@ const confirmCancel = () => {
 const cancelRegistration = async () => {
   loading.value = true;
   try {
-    await api.delete(`/registrations/${registration.value.id || registration.value._id}`);
+    await api.delete(`/registrations/${registration.value.id || registration.value.id}`);
     registration.value = null;
     successMessage.value = 'Registration cancelled successfully';
     form.value = {

@@ -28,7 +28,7 @@ export const useNotificationStore = defineStore('notification', () => {
     // Add notification (from socket or API)
     const addNotification = (notification) => {
         // Avoid duplicates
-        const exists = notifications.value.find(n => n._id === notification._id);
+        const exists = notifications.value.find(n => n.id === notification.id);
         if (!exists) {
             notifications.value.unshift(notification);
             updateUnreadCount();
@@ -40,7 +40,7 @@ export const useNotificationStore = defineStore('notification', () => {
     const markAsRead = async (id) => {
         try {
             await api.put(`/notifications/${id}/read`);
-            const notification = notifications.value.find(n => n._id === id);
+            const notification = notifications.value.find(n => n.id === id);
             if (notification) {
                 notification.read = true;
                 updateUnreadCount();
@@ -91,7 +91,7 @@ export const useNotificationStore = defineStore('notification', () => {
 
         socketService.onAnnouncement((announcement) => {
             addNotification({
-                _id: announcement._id,
+                id: announcement.id,
                 title: 'New Announcement',
                 message: announcement.title,
                 type: 'announcement',
@@ -102,7 +102,7 @@ export const useNotificationStore = defineStore('notification', () => {
 
         socketService.onRegistrationUpdate((data) => {
             addNotification({
-                _id: data._id,
+                id: data.id,
                 title: 'Registration Status Update',
                 message: `Your registration has been ${data.status}`,
                 type: 'registration',

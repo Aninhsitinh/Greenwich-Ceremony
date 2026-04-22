@@ -49,7 +49,7 @@
         <div v-else class="divide-y divide-gray-100 dark:divide-gray-700">
           <div
             v-for="notification in notifications"
-            :key="notification._id"
+            :key="notification.id"
             @click="handleNotificationClick(notification)"
             :class="[
               'p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors',
@@ -117,7 +117,7 @@ const toggleDropdown = () => {
 
 const handleNotificationClick = (notification) => {
   if (!notification.read) {
-    notificationStore.markAsRead(notification._id);
+    notificationStore.markAsRead(notification.id);
   }
   
   showDropdown.value = false;

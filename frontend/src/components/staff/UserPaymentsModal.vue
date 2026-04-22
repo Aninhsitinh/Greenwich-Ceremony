@@ -33,14 +33,14 @@
         </div>
 
         <div v-else class="space-y-6">
-            <div v-for="payment in payments" :key="payment._id" class="bg-white dark:bg-gray-800 border-2 border-gray-100 dark:border-gray-700 rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 transition-colors">
+            <div v-for="payment in payments" :key="payment.id" class="bg-white dark:bg-gray-800 border-2 border-gray-100 dark:border-gray-700 rounded-2xl overflow-hidden shadow-sm hover:border-primary/30 transition-colors">
                 
                 <!-- Payment Header -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-gray-50/50 dark:bg-gray-800/50 border-b border-gray-100 dark:border-gray-700">
                     <div>
                         <div class="flex items-center gap-3">
                             <span class="font-bold text-gray-900 dark:text-white text-lg">
-                                Invoice #{{ payment.transactionId ? payment.transactionId.slice(-6).toUpperCase() : payment._id.toString().slice(-6).toUpperCase() }}
+                                Invoice #{{ payment.transactionId ? payment.transactionId.slice(-6).toUpperCase() : payment.id.toString().slice(-6).toUpperCase() }}
                             </span>
                             <span :class="[
                                 'px-3 py-1 text-xs font-bold rounded-full',
@@ -97,7 +97,7 @@
                         <ul class="space-y-3 text-sm">
                             <li class="flex items-center justify-between">
                                 <span class="text-gray-500 dark:text-gray-400">Transaction ID</span>
-                                <span class="font-mono text-xs text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{{ payment.transactionId || payment._id }}</span>
+                                <span class="font-mono text-xs text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{{ payment.transactionId || payment.id }}</span>
                             </li>
                             <li class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
                                 <span class="text-gray-500 dark:text-gray-400">Payment Method</span>
@@ -151,7 +151,7 @@ const payments = ref([]);
 const loadPayments = async () => {
     loading.value = true;
     try {
-        const response = await api.get(`/staff/students/${props.user._id}/payments`);
+        const response = await api.get(`/staff/students/${props.user.id}/payments`);
         if (response.data.success) {
             payments.value = response.data.data.payments;
         }

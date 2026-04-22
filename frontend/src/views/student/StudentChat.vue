@@ -92,7 +92,7 @@
           <!-- Chat Messages -->
           <div
             v-for="(message, index) in messages"
-            :key="message._id || message.id"
+            :key="message.id || message.id"
             :class="['flex gap-3', message.senderRole === 'student' ? 'flex-row-reverse' : 'flex-row']"
           >
             <!-- Avatar -->
@@ -206,7 +206,7 @@ const bottomNavigation = computed(() => [
 // Chat Logic
 const authStore = useAuthStore();
 const { t } = useI18n();
-const roomId = computed(() => authStore.user?.id || authStore.user?._id);
+const roomId = computed(() => authStore.user?.id || authStore.user?.id);
 
 const messages = ref([]);
 const newMessage = ref('');
@@ -220,7 +220,7 @@ const activeStaff = computed(() => {
     for (let i = messages.value.length - 1; i >= 0; i--) {
         if (messages.value[i].senderRole !== 'student') {
             const senderInfo = messages.value[i].senderId || {};
-            const id = senderInfo._id || senderInfo.id || messages.value[i].senderId;
+            const id = senderInfo.id || senderInfo.id || messages.value[i].senderId;
             return {
                 id: typeof id === 'object' ? null : id,
                 name: senderInfo.fullName || messages.value[i].sender || 'Staff Member',
@@ -306,7 +306,7 @@ const sendMessage = () => {
 
   socketService.sendChatMessage({
     roomId: roomId.value,
-    senderId: authStore.user.id || authStore.user._id,
+    senderId: authStore.user.id || authStore.user.id,
     senderRole: authStore.user.role,
     text: text
   });
@@ -365,7 +365,7 @@ const handleReadReceipt = (data) => {
 
 const connectStudentSocket = () => {
     if (!socketService.isConnected()) {
-        socketService.connect(authStore.token, authStore.user?.id || authStore.user?._id);
+        socketService.connect(authStore.token, authStore.user?.id || authStore.user?.id);
     }
     if (roomId.value) {
         socketService.joinRoom(roomId.value);

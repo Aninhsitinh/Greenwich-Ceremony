@@ -115,7 +115,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div 
               v-for="student in students" 
-              :key="student._id"
+              :key="student.id"
               class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 p-6 border-2 border-gray-200 dark:border-gray-600 hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-300 hover:shadow-xl cursor-pointer"
             >
               <!-- Gradient Overlay on Hover -->
@@ -136,18 +136,18 @@
                   </div>
                   <!-- Student Account Status Toggle -->
                   <button 
-                    @click.stop="toggleStudentStatus(student._id, student.status)"
-                    :disabled="togglingId === student._id"
+                    @click.stop="toggleStudentStatus(student.id, student.status)"
+                    :disabled="togglingId === student.id"
                     :class="[
                       'px-3 py-1 rounded-lg font-bold text-xs self-start w-fit flex items-center gap-1 transition-all',
-                      togglingId === student._id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
+                      togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
                       student.status === 'active'
                         ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
                         : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
                     ]"
                     title="Click to toggle Account Status"
                   >
-                    <span v-if="togglingId === student._id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     {{ student.status || 'Unknown' }}
                   </button>
                   </div>
@@ -173,18 +173,18 @@
                   <!-- Registration Status Toggle -->
                   <button 
                     v-if="student.registration"
-                    @click.stop="toggleRegistrationStatus(student._id, student.registration)"
-                    :disabled="togglingId === student._id"
+                    @click.stop="toggleRegistrationStatus(student.id, student.registration)"
+                    :disabled="togglingId === student.id"
                     :class="[
                       'px-3 py-1 rounded-full text-xs font-bold w-fit flex items-center gap-1 transition-all',
-                      togglingId === student._id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
+                      togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
                       student.registration.attendanceConfirmed
                         ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
                         : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/50'
                     ]"
                     title="Click to toggle Registration Status"
                   >
-                    <span v-if="togglingId === student._id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                    <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     {{ student.registration.attendanceConfirmed ? '✓ Confirmed' : 'Pending' }}
                   </button>
                   <span v-else class="text-xs text-gray-400 w-fit">Not Registered</span>
@@ -376,7 +376,7 @@ const toggleStudentStatus = async (studentId, currentStatus) => {
     if (response.data.success) {
       toast.success(response.data.message || `Student status updated to ${newStatus}`);
       // find index and update
-      const index = students.value.findIndex(s => s._id === studentId);
+      const index = students.value.findIndex(s => s.id === studentId);
       if (index !== -1) {
         students.value[index].status = newStatus;
       }
@@ -391,7 +391,7 @@ const toggleStudentStatus = async (studentId, currentStatus) => {
 
 const toggleRegistrationStatus = async (studentId, currentRegistration) => {
   if (togglingId.value) return;
-  if (!currentRegistration || !currentRegistration._id) {
+  if (!currentRegistration || !currentRegistration.id) {
      toast.warning('Student does not have a valid registration to update.');
      return;
   }
@@ -401,10 +401,10 @@ const toggleRegistrationStatus = async (studentId, currentRegistration) => {
   const newStatus = currentStatus === 'confirmed' ? 'pending' : 'confirmed';
 
   try {
-    const response = await api.patch(`/registrations/${currentRegistration._id}/status`, { status: newStatus });
+    const response = await api.patch(`/registrations/${currentRegistration.id}/status`, { status: newStatus });
     if (response.data.success) {
       toast.success(response.data.message || `Registration marked as ${newStatus}`);
-      const index = students.value.findIndex(s => s._id === studentId);
+      const index = students.value.findIndex(s => s.id === studentId);
       if (index !== -1) {
         students.value[index].registration.attendanceConfirmed = newStatus === 'confirmed';
       }

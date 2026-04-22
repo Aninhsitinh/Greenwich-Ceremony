@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
@@ -737,7 +737,7 @@ const stats = computed(() => {
     icon: 'how_to_reg',
     value: isRegistered ? 'Done' : 'Pending',
     label: 'Registration',
-    badge: isRegistered ? '✓' : '',
+    badge: isRegistered ? '?' : '',
     badgeClass: isRegistered 
       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
       : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',

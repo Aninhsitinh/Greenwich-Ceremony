@@ -74,7 +74,7 @@
                 </div>
 
                 <!-- Seat Bookings -->
-                <div v-for="(seat, index) in seatBookings" :key="seat.id || seat._id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+                <div v-for="(seat, index) in seatBookings" :key="seat.id || seat.id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
                   <div class="flex items-center gap-4">
                     <div :class="['w-12 h-12 rounded-lg flex items-center justify-center', getSeatTypeColor(seat)]">
                       <span class="material-symbols-outlined text-xl">{{ getSeatTypeIcon(seat) }}</span>

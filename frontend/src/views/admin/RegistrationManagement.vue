@@ -80,7 +80,7 @@
       <div class="space-y-4">
         <div
           v-for="registration in filteredRegistrations"
-          :key="registration._id"
+          :key="registration.id"
           class="glass-card p-6 border-transparent hover:border-primary/20 transition-all duration-300 group"
         >
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -252,7 +252,7 @@ const fetchRegistrations = async () => {
     // Mock data
     registrations.value = [
       {
-        _id: '1',
+        id: '1',
         student: {
           fullName: 'John Doe',
           studentId: 'GCS220001',
@@ -264,7 +264,7 @@ const fetchRegistrations = async () => {
         notes: 'First registration of the day'
       },
       {
-        _id: '2',
+        id: '2',
         student: {
           fullName: 'Jane Smith',
           studentId: 'GCS220002',
@@ -283,7 +283,7 @@ const fetchRegistrations = async () => {
 
 const approveRegistration = async (registration) => {
   try {
-    await api.patch(`/registrations/${registration._id}`, { status: 'approved' });
+    await api.patch(`/registrations/${registration.id}`, { status: 'approved' });
     registration.status = 'approved';
     alert('Registration approved successfully!');
   } catch (error) {
@@ -297,7 +297,7 @@ const rejectRegistration = async (registration) => {
   if (!reason) return;
 
   try {
-    await api.patch(`/registrations/${registration._id}`, {
+    await api.patch(`/registrations/${registration.id}`, {
       status: 'rejected',
       rejectionReason: reason
     });

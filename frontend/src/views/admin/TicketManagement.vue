@@ -120,7 +120,7 @@
             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
               <tr
                 v-for="ticket in filteredTickets"
-                :key="ticket._id"
+                :key="ticket.id"
                 class="hover:bg-gray-50 dark:hover:bg-gray-700/50"
               >
                 <td class="px-6 py-4">
@@ -230,7 +230,7 @@ const fetchTickets = async () => {
     // Mock data
     tickets.value = [
       {
-        _id: '1',
+        id: '1',
         ticketNumber: 'TKT-2026-001',
         student: {
           fullName: 'John Doe',
@@ -279,7 +279,7 @@ const downloadTicket = (ticket) => {
 const invalidateTicket = async (ticket) => {
   if (confirm(`Are you sure you want to invalidate ticket ${ticket.ticketNumber}?`)) {
     try {
-      await api.patch(`/tickets/${ticket._id}`, { isValid: false });
+      await api.patch(`/tickets/${ticket.id}`, { isValid: false });
       ticket.isValid = false;
     } catch (error) {
       console.error('Error invalidating ticket:', error);

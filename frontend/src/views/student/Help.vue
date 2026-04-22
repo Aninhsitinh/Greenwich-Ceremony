@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
@@ -95,7 +95,7 @@
                      Hotline: <a href="tel:0933108554" class="hover:underline">0933.108.554</a> - <a href="tel:0971294545" class="hover:underline">0971.294.545</a>
                    </p>
                    <p class="text-xs text-green-600 dark:text-green-400">
-                     Điện thoại: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
+                     �i?n tho?i: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
                    </p>
                 </div>
               </div>

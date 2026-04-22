@@ -285,6 +285,17 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
     const authStore = useAuthStore();
 
+    // Prevent authenticated users from visiting login page
+    if (to.path === '/login' && authStore.isAuthenticated) {
+        const roleRedirectMap = {
+            student: '/student/dashboard',
+            staff: '/staff',
+            admin: '/admin/users',
+            mc: '/mc/dashboard',
+        };
+        return next(roleRedirectMap[authStore.userRole] || '/');
+    }
+
     if (to.meta.requiresAuth) {
         if (!authStore.isAuthenticated) {
             next('/login');

@@ -40,7 +40,7 @@
 
         <div 
           v-for="notification in filteredNotifications" 
-          :key="notification.id || notification._id"
+          :key="notification.id || notification.id"
           @click="viewNotification(notification)"
           :class="[
             'p-4 bg-white dark:bg-gray-800 rounded-lg border transition-colors cursor-pointer relative overflow-hidden',

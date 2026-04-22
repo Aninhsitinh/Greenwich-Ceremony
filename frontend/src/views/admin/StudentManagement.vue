@@ -169,7 +169,7 @@
               <template v-else>
                 <tr
                   v-for="student in filteredStudents"
-                  :key="student._id"
+                  :key="student.id"
                   class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                 >
                   <td class="px-6 py-4">
@@ -327,7 +327,7 @@ const fetchStudents = async () => {
     // Use mock data if API fails
     students.value = [
       {
-        _id: '1',
+        id: '1',
         fullName: 'John Doe',
         studentId: 'GCS220001',
         email: 'john.doe@student.fpt.edu.vn',
@@ -338,7 +338,7 @@ const fetchStudents = async () => {
         hasRegistered: true
       },
       {
-        _id: '2',
+        id: '2',
         fullName: 'Jane Smith',
         studentId: 'GCS220002',
         email: 'jane.smith@student.fpt.edu.vn',
@@ -355,18 +355,18 @@ const fetchStudents = async () => {
 };
 
 const viewStudent = (student) => {
-  router.push(`/admin/students/${student._id}`);
+  router.push(`/admin/students/${student.id}`);
 };
 
 const editStudent = (student) => {
-  router.push(`/admin/students/${student._id}/edit`);
+  router.push(`/admin/students/${student.id}/edit`);
 };
 
 const deleteStudent = async (student) => {
   if (confirm(`Are you sure you want to delete ${student.fullName}?`)) {
     try {
-      await api.delete(`/users/${student._id}`);
-      students.value = students.value.filter(s => s._id !== student._id);
+      await api.delete(`/users/${student.id}`);
+      students.value = students.value.filter(s => s.id !== student.id);
     } catch (error) {
       console.error('Error deleting student:', error);
       alert('Failed to delete student');

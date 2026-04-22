@@ -34,7 +34,7 @@
         </div>
 
         <div v-else class="divide-y divide-gray-100 dark:divide-gray-700">
-          <div v-for="payment in payments" :key="payment.id || payment._id" class="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50">
+          <div v-for="payment in payments" :key="payment.id || payment.id" class="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50">
              <div class="flex items-center gap-4">
                 <div :class="[
                    'w-10 h-10 rounded-lg flex items-center justify-center',

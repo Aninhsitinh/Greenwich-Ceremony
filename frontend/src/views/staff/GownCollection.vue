@@ -55,7 +55,7 @@
         <div class="flex gap-4 min-w-[600px] justify-between pb-4">
           <div 
             v-for="size in statistics.sizeDistribution" 
-            :key="size._id"
+            :key="size.id"
             class="text-center group cursor-pointer flex-1"
           >
             <div class="mb-3 relative">
@@ -77,7 +77,7 @@
                 </div>
               </div>
             </div>
-            <p class="font-black text-gray-900 dark:text-white text-lg">{{ size._id }}</p>
+            <p class="font-black text-gray-900 dark:text-white text-lg">{{ size.id }}</p>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">{{ size.collected }} collected</p>
             <p class="text-xs text-gray-500 mt-1">{{ size.pending }} pending</p>
           </div>
@@ -116,7 +116,7 @@
         <div v-else class="space-y-4">
           <div 
             v-for="gc in gownCollections" 
-            :key="gc._id"
+            :key="gc.id"
             class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 p-6 border-2 border-gray-200 dark:border-gray-600 hover:border-violet-400 dark:hover:border-violet-500 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6"
           >
             <!-- Student Info -->
@@ -341,7 +341,7 @@ const changeStatus = (gownCollection) => {
 
 const updateStatus = async (newStatus) => {
   try {
-    const response = await api.patch(`/staff/gown-collection/${selectedGownCollection.value._id}`, {
+    const response = await api.patch(`/staff/gown-collection/${selectedGownCollection.value.id}`, {
       status: newStatus
     });
 
