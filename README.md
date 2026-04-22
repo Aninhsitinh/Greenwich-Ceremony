@@ -2,105 +2,144 @@
 
 > **"A Premium Graduation Experience, Orchestrated in Real-Time."**
 
-Stitch là một giải pháp quản lý lễ tốt nghiệp toàn diện (SaaS-ready), được thiết kế để nâng tầm trải nghiệm của sinh viên và tối ưu hóa quy trình tổ chức của nhà trường. Hệ thống kết hợp sức mạnh của **Vue 3**, **NodeJS**, **PostgreSQL** và **Socket.io** để tạo ra một hệ sinh thái đồng bộ từ lúc đăng ký đến khi cầm bằng trên sân khấu.
+Stitch là một giải pháp quản lý lễ tốt nghiệp toàn diện (SaaS-ready), được thiết kế để nâng tầm trải nghiệm của sinh viên và tối ưu hóa quy trình tổ chức của nhà trường. Hệ thống kết hợp sức mạnh của **Vue 3**, **NodeJS**, **PostgreSQL**, **Socket.io** và **Gemini AI** để tạo ra một hệ sinh thái đồng bộ từ lúc đăng ký đến khi cầm bằng trên sân khấu.
 
 ---
 
 ## 📑 Mục lục
-- [🌟 Điểm nổi bật](#-điểm-nổi-bật)
-- [🧩 Các Module Chức năng](#-các-module-chức-năng)
+- [🚀 Tình hình hiện tại](#-tình-hình-hiện-tại)
 - [🏗️ Kiến trúc Hệ thống](#️-kiến-trúc-hệ-thống)
-- [🛠️ Công nghệ Sử dụng](#️-công-nghệ-sử-dụng)
-- [ Giao diện & Trải nghiệm](#-giao-diện--trải-nghiệm)
+- [🛠️ Công nghệ Sử dụng (Tech Stack)](#️-công-nghệ-sử-dụng-tech-stack)
+- [🧩 Các Module Chức năng](#-các-module-chức-năng)
+- [🤖 Tích hợp AI (Gemini)](#-tích-hợp-ai-gemini)
 - [🔐 Bảo mật & Hiệu năng](#-bảo-mật--hiệu-năng)
-- [🤝 Đóng góp](#-đóng-góp)
+- [🤝 Liên hệ](#-liên-hệ)
 
 ---
 
-## 🌟 Điểm nổi bật
+## 🚀 Tình hình hiện tại
 
-*   **Real-time Synchronization**: Đồng bộ tức thì giữa cổng quét QR của Staff và màn hình điều khiển của MC.
-*   **Dynamic i18n**: Hỗ trợ đa ngôn ngữ (Anh/Việt) hoàn chỉnh với khả năng chuyển đổi không cần load lại trang.
-*   **Customizable E-Ticket**: Hệ thống sinh vé QR động cho phép tùy chỉnh màu sắc, logo và kiểu dáng.
-*   **Responsive Excellence**: Thiết kế di động linh hoạt (PWA-ready), lấy trải nghiệm trên iPhone 14 Pro Max làm chuẩn.
-*   **Smart Automation**: Tự động hóa quy trình đặt chỗ, thuê áo và thanh toán.
-
----
-
-## 🧩 Các Module Chức năng
-
-### 🎓 1. Student Portal (Hành trình sinh viên)
-Hệ thống dẫn dắt sinh viên qua 5 bước quan trọng:
-1.  **Attendance Registration**: Xác nhận tham gia và cung cấp thông tin cần thiết.
-2.  **E-Ticket Design**: Tự tay cá nhân hóa vé tốt nghiệp của mình.
-3.  **Guest Seat Booking**: Đặt chỗ ngồi cho người thân (với phân loại ghế VIP/Thường).
-4.  **Gown Collection**: Đặt lịch nhận/trả áo cử nhân chuyên nghiệp.
-5.  **Payment Integration**: Thanh toán và theo dõi hóa đơn trực tuyến.
-*   *Tính năng thêm:* Chat hỗ trợ trực tiếp với Staff, nhận thông báo đẩy (Internal Notifications).
-
-### 🏢 2. Staff Portal (Điều hành & Hỗ trợ)
-*   **Vận hành Ngày lễ:** Công cụ quét mã QR tốc độ cao, xác thực vé và đăng ký check-in thực tế.
-*   **Quản lý Áo:** Theo dõi trạng thái đặt cọc, lấy áo và trả áo.
-*   **Support Desk:** Hệ thống Chat tập trung quản lý tất cả các yêu cầu từ sinh viên.
-*   **Datalist:** Danh sách sinh viên thời gian thực với bộ lọc đa năng.
-
-### 🎤 3. MC Console (Điều phối Sân khấu)
-*   **Live Attendance Feed:** Theo dõi danh sách sinh viên đã qua cửa check-in.
-*   **Ceremony Control:** Điều phối luồng sinh viên lên sân khấu, đánh dấu trạng thái "đang trên bục" hoặc "đã nhận bằng".
-*   **Broadcast:** Gửi thông báo khẩn cấp đến toàn bộ hệ thống.
-
-### 🍱 4. Admin Portal (Quản trị Hệ thống)
-*   **Global Settings:** Cấu hình thời gian, địa điểm, hạn chót và dung lượng hội trường.
-*   **Account Management:** Quản lý hàng ngàn tài khoản sinh viên và phân quyền Staff/MC.
-*   **Dashboard & Analytics:** Thống kê trực quan về tỷ lệ tham gia và tình trạng tài chính.
+Tính đến tháng 4/2026, dự án đã đạt được các cột mốc quan trọng:
+*   **Google OAuth 2.0 Integration**: Hoàn tất chuyển đổi sang hệ thống đăng nhập duy nhất qua Google Account theo whitelist của nhà trường.
+*   **Excel Whitelist System**: Admin có thể import hàng ngàn sinh viên từ file Excel để cấp quyền truy cập tức thì.
+*   **Cosmic Premium UI**: Giao diện được nâng cấp toàn diện với hiệu ứng Glassmorphism, Dark Mode và micro-animations mượt mà.
+*   **AI Chatbot Ready**: Tích hợp trợ lý ảo Gemini giúp giải đáp thắc mắc và hướng dẫn sinh viên thực hiện quy trình đăng ký.
+*   **Real-time Stage Control**: Hệ thống MC vận hành thực tế đã sẵn sàng để điều phối luồng sinh viên lên sân khấu theo thời gian thực.
 
 ---
 
 ## 🏗️ Kiến trúc Hệ thống
 
+Hệ thống được thiết kế theo mô hình **Client-Server** với giao thức truyền tải đa dạng (REST API & WebSockets).
+
 ```mermaid
-graph TD
-    User((User Roles)) -->|Vue 3| Frontend[Frontend - Vite/Tailwind]
-    Frontend -->|HTTPS/WS| API[API Gateway - Node Express]
-    API -->|JWT/Guard| Controllers[Logic Controllers]
-    Controllers -->|Prisma| DB[(PostgreSQL Database)]
-    API -->|Socket.io| Realtime[Realtime Events - MC/Staff/Chat]
+graph TB
+    subgraph "Frontend Layer (Vue 3 Ecosystem)"
+        UI[User Interface - Tailwind CSS]
+        Pinia[Pinia - State Management]
+        SocketClient[Socket.io Client]
+        GeminiSDK[Gemini AI SDK]
+    end
+
+    subgraph "API & Logic Layer (Node.js/Express)"
+        Router[Express Router]
+        Auth[Google OAuth & JWT Guard]
+        Logic[Business Controllers]
+        SocketServer[Socket.io Server - Realtime]
+        Prisma[Prisma ORM]
+    end
+
+    subgraph "Data & External Services"
+        DB[(PostgreSQL Database)]
+        Cloudinary((Cloudinary - Cloud Media))
+        SMTP((SMTP - Gmail Service))
+        GoogleAI((Google Gemini AI API))
+    end
+
+    %% Interactions
+    UI <--> Pinia
+    UI <--> SocketClient
+    SocketClient <---- "WebSockets" ----> SocketServer
+    UI -- "HTTPS Requests" --> Router
+    Router --> Auth
+    Auth --> Logic
+    Logic --> SocketServer
+    Logic --> Prisma
+    Prisma <--> DB
+    Logic --> Cloudinary
+    Logic --> SMTP
+    UI --> GeminiSDK
+    GeminiSDK <--> GoogleAI
 ```
 
----
-
-## 🛠️ Công nghệ Sử dụng
-
-### **Frontend**
-- **Framework:** Vue 3 (Composition API)
-- **State:** Pinia (Store management)
-- **Style:** Tailwind CSS (Modern Utility-first)
-- **Icons:** Google Material Symbols
-- **Tools:** Vite, Vue-Router, Socket.io-client, QR-Code-Styling
-
-### **Backend**
-- **Runtime:** Node.js v18+
-- **Framework:** Express.js
-- **ORM:** Prisma (Modern PostgreSQL interface)
-- **Real-time:** Socket.io
-- **Auth:** JWT (JSON Web Tokens) & Bcrypt
-- **Security:** Helmet, CORS, Express-Rate-Limit
-- **Storage:** Cloudinary Integration (Photos/Avatars)
+### Chi tiết luồng dữ liệu (Data Flow):
+1.  **Authentication**: Người dùng đăng nhập qua Google -> Backend xác thực qua Google Auth Library -> Kiểm tra whitelist trong Postgres -> Trả về JWT.
+2.  **Real-time Registration**: Khi sinh viên check-in tại cổng -> Staff quét QR -> Backend cập nhật DB -> Socket.io gửi tín hiệu đến MC Console và Admin Dashboard để cập nhật số liệu tức thì.
+3.  **AI Assistance**: Sinh viên hỏi đáp qua Floating Chat -> Frontend gọi trực tiếp Gemini API với context của hệ thống để trả lời nhanh chóng.
 
 ---
 
-##  Giao diện & Trải nghiệm
-- **Glassmorphism:** Sử dụng hiệu ứng kính mờ cho các card và sidebar, tạo cảm giác cao cấp.
-- **Dynamic Themes:** Hỗ trợ Dark Mode hoàn chỉnh, bảo vệ mắt người dùng.
-- **Micro-animations:** Các hiệu ứng chuyển cảnh mượt mà từ `transition-group` của Vue.
-- **PWA Ready:** Tích hợp manifest để cài đặt làm ứng dụng gốc trên màn hình chính.
+## 🛠️ Công nghệ Sử dụng (Tech Stack)
+
+### **Frontend (The Experience)**
+- **Core:** Vue 3 (Composition API) + Vite (Build tool cực nhanh).
+- **State:** Pinia - Quản lý trạng thái đồng bộ toàn ứng dụng.
+- **Styling:** Tailwind CSS + Vanilla CSS Variables (Theme Cosmic Premium).
+- **Animations:** Vue Transition + Canvas Confetti.
+- **Utilities:** Axios (API), Vue-i18n (Đa ngôn ngữ), Chart.js (Thống kê).
+- **Features:** `html5-qrcode` (Quét QR), `qr-code-styling` (Tạo vé).
+
+### **Backend (The Brain)**
+- **Runtime:** Node.js v18+ (ES Modules).
+- **Framework:** Express.js - Linh hoạt và hiệu năng cao.
+- **Database Layer:** Prisma ORM - Type-safe database client cho PostgreSQL.
+- **Real-time:** Socket.io - Xử lý hàng nghìn kết nối đồng thời.
+- **Security:** Helmet, CORS, Express-Rate-Limit, Bcrypt.
+
+### **Services Layer (The Infrastructure)**
+- **Database:** PostgreSQL (Hỗ trợ JSONB cho linh hoạt dữ liệu).
+- **Media:** Cloudinary - Lưu trữ và tối ưu hóa ảnh chứng nhận/avatar.
+- **Email:** Nodemailer + Gmail SMTP - Gửi vé và thông báo tự động.
+- **GenAI:** Gemini 1.5 Flash - Trí tuệ nhân tạo thế hệ mới nhất.
+
+---
+
+## 🧩 Các Module Chức năng
+
+### 🎓 1. Student Portal (Hành trình 5 bước)
+1.  **Attendance**: Xác nhận tham dự & Thu thập thông tin cá nhân.
+2.  **E-Ticket**: Tự thiết kế và tải về vé tốt nghiệp QR cá nhân hóa.
+3.  **Seat Booking**: Chọn chỗ ngồi cho người thân (Sơ đồ ghế thông minh).
+4.  **Gown Rental**: Đăng ký kích cỡ áo, đặt cọc và hẹn lịch nhận áo.
+5.  **Payment**: Cổng thanh toán (QR/Chuyển khoản) và xác nhận hóa đơn.
+
+### 🏢 2. Staff & Admin Portal (Vận hành)
+*   **QR Scanner**: Công cụ quét chuyên dụng, xác thực vé sinh viên/khách mời.
+*   **Logistics Management**: Quản lý xuất/nhập áo cử nhân, vòng tay, thiệp mời.
+*   **Chat Hub**: Trung tâm phản hồi yêu cầu của sinh viên thời gian thực.
+*   **Data Export**: Xuất báo cáo Excel, danh sách sinh viên theo nhiều tiêu chí.
+
+### 🎤 3. MC Console (Stage Master)
+*   **Live Stream Feed**: Danh sách sinh viên đã vào hội trường theo thứ tự.
+*   **Queue Control**: Nhấn "Call to Stage" để hiển thị tên sinh viên lên màn hình lớn.
+*   **Ceremony Sync**: Đồng bộ trạng thái nhận bằng của từng người.
+
+---
+
+## 🤖 Tích hợp AI (Gemini)
+
+Hệ thống tích hợp **Stitch AI Assistant** sử dụng mô hình Gemini 1.5 Flash.
+- **Hỗ trợ quy trình**: Giải đáp các thắc mắc về thời gian, địa điểm, quy định áo mũ và các bước đăng ký.
+- **Personalized Context**: AI hiểu được trạng thái của sinh viên (như đã thanh toán chưa, đã nhận áo chưa) để đưa ra lời khuyên chính xác.
+- **Cảm hứng**: Tạo những thông điệp chúc mừng tốt nghiệp đầy ý nghĩa dựa trên thông tin cá nhân sinh viên.
 
 ---
 
 ## 🔐 Bảo mật & Hiệu năng
-*   **Security First:** Toàn bộ Header được bảo vệ bởi Helmet, Rate limit tránh tấn công Brute-force.
-*   **Database optimization:** PostgreSQL với các Index được cấu hình sẵn trong Prisma schema giúp truy vấn cực nhanh ngay cả với hàng vạn record.
-*   **Offline Support:** Sử dụng LocalStorage để cache trạng thái auth và các thiết lập ưu tiên.
+*   **Role-based Access Control (RBAC)**: Phân quyền chặt chẽ giữa Student, Staff, MC và Admin.
+*   **Rate Limiting**: Ngăn chặn Brute-force và Spam API.
+*   **Optimized Queries**: Sử dụng Index trong PostgreSQL để đảm bảo tốc độ truy vấn hàng ngàn bản ghi dưới 100ms.
+*   **Responsive Excellence**: Tối ưu hóa 100% cho thiết bị di động (Mobile-first design).
 
 ---
 
@@ -108,12 +147,7 @@ graph TD
 **Phan Công Duy Khương**
 - 🎓 *Greenwich University Vietnam*
 - 📧 Email: khuongpcdgcs230042@fpt.edu.vn
-- 🎨 Design & Full-stack Architecture
+- 🎨 Role: Full-stack Architect & Lead Designer
 
 ---
-
-## 📝 License
-Dự án được phân phối dưới giấy phép **MIT**. 
-
----
-*Made with ❤️ for FPT Greenwich Graduation Ceremony 2026*
+*Dự án được phát triển với niềm đam mê dành cho Greenwich Graduation Ceremony 2026 🎓*
