@@ -163,6 +163,7 @@ const uploadFile = async (type) => {
   if (!files.value[type]) return;
   
   loading.value[type] = true;
+  results.value = null;
   const formData = new FormData();
   formData.append('file', files.value[type]);
   
@@ -173,13 +174,25 @@ const uploadFile = async (type) => {
     });
     
     if (response.data.success) {
-      results.value = response.data.data;
+      results.value = response.data.results;
       files.value[type] = null;
-      toast.success(response.data.message);
+
+      if (response.data.results?.failed > 0) {
+        toast.warning(response.data.message);
+      } else {
+        toast.success(response.data.message);
+      }
     }
   } catch (error) {
     console.error(`Error uploading ${type}:`, error);
-    toast.error(error.response?.data?.message || `Failed to import ${type}`);
+    const errorMsg = error.response?.data?.message || `Failed to import ${type}`;
+    toast.error(errorMsg);
+    // Show error details in results panel
+    results.value = {
+      success: 0,
+      failed: 1,
+      errors: [errorMsg]
+    };
   } finally {
     loading.value[type] = false;
   }

@@ -28,6 +28,25 @@ export const importStudents = async (req, res, next) => {
         const sheet = workbook.Sheets[sheetName];
         const data = xlsx.utils.sheet_to_json(sheet);
 
+        if (data.length === 0) {
+            return res.status(400).json({ success: false, message: 'The uploaded file is empty or has no data rows.' });
+        }
+
+        // Validate required columns exist in the first row
+        const REQUIRED_COLUMNS = ['Student ID', 'Name', 'Major', 'Class Of', 'Email'];
+        const firstRow = data[0];
+        const missingColumns = REQUIRED_COLUMNS.filter(col => {
+            const normalized = col.toLowerCase().replace(/\s/g, '');
+            return !Object.keys(firstRow).some(k => k.toLowerCase().replace(/\s/g, '') === normalized);
+        });
+
+        if (missingColumns.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `❌ File format is incorrect. Missing required columns: ${missingColumns.join(', ')}. Required columns are: ${REQUIRED_COLUMNS.join(', ')}.`
+            });
+        }
+
         const results = {
             success: 0,
             failed: 0,
@@ -109,7 +128,6 @@ export const importStudents = async (req, res, next) => {
                 });
 
                 const cDate = existingReg?.ceremonyDate || new Date();
-                // Strip time for unique constraint if necessary, but here we use the exact date found or now
 
                 await prisma.registration.upsert({
                     where: { userId_ceremonyDate: { userId: user.id, ceremonyDate: cDate } },
@@ -136,7 +154,8 @@ export const importStudents = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: 'Import completed'
+            message: `Import completed: ${results.success} succeeded, ${results.failed} failed.`,
+            results
         });
     } catch (error) {
         next(error);
@@ -290,7 +309,8 @@ export const importPayments = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            message: 'Import completed'
+            message: `Import completed: ${results.success} succeeded, ${results.failed} failed.`,
+            results
         });
     } catch (error) {
         next(error);
