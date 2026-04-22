@@ -32,7 +32,7 @@ export const getConversations = async (req, res) => {
         // Format the response
         const formattedConversations = conversations.map(c => ({
             student: {
-                _id: c.senderId,
+                id: c.senderId,
                 fullName: c.sender.fullName,
                 email: c.sender.email,
                 studentId: c.sender.studentId,
@@ -100,18 +100,10 @@ export const getMessages = async (req, res) => {
 
         const totalMessages = await prisma.chatMessage.count({ where: { roomId } });
 
-        // Transform for frontend compatibility (_id to id)
-        const formattedMessages = messages.map(msg => ({
-            ...msg,
-            _id: msg.id,
-            senderId: msg.sender ? { ...msg.sender, _id: msg.senderId } : null,
-            receiverId: msg.receiver ? { ...msg.receiver, _id: msg.receiverId } : null
-        }));
-
         res.json({
             success: true,
             data: {
-                messages: formattedMessages,
+                messages,
                 pagination: {
                     total: totalMessages,
                     page,
