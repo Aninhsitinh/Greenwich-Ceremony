@@ -53,7 +53,7 @@ export const sendOTP = async (req, res, next) => {
         });
 
         res.status(200).json(
-            formatResponse(true, 'OTP sent successfully', { otp })
+            formatResponse(true, 'OTP sent successfully')
         );
     } catch (error) {
         next(error);
@@ -78,7 +78,7 @@ export const getMyPayments = async (req, res, next) => {
             .filter(p => p.status === 'pending')
             .reduce((sum, p) => sum + p.amount, 0);
 
-        const mappedPayments = payments.map(p => ({ ...p, _id: p.id }));
+        const mappedPayments = payments;
 
         res.status(200).json(
             formatResponse(true, 'Payments retrieved successfully', {
@@ -200,7 +200,7 @@ export const getAllPayments = async (req, res, next) => {
         const completedStats = totals.find(t => t.status === 'completed') || { _sum: { amount: 0 }, _count: { id: 0 } };
         const pendingStats = totals.find(t => t.status === 'pending') || { _sum: { amount: 0 }, _count: { id: 0 } };
 
-        const mappedPayments = payments.map(p => ({ ...p, _id: p.id }));
+        const mappedPayments = payments;
 
         res.status(200).json(
             formatResponse(true, 'Payments retrieved successfully', {

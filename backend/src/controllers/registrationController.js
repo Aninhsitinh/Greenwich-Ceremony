@@ -50,10 +50,8 @@ export const createRegistration = async (req, res, next) => {
             }
         });
 
-        const mappedRegistration = { ...registration, student: registration.user, _id: registration.id, status: registration.registrationStatus };
-
         res.status(201).json(
-            formatResponse(true, 'Registration created successfully', { registration: mappedRegistration })
+            formatResponse(true, 'Registration created successfully', { registration })
         );
     } catch (error) {
         next(error);
@@ -83,10 +81,8 @@ export const getMyRegistration = async (req, res, next) => {
             );
         }
 
-        const mappedRegistration = { ...registration, student: registration.user, _id: registration.id, status: registration.registrationStatus };
-
         res.status(200).json(
-            formatResponse(true, 'Registration retrieved successfully', { registration: mappedRegistration })
+            formatResponse(true, 'Registration retrieved successfully', { registration })
         );
     } catch (error) {
         next(error);
@@ -134,10 +130,8 @@ export const updateRegistration = async (req, res, next) => {
             }
         });
 
-        const mappedRegistration = { ...registration, student: registration.user, _id: registration.id, status: registration.registrationStatus };
-
         res.status(200).json(
-            formatResponse(true, 'Registration updated successfully', { registration: mappedRegistration })
+            formatResponse(true, 'Registration updated successfully', { registration })
         );
     } catch (error) {
         if (error.code === 'P2025') {
@@ -200,10 +194,10 @@ export const cancelRegistration = async (req, res, next) => {
                 where: { userId: registration.userId }
             });
 
-            // 5. Delete payments related to this registration/journey
-            // (Keeping logs might be better in real systems, but for this requirement we wipe)
-            await tx.payment.deleteMany({
-                where: { userId: registration.userId }
+            // 5. Update payments status to cancelled
+            await tx.payment.updateMany({
+                where: { userId: registration.userId },
+                data: { status: 'cancelled' }
             });
 
             // 6. Reset user journey status
@@ -262,16 +256,9 @@ export const getAllRegistrations = async (req, res, next) => {
 
         const count = await prisma.registration.count({ where });
 
-        const mappedRegistrations = registrations.map(r => ({
-            ...r,
-            student: r.user,
-            _id: r.id,
-            status: r.registrationStatus
-        }));
-
         res.status(200).json(
             formatResponse(true, 'Registrations retrieved successfully', {
-                registrations: mappedRegistrations,
+                registrations: registrations,
                 totalPages: Math.ceil(count / parsedLimit),
                 currentPage: parsedPage,
                 total: count,
