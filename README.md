@@ -31,41 +31,7 @@ Tính đến tháng 4/2026, dự án đã đạt được các cột mốc quan 
 
 Hệ thống được thiết kế theo mô hình **Client-Server** với giao thức truyền tải đa dạng (REST API & WebSockets).
 
-```mermaid
-graph TB
-    subgraph "Frontend Layer (Vue 3 Ecosystem)"
-        UI[User Interface - Tailwind CSS]
-        Pinia[Pinia - State Management]
-        SocketClient[Socket.io Client]
-    end
-
-    subgraph "API & Logic Layer (Node.js/Express)"
-        Router[Express Router]
-        Auth[Google OAuth & JWT Guard]
-        Logic[Business Controllers]
-        SocketServer[Socket.io Server - Realtime]
-        Prisma[Prisma ORM]
-    end
-
-    subgraph "Data & External Services"
-        DB[(PostgreSQL Database)]
-        Cloudinary((Cloudinary - Cloud Media))
-        SMTP((SMTP - Gmail Service))
-    end
-
-    %% Interactions
-    UI <--> Pinia
-    UI <--> SocketClient
-    SocketClient <---- "WebSockets" ----> SocketServer
-    UI -- "HTTPS Requests" --> Router
-    Router --> Auth
-    Auth --> Logic
-    Logic --> SocketServer
-    Logic --> Prisma
-    Prisma <--> DB
-    Logic --> Cloudinary
-    Logic --> SMTP
-```
+![System Architecture](assets/architecture.png)
 
 ### Chi tiết luồng dữ liệu (Data Flow):
 1.  **Authentication**: Người dùng đăng nhập qua Google -> Backend xác thực qua Google Auth Library -> Kiểm tra whitelist trong Postgres -> Trả về JWT.
