@@ -117,7 +117,7 @@ export const getRecentRegistrations = async (req, res, next) => {
             take: limit
         });
 
-        const mappedRegistrations = registrations.map(r => ({ ...r, userId: r.user, _id: r.id }));
+        const mappedRegistrations = registrations.map(r => ({ ...r, userId: r.user }));
 
         res.status(200).json(
             formatResponse(true, 'Recent registrations retrieved', {
@@ -157,7 +157,7 @@ export const getAllRegistrations = async (req, res, next) => {
             take: parsedLimit
         });
 
-        const mappedRegistrations = registrations.map(r => ({ ...r, userId: r.user, _id: r.id }));
+        const mappedRegistrations = registrations.map(r => ({ ...r, userId: r.user }));
 
         const total = await prisma.registration.count({ where });
 
@@ -240,14 +240,14 @@ export const getGownCollectionList = async (req, res, next) => {
             const pendingForSize = sizeStats.find(g => g.status === 'pending')?._count.id || 0;
 
             return {
-                _id: sizeStr,
+                id: sizeStr,
                 total: totalForSize,
                 collected: collectedForSize,
                 pending: pendingForSize
             };
-        }).sort((a, b) => a._id.localeCompare(b._id));
+        }).sort((a, b) => a.id.localeCompare(b.id));
 
-        const mappedGowns = gownCollections.map(gc => ({ ...gc, userId: gc.user, _id: gc.id }));
+        const mappedGowns = gownCollections.map(gc => ({ ...gc, userId: gc.user }));
 
         res.status(200).json(
             formatResponse(true, 'Gown collection data retrieved', {
@@ -390,7 +390,7 @@ export const getSeatManagementData = async (req, res, next) => {
         const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' } } });
         const studentSeats = await prisma.seatBooking.count({ where: { seatType: 'student', status: { not: 'cancelled' } } });
 
-        const mappedSeats = seats.map(s => ({ ...s, userId: s.user, _id: s.id }));
+        const mappedSeats = seats.map(s => ({ ...s, userId: s.user }));
 
         res.status(200).json(
             formatResponse(true, 'Seat management data retrieved', {
@@ -496,8 +496,8 @@ export const getStudentList = async (req, res, next) => {
             const seats = seatBookings.filter(s => s.userId === student.id);
             return {
                 ...student,
-                _id: student.id,
-                registration: registration ? { ...registration, _id: registration.id } : null,
+                id: student.id,
+                registration: registration ? { ...registration } : null,
                 seatBookings: seats,
                 seatsBooked: seats.length > 0
             };
@@ -669,7 +669,7 @@ export const getUserPayments = async (req, res, next) => {
             orderBy: { createdAt: 'desc' }
         });
 
-        const mappedPayments = payments.map(p => ({ ...p, _id: p.id }));
+        const mappedPayments = payments.map(p => ({ ...p }));
 
         res.status(200).json(
             formatResponse(true, 'User payment history retrieved', { payments: mappedPayments })

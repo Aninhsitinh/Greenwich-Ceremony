@@ -103,7 +103,7 @@ export const getMyTickets = async (req, res, next) => {
             }
         });
 
-        const mappedTickets = tickets.map(t => ({ ...t, userId: t.user, _id: t.id }));
+        const mappedTickets = tickets.map(t => ({ ...t, userId: t.user }));
 
         res.status(200).json(
             formatResponse(true, 'Tickets retrieved successfully', { tickets: mappedTickets })
@@ -138,7 +138,7 @@ export const getTicketByNumber = async (req, res, next) => {
             );
         }
 
-        const mappedTicket = { ...ticket, userId: ticket.user, _id: ticket.id };
+        const mappedTicket = { ...ticket, userId: ticket.user };
 
         res.status(200).json(
             formatResponse(true, 'Ticket retrieved successfully', { ticket: mappedTicket })
@@ -187,7 +187,7 @@ export const scanTicket = async (req, res, next) => {
 
             return res.status(400).json(
                 formatResponse(false, 'Ticket already scanned', {
-                    ticket: { ...ticket, userId: ticket.user, _id: ticket.id, seatList }, // Include seatList
+                    ticket: { ...ticket, userId: ticket.user, seatList }, // Include seatList
                     scannedAt: ticket.scannedAt,
                 })
             );
@@ -238,7 +238,7 @@ export const scanTicket = async (req, res, next) => {
         const seatList = seatListParts.length ? seatListParts.join(' | ') : (ticket.seatNumber || 'N/A');
 
         // Append seatList to ticket object in response
-        const ticketObj = { ...updatedTicket, userId: ticket.user, _id: ticket.id, seatList };
+        const ticketObj = { ...updatedTicket, userId: ticket.user, seatList };
 
         // Create notification for student
         const notification = await prisma.notification.create({
@@ -337,7 +337,7 @@ export const getAllTickets = async (req, res, next) => {
 
         const count = await prisma.ticket.count({ where });
 
-        const mappedTickets = tickets.map(t => ({ ...t, userId: t.user, _id: t.id }));
+        const mappedTickets = tickets.map(t => ({ ...t, userId: t.user }));
 
         res.status(200).json(
             formatResponse(true, 'Tickets retrieved successfully', {
