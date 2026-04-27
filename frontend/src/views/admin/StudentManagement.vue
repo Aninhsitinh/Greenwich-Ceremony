@@ -196,8 +196,8 @@
                     <span class="text-sm text-gray-900 dark:text-white">{{ student.classOf }}</span>
                   </td>
                   <td class="px-6 py-4">
-                    <Badge :variant="student.isActive ? 'success' : 'default'">
-                      {{ student.isActive ? 'Active' : 'Inactive' }}
+                    <Badge :variant="student.status === 'active' ? 'success' : 'default'">
+                      {{ student.status === 'active' ? 'Active' : student.status || 'Inactive' }}
                     </Badge>
                   </td>
                   <td class="px-6 py-4">
@@ -313,42 +313,18 @@ const filteredStudents = computed(() => {
   return result;
 });
 
-const activeStudents = computed(() => students.value.filter(s => s.isActive).length);
-const registeredStudents = computed(() => students.value.filter(s => s.hasRegistered).length);
-const pendingStudents = computed(() => students.value.filter(s => !s.hasRegistered).length);
+const activeStudents = computed(() => students.value.filter(s => s.status === 'active').length);
+const registeredStudents = computed(() => students.value.filter(s => s.journeyRegistrationCompleted).length);
+const pendingStudents = computed(() => students.value.filter(s => !s.journeyRegistrationCompleted).length);
 
 const fetchStudents = async () => {
   try {
     loading.value = true;
-    const response = await api.get('/users?role=student');
-    students.value = response.data.data || [];
+    const response = await api.get('/admin/users', { params: { role: 'student', limit: 100 } });
+    students.value = response.data.data?.users || [];
   } catch (error) {
     console.error('Error fetching students:', error);
-    // Use mock data if API fails
-    students.value = [
-      {
-        id: '1',
-        fullName: 'John Doe',
-        studentId: 'GCS220001',
-        email: 'john.doe@student.fpt.edu.vn',
-        phone: '+84 123 456 789',
-        major: 'Computer Science',
-        classOf: '2026',
-        isActive: true,
-        hasRegistered: true
-      },
-      {
-        id: '2',
-        fullName: 'Jane Smith',
-        studentId: 'GCS220002',
-        email: 'jane.smith@student.fpt.edu.vn',
-        phone: '+84 987 654 321',
-        major: 'Information Technology',
-        classOf: '2026',
-        isActive: true,
-        hasRegistered: true
-      }
-    ];
+    students.value = [];
   } finally {
     loading.value = false;
   }

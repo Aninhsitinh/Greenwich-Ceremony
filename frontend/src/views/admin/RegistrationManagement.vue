@@ -62,8 +62,8 @@
           >
             <option value="">All Status</option>
             <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
           </select>
           <select
             v-model="sortBy"
@@ -86,44 +86,44 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-start gap-4 flex-1">
               <div class="w-14 h-14 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
-                {{ registration.student?.fullName?.charAt(0) || 'S' }}
+                {{ registration.user?.fullName?.charAt(0) || 'S' }}
               </div>
               <div class="flex-1">
                 <div class="flex items-center gap-3 mb-2">
                   <h3 class="text-lg font-bold text-gray-900 dark:text-white">
-                    {{ registration.student?.fullName || 'Unknown Student' }}
+                    {{ registration.user?.fullName || 'Unknown Student' }}
                   </h3>
                   <Badge
                     :variant="
-                      registration.status === 'approved' ? 'success' :
-                      registration.status === 'rejected' ? 'error' :
+                      registration.registrationStatus === 'confirmed' ? 'success' :
+                      registration.registrationStatus === 'cancelled' ? 'error' :
                       'warning'
                     "
                   >
-                    {{ registration.status }}
+                    {{ registration.registrationStatus }}
                   </Badge>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-400">
                   <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-lg">badge</span>
-                    <span>{{ registration.student?.studentId || 'N/A' }}</span>
+                    <span>{{ registration.user?.studentId || 'N/A' }}</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-lg">email</span>
-                    <span>{{ registration.student?.email || 'N/A' }}</span>
+                    <span>{{ registration.user?.email || 'N/A' }}</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-lg">school</span>
-                    <span>{{ registration.student?.major || 'N/A' }}</span>
+                    <span>{{ registration.user?.major || 'N/A' }}</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-lg">calendar_today</span>
                     <span>{{ formatDate(registration.createdAt) }}</span>
                   </div>
                 </div>
-                <div v-if="registration.notes" class="mt-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div v-if="registration.specialRequirements" class="mt-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <p class="text-sm text-gray-700 dark:text-gray-300">
-                    <span class="font-semibold">Notes:</span> {{ registration.notes }}
+                    <span class="font-semibold">Notes:</span> {{ registration.specialRequirements }}
                   </p>
                 </div>
               </div>
@@ -132,7 +132,7 @@
             <!-- Actions -->
             <div class="flex flex-wrap gap-2 lg:flex-col lg:w-40">
               <button
-                v-if="registration.status === 'pending'"
+                v-if="registration.registrationStatus === 'pending'"
                 @click="approveRegistration(registration)"
                 class="btn bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 py-2"
               >
@@ -140,7 +140,7 @@
                 <span>Approve</span>
               </button>
               <button
-                v-if="registration.status === 'pending'"
+                v-if="registration.registrationStatus === 'pending'"
                 @click="rejectRegistration(registration)"
                 class="btn bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/20 py-2"
               >
@@ -204,14 +204,14 @@ const filteredRegistrations = computed(() => {
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase();
     result = result.filter(r =>
-      r.student?.fullName?.toLowerCase().includes(query) ||
-      r.student?.studentId?.toLowerCase().includes(query) ||
-      r.student?.email?.toLowerCase().includes(query)
+      r.user?.fullName?.toLowerCase().includes(query) ||
+      r.user?.studentId?.toLowerCase().includes(query) ||
+      r.user?.email?.toLowerCase().includes(query)
     );
   }
 
   if (filterStatus.value) {
-    result = result.filter(r => r.status === filterStatus.value);
+    result = result.filter(r => r.registrationStatus === filterStatus.value);
   }
 
   // Sort
@@ -219,7 +219,7 @@ const filteredRegistrations = computed(() => {
     if (sortBy.value === 'date') {
       return new Date(b.createdAt) - new Date(a.createdAt);
     } else if (sortBy.value === 'name') {
-      return (a.student?.fullName || '').localeCompare(b.student?.fullName || '');
+      return (a.user?.fullName || '').localeCompare(b.user?.fullName || '');
     }
     return 0;
   });
@@ -227,9 +227,9 @@ const filteredRegistrations = computed(() => {
   return result;
 });
 
-const approvedCount = computed(() => registrations.value.filter(r => r.status === 'approved').length);
-const pendingCount = computed(() => registrations.value.filter(r => r.status === 'pending').length);
-const rejectedCount = computed(() => registrations.value.filter(r => r.status === 'rejected').length);
+const approvedCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'confirmed').length);
+const pendingCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'pending').length);
+const rejectedCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'cancelled').length);
 
 const formatDate = (date) => {
   if (!date) return 'N/A';
@@ -246,36 +246,10 @@ const fetchRegistrations = async () => {
   try {
     loading.value = true;
     const response = await api.get('/registrations');
-    registrations.value = response.data.data || [];
+    registrations.value = response.data.data?.registrations || [];
   } catch (error) {
     console.error('Error fetching registrations:', error);
-    // Mock data
-    registrations.value = [
-      {
-        id: '1',
-        student: {
-          fullName: 'John Doe',
-          studentId: 'GCS220001',
-          email: 'john.doe@student.fpt.edu.vn',
-          major: 'Computer Science'
-        },
-        status: 'pending',
-        createdAt: new Date(),
-        notes: 'First registration of the day'
-      },
-      {
-        id: '2',
-        student: {
-          fullName: 'Jane Smith',
-          studentId: 'GCS220002',
-          email: 'jane.smith@student.fpt.edu.vn',
-          major: 'Information Technology'
-        },
-        status: 'approved',
-        createdAt: new Date(Date.now() - 86400000),
-        notes: ''
-      }
-    ];
+    registrations.value = [];
   } finally {
     loading.value = false;
   }
@@ -283,34 +257,30 @@ const fetchRegistrations = async () => {
 
 const approveRegistration = async (registration) => {
   try {
-    await api.patch(`/registrations/${registration.id}`, { status: 'approved' });
-    registration.status = 'approved';
+    await api.patch(`/registrations/${registration.id}/status`, { status: 'confirmed' });
+    registration.registrationStatus = 'confirmed';
     alert('Registration approved successfully!');
   } catch (error) {
     console.error('Error approving registration:', error);
-    alert('Failed to approve registration');
+    alert('Failed to approve: ' + (error.response?.data?.message || error.message));
   }
 };
 
 const rejectRegistration = async (registration) => {
-  const reason = prompt('Please provide a reason for rejection:');
-  if (!reason) return;
+  if (!confirm('Are you sure you want to cancel this registration?')) return;
 
   try {
-    await api.patch(`/registrations/${registration.id}`, {
-      status: 'rejected',
-      rejectionReason: reason
-    });
-    registration.status = 'rejected';
-    alert('Registration rejected');
+    await api.delete(`/registrations/${registration.id}`);
+    registration.registrationStatus = 'cancelled';
+    alert('Registration cancelled');
   } catch (error) {
-    console.error('Error rejecting registration:', error);
-    alert('Failed to reject registration');
+    console.error('Error cancelling registration:', error);
+    alert('Failed to cancel: ' + (error.response?.data?.message || error.message));
   }
 };
 
 const viewDetails = (registration) => {
-  alert(`Viewing details for ${registration.student?.fullName}`);
+  alert(`Student: ${registration.user?.fullName}\nID: ${registration.user?.studentId}\nMajor: ${registration.user?.major}\nGown: ${registration.gownSize || 'N/A'}\nGuests: ${registration.guestCount}\nStatus: ${registration.registrationStatus}`);
 };
 
 onMounted(() => {

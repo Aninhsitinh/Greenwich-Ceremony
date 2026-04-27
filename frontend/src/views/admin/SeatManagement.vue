@@ -165,9 +165,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 import Badge from '@/components/Badge.vue';
+import api from '@/services/api';
 
 const navigation = [
   { path: '/admin', icon: 'dashboard', label: 'Dashboard' },
@@ -187,64 +188,73 @@ const bottomNavigation = [
 ];
 
 const showLayoutEditor = ref(false);
+const seatBookings = ref([]);
+const loading = ref(true);
+const venueCapacity = ref(500);
 
-const sections = ref([
-  {
-    name: 'Section A - VIP',
-    columns: 10,
-    seats: Array.from({ length: 50 }, (_, i) => ({
-      id: `A-${i + 1}`,
-      number: `A-${i + 1}`,
-      status: i < 30 ? 'booked' : i < 40 ? 'reserved' : 'available'
-    }))
-  },
-  {
-    name: 'Section B - General',
-    columns: 12,
-    seats: Array.from({ length: 60 }, (_, i) => ({
-      id: `B-${i + 1}`,
-      number: `B-${i + 1}`,
-      status: i < 20 ? 'booked' : i < 35 ? 'reserved' : 'available'
-    }))
+// Fetch real seat bookings from API
+const fetchSeatData = async () => {
+  loading.value = true;
+  try {
+    const [bookingsRes, settingsRes] = await Promise.all([
+      api.get('/seats/all'),
+      api.get('/settings')
+    ]);
+    seatBookings.value = bookingsRes.data.data?.bookings || bookingsRes.data.data || [];
+    venueCapacity.value = settingsRes.data.data?.venueCapacity || 500;
+  } catch (error) {
+    console.error('Error fetching seat data:', error);
+    seatBookings.value = [];
+  } finally {
+    loading.value = false;
   }
-]);
+};
 
-const recentAssignments = ref([
-  {
-    id: 1,
-    seatNumber: 'A-15',
-    guestName: 'Mrs. Jane Doe',
-    studentName: 'John Doe',
-    studentId: 'GCS220001',
-    assignedAt: '2026-06-10 10:30'
-  },
-  {
-    id: 2,
-    seatNumber: 'B-22',
-    guestName: 'Mr. Robert Smith',
-    studentName: 'Jane Smith',
-    studentId: 'GCS220002',
-    assignedAt: '2026-06-10 11:15'
-  }
-]);
+// Build sections dynamically from real seat bookings
+const sections = computed(() => {
+  const sectionMap = {};
+  seatBookings.value.forEach(booking => {
+    const sectionName = booking.seatSection || 'General';
+    if (!sectionMap[sectionName]) {
+      sectionMap[sectionName] = [];
+    }
+    sectionMap[sectionName].push({
+      id: booking.id,
+      number: booking.seatNumber,
+      status: booking.status === 'cancelled' ? 'available' : 'booked',
+      guestName: booking.guestName,
+      studentName: booking.user?.fullName
+    });
+  });
 
-const totalSeats = computed(() => {
-  return sections.value.reduce((sum, section) => sum + section.seats.length, 0);
+  return Object.entries(sectionMap).map(([name, seats]) => ({
+    name: `Section ${name}`,
+    columns: Math.min(seats.length, 12),
+    seats
+  }));
 });
 
-const bookedSeats = computed(() => {
-  return sections.value.reduce((sum, section) => 
-    sum + section.seats.filter(s => s.status === 'booked').length, 0
-  );
+// Recent assignments for the table
+const recentAssignments = computed(() => {
+  return seatBookings.value
+    .filter(b => b.status !== 'cancelled')
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 20)
+    .map(b => ({
+      id: b.id,
+      seatNumber: b.seatNumber,
+      guestName: b.guestName || 'Student Seat',
+      studentName: b.user?.fullName || 'Unknown',
+      studentId: b.user?.studentId || 'N/A',
+      assignedAt: new Date(b.createdAt).toLocaleString('en-GB')
+    }));
 });
 
-const availableSeats = computed(() => {
-  return sections.value.reduce((sum, section) => 
-    sum + section.seats.filter(s => s.status === 'available').length, 0
-  );
-});
-
+const totalSeats = computed(() => venueCapacity.value);
+const bookedSeats = computed(() => seatBookings.value.filter(s => s.status !== 'cancelled').length);
+const availableSeats = computed(() => venueCapacity.value - bookedSeats.value);
 const occupancyRate = computed(() => {
+  if (totalSeats.value === 0) return 0;
   return Math.round((bookedSeats.value / totalSeats.value) * 100);
 });
 
@@ -253,9 +263,19 @@ const selectSeat = (seat) => {
   console.log('Selected seat:', seat.number);
 };
 
-const unassignSeat = (assignment) => {
+const unassignSeat = async (assignment) => {
   if (confirm(`Unassign seat ${assignment.seatNumber}?`)) {
-    recentAssignments.value = recentAssignments.value.filter(a => a.id !== assignment.id);
+    try {
+      await api.delete(`/seats/${assignment.id}`);
+      await fetchSeatData();
+    } catch (error) {
+      console.error('Error unassigning seat:', error);
+      alert('Failed to unassign seat');
+    }
   }
 };
+
+onMounted(() => {
+  fetchSeatData();
+});
 </script>

@@ -128,8 +128,8 @@
                 </td>
                 <td class="px-6 py-4">
                   <div>
-                    <p class="font-semibold text-gray-900 dark:text-white">{{ ticket.student?.fullName }}</p>
-                    <p class="text-xs text-gray-500">{{ ticket.student?.studentId }}</p>
+                    <p class="font-semibold text-gray-900 dark:text-white">{{ ticket.user?.fullName }}</p>
+                    <p class="text-xs text-gray-500">{{ ticket.user?.studentId }}</p>
                   </div>
                 </td>
                 <td class="px-6 py-4">
@@ -211,15 +211,15 @@ const filteredTickets = computed(() => {
   const query = searchQuery.value.toLowerCase();
   return tickets.value.filter(t =>
     t.ticketNumber?.toLowerCase().includes(query) ||
-    t.student?.fullName?.toLowerCase().includes(query) ||
-    t.student?.studentId?.toLowerCase().includes(query)
+    t.user?.fullName?.toLowerCase().includes(query) ||
+    t.user?.studentId?.toLowerCase().includes(query)
   );
 });
 
 const totalTickets = computed(() => tickets.value.length);
-const verifiedTickets = computed(() => tickets.value.filter(t => t.isVerified).length);
-const activeTickets = computed(() => tickets.value.filter(t => t.isValid).length);
-const invalidTickets = computed(() => tickets.value.filter(t => !t.isValid).length);
+const verifiedTickets = computed(() => tickets.value.filter(t => t.isScanned).length);
+const activeTickets = computed(() => tickets.value.filter(t => !t.isScanned).length);
+const invalidTickets = computed(() => 0);
 
 const fetchTickets = async () => {
   try {
@@ -227,21 +227,7 @@ const fetchTickets = async () => {
     tickets.value = response.data.data || [];
   } catch (error) {
     console.error('Error fetching tickets:', error);
-    // Mock data
-    tickets.value = [
-      {
-        id: '1',
-        ticketNumber: 'TKT-2026-001',
-        student: {
-          fullName: 'John Doe',
-          studentId: 'GCS220001'
-        },
-        qrCode: 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TKT-2026-001',
-        seatNumber: 'A-15',
-        isValid: true,
-        isVerified: false
-      }
-    ];
+    tickets.value = [];
   }
 };
 
@@ -249,12 +235,14 @@ const verifyTicket = async () => {
   if (!ticketCode.value.trim()) return;
   
   try {
-    const response = await api.post('/tickets/verify', { ticketCode: ticketCode.value });
+    const response = await api.post('/tickets/scan', { ticketNumber: ticketCode.value });
     verificationResult.value = {
       valid: true,
       message: 'Ticket verified successfully!',
       ticket: response.data.data
     };
+    // Refresh ticket list
+    fetchTickets();
   } catch (error) {
     verificationResult.value = {
       valid: false,
