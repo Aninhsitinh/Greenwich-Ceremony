@@ -50,8 +50,8 @@
           </div>
           <div class="glass-card p-5 border-transparent hover-lift">
             <div class="flex items-center justify-between mb-3">
-              <span class="material-symbols-outlined text-4xl text-purple-500 opacity-80">how_to_reg</span>
-              <span class="text-[10px] font-black uppercase tracking-widest bg-purple-500/10 text-purple-600 px-2 py-1 rounded-full">Registered</span>
+              <span class="material-symbols-outlined text-4xl text-blue-500 opacity-80">how_to_reg</span>
+              <span class="text-[10px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-600 px-2 py-1 rounded-full">Registered</span>
             </div>
             <p class="text-3xl font-black mb-1 text-gray-900 dark:text-white">{{ registeredStudents }}</p>
             <p class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Registered</p>

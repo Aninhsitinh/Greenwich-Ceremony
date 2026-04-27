@@ -39,7 +39,7 @@
         </div>
         <div class="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-3">
-            <span class="material-symbols-outlined text-purple-600 text-3xl">percent</span>
+            <span class="material-symbols-outlined text-blue-600 text-3xl">percent</span>
             <Badge variant="default">Occupancy</Badge>
           </div>
           <p class="text-3xl font-bold text-gray-900 dark:text-white mb-1">{{ occupancyRate }}%</p>

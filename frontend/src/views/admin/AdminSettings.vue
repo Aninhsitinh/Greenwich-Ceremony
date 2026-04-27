@@ -8,7 +8,7 @@
         
         <!-- Avatar Section -->
         <div class="relative group">
-          <div class="w-32 h-32 rounded-full p-1 bg-gradient-to-tr from-blue-500 to-indigo-600">
+          <div class="w-32 h-32 rounded-full p-1 bg-gradient-to-tr from-blue-500 to-orange-500">
             <div 
               class="w-full h-full rounded-full bg-cover bg-center border-4 border-white dark:border-gray-800"
               :style="avatarStyle"
@@ -123,7 +123,7 @@
               <button
                 @click="saveProfile"
                 :disabled="saving"
-                class="flex-1 sm:flex-none px-8 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full font-bold shadow-glow hover:shadow-glow-strong hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm"
+                class="flex-1 sm:flex-none px-8 py-2.5 bg-gradient-to-r from-blue-600 to-orange-500 text-white rounded-full font-bold shadow-glow hover:shadow-glow-strong hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm"
               >
                 <div v-if="saving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 <span v-else>Save Changes</span>
@@ -270,13 +270,19 @@ import { authService } from '@/services/authService';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
 const navigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
+  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
+  { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
+  { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
+  { label: 'Announcements', path: '/admin/announcements', icon: 'campaign' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
 const bottomNavigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];

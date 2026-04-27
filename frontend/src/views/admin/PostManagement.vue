@@ -220,13 +220,19 @@ import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 import EmptyState from '@/components/EmptyState.vue';
 
 const navigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
+  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
+  { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
+  { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
+  { label: 'Announcements', path: '/admin/announcements', icon: 'campaign' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
-const bottomNavigation = [ // Optional for mobile
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+const bottomNavigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];

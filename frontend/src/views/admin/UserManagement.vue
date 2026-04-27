@@ -101,7 +101,7 @@
                   @change="updateUserRole(user.id, user.role)"
                   class="px-3 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-xs font-bold w-fit appearance-none cursor-pointer focus:ring-0"
                   :class="[
-                    user.role === 'admin' ? 'text-purple-600 dark:text-purple-400' : 
+                    user.role === 'admin' ? 'text-orange-600 dark:text-orange-400' : 
                     user.role === 'staff' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'
                   ]"
                 >
@@ -218,14 +218,20 @@ import Loading from '@/components/Loading.vue';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
 const navigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
+  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
+  { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
+  { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
+  { label: 'Announcements', path: '/admin/announcements', icon: 'campaign' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
-const bottomNavigation = [ // Optional for mobile
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts'},
-  { label: 'Posts', path: '/admin/posts', icon: 'article' },
+const bottomNavigation = [
+  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
+  { label: 'Students', path: '/admin/students', icon: 'group' },
+  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 

@@ -13,10 +13,10 @@
 
       <!-- Stats -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-lg">
           <span class="material-symbols-outlined text-4xl opacity-80 mb-2">confirmation_number</span>
           <p class="text-3xl font-bold mb-1">{{ totalTickets }}</p>
-          <p class="text-sm text-purple-100">Total Tickets</p>
+          <p class="text-sm text-blue-100">Total Tickets</p>
         </div>
         <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white shadow-lg">
           <span class="material-symbols-outlined text-4xl opacity-80 mb-2">verified</span>

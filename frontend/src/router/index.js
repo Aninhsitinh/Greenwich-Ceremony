@@ -197,6 +197,31 @@ const routes = [
                 component: () => import('@/views/admin/UserManagement.vue'),
             },
             {
+                path: 'students',
+                name: 'AdminStudents',
+                component: () => import('@/views/admin/StudentManagement.vue'),
+            },
+            {
+                path: 'registrations',
+                name: 'AdminRegistrations',
+                component: () => import('@/views/admin/RegistrationManagement.vue'),
+            },
+            {
+                path: 'tickets',
+                name: 'AdminTickets',
+                component: () => import('@/views/admin/TicketManagement.vue'),
+            },
+            {
+                path: 'seats',
+                name: 'AdminSeats',
+                component: () => import('@/views/admin/SeatManagement.vue'),
+            },
+            {
+                path: 'announcements',
+                name: 'AdminAnnouncements',
+                component: () => import('@/views/admin/Announcements.vue'),
+            },
+            {
                 path: 'posts',
                 name: 'AdminPosts',
                 component: () => import('@/views/admin/PostManagement.vue'),
@@ -205,6 +230,11 @@ const routes = [
                 path: 'settings',
                 name: 'AdminSettings',
                 component: () => import('@/views/admin/AdminSettings.vue'),
+            },
+            {
+                path: 'system-settings',
+                name: 'AdminSystemSettings',
+                component: () => import('@/views/admin/SystemSettings.vue'),
             },
         ],
     },
