@@ -4,14 +4,14 @@
     <div class="flex-1 flex flex-col bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl">
       
       <!-- Chat Header -->
-      <div class="p-4 bg-gray-900 dark:bg-gray-950 border-b border-gray-800 flex justify-between items-center text-white rounded-t-2xl z-10">
+      <div class="p-4 bg-gradient-to-r from-blue-950 to-slate-900 border-b border-blue-800/50 flex justify-between items-center text-white rounded-t-2xl z-10">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-purple-600/20 flex items-center justify-center text-purple-400 font-bold border border-purple-500/30">
+          <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 font-bold border border-orange-500/30">
             <span class="material-symbols-outlined">campaign</span>
           </div>
           <div>
             <h3 class="font-bold">Internal Communication</h3>
-            <p class="text-xs text-gray-400">MC & Staff Only • Real-time Alerts</p>
+            <p class="text-xs text-blue-300/70">MC & Staff Only • Real-time Alerts</p>
           </div>
         </div>
       </div>
@@ -19,7 +19,7 @@
       <!-- Messages -->
       <div ref="messagesContainer" class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 bg-gray-50 dark:bg-gray-900 custom-scrollbar">
         <div v-if="loading" class="flex justify-center p-4">
-          <div class="w-8 h-8 rounded-full border-4 border-purple-500 border-t-transparent animate-spin"></div>
+          <div class="w-8 h-8 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
         </div>
         
         <div v-if="messages.length === 0 && !loading" class="flex-1 flex flex-col justify-center items-center text-center text-gray-400 dark:text-gray-500 text-sm py-20 h-full">
@@ -37,7 +37,7 @@
           <!-- Avatar -->
           <div 
             class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold overflow-hidden shadow-sm"
-            :class="msg.senderRole === 'mc' ? 'bg-purple-600 text-white' : 'bg-blue-600 text-white'"
+            :class="msg.senderRole === 'mc' ? 'bg-blue-600 text-white' : 'bg-orange-500 text-white'"
           >
             <img 
               v-if="msg.profilePhoto || msg.senderId?.profilePhoto" 
@@ -54,7 +54,7 @@
             <p v-if="msg.senderId !== currentUserId" class="text-xs text-gray-500 mb-1 ml-1 align-baseline">
               {{ typeof msg.sender === 'object' ? (msg.sender?.fullName || 'Unknown') : (msg.sender || msg.senderId?.fullName || 'Unknown') }}
               <span class="uppercase text-[10px] font-bold ml-1 px-2 py-0.5 rounded-full" 
-                :class="msg.senderRole === 'mc' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'">
+                :class="msg.senderRole === 'mc' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'">
                 {{ msg.senderRole }}
               </span>
             </p>
@@ -65,8 +65,8 @@
                 msg.senderId === currentUserId
                   ? 'bg-gray-900 text-white dark:bg-gray-700 rounded-br-none'
                   : msg.senderRole === 'mc'
-                    ? 'bg-purple-50 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-800 text-gray-900 dark:text-white rounded-bl-none'
-                    : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none'
+                    ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-gray-900 dark:text-white rounded-bl-none'
+                    : 'bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800/50 text-gray-900 dark:text-white rounded-bl-none'
               ]"
             >
               <p class="break-words whitespace-pre-wrap">{{ msg.text || msg.message }}</p>
@@ -85,12 +85,12 @@
             v-model="newMessage"
             type="text"
             placeholder="Type an alert to all Staff..."
-            class="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-purple-500 transition-all font-medium dark:text-white"
+            class="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-blue-500 transition-all font-medium dark:text-white"
           />
           <button
             type="submit"
             :disabled="!newMessage.trim() || sending"
-            class="px-6 py-3 bg-gray-900 dark:bg-purple-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
+            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 transition-all shadow-sm shadow-blue-500/20"
           >
             <span class="hidden sm:inline">Send</span>
             <span class="material-symbols-outlined text-sm">send</span>

@@ -2,22 +2,23 @@
   <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
 
     <!-- Welcome Banner -->
-    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-700 via-purple-600 to-pink-600 p-6 shadow-xl">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-orange-500 p-6 shadow-xl shadow-blue-500/10">
       <div class="absolute inset-0">
-        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute top-0 right-0 w-64 h-64 bg-orange-400/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 w-48 h-48 bg-blue-400/10 rounded-full blur-3xl"></div>
       </div>
       <div class="relative z-10 flex items-center justify-between">
         <div>
-          <p class="text-purple-200 text-sm font-semibold uppercase tracking-wider">{{ $t('mc.host', 'MC Host') }}</p>
+          <p class="text-blue-200 text-sm font-semibold uppercase tracking-wider">{{ $t('mc.host', 'MC Host') }}</p>
           <h1 class="text-2xl lg:text-3xl font-black text-white mt-1">{{ $t('mc.welcome', 'Welcome') }}, {{ user?.fullName }}</h1>
-          <p class="text-purple-200 text-sm mt-1">{{ currentDateTime }}</p>
+          <p class="text-blue-200 text-sm mt-1">{{ currentDateTime }}</p>
         </div>
         <div class="hidden md:flex flex-col items-end gap-1">
-          <div class="px-3 py-1.5 bg-white/20 rounded-full text-white text-xs font-semibold">
+          <div class="px-3 py-1.5 bg-white/20 rounded-full text-white text-xs font-semibold backdrop-blur-sm">
             {{ overviewData.students?.checkedIn || 0 }} / {{ overviewData.students?.total || 0 }} {{ $t('mc.checked_in', 'Checked In') }}
           </div>
           <div class="w-48 h-2 bg-white/20 rounded-full overflow-hidden">
-            <div class="h-full bg-white rounded-full transition-all duration-700"
+            <div class="h-full bg-gradient-to-r from-white to-orange-300 rounded-full transition-all duration-700"
               :style="`width: ${overviewData.students?.checkedInRate || 0}%`"></div>
           </div>
         </div>
@@ -51,7 +52,7 @@
           <div class="flex items-center gap-3">
             <!-- Refresh Button -->
             <button @click="refreshFeed" :disabled="isRefreshingFeed" 
-              class="text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 disabled:opacity-50 transition-colors p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50 flex items-center justify-center cursor-pointer"
+              class="text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 disabled:opacity-50 transition-colors p-1 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700/50 flex items-center justify-center cursor-pointer"
               title="Refresh Live Feed">
               <span class="material-symbols-outlined text-sm" :class="{ 'animate-spin': isRefreshingFeed }">refresh</span>
             </button>
@@ -74,7 +75,7 @@
             :class="{ 'bg-green-50/50 dark:bg-green-900/10': idx === 0 && !item.isLate, 'bg-red-50/50 dark:bg-red-900/10': item.isLate }">
             
             <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-sm"
-                 :class="item.isLate ? 'bg-gradient-to-br from-red-500 to-orange-500' : 'bg-gradient-to-br from-purple-500 to-pink-500'">
+                 :class="item.isLate ? 'bg-gradient-to-br from-red-500 to-orange-500' : 'bg-gradient-to-br from-blue-500 to-blue-600'">
               {{ item.studentName?.[0]?.toUpperCase() || '?' }}
             </div>
             
@@ -84,7 +85,7 @@
                   {{ item.studentName }}
                   <!-- 3. Highlight Late Arrivals -->
                   <span v-if="item.isLate" class="text-[10px] font-bold bg-red-100 text-red-600 dark:bg-red-900/50 px-1.5 py-0.5 rounded uppercase">{{ $t('mc.late', 'Late') }}</span>
-                  <span v-if="item.autoAddedToQueue" class="text-[10px] font-bold bg-purple-100 text-purple-600 dark:bg-purple-900/50 px-1.5 py-0.5 rounded whitespace-nowrap hidden sm:inline-block">{{ $t('mc.auto_queued', 'Auto-Queued') }}</span>
+                  <span v-if="item.autoAddedToQueue" class="text-[10px] font-bold bg-blue-100 text-blue-600 dark:bg-blue-900/50 px-1.5 py-0.5 rounded whitespace-nowrap hidden sm:inline-block">{{ $t('mc.auto_queued', 'Auto-Queued') }}</span>
                 </p>
                 <span class="text-xs shrink-0 font-mono" :class="item.isLate ? 'text-red-500' : 'text-gray-400'">{{ formatTime(item.timestamp) }}</span>
               </div>
@@ -94,7 +95,7 @@
             <!-- 5. Quick Action (Idea 5 Adapted for Dashboard) -->
             <button v-if="item.queueStatus === 'waiting' || item.autoAddedToQueue" 
                     @click="markReady(item)"
-                    class="opacity-0 group-hover:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 bg-yellow-400 hover:bg-yellow-500 text-yellow-900 text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1">
+                    class="opacity-0 group-hover:opacity-100 absolute right-3 top-1/2 -translate-y-1/2 bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all flex items-center gap-1">
               <span class="material-symbols-outlined text-sm">bolt</span> {{ $t('mc.ready', 'Ready') }}
             </button>
           </div>
@@ -123,7 +124,7 @@
           </div>
           <div class="pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
             <span class="text-gray-500 text-sm">{{ $t('mc.overall_completion', 'Overall completion') }}</span>
-            <span class="text-2xl font-black text-purple-600 dark:text-purple-400">
+            <span class="text-2xl font-black text-blue-600 dark:text-blue-400">
               {{ overviewData.ceremony?.progressRate || 0 }}%
             </span>
           </div>
@@ -136,7 +137,7 @@
       <h3 class="text-gray-900 dark:text-white font-semibold text-sm mb-4">{{ $t('mc.quick_actions', 'Quick Actions') }}</h3>
       <div class="flex flex-wrap gap-3">
         <router-link to="/mc/ceremony"
-          class="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold rounded-lg transition-colors shadow-sm">
+          class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white text-sm font-semibold rounded-lg transition-all shadow-sm shadow-orange-500/20">
           <span class="material-symbols-outlined text-sm">theater_comedy</span>
           {{ $t('mc.nav_ceremony', 'Ceremony Control') }}
         </router-link>
@@ -159,8 +160,8 @@
     </div>
     <!-- Toast for Auto features -->
     <Transition name="toast">
-      <div v-if="toastMsg" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-gray-900 border border-purple-500/30 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl">
-        <span class="material-symbols-outlined text-purple-400 animate-bounce">auto_awesome</span>
+      <div v-if="toastMsg" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-gray-900 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl shadow-blue-500/10">
+        <span class="material-symbols-outlined text-orange-400 animate-bounce">auto_awesome</span>
         <span class="text-white text-sm" v-html="toastMsg"></span>
       </div>
     </Transition>
@@ -190,7 +191,7 @@ const stats = computed(() => [
   { label: t('mc.total_students', 'Total Students'), value: overviewData.value.students?.total, icon: 'groups', color: 'text-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20' },
   { label: t('mc.checked_in', 'Checked In'), value: overviewData.value.students?.checkedIn, icon: 'how_to_reg', color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
   { label: t('mc.on_stage', 'On Stage'), value: overviewData.value.ceremony?.onStage, icon: 'mic', color: 'text-orange-600', bg: 'bg-orange-50 dark:bg-orange-900/20' },
-  { label: t('mc.completed', 'Completed'), value: overviewData.value.ceremony?.completed, icon: 'task_alt', color: 'text-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/20' },
+  { label: t('mc.completed', 'Completed'), value: overviewData.value.ceremony?.completed, icon: 'task_alt', color: 'text-green-600', bg: 'bg-green-50 dark:bg-green-900/20' },
 ]);
 
 const ceremonyTotal = computed(() => overviewData.value.ceremony?.totalQueued || 0);

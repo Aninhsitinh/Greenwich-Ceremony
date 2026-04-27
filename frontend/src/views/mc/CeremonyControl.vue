@@ -3,12 +3,12 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-2xl font-black text-gray-900 dark:text-white">Ceremony Control</h2>
+        <h2 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-orange-500">Ceremony Control</h2>
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Real-time bidirectional sync with Staff</p>
       </div>
       <div class="flex items-center gap-3">
         <select v-model="filterMajor" @change="fetchQueue"
-          class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-purple-500">
+          class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
           <option value="">All Majors</option>
           <option v-for="m in majors" :key="m" :value="m">{{ m }}</option>
         </select>
@@ -21,26 +21,27 @@
 
     <!-- On Stage Hero -->
     <div v-if="onStageStudent"
-      class="relative overflow-hidden bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 rounded-2xl p-5 shadow-xl">
-      <div class="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
+      class="relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-orange-500 rounded-2xl p-5 shadow-[0_0_40px_rgba(59,130,246,0.3)]">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-orange-400/10 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 w-48 h-48 bg-blue-400/10 rounded-full blur-3xl"></div>
       <div class="relative z-10 flex items-center gap-4">
-        <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-2xl font-black text-white shrink-0">
+        <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-2xl font-black text-white shrink-0 ring-2 ring-white/30">
           {{ onStageStudent.user?.fullName?.[0] || '?' }}
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-1 flex-wrap">
-            <span class="px-2 py-0.5 bg-white/30 text-white text-xs font-bold rounded-full uppercase animate-pulse">🎤 ON STAGE</span>
+            <span class="px-2.5 py-0.5 bg-orange-400/30 text-white text-xs font-bold rounded-full uppercase animate-pulse shadow-[0_0_10px_rgba(249,115,22,0.4)]">🎤 ON STAGE</span>
             <span class="text-white/70 text-xs">#{{ onStageStudent.queueNumber }}</span>
           </div>
           <h3 class="text-white text-xl font-black truncate">{{ onStageStudent.user?.fullName }}</h3>
-          <p class="text-orange-200 text-sm">{{ onStageStudent.major }} · Class of {{ onStageStudent.user?.classOf }}</p>
-          <p class="text-orange-200/70 text-xs mt-1">
+          <p class="text-blue-100 text-sm">{{ onStageStudent.major }} · Class of {{ onStageStudent.user?.classOf }}</p>
+          <p class="text-blue-100/70 text-xs mt-1">
             Seat: {{ onStageStudent.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}
             · Called: {{ formatTime(onStageStudent.callTime) }}
           </p>
         </div>
         <button @click="updateStatus(onStageStudent, 'completed')"
-          class="shrink-0 px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white font-bold rounded-xl transition-all flex items-center gap-2 text-sm">
+          class="shrink-0 px-5 py-3 bg-white/20 hover:bg-white/30 text-white font-bold rounded-xl transition-all flex items-center gap-2 text-sm backdrop-blur-sm border border-white/20 hover:shadow-[0_0_15px_rgba(255,255,255,0.2)]">
           <span class="material-symbols-outlined text-sm">task_alt</span>
           Done
         </button>
@@ -48,21 +49,27 @@
     </div>
 
     <!-- No on-stage placeholder -->
-    <div v-else class="bg-gray-100 dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-8 text-center">
-      <span class="material-symbols-outlined text-5xl text-gray-400 dark:text-gray-600 block mb-3">theater_comedy</span>
-      <p class="text-gray-500 dark:text-gray-400 text-sm">No student on stage. Call one from the Ready queue below.</p>
+    <div v-else class="relative overflow-hidden bg-slate-900/50 dark:bg-slate-900/80 border border-blue-500/20 rounded-2xl p-10 text-center">
+      <div class="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-orange-500/5"></div>
+      <div class="relative z-10">
+        <div class="relative inline-block mb-4">
+          <div class="absolute -inset-3 bg-blue-500/10 blur-xl rounded-full"></div>
+          <span class="material-symbols-outlined text-6xl text-blue-400/60 relative">theater_comedy</span>
+        </div>
+        <p class="text-blue-300/70 text-sm font-medium tracking-wide">Ready to begin — Call a student from the queue below</p>
+      </div>
     </div>
 
     <!-- 3-Column Queue Board -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 
       <!-- Ready Column -->
-      <div class="bg-white dark:bg-gray-800 border border-yellow-200 dark:border-yellow-800/40 rounded-xl flex flex-col shadow-sm">
-        <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-          <span class="w-2.5 h-2.5 bg-yellow-400 rounded-full"></span>
+      <div class="bg-white dark:bg-gray-800/80 border border-orange-300/50 dark:border-orange-500/20 rounded-xl flex flex-col shadow-sm shadow-orange-500/5">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-orange-100/50 dark:border-orange-500/10 bg-gradient-to-r from-orange-50/50 to-transparent dark:from-orange-500/5 dark:to-transparent">
+          <span class="w-2.5 h-2.5 bg-orange-400 rounded-full shadow-[0_0_6px_rgba(249,115,22,0.6)]"></span>
           <span class="text-gray-900 dark:text-white text-sm font-semibold">Ready ({{ readyList.length }})</span>
         </div>
-        <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700">
+        <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700/50">
           <div v-if="readyList.length === 0" class="text-center text-gray-400 text-xs py-8">No one ready</div>
           <draggable 
             v-else
@@ -73,16 +80,16 @@
             ghost-class="opacity-50"
           >
             <template #item="{ element: item }">
-              <div class="p-3 cursor-move hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <div class="p-3 cursor-move hover:bg-orange-50/50 dark:hover:bg-orange-500/5 transition-colors">
                 <div class="flex items-center gap-2 mb-1.5">
                   <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm">drag_indicator</span>
-                  <span class="text-yellow-600 dark:text-yellow-400 text-xs font-bold">#{{ item.queueNumber }}</span>
+                  <span class="text-orange-600 dark:text-orange-400 text-xs font-bold">#{{ item.queueNumber }}</span>
                   <span class="text-gray-900 dark:text-white text-sm font-semibold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
                 <button @click="updateStatus(item, 'on_stage')" :disabled="!!onStageStudent"
-                  class="w-full py-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
-                  <span class="material-symbols-outlined text-xs">mic</span> Call to Stage
+                  class="w-full py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)]">
+                  <span class="material-symbols-outlined text-sm">mic</span> Call to Stage
                 </button>
               </div>
             </template>
@@ -91,12 +98,12 @@
       </div>
 
       <!-- Waiting Column -->
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex flex-col shadow-sm">
-        <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-          <span class="w-2.5 h-2.5 bg-gray-400 rounded-full"></span>
+      <div class="bg-white dark:bg-gray-800/80 border border-blue-200/50 dark:border-blue-500/15 rounded-xl flex flex-col shadow-sm">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-blue-100/50 dark:border-blue-500/10 bg-gradient-to-r from-blue-50/50 to-transparent dark:from-blue-500/5 dark:to-transparent">
+          <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
           <span class="text-gray-900 dark:text-white text-sm font-semibold">Waiting ({{ waitingList.length }})</span>
         </div>
-        <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700">
+        <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700/50">
           <div v-if="waitingList.length === 0" class="text-center text-gray-400 text-xs py-8">Queue is empty</div>
           <draggable 
             v-else
@@ -107,15 +114,15 @@
             ghost-class="opacity-50"
           >
             <template #item="{ element: item }">
-              <div class="p-3 cursor-move hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <div class="p-3 cursor-move hover:bg-blue-50/50 dark:hover:bg-blue-500/5 transition-colors">
                 <div class="flex items-center gap-2 mb-1.5">
                   <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm">drag_indicator</span>
-                  <span class="text-gray-500 text-xs font-bold">#{{ item.queueNumber }}</span>
+                  <span class="text-blue-500 dark:text-blue-400 text-xs font-bold">#{{ item.queueNumber }}</span>
                   <span class="text-gray-900 dark:text-white text-sm font-semibold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
                 <button @click="updateStatus(item, 'ready')"
-                  class="w-full py-1.5 bg-yellow-500 hover:bg-yellow-400 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                  class="w-full py-1.5 bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
                   <span class="material-symbols-outlined text-xs">notifications_active</span> Mark Ready
                 </button>
               </div>
@@ -125,9 +132,9 @@
       </div>
 
       <!-- Completed Column -->
-      <div class="bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800/40 rounded-xl flex flex-col shadow-sm">
-        <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-          <span class="w-2.5 h-2.5 bg-green-500 rounded-full"></span>
+      <div class="bg-white dark:bg-gray-800/80 border border-green-200/50 dark:border-green-500/15 rounded-xl flex flex-col shadow-sm">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-green-100/50 dark:border-green-500/10 bg-gradient-to-r from-green-50/50 to-transparent dark:from-green-500/5 dark:to-transparent">
+          <span class="w-2.5 h-2.5 bg-green-500 rounded-full shadow-[0_0_6px_rgba(34,197,94,0.6)]"></span>
           <span class="text-gray-900 dark:text-white text-sm font-semibold">Completed ({{ completedList.length }})</span>
         </div>
         <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700">
@@ -146,8 +153,8 @@
 
     <!-- Toast -->
     <Transition name="toast">
-      <div v-if="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-gray-900 border border-purple-500/30 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl">
-        <span class="w-2 h-2 bg-purple-400 rounded-full animate-pulse"></span>
+      <div v-if="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-gray-900 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl shadow-blue-500/10">
+        <span class="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></span>
         <span class="text-white text-sm">{{ toast }}</span>
       </div>
     </Transition>
