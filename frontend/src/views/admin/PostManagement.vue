@@ -225,7 +225,7 @@ const navigation = [
   { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
   { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
   { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
-  { label: 'Announcements', path: '/admin/announcements', icon: 'campaign' },
+  { label: 'Ceremony Config', path: '/admin/announcements', icon: 'campaign' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
