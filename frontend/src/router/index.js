@@ -217,11 +217,6 @@ const routes = [
                 component: () => import('@/views/admin/SeatManagement.vue'),
             },
             {
-                path: 'announcements',
-                name: 'AdminAnnouncements',
-                component: () => import('@/views/admin/Announcements.vue'),
-            },
-            {
                 path: 'posts',
                 name: 'AdminPosts',
                 component: () => import('@/views/admin/PostManagement.vue'),
@@ -231,7 +226,11 @@ const routes = [
                 name: 'AdminSettings',
                 component: () => import('@/views/admin/AdminSettings.vue'),
             },
-
+            {
+                path: 'system-settings',
+                name: 'AdminSystemSettings',
+                component: () => import('@/views/admin/SystemSettings.vue'),
+            },
         ],
     },
     // MC Routes

@@ -176,8 +176,8 @@ const navigation = [
   { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
   { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
   { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-  { path: '/admin/announcements', icon: 'campaign', label: 'Ceremony Config' },
-  { path: '/admin/settings', icon: 'settings', label: 'Profile' }
+
+  { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
 ];
 
 const bottomNavigation = [

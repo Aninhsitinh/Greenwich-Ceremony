@@ -145,6 +145,8 @@
       </div>
     </div>
 
+    <!-- System Settings Section -->
+    <SystemSettings />
 
     <!-- Password Change Modal -->
     <div v-if="showPasswordModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
@@ -273,16 +275,16 @@ const navigation = [
   { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
   { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
   { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
-  { label: 'Ceremony Config', path: '/admin/announcements', icon: 'campaign' },
+
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
-  { label: 'Profile', path: '/admin/settings', icon: 'person' },
+  { label: 'System Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
 const bottomNavigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
   { label: 'Students', path: '/admin/students', icon: 'group' },
-  { label: 'Ceremony Config', path: '/admin/announcements', icon: 'campaign' },
-  { label: 'Profile', path: '/admin/settings', icon: 'person' },
+
+  { label: 'System Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
 const authStore = useAuthStore();

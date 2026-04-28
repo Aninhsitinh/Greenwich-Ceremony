@@ -2,13 +2,13 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    page-title="Ceremony Config"
+    :page-title="$t('admin.settings')"
   >
     <div class="w-full max-w-6xl mx-auto px-4 py-6">
       <!-- Header -->
       <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Ceremony Configuration</h1>
-        <p class="text-gray-600 dark:text-gray-400">Configure ceremony dates, locations, and deadlines</p>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">System Settings</h1>
+        <p class="text-gray-600 dark:text-gray-400">Configure system-wide settings and preferences</p>
       </div>
 
       <!-- Settings Sections -->
@@ -311,8 +311,8 @@ const navigation = [
   { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
   { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
   { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-  { path: '/admin/announcements', icon: 'campaign', label: 'Ceremony Config' },
-  { path: '/admin/settings', icon: 'settings', label: 'Profile' }
+
+  { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
 ];
 
 const bottomNavigation = [
