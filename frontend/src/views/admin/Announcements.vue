@@ -2,7 +2,7 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="Ceremony Config"
+    page-title="Ceremony Config"
   >
     <div class="w-full max-w-6xl mx-auto px-4 py-6">
       <!-- Header -->
