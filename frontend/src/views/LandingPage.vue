@@ -14,7 +14,7 @@
             alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl" />
           <div>
             <p class="font-bold text-gray-900 dark:text-white text-sm leading-none">Greenwich Vietnam</p>
-            <p class="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold tracking-widest uppercase mt-0.5">Graduation 2026</p>
+            <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-widest uppercase mt-0.5">Graduation 2026</p>
           </div>
         </div>
         <!-- Nav -->
@@ -28,7 +28,7 @@
         <div class="flex items-center gap-3">
           <LanguageSwitcher />
           <router-link to="/login"
-            class="px-5 py-2.5 text-sm font-semibold rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-200 dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
+            class="px-5 py-2.5 text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
             Sign In
           </router-link>
         </div>
@@ -47,14 +47,14 @@
           <!-- Text content -->
           <div class="animate-fade-in-up">
             <!-- Badge -->
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 mb-7 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">
-              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 mb-7 rounded-full bg-[#003087]/5 dark:bg-blue-500/10 border border-[#003087]/15 dark:border-blue-500/20 text-[#003087] dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-[#003087] animate-pulse"></span>
               Class of 2026 · Registration Open
             </span>
 
             <h2 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white leading-[1.1] mb-6 tracking-tight">
               Celebrate Your<br />
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#00A3E0]">
                 Journey
               </span>
             </h2>
@@ -65,12 +65,12 @@
 
             <div class="flex flex-wrap gap-4">
               <router-link to="/login"
-                class="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-lg shadow-indigo-200 dark:shadow-indigo-900/40 hover:shadow-xl hover:shadow-indigo-200 dark:hover:shadow-indigo-900/50 hover:-translate-y-1 active:scale-95 transition-all duration-300">
+                class="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#003087] to-[#0052CC] text-white font-bold text-sm shadow-lg shadow-indigo-200 dark:shadow-indigo-900/40 hover:shadow-xl hover:shadow-indigo-200 dark:hover:shadow-indigo-900/50 hover:-translate-y-1 active:scale-95 transition-all duration-300">
                 Register Now
                 <span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </router-link>
               <router-link to="/programs"
-                class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold text-sm hover:border-indigo-300 dark:hover:border-indigo-600 hover:text-indigo-700 dark:hover:text-indigo-400 hover:-translate-y-1 transition-all duration-300">
+                class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold text-sm hover:border-[#003087]/30 dark:hover:border-blue-600 hover:text-indigo-700 dark:hover:text-indigo-400 hover:-translate-y-1 transition-all duration-300">
                 View Programs
               </router-link>
             </div>
@@ -120,7 +120,7 @@
       <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900">
         <div class="max-w-7xl mx-auto">
           <div class="text-center mb-16">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">How It Works</span>
+            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">How It Works</span>
             <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-4">Simple. Fast. Elegant.</h2>
             <p class="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">Everything for a flawless graduation experience in just 4 steps.</p>
           </div>
@@ -154,7 +154,7 @@
           </div>
           <!-- Text -->
           <div>
-            <span class="text-xs font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">About Us</span>
+            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">About Us</span>
             <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-6">Greenwich Vietnam</h2>
             <div class="space-y-4 text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
               <p>Formed through a strategic alliance between the <strong class="text-gray-900 dark:text-white">University of Greenwich (UK)</strong> and FPT University, we've established ourselves as a premier international education destination since 2009.</p>
@@ -163,7 +163,7 @@
             <!-- Stats -->
             <div class="mt-8 grid grid-cols-2 gap-4 p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800">
               <div class="text-center">
-                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">{{ yearsCount }}+</span>
+                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#003087] to-[#0052CC]">{{ yearsCount }}+</span>
                 <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">Years of Excellence</span>
               </div>
               <div class="text-center border-l border-gray-200 dark:border-gray-700">
@@ -179,7 +179,7 @@
       <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900">
         <div class="max-w-7xl mx-auto">
           <div class="text-center mb-14">
-            <span class="text-xs font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">Stay Updated</span>
+            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">Stay Updated</span>
             <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-4">Latest Activities</h2>
             <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Stay updated with the latest events, student stories, and academic highlights from our vibrant community.</p>
           </div>
@@ -218,18 +218,18 @@
                       class="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-700"
                       @error="$event.target.src='https://via.placeholder.com/400x300?text=News'" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <span class="absolute top-4 left-4 text-[10px] font-bold text-white bg-indigo-600 px-3 py-1 rounded-full uppercase tracking-wide">News</span>
+                    <span class="absolute top-4 left-4 text-[10px] font-bold text-white bg-[#003087] px-3 py-1 rounded-full uppercase tracking-wide">News</span>
                   </div>
                   <div class="p-6">
                     <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
                       <span class="material-symbols-outlined text-[13px]">calendar_today</span>
                       {{ formatDate(post.createdAt) }}
                     </p>
-                    <h3 class="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 text-lg leading-tight group-hover/card:text-indigo-600 dark:group-hover/card:text-indigo-400 transition-colors">
+                    <h3 class="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 text-lg leading-tight group-hover/card:text-[#003087] dark:group-hover/card:text-blue-400 transition-colors">
                       {{ post.title }}
                     </h3>
                     <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-5 leading-relaxed">{{ post.summary }}</p>
-                    <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 group-hover/card:gap-2.5 transition-all uppercase tracking-wide">
+                    <span class="text-xs font-bold text-[#003087] dark:text-blue-400 flex items-center gap-1.5 group-hover/card:gap-2.5 transition-all uppercase tracking-wide">
                       Read More <span class="material-symbols-outlined text-sm">arrow_forward</span>
                     </span>
                   </div>
@@ -240,7 +240,7 @@
               <template v-else>
                 <div class="w-full flex flex-col items-center justify-center py-20 text-center">
                   <div class="w-20 h-20 mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-4xl text-indigo-300 dark:text-indigo-700">article</span>
+                    <span class="material-symbols-outlined text-4xl text-[#003087]/30 dark:text-blue-700">article</span>
                   </div>
                   <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Recent Activities</h3>
                   <p class="text-gray-400 max-w-md">Check back later for updates on events, workshops, and important ceremonies.</p>
@@ -266,7 +266,7 @@
             <p class="text-sm text-gray-400 leading-relaxed mb-6">20 Cộng Hòa, Phường Bảy Hiền, TP Hồ Chí Minh</p>
             <div class="flex gap-3">
               <a v-for="s in socials" :key="s.href" :href="s.href" target="_blank" rel="noopener"
-                class="w-9 h-9 rounded-xl bg-white/10 hover:bg-indigo-600 flex items-center justify-center transition-all duration-200 hover:scale-110">
+                class="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#003087] flex items-center justify-center transition-all duration-200 hover:scale-110">
                 <img :src="s.img" :alt="s.alt" class="w-4 h-4 object-contain" />
               </a>
             </div>

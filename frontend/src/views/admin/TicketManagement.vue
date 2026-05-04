@@ -4,174 +4,227 @@
     :bottom-navigation="bottomNavigation"
     :page-title="$t('admin.ticket_management')"
   >
-    <div class="w-full max-w-7xl mx-auto px-4 py-6">
-      <!-- Header -->
-      <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Ticket Management</h1>
-        <p class="text-gray-600 dark:text-gray-400">Manage and verify ceremony tickets</p>
-      </div>
+    <div class="flex h-full overflow-hidden">
 
-      <!-- Stats -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-lg">
-          <span class="material-symbols-outlined text-4xl opacity-80 mb-2">confirmation_number</span>
-          <p class="text-3xl font-bold mb-1">{{ totalTickets }}</p>
-          <p class="text-sm text-blue-100">Total Tickets</p>
-        </div>
-        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-5 text-white shadow-lg">
-          <span class="material-symbols-outlined text-4xl opacity-80 mb-2">verified</span>
-          <p class="text-3xl font-bold mb-1">{{ verifiedTickets }}</p>
-          <p class="text-sm text-green-100">Verified</p>
-        </div>
-        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-lg">
-          <span class="material-symbols-outlined text-4xl opacity-80 mb-2">qr_code</span>
-          <p class="text-3xl font-bold mb-1">{{ activeTickets }}</p>
-          <p class="text-sm text-blue-100">Active</p>
-        </div>
-        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-5 text-white shadow-lg">
-          <span class="material-symbols-outlined text-4xl opacity-80 mb-2">block</span>
-          <p class="text-3xl font-bold mb-1">{{ invalidTickets }}</p>
-          <p class="text-sm text-red-100">Invalid</p>
-        </div>
-      </div>
+      <!-- ═══ LEFT PANEL: Ticket List ═══ -->
+      <div
+        :class="[
+          'flex flex-col h-full overflow-hidden transition-all duration-300',
+          selectedTicket ? 'hidden lg:flex lg:w-1/2 xl:w-[55%] border-r border-gray-200 dark:border-gray-700' : 'flex w-full'
+        ]"
+      >
+        <!-- Header -->
+        <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/20 flex-shrink-0">
+          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">Ticket Management</h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Manage and verify ceremony tickets</p>
 
-      <!-- QR Scanner -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm mb-6">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Quick Verify</h2>
-        <div class="flex gap-4">
-          <input
-            v-model="ticketCode"
-            type="text"
-            placeholder="Enter ticket code or scan QR..."
-            class="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:text-white"
-            @keyup.enter="verifyTicket"
-          />
+          <!-- Stats -->
+          <div class="grid grid-cols-4 gap-3 mb-4">
+            <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-xl p-3 text-white">
+              <p class="text-xl font-black">{{ totalTickets }}</p>
+              <p class="text-[10px] font-semibold text-white/70 uppercase tracking-wide">Total</p>
+            </div>
+            <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3">
+              <p class="text-xl font-black text-emerald-700 dark:text-emerald-400">{{ verifiedTickets }}</p>
+              <p class="text-[10px] font-semibold text-emerald-600/70 uppercase tracking-wide">Scanned</p>
+            </div>
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3">
+              <p class="text-xl font-black text-blue-700 dark:text-blue-400">{{ activeTickets }}</p>
+              <p class="text-[10px] font-semibold text-blue-600/70 uppercase tracking-wide">Active</p>
+            </div>
+            <div class="bg-red-50 dark:bg-red-900/20 rounded-xl p-3">
+              <p class="text-xl font-black text-red-700 dark:text-red-400">{{ invalidTickets }}</p>
+              <p class="text-[10px] font-semibold text-red-600/70 uppercase tracking-wide">Invalid</p>
+            </div>
+          </div>
+
+          <!-- Quick Verify Bar -->
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#003087] dark:text-blue-400 text-xl">qr_code_scanner</span>
+              <input
+                v-model="ticketCode"
+                type="text"
+                placeholder="Scan or enter ticket code..."
+                class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] text-sm dark:text-white transition-all"
+                @keyup.enter="verifyTicket"
+              />
+            </div>
+            <button
+              @click="verifyTicket"
+              class="px-4 py-2.5 bg-[#003087] text-white rounded-xl font-bold text-sm hover:bg-[#0052CC] transition-colors shadow-navy flex items-center gap-1.5"
+            >
+              <span class="material-symbols-outlined text-lg">search</span>
+              Verify
+            </button>
+          </div>
+
+          <!-- Verification Result -->
+          <transition name="fade-scale">
+            <div v-if="verificationResult" class="mt-3 p-3 rounded-xl flex items-start gap-3"
+              :class="verificationResult.valid ? 'bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-300 dark:border-emerald-700' : 'bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700'">
+              <span class="material-symbols-outlined text-2xl mt-0.5" :class="verificationResult.valid ? 'text-emerald-600' : 'text-red-600'">
+                {{ verificationResult.valid ? 'check_circle' : 'cancel' }}
+              </span>
+              <div>
+                <p class="font-bold text-sm" :class="verificationResult.valid ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'">
+                  {{ verificationResult.valid ? '✓ Valid Ticket' : '✗ Invalid Ticket' }}
+                </p>
+                <p class="text-xs" :class="verificationResult.valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'">
+                  {{ verificationResult.message }}
+                </p>
+              </div>
+            </div>
+          </transition>
+
+          <!-- Search -->
+          <div class="relative mt-3">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xl">search</span>
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Filter tickets..."
+              class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003087]/30 text-sm dark:text-white transition-all"
+            />
+          </div>
+        </div>
+
+        <!-- Ticket List -->
+        <div class="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+          <div v-if="loading" class="p-6 space-y-3">
+            <div v-for="i in 6" :key="i" class="h-16 bg-gray-50 dark:bg-gray-800 rounded-xl animate-pulse"></div>
+          </div>
+
           <button
-            @click="verifyTicket"
-            class="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 flex items-center gap-2"
+            v-for="ticket in filteredTickets"
+            :key="ticket.id"
+            @click="selectTicket(ticket)"
+            :class="[
+              'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60',
+              selectedTicket?.id === ticket.id
+                ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400'
+                : 'border-l-4 border-transparent'
+            ]"
           >
-            <span class="material-symbols-outlined">qr_code_scanner</span>
-            <span class="hidden sm:inline">Verify</span>
-          </button>
-        </div>
-        
-        <!-- Verification Result -->
-        <div v-if="verificationResult" class="mt-4 p-4 rounded-xl" :class="verificationResult.valid ? 'bg-green-50 dark:bg-green-900/20 border-2 border-green-500' : 'bg-red-50 dark:bg-red-900/20 border-2 border-red-500'">
-          <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-3xl" :class="verificationResult.valid ? 'text-green-600' : 'text-red-600'">
-              {{ verificationResult.valid ? 'check_circle' : 'cancel' }}
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-white text-lg">confirmation_number</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ ticket.user?.fullName || 'Unknown' }}</p>
+              <p class="text-xs text-gray-500 dark:text-gray-400 font-mono truncate">{{ ticket.ticketNumber }}</p>
+            </div>
+            <span :class="[
+              'text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0',
+              ticket.isScanned ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
+              ticket.isValid ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+              'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+            ]">
+              {{ ticket.isScanned ? 'Scanned' : ticket.isValid ? 'Active' : 'Invalid' }}
             </span>
-            <div class="flex-1">
-              <h3 class="font-bold text-lg mb-1" :class="verificationResult.valid ? 'text-green-800 dark:text-green-400' : 'text-red-800 dark:text-red-400'">
-                {{ verificationResult.valid ? 'Valid Ticket' : 'Invalid Ticket' }}
-              </h3>
-              <p class="text-sm" :class="verificationResult.valid ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'">
-                {{ verificationResult.message }}
-              </p>
-              <div v-if="verificationResult.valid && verificationResult.ticket" class="mt-3 grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <span class="font-semibold">Student:</span> {{ verificationResult.ticket.studentName }}
+          </button>
+
+          <div v-if="filteredTickets.length === 0 && !loading" class="flex flex-col items-center justify-center h-64 text-gray-400">
+            <span class="material-symbols-outlined text-6xl mb-3">confirmation_number</span>
+            <p class="font-semibold">No tickets found</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ RIGHT PANEL: Ticket Detail ═══ -->
+      <transition name="panel-slide">
+        <div v-if="selectedTicket" class="flex flex-col w-full lg:flex-1 h-full overflow-hidden bg-white dark:bg-gray-900">
+
+          <!-- Panel Header -->
+          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 flex-shrink-0">
+            <button @click="selectedTicket = null" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors">
+              <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <h2 class="font-bold text-gray-900 dark:text-white text-lg flex-1">Ticket Detail</h2>
+            <button @click="selectedTicket = null" class="hidden lg:flex p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+
+          <!-- Panel Content -->
+          <div class="flex-1 overflow-y-auto p-6 space-y-5">
+
+            <!-- Student Profile Bar -->
+            <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-2xl p-5 text-white shadow-navy">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-white font-black text-xl">
+                  {{ selectedTicket.user?.fullName?.charAt(0) || 'S' }}
                 </div>
                 <div>
-                  <span class="font-semibold">ID:</span> {{ verificationResult.ticket.studentId }}
-                </div>
-                <div>
-                  <span class="font-semibold">Seat:</span> {{ verificationResult.ticket.seatNumber || 'Not assigned' }}
-                </div>
-                <div>
-                  <span class="font-semibold">Status:</span> {{ verificationResult.ticket.status }}
+                  <h3 class="text-lg font-black">{{ selectedTicket.user?.fullName || 'Unknown' }}</h3>
+                  <p class="text-white/70 text-sm">{{ selectedTicket.user?.studentId }}</p>
+                  <p class="text-white/70 text-xs">{{ selectedTicket.user?.email }}</p>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Tickets Table -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white">All Tickets</h2>
-            <button class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-semibold hover:bg-primary/90">
-              <span class="material-symbols-outlined">download</span>
-              <span class="hidden sm:inline">Export</span>
-            </button>
-          </div>
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="🔍 Search tickets..."
-            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:text-white"
-          />
-        </div>
+            <!-- QR Code (large) -->
+            <div class="flex flex-col items-center bg-gray-50 dark:bg-gray-800 rounded-2xl p-6">
+              <p class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Ticket QR Code</p>
+              <div class="bg-white p-4 rounded-2xl shadow-lg">
+                <img 
+                  v-if="selectedTicket.qrCode"
+                  :src="selectedTicket.qrCode" 
+                  alt="QR Code" 
+                  class="w-48 h-48 object-contain"
+                />
+                <div v-else class="w-48 h-48 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-8xl text-gray-300">qr_code_2</span>
+                </div>
+              </div>
+              <p class="text-xs font-mono text-gray-500 dark:text-gray-400 mt-3 tracking-widest">{{ selectedTicket.ticketNumber }}</p>
+            </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-700/50">
-              <tr>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Ticket ID</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Student</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">QR Code</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Seat</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Status</th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-              <tr
-                v-for="ticket in filteredTickets"
-                :key="ticket.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700/50"
+            <!-- Ticket Info -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Seat</p>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedTicket.seatNumber || 'Not assigned' }}</p>
+              </div>
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Status</p>
+                <span :class="[
+                  'text-xs font-bold px-2.5 py-1 rounded-full',
+                  selectedTicket.isScanned ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
+                  selectedTicket.isValid ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                  'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                ]">
+                  {{ selectedTicket.isScanned ? 'Scanned' : selectedTicket.isValid ? 'Active' : 'Invalid' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col gap-2">
+              <button
+                @click="downloadTicket(selectedTicket)"
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#003087] text-white font-bold text-sm hover:bg-[#0052CC] transition-colors shadow-navy"
               >
-                <td class="px-6 py-4">
-                  <span class="font-mono text-sm text-gray-900 dark:text-white">{{ ticket.ticketNumber }}</span>
-                </td>
-                <td class="px-6 py-4">
-                  <div>
-                    <p class="font-semibold text-gray-900 dark:text-white">{{ ticket.user?.fullName }}</p>
-                    <p class="text-xs text-gray-500">{{ ticket.user?.studentId }}</p>
-                  </div>
-                </td>
-                <td class="px-6 py-4">
-                  <img :src="ticket.qrCode" alt="QR Code" class="w-16 h-16 rounded" />
-                </td>
-                <td class="px-6 py-4">
-                  <span class="text-sm text-gray-900 dark:text-white">{{ ticket.seatNumber || 'Not assigned' }}</span>
-                </td>
-                <td class="px-6 py-4">
-                  <Badge :variant="ticket.isValid ? 'success' : 'error'">
-                    {{ ticket.isValid ? 'Valid' : 'Invalid' }}
-                  </Badge>
-                </td>
-                <td class="px-6 py-4">
-                  <div class="flex gap-2">
-                    <button
-                      @click="viewTicket(ticket)"
-                      class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg"
-                      title="View"
-                    >
-                      <span class="material-symbols-outlined text-lg">visibility</span>
-                    </button>
-                    <button
-                      @click="downloadTicket(ticket)"
-                      class="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg"
-                      title="Download"
-                    >
-                      <span class="material-symbols-outlined text-lg">download</span>
-                    </button>
-                    <button
-                      v-if="ticket.isValid"
-                      @click="invalidateTicket(ticket)"
-                      class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg"
-                      title="Invalidate"
-                    >
-                      <span class="material-symbols-outlined text-lg">block</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                <span class="material-symbols-outlined text-lg">download</span>
+                Download Ticket
+              </button>
+              <button
+                v-if="selectedTicket.isValid && !selectedTicket.isScanned"
+                @click="invalidateTicket(selectedTicket)"
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-[#C8102E] dark:text-red-400 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors border border-red-200 dark:border-red-800"
+              >
+                <span class="material-symbols-outlined text-lg">block</span>
+                Invalidate Ticket
+              </button>
+            </div>
+          </div>
+        </div>
+      </transition>
+
+      <!-- Empty right panel hint -->
+      <div v-if="!selectedTicket" class="hidden lg:flex flex-1 items-center justify-center bg-gray-50/50 dark:bg-gray-900/20 border-l border-gray-100 dark:border-gray-800">
+        <div class="text-center text-gray-400 dark:text-gray-600">
+          <span class="material-symbols-outlined text-6xl mb-3 block">qr_code_2</span>
+          <p class="font-semibold text-sm">Select a ticket to view QR code</p>
         </div>
       </div>
     </div>
@@ -190,7 +243,6 @@ const navigation = [
   { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
   { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
   { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-
   { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
 ];
 
@@ -205,6 +257,8 @@ const tickets = ref([]);
 const searchQuery = ref('');
 const ticketCode = ref('');
 const verificationResult = ref(null);
+const loading = ref(false);
+const selectedTicket = ref(null);
 
 const filteredTickets = computed(() => {
   if (!searchQuery.value) return tickets.value;
@@ -218,50 +272,45 @@ const filteredTickets = computed(() => {
 
 const totalTickets = computed(() => tickets.value.length);
 const verifiedTickets = computed(() => tickets.value.filter(t => t.isScanned).length);
-const activeTickets = computed(() => tickets.value.filter(t => !t.isScanned).length);
-const invalidTickets = computed(() => 0);
+const activeTickets = computed(() => tickets.value.filter(t => t.isValid && !t.isScanned).length);
+const invalidTickets = computed(() => tickets.value.filter(t => !t.isValid).length);
+
+const selectTicket = (ticket) => {
+  selectedTicket.value = selectedTicket.value?.id === ticket.id ? null : ticket;
+};
 
 const fetchTickets = async () => {
   try {
+    loading.value = true;
     const response = await api.get('/tickets');
     tickets.value = response.data.data?.tickets || [];
   } catch (error) {
     console.error('Error fetching tickets:', error);
     tickets.value = [];
+  } finally {
+    loading.value = false;
   }
 };
 
 const verifyTicket = async () => {
   if (!ticketCode.value.trim()) return;
-  
   try {
     const response = await api.post('/tickets/scan', { ticketNumber: ticketCode.value });
-    verificationResult.value = {
-      valid: true,
-      message: 'Ticket verified successfully!',
-      ticket: response.data.data
-    };
-    // Refresh ticket list
+    verificationResult.value = { valid: true, message: 'Ticket verified successfully!', ticket: response.data.data };
     fetchTickets();
   } catch (error) {
-    verificationResult.value = {
-      valid: false,
-      message: error.response?.data?.message || 'Invalid or expired ticket'
-    };
+    verificationResult.value = { valid: false, message: error.response?.data?.message || 'Invalid or expired ticket' };
   }
-  
-  setTimeout(() => {
-    verificationResult.value = null;
-    ticketCode.value = '';
-  }, 5000);
-};
-
-const viewTicket = (ticket) => {
-  alert(`Viewing ticket: ${ticket.ticketNumber}`);
+  setTimeout(() => { verificationResult.value = null; ticketCode.value = ''; }, 5000);
 };
 
 const downloadTicket = (ticket) => {
-  alert(`Downloading ticket: ${ticket.ticketNumber}`);
+  if (ticket.qrCode) {
+    const link = document.createElement('a');
+    link.href = ticket.qrCode;
+    link.download = `ticket-${ticket.ticketNumber}.png`;
+    link.click();
+  }
 };
 
 const invalidateTicket = async (ticket) => {
@@ -269,6 +318,7 @@ const invalidateTicket = async (ticket) => {
     try {
       await api.patch(`/tickets/${ticket.id}`, { isValid: false });
       ticket.isValid = false;
+      selectedTicket.value = { ...ticket };
     } catch (error) {
       console.error('Error invalidating ticket:', error);
       alert('Failed to invalidate ticket');
@@ -276,7 +326,17 @@ const invalidateTicket = async (ticket) => {
   }
 };
 
-onMounted(() => {
-  fetchTickets();
-});
+onMounted(() => { fetchTickets(); });
 </script>
+
+<style scoped>
+.panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+.panel-slide-leave-active { transition: all 0.2s ease; }
+.panel-slide-enter-from { transform: translateX(24px); opacity: 0; }
+.panel-slide-leave-to { transform: translateX(24px); opacity: 0; }
+
+.fade-scale-enter-active { transition: all 0.25s ease; }
+.fade-scale-leave-active { transition: all 0.2s ease; }
+.fade-scale-enter-from { opacity: 0; transform: scale(0.97); }
+.fade-scale-leave-to { opacity: 0; transform: scale(0.97); }
+</style>

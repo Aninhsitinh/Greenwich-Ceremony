@@ -4,248 +4,231 @@
     :bottom-navigation="bottomNavigation"
     :page-title="$t('admin.student_management')"
   >
-    <div class="w-full max-w-7xl mx-auto px-4 py-6">
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Student Management</h1>
-          <p class="text-gray-600 dark:text-gray-400">Manage all student records and registrations</p>
-        </div>
-        <button
-          @click="showAddModal = true"
-          class="btn btn-primary"
-        >
-          <span class="material-symbols-outlined">person_add</span>
-          <span>Add Student</span>
-        </button>
-      </div>
+    <div class="flex h-full overflow-hidden">
 
-      <!-- Stats -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <template v-if="loading">
-          <div v-for="i in 4" :key="i" class="glass-card p-5 h-28 border-transparent flex flex-col justify-between">
-            <SkeletonLoader width="40px" height="40px" />
-            <SkeletonLoader width="60%" height="20px" />
+      <!-- ═══════════════ LEFT PANEL: Student List ═══════════════ -->
+      <div 
+        :class="[
+          'flex flex-col h-full overflow-hidden transition-all duration-300',
+          selectedStudent ? 'hidden lg:flex lg:w-1/2 xl:w-[55%] border-r border-gray-200 dark:border-gray-700' : 'flex w-full'
+        ]"
+      >
+        <!-- Header -->
+        <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/20 flex-shrink-0">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Student Management</h1>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Manage all student records and registrations</p>
+            </div>
+            <button @click="showAddModal = true" class="btn btn-primary py-2 px-4 text-sm">
+              <span class="material-symbols-outlined text-lg">person_add</span>
+              <span class="hidden sm:inline">Add Student</span>
+            </button>
           </div>
-        </template>
-        <template v-else>
-          <div class="glass-card mesh-gradient animate-mesh p-5 border-none text-white shadow-lg relative overflow-hidden group hover-lift">
-            <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
-            <div class="relative z-10">
-              <div class="flex items-center justify-between mb-3 text-white">
-                <span class="material-symbols-outlined text-4xl opacity-80">group</span>
-                <span class="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2 py-1 rounded-full">Total</span>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-4 gap-3 mb-4">
+            <template v-if="loading">
+              <div v-for="i in 4" :key="i" class="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl animate-pulse"></div>
+            </template>
+            <template v-else>
+              <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-xl p-3 text-white">
+                <p class="text-xl font-black">{{ students.length }}</p>
+                <p class="text-[10px] font-semibold text-white/70 uppercase tracking-wide">Total</p>
               </div>
-              <p class="text-3xl font-black mb-1 drop-shadow-md text-white">{{ students.length }}</p>
-              <p class="text-xs font-bold text-white/70 uppercase tracking-tighter">Total Students</p>
-            </div>
+              <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3">
+                <p class="text-xl font-black text-emerald-700 dark:text-emerald-400">{{ activeStudents }}</p>
+                <p class="text-[10px] font-semibold text-emerald-600/70 uppercase tracking-wide">Active</p>
+              </div>
+              <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3">
+                <p class="text-xl font-black text-blue-700 dark:text-blue-400">{{ registeredStudents }}</p>
+                <p class="text-[10px] font-semibold text-blue-600/70 uppercase tracking-wide">Registered</p>
+              </div>
+              <div class="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3">
+                <p class="text-xl font-black text-amber-700 dark:text-amber-400">{{ pendingStudents }}</p>
+                <p class="text-[10px] font-semibold text-amber-600/70 uppercase tracking-wide">Pending</p>
+              </div>
+            </template>
           </div>
-          <div class="glass-card p-5 border-transparent hover-lift">
-            <div class="flex items-center justify-between mb-3">
-              <span class="material-symbols-outlined text-4xl text-green-500 opacity-80">verified</span>
-              <span class="text-[10px] font-black uppercase tracking-widest bg-green-500/10 text-green-600 px-2 py-1 rounded-full">Active</span>
-            </div>
-            <p class="text-3xl font-black mb-1 text-gray-900 dark:text-white">{{ activeStudents }}</p>
-            <p class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Active Students</p>
-          </div>
-          <div class="glass-card p-5 border-transparent hover-lift">
-            <div class="flex items-center justify-between mb-3">
-              <span class="material-symbols-outlined text-4xl text-blue-500 opacity-80">how_to_reg</span>
-              <span class="text-[10px] font-black uppercase tracking-widest bg-blue-500/10 text-blue-600 px-2 py-1 rounded-full">Registered</span>
-            </div>
-            <p class="text-3xl font-black mb-1 text-gray-900 dark:text-white">{{ registeredStudents }}</p>
-            <p class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Registered</p>
-          </div>
-          <div class="glass-card p-5 border-transparent hover-lift">
-            <div class="flex items-center justify-between mb-3">
-              <span class="material-symbols-outlined text-4xl text-orange-500 opacity-80">pending</span>
-              <span class="text-[10px] font-black uppercase tracking-widest bg-orange-500/10 text-orange-600 px-2 py-1 rounded-full">Pending</span>
-            </div>
-            <p class="text-3xl font-black mb-1 text-gray-900 dark:text-white">{{ pendingStudents }}</p>
-            <p class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Pending Review</p>
-          </div>
-        </template>
-      </div>
 
-      <!-- Filters -->
-      <div class="glass-card p-6 border-transparent mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div class="md:col-span-2">
-            <input
-              v-model="searchQuery"
-              type="text"
-              placeholder="Search by name, ID, email..."
-              class="w-full px-4 py-3 bg-gray-50/50 dark:bg-gray-700/50 border-2 border-transparent focus:border-primary rounded-xl transition-all dark:text-white font-medium"
-            />
+          <!-- Search & Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#003087] dark:text-blue-400 text-xl">search</span>
+              <input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Search by name, ID, email..."
+                class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 text-sm dark:text-white transition-all"
+              />
+            </div>
+            <select
+              v-model="filterStatus"
+              class="px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#003087]/30 text-sm dark:text-white"
+            >
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="graduated">Graduated</option>
+            </select>
           </div>
-          <select
-            v-model="filterMajor"
-            class="px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:text-white"
-          >
-            <option value="">All Majors</option>
-            <option value="Computer Science">Computer Science</option>
-            <option value="Information Technology">Information Technology</option>
-            <option value="Software Engineering">Software Engineering</option>
-            <option value="Business Administration">Business Administration</option>
-          </select>
-          <select
-            v-model="filterStatus"
-            class="px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary dark:text-white"
-          >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="graduated">Graduated</option>
-          </select>
+        </div>
+
+        <!-- Student Table -->
+        <div class="flex-1 overflow-y-auto">
+          <div v-if="loading" class="p-6 space-y-3">
+            <div v-for="i in 6" :key="i" class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 animate-pulse">
+              <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex-shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-3.5 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+                <div class="h-2.5 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="filteredStudents.length === 0" class="flex flex-col items-center justify-center h-64 text-gray-400">
+            <span class="material-symbols-outlined text-6xl mb-3">person_off</span>
+            <p class="font-semibold">No students found</p>
+          </div>
+
+          <div v-else class="divide-y divide-gray-100 dark:divide-gray-800">
+            <button
+              v-for="student in filteredStudents"
+              :key="student.id"
+              @click="selectStudent(student)"
+              :class="[
+                'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60',
+                selectedStudent?.id === student.id 
+                  ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400' 
+                  : 'border-l-4 border-transparent'
+              ]"
+            >
+              <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold text-sm shadow-sm"
+                :style="`background: linear-gradient(135deg, #003087, #0052CC)`">
+                {{ student.fullName?.charAt(0) || '?' }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ student.fullName }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ student.studentId }} · {{ student.major }}</p>
+              </div>
+              <Badge :variant="student.status === 'active' ? 'success' : 'default'" class="flex-shrink-0 text-[10px]">
+                {{ student.status || 'N/A' }}
+              </Badge>
+            </button>
+          </div>
+
+          <!-- Pagination info -->
+          <div v-if="filteredStudents.length > 0" class="px-5 py-3 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400">
+            Showing {{ filteredStudents.length }} of {{ students.length }} students
+          </div>
         </div>
       </div>
 
-      <!-- Student Table -->
-      <div class="glass-card border-transparent overflow-hidden">
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white">All Students</h2>
-            <div class="flex gap-2">
-              <button class="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-semibold hover:bg-gray-200 dark:hover:bg-gray-600">
-                <span class="material-symbols-outlined text-lg">filter_list</span>
-                <span class="hidden sm:inline">Filter</span>
+      <!-- ═══════════════ RIGHT PANEL: Student Detail ═══════════════ -->
+      <transition name="panel-slide">
+        <div v-if="selectedStudent" class="flex flex-col w-full lg:flex-1 h-full overflow-hidden bg-white dark:bg-gray-900">
+          
+          <!-- Panel Header -->
+          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 flex-shrink-0">
+            <button 
+              @click="selectedStudent = null"
+              class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors"
+            >
+              <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <h2 class="font-bold text-gray-900 dark:text-white text-lg flex-1">Student Detail</h2>
+            <button 
+              @click="selectedStudent = null"
+              class="hidden lg:flex p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors"
+            >
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+
+          <!-- Panel Content -->
+          <div class="flex-1 overflow-y-auto p-6 space-y-5">
+
+            <!-- Profile Card -->
+            <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-2xl p-6 text-white shadow-navy">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-white font-black text-2xl">
+                  {{ selectedStudent.fullName?.charAt(0) || '?' }}
+                </div>
+                <div>
+                  <h3 class="text-xl font-black">{{ selectedStudent.fullName }}</h3>
+                  <p class="text-white/70 text-sm">{{ selectedStudent.studentId }}</p>
+                  <p class="text-white/70 text-sm">{{ selectedStudent.email }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Major</p>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.major || 'N/A' }}</p>
+              </div>
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Class Of</p>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.classOf || 'N/A' }}</p>
+              </div>
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Phone</p>
+                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.phone || 'N/A' }}</p>
+              </div>
+              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Account Status</p>
+                <Badge :variant="selectedStudent.status === 'active' ? 'success' : 'default'">
+                  {{ selectedStudent.status || 'N/A' }}
+                </Badge>
+              </div>
+            </div>
+
+            <!-- Registration Status -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 space-y-3">
+              <h4 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">how_to_reg</span>
+                Registration Info
+              </h4>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600 dark:text-gray-400">Registration Status</span>
+                <span :class="[
+                  'text-xs font-bold px-3 py-1 rounded-full',
+                  selectedStudent.journeyRegistrationCompleted 
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                    : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                ]">
+                  {{ selectedStudent.journeyRegistrationCompleted ? '✓ Registered' : 'Not Registered' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col gap-2 pt-2">
+              <button
+                @click="editStudent(selectedStudent)"
+                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#003087] text-white font-bold text-sm hover:bg-[#0052CC] transition-colors shadow-navy"
+              >
+                <span class="material-symbols-outlined text-lg">edit</span>
+                Edit Student
               </button>
-              <button class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-semibold hover:bg-primary/90">
-                <span class="material-symbols-outlined text-lg">download</span>
-                <span class="hidden sm:inline">Export</span>
+              <button
+                @click="deleteStudent(selectedStudent)"
+                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors border border-red-200 dark:border-red-800"
+              >
+                <span class="material-symbols-outlined text-lg">delete</span>
+                Delete Student
               </button>
             </div>
           </div>
         </div>
+      </transition>
 
-        <div class="overflow-x-auto">
-          <table class="w-full">
-            <thead class="bg-gray-50 dark:bg-gray-700/50">
-              <tr>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Student
-                </th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Contact
-                </th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Major
-                </th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Class
-                </th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Status
-                </th>
-                <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-              <template v-if="loading">
-                <tr v-for="i in 5" :key="i">
-                  <td class="px-6 py-4">
-                    <div class="flex items-center gap-3">
-                      <SkeletonLoader width="40px" height="40px" variant="circle" />
-                      <div class="space-y-2">
-                        <SkeletonLoader width="100px" height="16px" />
-                        <SkeletonLoader width="60px" height="12px" />
-                      </div>
-                    </div>
-                  </td>
-                  <td class="px-6 py-4">
-                    <div class="space-y-2">
-                        <SkeletonLoader width="120px" height="14px" />
-                        <SkeletonLoader width="80px" height="10px" />
-                    </div>
-                  </td>
-                  <td class="px-6 py-4"><SkeletonLoader width="80px" height="14px" /></td>
-                  <td class="px-6 py-4"><SkeletonLoader width="60px" height="14px" /></td>
-                  <td class="px-6 py-4"><SkeletonLoader width="70px" height="24px" /></td>
-                  <td class="px-6 py-4"><SkeletonLoader width="100px" height="32px" /></td>
-                </tr>
-              </template>
-              <template v-else>
-                <tr
-                  v-for="student in filteredStudents"
-                  :key="student.id"
-                  class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                >
-                  <td class="px-6 py-4">
-                    <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white font-bold">
-                        {{ student.fullName.charAt(0) }}
-                      </div>
-                      <div>
-                        <p class="font-semibold text-gray-900 dark:text-white">{{ student.fullName }}</p>
-                        <p class="text-xs text-gray-500">{{ student.studentId }}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="px-6 py-4">
-                    <div>
-                      <p class="text-sm text-gray-900 dark:text-white">{{ student.email }}</p>
-                      <p class="text-xs text-gray-500">{{ student.phone || 'N/A' }}</p>
-                    </div>
-                  </td>
-                  <td class="px-6 py-4">
-                    <span class="text-sm text-gray-900 dark:text-white">{{ student.major }}</span>
-                  </td>
-                  <td class="px-6 py-4">
-                    <span class="text-sm text-gray-900 dark:text-white">{{ student.classOf }}</span>
-                  </td>
-                  <td class="px-6 py-4">
-                    <Badge :variant="student.status === 'active' ? 'success' : 'default'">
-                      {{ student.status === 'active' ? 'Active' : student.status || 'Inactive' }}
-                    </Badge>
-                  </td>
-                  <td class="px-6 py-4">
-                    <div class="flex gap-2">
-                      <button
-                        @click="viewStudent(student)"
-                        class="p-2 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                        title="View Details"
-                      >
-                        <span class="material-symbols-outlined text-lg">visibility</span>
-                      </button>
-                      <button
-                        @click="editStudent(student)"
-                        class="p-2 text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                        title="Edit"
-                      >
-                        <span class="material-symbols-outlined text-lg">edit</span>
-                      </button>
-                      <button
-                        @click="deleteStudent(student)"
-                        class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                        title="Delete"
-                      >
-                        <span class="material-symbols-outlined text-lg">delete</span>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Pagination -->
-        <div class="p-6 border-t border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-              Showing <span class="font-semibold">{{ filteredStudents.length }}</span> of <span class="font-semibold">{{ students.length }}</span> students
-            </p>
-            <div class="flex gap-2">
-              <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-semibold hover:bg-gray-200 dark:hover:bg-gray-600">
-                Previous
-              </button>
-              <button class="px-4 py-2 bg-primary text-white rounded-lg font-semibold hover:bg-primary/90">
-                Next
-              </button>
-            </div>
-          </div>
+      <!-- Empty right panel hint (desktop) -->
+      <div v-if="!selectedStudent" class="hidden lg:flex flex-1 items-center justify-center bg-gray-50/50 dark:bg-gray-900/20 border-l border-gray-100 dark:border-gray-800">
+        <div class="text-center text-gray-400 dark:text-gray-600">
+          <span class="material-symbols-outlined text-6xl mb-3 block">person_search</span>
+          <p class="font-semibold text-sm">Select a student to view details</p>
         </div>
       </div>
     </div>
@@ -257,8 +240,8 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 import Badge from '@/components/Badge.vue';
-import api from '@/services/api';
 import SkeletonLoader from '@/components/SkeletonLoader.vue';
+import api from '@/services/api';
 
 const router = useRouter();
 
@@ -268,7 +251,6 @@ const navigation = [
   { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
   { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
   { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-
   { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
 ];
 
@@ -285,37 +267,31 @@ const filterMajor = ref('');
 const filterStatus = ref('');
 const showAddModal = ref(false);
 const loading = ref(false);
+const selectedStudent = ref(null);
 
 const filteredStudents = computed(() => {
   let result = students.value;
-
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase();
     result = result.filter(s =>
-      s.fullName.toLowerCase().includes(query) ||
-      s.studentId.toLowerCase().includes(query) ||
-      s.email.toLowerCase().includes(query)
+      s.fullName?.toLowerCase().includes(query) ||
+      s.studentId?.toLowerCase().includes(query) ||
+      s.email?.toLowerCase().includes(query)
     );
   }
-
-  if (filterMajor.value) {
-    result = result.filter(s => s.major === filterMajor.value);
-  }
-
   if (filterStatus.value) {
-    result = result.filter(s => {
-      if (filterStatus.value === 'active') return s.isActive;
-      if (filterStatus.value === 'inactive') return !s.isActive;
-      return true;
-    });
+    result = result.filter(s => s.status === filterStatus.value);
   }
-
   return result;
 });
 
 const activeStudents = computed(() => students.value.filter(s => s.status === 'active').length);
 const registeredStudents = computed(() => students.value.filter(s => s.journeyRegistrationCompleted).length);
 const pendingStudents = computed(() => students.value.filter(s => !s.journeyRegistrationCompleted).length);
+
+const selectStudent = (student) => {
+  selectedStudent.value = selectedStudent.value?.id === student.id ? null : student;
+};
 
 const fetchStudents = async () => {
   try {
@@ -330,10 +306,6 @@ const fetchStudents = async () => {
   }
 };
 
-const viewStudent = (student) => {
-  router.push(`/admin/students/${student.id}`);
-};
-
 const editStudent = (student) => {
   router.push(`/admin/students/${student.id}/edit`);
 };
@@ -343,6 +315,7 @@ const deleteStudent = async (student) => {
     try {
       await api.delete(`/users/${student.id}`);
       students.value = students.value.filter(s => s.id !== student.id);
+      selectedStudent.value = null;
     } catch (error) {
       console.error('Error deleting student:', error);
       alert('Failed to delete student');
@@ -350,7 +323,12 @@ const deleteStudent = async (student) => {
   }
 };
 
-onMounted(() => {
-  fetchStudents();
-});
+onMounted(() => { fetchStudents(); });
 </script>
+
+<style scoped>
+.panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+.panel-slide-leave-active { transition: all 0.2s ease; }
+.panel-slide-enter-from { transform: translateX(24px); opacity: 0; }
+.panel-slide-leave-to { transform: translateX(24px); opacity: 0; }
+</style>

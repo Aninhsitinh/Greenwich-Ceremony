@@ -1,33 +1,29 @@
 <template>
-  <div class="flex h-screen overflow-hidden bg-gray-50/50 dark:bg-[#0a0f1d] transition-colors duration-500 relative">
+  <div class="flex h-screen overflow-hidden bg-[#f0f4fa] dark:bg-[#0a0f1d] transition-colors duration-500 relative">
     <!-- Role-based glowing background mesh for dark mode -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden dark:block">
        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full blur-[120px] opacity-20 mix-blend-screen transition-colors duration-1000" :class="roleAccentColor"></div>
-       <div class="absolute top-[60%] -right-[10%] w-[40%] h-[60%] rounded-full blur-[120px] opacity-10 mix-blend-screen bg-blue-600"></div>
+       <div class="absolute top-[60%] -right-[10%] w-[40%] h-[60%] rounded-full blur-[120px] opacity-10 mix-blend-screen bg-blue-800"></div>
     </div>
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-80 bg-white/80 dark:bg-gray-900/40 backdrop-blur-2xl border-r border-gray-200/50 dark:border-white/5 relative z-10 transition-colors shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 bg-white dark:bg-gray-900/60 backdrop-blur-2xl border-r border-gray-200/60 dark:border-white/5 relative z-10 transition-colors shadow-sm">
       <!-- Logo -->
-      <div class="flex items-center gap-3 p-6 border-b border-gray-100 dark:border-gray-700">
+      <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <img 
               src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
               alt="University of Greenwich" 
-              class="h-10 w-auto object-contain"
+              class="h-9 w-auto object-contain"
             />
-
-
-
-
         <div>
-          <h2 class="font-bold text-gray-900 dark:text-white font-greenwich">Greenwich</h2>
-          <p class="text-xs text-gray-500 dark:text-gray-400">{{ roleLabel }}</p>
+          <h2 class="font-bold text-gray-900 dark:text-white text-sm font-greenwich tracking-wide">Greenwich</h2>
+          <p class="text-[11px] text-[#003087] dark:text-blue-400 font-semibold tracking-wider uppercase mt-0.5">{{ roleLabel }}</p>
         </div>
       </div>
 
       <!-- Navigation -->
-      <nav class="flex-1 p-4 overflow-y-auto custom-scrollbar">
-        <div class="space-y-1">
+      <nav class="flex-1 px-3 py-4 overflow-y-auto custom-scrollbar">
+        <div class="space-y-0.5">
           <router-link
             v-for="item in navigation"
             :key="item.path"
@@ -38,13 +34,15 @@
             <button
               @click="$router.push(item.path)"
               :class="[
-                'w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all group relative overflow-hidden',
+                'w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all group relative overflow-hidden',
                 isActive
-                  ? 'text-white shadow-glow translate-x-1 ' + roleGradientClass
+                  ? 'text-white shadow-navy ' + roleGradientClass
                   : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white'
               ]"
             >
-              <span class="material-symbols-outlined text-xl">{{ item.icon }}</span>
+              <!-- Active indicator bar -->
+              <span v-if="isActive" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white/50 rounded-r-full"></span>
+              <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
               <span>{{ item.label }}</span>
             </button>
           </router-link>
@@ -52,24 +50,24 @@
       </nav>
 
       <!-- User Profile -->
-      <div class="p-4 border-t border-gray-100 dark:border-gray-700 flex flex-col gap-3">
+      <div class="px-3 pb-4 pt-2 border-t border-gray-100 dark:border-gray-800">
         <router-link 
           to="/student/profile"
           class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 cursor-pointer transition-all group"
         >
-          <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-gray-600">
+          <div class="w-9 h-9 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 ring-2 ring-[#003087]/20 dark:ring-blue-500/20">
             <div 
               v-if="userPhoto"
               class="w-full h-full bg-cover bg-center"
               :style="`background-image: url('${userPhoto}')`"
             ></div>
-            <span v-else class="text-gray-600 dark:text-gray-300 font-bold">{{ userInitial }}</span>
+            <span v-else class="text-gray-600 dark:text-gray-300 font-bold text-sm">{{ userInitial }}</span>
           </div>
           <div class="flex-1 min-w-0">
             <p class="font-semibold text-sm text-gray-900 dark:text-white truncate">{{ userName }}</p>
             <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ userEmail }}</p>
           </div>
-          <button @click.prevent="handleLogout" class="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
+          <button @click.prevent="handleLogout" class="text-gray-400 hover:text-[#C8102E] dark:hover:text-red-400 transition-colors">
             <span class="material-symbols-outlined text-xl">logout</span>
           </button>
         </router-link>
@@ -78,18 +76,18 @@
 
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col overflow-hidden relative">
-      <!-- Desktop Header (for Language Switcher & Notifications) -->
-      <header :class="['hidden lg:flex justify-end w-full z-40 p-4 items-center gap-3', desktopHeaderClass]">
+      <!-- Desktop Header -->
+      <header :class="['hidden lg:flex justify-end w-full z-40 px-6 py-3 items-center gap-3', desktopHeaderClass]">
         <LanguageSwitcher />
         <NotificationBell v-if="showNotifications" />
       </header>
 
       <!-- Mobile Header -->
-      <header class="lg:hidden sticky top-0 z-40 flex items-center bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-b border-gray-200/50 dark:border-white/5 px-3 py-2 transition-colors">
-        <button @click="toggleMobileMenu" class="mr-3">
+      <header class="lg:hidden sticky top-0 z-40 flex items-center bg-white/90 dark:bg-gray-900/80 backdrop-blur-2xl border-b border-gray-200/50 dark:border-white/5 px-3 py-2.5 transition-colors shadow-sm">
+        <button @click="openBottomSheet" class="mr-3 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
           <span class="material-symbols-outlined text-gray-600 dark:text-gray-300">menu</span>
         </button>
-        <div class="flex items-center gap-2 flex-1 min-w-0">
+        <div class="flex items-center gap-2.5 flex-1 min-w-0">
             <img 
               src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
               alt="Greenwich" 
@@ -106,13 +104,13 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto pb-24 lg:pb-0 custom-scrollbar" style="padding-bottom: calc(4rem + env(safe-area-inset-bottom))" >
+      <main class="flex-1 overflow-y-auto custom-scrollbar" style="padding-bottom: calc(5rem + env(safe-area-inset-bottom))">
         <slot></slot>
       </main>
 
-      <!-- Mobile Bottom Navigation -->
-      <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-gray-900/60 backdrop-blur-2xl border-t border-gray-200/50 dark:border-white/5 transition-colors" style="padding-bottom: env(safe-area-inset-bottom)">
-        <div class="flex items-center justify-around px-1 py-2.5">
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-gray-900/80 backdrop-blur-2xl border-t border-gray-200/50 dark:border-white/5 transition-colors" style="padding-bottom: env(safe-area-inset-bottom)">
+        <div class="flex items-center justify-around px-2 py-1.5">
           <router-link
             v-for="item in bottomNavigation"
             :key="item.path"
@@ -123,55 +121,74 @@
             <button
               @click="$router.push(item.path)"
               :class="[
-                'flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl flex-1 transition-all min-w-0',
-                isActive
-                  ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-white/10 shadow-inner'
-                  : 'text-gray-400 dark:text-gray-500 hover:text-gray-900 dark:hover:text-gray-300'
+                'flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl flex-1 transition-all duration-200 min-w-0 relative',
+                isActive ? 'text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
               ]"
             >
-              <span class="material-symbols-outlined text-[22px] leading-none" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
-              <span class="text-[9px] font-semibold leading-none truncate w-full text-center">{{ item.label }}</span>
+              <!-- Active pill background -->
+              <span 
+                v-if="isActive"
+                class="absolute inset-0 rounded-xl"
+                :class="roleGradientClass"
+                style="opacity: 1;"
+              ></span>
+              <span class="material-symbols-outlined text-[22px] leading-none relative z-10" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
+              <span class="text-[9px] font-bold leading-none truncate w-full text-center relative z-10">{{ item.label }}</span>
             </button>
           </router-link>
         </div>
       </nav>
     </div>
 
-    <!-- Mobile Menu Overlay -->
-    <div
-      v-if="mobileMenuOpen"
-      class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
-      @click="toggleMobileMenu"
-    >
+    <!-- ============ MOBILE BOTTOM SHEET ============ -->
+    <!-- Backdrop -->
+    <transition name="sheet-backdrop">
       <div
-        class="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] shadow-2xl bg-white dark:bg-gray-800"
-        @click.stop
+        v-if="bottomSheetOpen"
+        class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+        @click="closeBottomSheet"
+      ></div>
+    </transition>
+
+    <!-- Bottom Sheet Panel -->
+    <transition name="sheet-slide">
+      <div
+        v-if="bottomSheetOpen"
+        class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 rounded-t-3xl shadow-2xl overflow-hidden"
+        style="max-height: 90vh; padding-bottom: env(safe-area-inset-bottom)"
+        @touchstart="onTouchStart"
+        @touchmove="onTouchMove"
+        @touchend="onTouchEnd"
       >
-        <!-- Mobile Menu Header -->
-        <div class="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-700">
-          <div class="flex items-center gap-3">
-            <img 
-              src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
-              alt="University of Greenwich" 
-              class="h-10 w-auto object-contain"
-            />
+        <!-- Drag Handle -->
+        <div class="flex justify-center pt-3 pb-2">
+          <div class="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full"></div>
+        </div>
 
-
-
-
-            <div>
-              <h2 class="font-bold text-gray-900 dark:text-white">Greenwich</h2>
-              <p class="text-xs text-gray-500 dark:text-gray-400">{{ roleLabel }}</p>
+        <!-- Sheet Header -->
+        <div class="flex items-center gap-3 px-5 pb-4 border-b border-gray-100 dark:border-gray-800">
+          <div class="w-11 h-11 rounded-full overflow-hidden ring-2 ring-[#003087]/20 flex-shrink-0">
+            <div 
+              v-if="userPhoto"
+              class="w-full h-full bg-cover bg-center"
+              :style="`background-image: url('${userPhoto}')`"
+            ></div>
+            <div v-else class="w-full h-full flex items-center justify-center text-white font-bold" :class="roleGradientClass">
+              {{ userInitial }}
             </div>
           </div>
-          <button @click="toggleMobileMenu" class="text-gray-500 hover:text-gray-900 dark:hover:text-white">
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-gray-900 dark:text-white text-base truncate">{{ userName }}</p>
+            <p class="text-xs text-[#003087] dark:text-blue-400 font-semibold uppercase tracking-wider">{{ roleLabel }}</p>
+          </div>
+          <button @click="closeBottomSheet" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white transition-colors">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
 
-        <!-- Mobile Menu Navigation -->
-        <nav class="p-4 overflow-y-auto" style="max-height: calc(100vh - 200px)">
-          <div class="space-y-1">
+        <!-- Navigation Links -->
+        <nav class="px-3 py-3 overflow-y-auto" style="max-height: calc(90vh - 160px)">
+          <div class="space-y-0.5">
             <router-link
               v-for="item in navigation"
               :key="item.path"
@@ -180,45 +197,36 @@
               custom
             >
               <button
-                @click="navigateAndClose(item.path)"
+                @click="navigateAndCloseSheet(item.path)"
                 :class="[
-                  'w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-all',
+                  'w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold transition-all',
                   isActive
-                    ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white'
+                    ? 'text-white shadow-navy ' + roleGradientClass
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                 ]"
               >
-                <span class="material-symbols-outlined text-xl">{{ item.icon }}</span>
+                <span class="material-symbols-outlined text-[22px]" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
                 <span>{{ item.label }}</span>
+                <span v-if="isActive" class="material-symbols-outlined ml-auto text-white/70 text-lg">chevron_right</span>
               </button>
             </router-link>
           </div>
-        </nav>
 
-        <!-- Mobile Menu User -->
-        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-100 dark:border-gray-700">
-          <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-all">
-            <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 flex items-center justify-center flex-shrink-0 border border-gray-200 dark:border-gray-600">
-              <div 
-                v-if="userPhoto"
-                class="w-full h-full bg-cover bg-center"
-                :style="`background-image: url('${userPhoto}')`"
-              ></div>
-              <span v-else class="text-gray-600 dark:text-gray-300 font-bold">{{ userInitial }}</span>
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="font-semibold text-sm text-gray-900 dark:text-white truncate">{{ userName }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ userEmail }}</p>
-            </div>
-            <button @click="handleLogout" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors flex-shrink-0">
-              <span class="material-symbols-outlined text-xl">logout</span>
+          <!-- Logout -->
+          <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+            <button
+              @click="handleLogout"
+              class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+            >
+              <span class="material-symbols-outlined text-[22px]">logout</span>
+              <span>Sign Out</span>
             </button>
           </div>
-        </div>
+        </nav>
       </div>
-    </div>
+    </transition>
 
-    <!-- Internal Chat Widget (Hidden for students) -->
+    <!-- Internal Chat Widget -->
     <InternalChatWidget v-if="['admin', 'staff', 'mc'].includes(userRole)" />
   </div>
 </template>
@@ -256,7 +264,7 @@ const props = defineProps({
 
 const router = useRouter();
 const authStore = useAuthStore();
-const mobileMenuOpen = ref(false);
+const bottomSheetOpen = ref(false);
 
 const user = computed(() => authStore.user);
 const userRole = computed(() => authStore.userRole);
@@ -269,15 +277,16 @@ const roleLabel = computed(() => {
 });
 
 const roleAccentColor = computed(() => {
-  if (userRole.value === 'admin') return 'bg-purple-600';
+  if (userRole.value === 'admin') return 'bg-blue-700';
   if (userRole.value === 'staff') return 'bg-emerald-600';
   return 'bg-blue-600';
 });
 
 const roleGradientClass = computed(() => {
-  if (userRole.value === 'admin') return 'bg-gradient-to-r from-purple-600 to-indigo-600';
+  if (userRole.value === 'admin') return 'bg-gradient-to-r from-[#003087] to-[#0052CC]';
   if (userRole.value === 'staff') return 'bg-gradient-to-r from-emerald-500 to-teal-600';
-  return 'bg-gradient-to-r from-blue-600 to-purple-600';
+  if (userRole.value === 'mc') return 'bg-gradient-to-r from-purple-600 to-indigo-600';
+  return 'bg-gradient-to-r from-[#003087] to-[#0052CC]';
 });
 
 const userName = computed(() => user.value?.fullName || 'User');
@@ -285,19 +294,48 @@ const userEmail = computed(() => user.value?.email || '');
 const userInitial = computed(() => userName.value?.charAt(0).toUpperCase() || 'U');
 const userPhoto = computed(() => user.value?.profilePhoto || null);
 
-const toggleMobileMenu = () => {
-  mobileMenuOpen.value = !mobileMenuOpen.value;
+// Bottom Sheet Controls
+const openBottomSheet = () => {
+  bottomSheetOpen.value = true;
+  document.body.style.overflow = 'hidden';
 };
 
-const navigateAndClose = (path) => {
+const closeBottomSheet = () => {
+  bottomSheetOpen.value = false;
+  document.body.style.overflow = '';
+};
+
+const navigateAndCloseSheet = (path) => {
   router.push(path);
-  mobileMenuOpen.value = false;
+  closeBottomSheet();
+};
+
+// Swipe to dismiss
+let touchStartY = 0;
+const onTouchStart = (e) => { touchStartY = e.touches[0].clientY; };
+const onTouchMove = (e) => {
+  const dy = e.touches[0].clientY - touchStartY;
+  if (dy > 0) {
+    e.currentTarget.style.transform = `translateY(${dy}px)`;
+    e.currentTarget.style.transition = 'none';
+  }
+};
+const onTouchEnd = (e) => {
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  e.currentTarget.style.transform = '';
+  e.currentTarget.style.transition = '';
+  if (dy > 100) closeBottomSheet();
 };
 
 const handleLogout = async () => {
+  closeBottomSheet();
   await authStore.logout();
   router.push('/login');
 };
+
+// Keep legacy toggleMobileMenu for backward compat
+const toggleMobileMenu = openBottomSheet;
+const navigateAndClose = navigateAndCloseSheet;
 </script>
 
 <style scoped>
@@ -309,17 +347,35 @@ const handleLogout = async () => {
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #d1d5db;
   border-radius: 999px;
 }
-
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
+}
+
+/* Bottom Sheet Transitions */
+.sheet-backdrop-enter-active,
+.sheet-backdrop-leave-active {
+  transition: opacity 0.3s ease;
+}
+.sheet-backdrop-enter-from,
+.sheet-backdrop-leave-to {
+  opacity: 0;
+}
+
+.sheet-slide-enter-active {
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet-slide-leave-active {
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet-slide-enter-from,
+.sheet-slide-leave-to {
+  transform: translateY(100%);
 }
 </style>
