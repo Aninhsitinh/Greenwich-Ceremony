@@ -1,4 +1,4 @@
-<template>
+ï»¿<template>
   <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
     <!-- Header -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
@@ -75,7 +75,7 @@
     <footer class="bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8">
       <div class="max-w-7xl mx-auto px-6 text-center">
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          © 2026 FPT Greenwich Vietnam. All rights reserved.
+          &copy; 2026 FPT Greenwich Vietnam. All rights reserved.
         </p>
       </div>
     </footer>
@@ -134,3 +134,4 @@ const faqs = [
   }
 ];
 </script>
+

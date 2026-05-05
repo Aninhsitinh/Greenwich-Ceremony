@@ -1,4 +1,4 @@
-<template>
+ï»¿<template>
   <div class="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 p-4">
     <div class="w-full max-w-md">
       <!-- Logo & Title -->
@@ -92,7 +92,7 @@
 
       <!-- Footer -->
       <p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-        © 2026 University of Greenwich. All rights reserved.
+        &copy; 2026 University of Greenwich. All rights reserved.
       </p>
     </div>
   </div>
@@ -177,3 +177,4 @@ const handleGoogleError = () => {
   justify-content: center;
 }
 </style>
+
