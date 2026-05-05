@@ -14,7 +14,11 @@
 
     <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
       
-
+      <!-- Offline Banner -->
+      <div v-if="!isOnline" class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
+        <span class="material-symbols-outlined">wifi_off</span>
+        <span class="font-medium text-sm">You're offline. Displaying cached ticket information.</span>
+      </div>
 
       <!-- Loading State -->
       <div v-if="loading" class="glass-card p-12 text-center border-transparent">
@@ -322,7 +326,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useI18n } from 'vue-i18n';
@@ -355,6 +359,7 @@ const loading = ref(true);
 const generating = ref(false);
 const settings = ref(null);
 const myBookings = ref([]);
+const isOnline = ref(navigator.onLine);
 
 // QR Customization State
 const customQrImage = ref(localStorage.getItem('ticketCustomQrImage') || null);
@@ -596,17 +601,33 @@ const fetchMyBookings = async () => {
 const fetchTicket = async () => {
   loading.value = true;
   try {
+    const cachedTicket = localStorage.getItem('offline_ticket');
+    // If offline, just load from cache immediately
+    if (!isOnline.value && cachedTicket) {
+      ticket.value = JSON.parse(cachedTicket);
+      setTimeout(() => initQrCode(), 100);
+      loading.value = false;
+      return;
+    }
+
     const response = await api.get('/tickets/me');
     if (response.data.success && response.data.data.tickets) {
       const tickets = response.data.data.tickets;
       ticket.value = tickets.find(t => t.ticketType === 'student') || tickets[0];
       // Init QR code after DOM update
       if (ticket.value) {
+         localStorage.setItem('offline_ticket', JSON.stringify(ticket.value));
          setTimeout(() => initQrCode(), 100);
       }
     }
   } catch (error) {
-    console.log('No ticket found');
+    console.log('No ticket found or offline error:', error);
+    // Fallback to cache if request fails (e.g. timeout)
+    const cachedTicket = localStorage.getItem('offline_ticket');
+    if (cachedTicket) {
+      ticket.value = JSON.parse(cachedTicket);
+      setTimeout(() => initQrCode(), 100);
+    }
   } finally {
     loading.value = false;
   }
@@ -743,9 +764,19 @@ const formatDate = (dateStr) => {
   return new Date(dateStr).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
 };
 
+const handleOnline = () => { isOnline.value = true; fetchTicket(); };
+const handleOffline = () => { isOnline.value = false; };
+
 onMounted(() => {
+  window.addEventListener('online', handleOnline);
+  window.addEventListener('offline', handleOffline);
   fetchTicket();
   fetchSettings();
   fetchMyBookings();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('online', handleOnline);
+  window.removeEventListener('offline', handleOffline);
 });
 </script>

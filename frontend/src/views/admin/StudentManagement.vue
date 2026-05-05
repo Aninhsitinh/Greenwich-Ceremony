@@ -74,10 +74,40 @@
           </div>
         </div>
 
+        <!-- Bulk Actions Bar -->
+        <div v-if="selectedIds.length > 0" class="px-6 py-3 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800 flex items-center justify-between flex-shrink-0 animate-fade-in">
+          <div class="flex items-center gap-3">
+            <span class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-md">{{ selectedIds.length }}</span>
+            <span class="text-sm font-medium text-blue-900 dark:text-blue-300">students selected</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button @click="bulkEmail" class="btn btn-sm bg-white dark:bg-gray-800 border border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-gray-700 text-blue-700 dark:text-blue-400 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">mail</span>
+              Email Selected
+            </button>
+            <button @click="bulkExport" class="btn btn-sm bg-[#003087] hover:bg-[#0052CC] text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              Export Selected
+            </button>
+          </div>
+        </div>
+
         <!-- Student Table -->
         <div class="flex-1 overflow-y-auto">
+          <!-- Table Header for Select All -->
+          <div v-if="filteredStudents.length > 0 && !loading" class="flex items-center gap-3 px-5 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 sticky top-0 z-10">
+            <input 
+              type="checkbox" 
+              :checked="isAllSelected"
+              @change="toggleSelectAll"
+              class="w-4 h-4 rounded border-gray-300 text-[#003087] focus:ring-[#003087] dark:border-gray-600 dark:bg-gray-700"
+            />
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Select All</span>
+          </div>
+
           <div v-if="loading" class="p-6 space-y-3">
             <div v-for="i in 6" :key="i" class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800 animate-pulse">
+              <div class="w-4 h-4 rounded bg-gray-200 dark:bg-gray-700 flex-shrink-0"></div>
               <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex-shrink-0"></div>
               <div class="flex-1 space-y-2">
                 <div class="h-3.5 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
@@ -92,17 +122,24 @@
           </div>
 
           <div v-else class="divide-y divide-gray-100 dark:divide-gray-800">
-            <button
+            <div
               v-for="student in filteredStudents"
               :key="student.id"
-              @click="selectStudent(student)"
               :class="[
-                'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60',
+                'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer',
                 selectedStudent?.id === student.id 
                   ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400' 
-                  : 'border-l-4 border-transparent'
+                  : selectedIds.includes(student.id) ? 'bg-blue-50/50 dark:bg-blue-900/10 border-l-4 border-transparent' : 'border-l-4 border-transparent'
               ]"
+              @click="selectStudent(student)"
             >
+              <input 
+                type="checkbox" 
+                :value="student.id"
+                v-model="selectedIds"
+                @click.stop
+                class="w-4 h-4 rounded border-gray-300 text-[#003087] focus:ring-[#003087] dark:border-gray-600 dark:bg-gray-700 flex-shrink-0"
+              />
               <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold text-sm shadow-sm"
                 :style="`background: linear-gradient(135deg, #003087, #0052CC)`">
                 {{ student.fullName?.charAt(0) || '?' }}
@@ -114,7 +151,7 @@
               <Badge :variant="student.status === 'active' ? 'success' : 'default'" class="flex-shrink-0 text-[10px]">
                 {{ student.status || 'N/A' }}
               </Badge>
-            </button>
+            </div>
           </div>
 
           <!-- Pagination info -->
@@ -268,6 +305,7 @@ const filterStatus = ref('');
 const showAddModal = ref(false);
 const loading = ref(false);
 const selectedStudent = ref(null);
+const selectedIds = ref([]);
 
 const filteredStudents = computed(() => {
   let result = students.value;
@@ -316,6 +354,7 @@ const deleteStudent = async (student) => {
       await api.delete(`/users/${student.id}`);
       students.value = students.value.filter(s => s.id !== student.id);
       selectedStudent.value = null;
+      selectedIds.value = selectedIds.value.filter(id => id !== student.id);
     } catch (error) {
       console.error('Error deleting student:', error);
       alert('Failed to delete student');
@@ -323,10 +362,65 @@ const deleteStudent = async (student) => {
   }
 };
 
+const isAllSelected = computed(() => {
+  return filteredStudents.value.length > 0 && selectedIds.value.length === filteredStudents.value.length;
+});
+
+const toggleSelectAll = () => {
+  if (isAllSelected.value) {
+    selectedIds.value = [];
+  } else {
+    selectedIds.value = filteredStudents.value.map(s => s.id);
+  }
+};
+
+const bulkEmail = () => {
+  const selectedStudents = students.value.filter(s => selectedIds.value.includes(s.id));
+  const emails = selectedStudents.map(s => s.email).filter(Boolean);
+  if (emails.length === 0) {
+    alert('No emails found for selected students.');
+    return;
+  }
+  const mailtoLink = `mailto:?bcc=${emails.join(',')}&subject=Notice from Greenwich Ceremony Admin`;
+  window.location.href = mailtoLink;
+};
+
+const bulkExport = () => {
+  const selectedStudents = students.value.filter(s => selectedIds.value.includes(s.id));
+  if (selectedStudents.length === 0) return;
+  
+  const headers = ['Student ID', 'Full Name', 'Email', 'Major', 'Class Of', 'Status', 'Registered'];
+  const csvContent = [
+    headers.join(','),
+    ...selectedStudents.map(s => [
+      `"${s.studentId || ''}"`,
+      `"${s.fullName || ''}"`,
+      `"${s.email || ''}"`,
+      `"${s.major || ''}"`,
+      `"${s.classOf || ''}"`,
+      `"${s.status || ''}"`,
+      `"${s.journeyRegistrationCompleted ? 'Yes' : 'No'}"`
+    ].join(','))
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'students_export.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 onMounted(() => { fetchStudents(); });
 </script>
 
 <style scoped>
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
 .panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 .panel-slide-leave-active { transition: all 0.2s ease; }
 .panel-slide-enter-from { transform: translateX(24px); opacity: 0; }

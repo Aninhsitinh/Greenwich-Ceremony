@@ -7,6 +7,14 @@
     <!-- Celebration Trigger -->
     <Celebration :trigger="progressPercentage === 100" />
 
+    <!-- Offline Banner -->
+    <div v-if="!isOnline" class="w-full max-w-7xl mx-auto px-4 pt-4">
+      <div class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
+        <span class="material-symbols-outlined">wifi_off</span>
+        <span class="font-medium text-sm">You're offline. Displaying cached dashboard information.</span>
+      </div>
+    </div>
+
     <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <!-- Hero Section -->
       <!-- Hero Section (Cosmic Vibe) -->
@@ -382,7 +390,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onActivated } from 'vue';
+import { ref, computed, onMounted, onActivated, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -461,6 +469,7 @@ const gownCollectionData = ref(null); // Track gown collection request
 const paymentData = ref(null);
 const loading = ref(true);
 const updatingCollection = ref(false);
+const isOnline = ref(navigator.onLine);
 
 // Countdown
 const countdown = ref({ days: 0, hours: 0, mins: 0 });
@@ -490,10 +499,64 @@ const updateCountdown = () => {
   }
 };
 
+// Cache helpers
+const loadDashboardCache = () => {
+    const cachedDashboard = localStorage.getItem('offline_dashboard');
+    if (cachedDashboard) {
+       const cache = JSON.parse(cachedDashboard);
+       ceremonyDate.value = cache.settings?.ceremonyDate;
+       ceremonyLocation.value = cache.settings?.ceremonyLocation;
+       ceremonyMapLink.value = cache.settings?.ceremonyMapLink;
+       registrationDeadline.value = cache.settings?.registrationDeadline;
+       gownCollectionStartDate.value = cache.settings?.gownCollectionStartDate;
+       gownCollectionEndDate.value = cache.settings?.gownCollectionEndDate;
+       gownCollectionLocation.value = cache.settings?.gownCollectionLocation;
+       gownCollectionMapLink.value = cache.settings?.gownCollectionMapLink;
+       rehearsalDate.value = cache.settings?.rehearsalDate;
+       rehearsalLocation.value = cache.settings?.rehearsalLocation;
+       rehearsalMapLink.value = cache.settings?.rehearsalMapLink;
+       registrationData.value = cache.registration;
+       ticketData.value = cache.ticket;
+       seatData.value = cache.seats;
+       gownCollectionData.value = cache.gown;
+       paymentData.value = cache.payments;
+       updateCountdown();
+    }
+};
+
+const saveDashboardCache = () => {
+    localStorage.setItem('offline_dashboard', JSON.stringify({
+      settings: {
+        ceremonyDate: ceremonyDate.value,
+        ceremonyLocation: ceremonyLocation.value,
+        ceremonyMapLink: ceremonyMapLink.value,
+        registrationDeadline: registrationDeadline.value,
+        gownCollectionStartDate: gownCollectionStartDate.value,
+        gownCollectionEndDate: gownCollectionEndDate.value,
+        gownCollectionLocation: gownCollectionLocation.value,
+        gownCollectionMapLink: gownCollectionMapLink.value,
+        rehearsalDate: rehearsalDate.value,
+        rehearsalLocation: rehearsalLocation.value,
+        rehearsalMapLink: rehearsalMapLink.value,
+      },
+      registration: registrationData.value,
+      ticket: ticketData.value,
+      seats: seatData.value,
+      gown: gownCollectionData.value,
+      payments: paymentData.value
+    }));
+};
+
 // Load journey progress
 const loadJourneyProgress = async () => {
   loading.value = true;
   try {
+    if (!isOnline.value) {
+      loadDashboardCache();
+      loading.value = false;
+      return;
+    }
+
     // Load system settings first
     try {
       const settingsRes = await api.get('/settings');
@@ -571,6 +634,12 @@ const loadJourneyProgress = async () => {
     } catch (error) {
        console.error('Error loading payments:', error);
     }
+    
+    // Save cache after all successful fetches
+    saveDashboardCache();
+  } catch (err) {
+    console.error('General loading error', err);
+    loadDashboardCache();
   } finally {
     loading.value = false;
   }
@@ -602,7 +671,12 @@ const toggleCollection = async (item) => {
     }
 };
 
+const handleOnline = () => { isOnline.value = true; updateCountdown(); loadJourneyProgress(); };
+const handleOffline = () => { isOnline.value = false; };
+
 onMounted(() => {
+  window.addEventListener('online', handleOnline);
+  window.addEventListener('offline', handleOffline);
   updateCountdown();
   setInterval(updateCountdown, 60000);
   loadJourneyProgress();
@@ -635,6 +709,11 @@ onMounted(() => {
   });
 
 
+});
+
+onUnmounted(() => {
+  window.removeEventListener('online', handleOnline);
+  window.removeEventListener('offline', handleOffline);
 });
 
 // Reload data when navigating back to Dashboard

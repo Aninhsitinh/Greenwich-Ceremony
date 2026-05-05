@@ -61,8 +61,41 @@
           </div>
         </div>
 
+        <!-- Bulk Actions Bar -->
+        <div v-if="selectedIds.length > 0" class="px-6 py-3 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800 flex items-center justify-between flex-shrink-0 animate-fade-in">
+          <div class="flex items-center gap-3">
+            <span class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-md">{{ selectedIds.length }}</span>
+            <span class="text-sm font-medium text-blue-900 dark:text-blue-300">registrations selected</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button @click="bulkApprove" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">check_circle</span>
+              Approve
+            </button>
+            <button @click="bulkEmail" class="btn btn-sm bg-white dark:bg-gray-800 border border-blue-200 dark:border-blue-700 hover:bg-blue-50 dark:hover:bg-gray-700 text-blue-700 dark:text-blue-400 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">mail</span>
+              Email
+            </button>
+            <button @click="bulkExport" class="btn btn-sm bg-[#003087] hover:bg-[#0052CC] text-white py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              Export
+            </button>
+          </div>
+        </div>
+
         <!-- Registration List -->
         <div class="flex-1 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+          <!-- Table Header for Select All -->
+          <div v-if="filteredRegistrations.length > 0 && !loading" class="flex items-center gap-3 px-5 py-3 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 sticky top-0 z-10">
+            <input 
+              type="checkbox" 
+              :checked="isAllSelected"
+              @change="toggleSelectAll"
+              class="w-4 h-4 rounded border-gray-300 text-[#003087] focus:ring-[#003087] dark:border-gray-600 dark:bg-gray-700"
+            />
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Select All</span>
+          </div>
+
           <div v-if="loading" class="p-6 space-y-3">
             <div v-for="i in 5" :key="i" class="h-16 bg-gray-50 dark:bg-gray-800 rounded-xl animate-pulse"></div>
           </div>
@@ -72,17 +105,24 @@
             <p class="font-semibold">No registrations found</p>
           </div>
 
-          <button
+          <div
             v-for="reg in filteredRegistrations"
             :key="reg.id"
-            @click="selectReg(reg)"
             :class="[
-              'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60',
+              'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer',
               selectedReg?.id === reg.id
                 ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400'
-                : 'border-l-4 border-transparent'
+                : selectedIds.includes(reg.id) ? 'bg-blue-50/50 dark:bg-blue-900/10 border-l-4 border-transparent' : 'border-l-4 border-transparent'
             ]"
+            @click="selectReg(reg)"
           >
+            <input 
+              type="checkbox" 
+              :value="reg.id"
+              v-model="selectedIds"
+              @click.stop
+              class="w-4 h-4 rounded border-gray-300 text-[#003087] focus:ring-[#003087] dark:border-gray-600 dark:bg-gray-700 flex-shrink-0"
+            />
             <div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-white font-bold text-sm"
               style="background: linear-gradient(135deg, #003087, #0052CC)">
               {{ reg.user?.fullName?.charAt(0) || 'S' }}
@@ -99,7 +139,7 @@
             ]">
               {{ reg.registrationStatus }}
             </span>
-          </button>
+          </div>
         </div>
       </div>
 
@@ -236,6 +276,7 @@ const filterStatus = ref('');
 const sortBy = ref('date');
 const loading = ref(false);
 const selectedReg = ref(null);
+const selectedIds = ref([]);
 
 const filteredRegistrations = computed(() => {
   let result = registrations.value;
@@ -297,16 +338,94 @@ const rejectRegistration = async (registration) => {
     await api.delete(`/registrations/${registration.id}`);
     registration.registrationStatus = 'cancelled';
     if (selectedReg.value?.id === registration.id) selectedReg.value = { ...registration };
+    selectedIds.value = selectedIds.value.filter(id => id !== registration.id);
   } catch (error) {
     console.error('Error cancelling registration:', error);
     alert('Failed to cancel: ' + (error.response?.data?.message || error.message));
   }
 };
 
+const isAllSelected = computed(() => {
+  return filteredRegistrations.value.length > 0 && selectedIds.value.length === filteredRegistrations.value.length;
+});
+
+const toggleSelectAll = () => {
+  if (isAllSelected.value) {
+    selectedIds.value = [];
+  } else {
+    selectedIds.value = filteredRegistrations.value.map(r => r.id);
+  }
+};
+
+const bulkApprove = async () => {
+  const selectedPending = registrations.value.filter(r => selectedIds.value.includes(r.id) && r.registrationStatus === 'pending');
+  if (selectedPending.length === 0) {
+    alert('No pending registrations selected to approve.');
+    return;
+  }
+  
+  if (!confirm(`Are you sure you want to approve ${selectedPending.length} registrations?`)) return;
+  
+  loading.value = true;
+  const results = await Promise.allSettled(
+    selectedPending.map(reg => api.patch(`/registrations/${reg.id}/status`, { status: 'confirmed' }))
+  );
+  
+  const successCount = results.filter(r => r.status === 'fulfilled').length;
+  alert(`Approved ${successCount} out of ${selectedPending.length} registrations.`);
+  
+  selectedIds.value = [];
+  await fetchRegistrations();
+};
+
+const bulkEmail = () => {
+  const selectedRegs = registrations.value.filter(r => selectedIds.value.includes(r.id));
+  const emails = selectedRegs.map(r => r.user?.email).filter(Boolean);
+  if (emails.length === 0) {
+    alert('No emails found for selected students.');
+    return;
+  }
+  const mailtoLink = `mailto:?bcc=${emails.join(',')}&subject=Registration Update from Greenwich Ceremony`;
+  window.location.href = mailtoLink;
+};
+
+const bulkExport = () => {
+  const selectedRegs = registrations.value.filter(r => selectedIds.value.includes(r.id));
+  if (selectedRegs.length === 0) return;
+  
+  const headers = ['Student ID', 'Full Name', 'Email', 'Major', 'Gown Size', 'Guest Count', 'Status', 'Registered At'];
+  const csvContent = [
+    headers.join(','),
+    ...selectedRegs.map(r => [
+      `"${r.user?.studentId || ''}"`,
+      `"${r.user?.fullName || ''}"`,
+      `"${r.user?.email || ''}"`,
+      `"${r.user?.major || ''}"`,
+      `"${r.gownSize || ''}"`,
+      `"${r.guestCount || 0}"`,
+      `"${r.registrationStatus || ''}"`,
+      `"${new Date(r.createdAt).toISOString()}"`
+    ].join(','))
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', 'registrations_export.csv');
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 onMounted(() => { fetchRegistrations(); });
 </script>
 
 <style scoped>
+.animate-fade-in { animation: fadeIn 0.3s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
 .panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
 .panel-slide-leave-active { transition: all 0.2s ease; }
 .panel-slide-enter-from { transform: translateX(24px); opacity: 0; }

@@ -14,6 +14,12 @@
         </button>
       </div>
 
+      <!-- Offline Banner -->
+      <div v-if="!isOnline" class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
+        <span class="material-symbols-outlined">wifi_off</span>
+        <span class="font-medium text-sm">You're offline. Displaying cached registration information.</span>
+      </div>
+
       <!-- Messages -->
       <div v-if="successMessage" class="p-4 rounded-lg bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 flex items-center gap-3 animate-fade-in">
         <span class="material-symbols-outlined text-green-600 dark:text-green-400">check_circle</span>
@@ -209,7 +215,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
@@ -243,6 +249,7 @@ const editing = ref(false);
 const loading = ref(false);
 const error = ref('');
 const successMessage = ref('');
+const isOnline = ref(navigator.onLine);
 
 const form = ref({
   specialNeeds: '',
@@ -265,9 +272,21 @@ const loadSettings = async () => {
 
 const loadRegistration = async () => {
   try {
+    const cachedReg = localStorage.getItem('offline_registration');
+    if (!isOnline.value && cachedReg) {
+      registration.value = JSON.parse(cachedReg);
+      form.value = {
+        specialNeeds: registration.value.specialNeeds || '',
+        guestCount: 1,
+        confirmed: true
+      };
+      return;
+    }
+
     const response = await api.get('/registrations/me');
     if (response.data.success && response.data.data && response.data.data.registration) {
       registration.value = response.data.data.registration;
+      localStorage.setItem('offline_registration', JSON.stringify(registration.value));
       // Populate form for editing
       form.value = {
         specialNeeds: registration.value.specialNeeds || '',
@@ -281,6 +300,10 @@ const loadRegistration = async () => {
     } else {
       console.error('Error loading registration:', err);
       error.value = 'Failed to load registration data';
+      const cachedReg = localStorage.getItem('offline_registration');
+      if (cachedReg) {
+         registration.value = JSON.parse(cachedReg);
+      }
     }
   }
 };
@@ -353,9 +376,19 @@ const cancelRegistration = async () => {
   }
 };
 
+const handleOnline = () => { isOnline.value = true; loadSettings(); loadRegistration(); };
+const handleOffline = () => { isOnline.value = false; };
+
 onMounted(() => {
+  window.addEventListener('online', handleOnline);
+  window.addEventListener('offline', handleOffline);
   loadSettings();
   loadRegistration();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('online', handleOnline);
+  window.removeEventListener('offline', handleOffline);
 });
 </script>
 
