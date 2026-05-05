@@ -110,14 +110,14 @@
             </p>
             <div class="flex flex-wrap items-center gap-8">
               <img 
-                src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
+                src="@/assets/images/FPT_Education_logo.svg.png" 
                 alt="FPT Education" 
-                class="h-12 object-contain"
+                class="h-12 object-contain p-2 rounded-lg bg-white dark:bg-black"
               />
               <img 
                 src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
                 alt="University of Greenwich" 
-                class="h-12 object-contain"
+                class="h-12 object-contain p-2 rounded-lg bg-white dark:bg-black"
               />
             </div>
           </section>
@@ -129,7 +129,7 @@
     <footer class="bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8">
       <div class="max-w-7xl mx-auto px-6 text-center">
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          © 2026 FPT Greenwich Vietnam. All rights reserved.
+          ï¿½ 2026 FPT Greenwich Vietnam. All rights reserved.
         </p>
       </div>
     </footer>
