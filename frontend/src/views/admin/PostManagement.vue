@@ -227,6 +227,7 @@ const navigation = [
   { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
 
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
@@ -234,6 +235,7 @@ const bottomNavigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
   { label: 'Students', path: '/admin/students', icon: 'group' },
   { label: 'Posts', path: '/admin/posts', icon: 'article' },
+  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
   { label: 'Settings', path: '/admin/settings', icon: 'settings' },
 ];
 
