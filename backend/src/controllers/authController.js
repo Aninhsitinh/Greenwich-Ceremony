@@ -269,6 +269,8 @@ export const googleLogin = async (req, res, next) => {
                     phone: user.phone,
                     major: user.major,
                     classOf: user.classOf,
+                    jobPosition: user.jobPosition,
+                    jobCompany: user.jobCompany,
                 },
             })
         );
@@ -302,6 +304,8 @@ export const getMe = async (req, res, next) => {
                 journeyGownCollected: true,
                 journeyPaymentCompleted: true,
                 journeyCurrentStep: true,
+                jobPosition: true,
+                jobCompany: true,
                 createdAt: true,
                 updatedAt: true
             }
@@ -320,11 +324,11 @@ export const getMe = async (req, res, next) => {
 // @access  Private
 export const updateProfile = async (req, res, next) => {
     try {
-        const { fullName, phone, profilePhoto, classOf } = req.body;
+        const { fullName, phone, profilePhoto, classOf, jobPosition, jobCompany } = req.body;
 
         const user = await prisma.user.update({
             where: { id: req.user.id },
-            data: { fullName, phone, profilePhoto, classOf: parseInt(classOf) || undefined },
+            data: { fullName, phone, profilePhoto, classOf: parseInt(classOf) || undefined, jobPosition, jobCompany },
             select: {
                 id: true,
                 studentId: true,

@@ -129,6 +129,8 @@ export const getProcessionQueue = async (req, res, next) => {
                         classOf: true,
                         profilePhoto: true,
                         email: true,
+                        jobPosition: true,
+                        jobCompany: true,
                         seatBookings: {
                             where: { status: { not: 'cancelled' }, seatType: 'student' },
                             select: { seatNumber: true, seatType: true }
@@ -268,6 +270,8 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
                             major: true,
                             classOf: true,
                             profilePhoto: true,
+                            jobPosition: true,
+                            jobCompany: true,
                             seatBookings: {
                                 where: { status: { not: 'cancelled' }, seatType: 'student' },
                                 select: { seatNumber: true }
@@ -295,6 +299,8 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
                 classOf: queueEntry.user.classOf,
                 profilePhoto: queueEntry.user.profilePhoto,
                 seatNumber: queueEntry.user.seatBookings?.[0]?.seatNumber || null,
+                jobPosition: queueEntry.user.jobPosition || null,
+                jobCompany: queueEntry.user.jobCompany || null,
                 queueNumber: queueEntry.queueNumber,
                 status: queueEntry.status,
                 callTime: queueEntry.callTime,

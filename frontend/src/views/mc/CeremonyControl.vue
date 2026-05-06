@@ -35,7 +35,15 @@
           </div>
           <h3 class="text-white text-xl font-black truncate">{{ onStageStudent.user?.fullName }}</h3>
           <p class="text-blue-100 text-sm">{{ onStageStudent.major }} · Class of {{ onStageStudent.user?.classOf }}</p>
-          <p class="text-blue-100/70 text-xs mt-1">
+          <!-- 🌟 Career Spotlight Badge -->
+          <div v-if="onStageStudent.user?.jobPosition || onStageStudent.user?.jobCompany"
+            class="mt-2 inline-flex items-center gap-2 px-3 py-1.5 bg-yellow-400/20 border border-yellow-300/40 rounded-full backdrop-blur-sm">
+            <span class="text-yellow-300 text-sm">🌟</span>
+            <span class="text-yellow-100 text-xs font-semibold">
+              {{ [onStageStudent.user?.jobPosition, onStageStudent.user?.jobCompany].filter(Boolean).join(' · ') }}
+            </span>
+          </div>
+          <p v-else class="text-blue-100/70 text-xs mt-1">
             Seat: {{ onStageStudent.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}
             · Called: {{ formatTime(onStageStudent.callTime) }}
           </p>

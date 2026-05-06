@@ -186,6 +186,10 @@ app.use('/api/upload', uploadRoutes);
 import settingsRoutes from './routes/settings.js';
 app.use('/api/settings', settingsRoutes);
 
+// Invitation routes
+import invitationRoutes from './routes/invitations.js';
+app.use('/api/invitations', invitationRoutes);
+
 // MC routes
 import mcRoutes from './routes/mc.js';
 app.use('/api/mc', mcRoutes);

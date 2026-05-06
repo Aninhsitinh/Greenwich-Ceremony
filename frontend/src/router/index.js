@@ -43,6 +43,13 @@ const routes = [
         name: 'FAQ',
         component: () => import('@/views/FAQ.vue'),
     },
+    // Public RSVP page (no auth required)
+    {
+        path: '/rsvp/:token',
+        name: 'RsvpPage',
+        component: () => import('@/views/public/RsvpPage.vue'),
+        meta: { public: true }
+    },
     // Student Routes
     {
         path: '/student',

@@ -26,6 +26,8 @@ model User {
   classOf             Int               @default(2026)
   status              UserStatus        @default(active)
   jobTitle            String            @default("Mentor")
+  jobPosition         String?           // e.g. "Software Engineer" — for Career Spotlight
+  jobCompany          String?           // e.g. "Google Vietnam" — for Career Spotlight
   
   // Journey Status embedded values from Mongoose
   journeyRegistrationCompleted Boolean @default(false)
@@ -58,6 +60,7 @@ model User {
   checkedInRegs       Registration[]    @relation("RegCheckedInBy")
   logisticsConfirmedRegs Registration[] @relation("LogisticsConfirmedBy")
   auditLogs           AuditLog[]
+  guestInvitations    GuestInvitation[]
 }
 
 model Announcement {
@@ -446,4 +449,27 @@ enum SeatBookingStatus {
   booked
   confirmed
   cancelled
+}
+
+model GuestInvitation {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  guestName   String
+  guestEmail  String
+  rsvpToken   String     @unique @default(uuid())
+  rsvpStatus  RsvpStatus @default(pending)
+  rsvpAt      DateTime?
+  sentAt      DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([userId])
+  @@index([rsvpToken])
+}
+
+enum RsvpStatus {
+  pending
+  confirmed
+  declined
 }

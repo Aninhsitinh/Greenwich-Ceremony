@@ -150,6 +150,37 @@
             />
           </div>
 
+          <!-- 🌟 Career Spotlight Section -->
+          <div class="pt-4 border-t border-gray-100 dark:border-gray-700">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-lg">🌟</span>
+              <div>
+                <p class="text-sm font-bold text-gray-900 dark:text-white">Career Spotlight <span class="text-gray-400 font-normal">(Tùy chọn)</span></p>
+                <p class="text-xs text-amber-600 dark:text-amber-400">Thông tin này sẽ được hiển thị vinh danh khi bạn bước lên sân khấu nhận bằng</p>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">Vị trí công việc</label>
+                <input
+                  v-model="formData.jobPosition"
+                  type="text"
+                  placeholder="Ví dụ: Software Engineer"
+                  class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all text-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">Tên công ty</label>
+                <input
+                  v-model="formData.jobCompany"
+                  type="text"
+                  placeholder="Ví dụ: Google Vietnam"
+                  class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
           <!-- Action Buttons -->
           <div class="flex gap-3 pt-4">
             <button
@@ -244,7 +275,9 @@ const initializeFormData = () => {
   formData.value = {
     fullName: user.value?.fullName || '',
     phoneNumber: user.value?.phone || '',
-    classOf: user.value?.classOf || 2026
+    classOf: user.value?.classOf || 2026,
+    jobPosition: user.value?.jobPosition || '',
+    jobCompany: user.value?.jobCompany || ''
   };
   profilePhoto.value = user.value?.profilePhoto || null;
 };
@@ -324,7 +357,13 @@ const handleUpdate = async () => {
   clearMessages();
 
   try {
-    const response = await api.put('/auth/profile', formData.value);
+    const response = await api.put('/auth/profile', {
+      fullName: formData.value.fullName,
+      phone: formData.value.phoneNumber,
+      classOf: formData.value.classOf,
+      jobPosition: formData.value.jobPosition || null,
+      jobCompany: formData.value.jobCompany || null,
+    });
     
     if (response.data.success) {
       await authStore.refreshUser();
