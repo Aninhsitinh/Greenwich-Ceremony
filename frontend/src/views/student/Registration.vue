@@ -230,6 +230,7 @@ const navigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
   { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
   { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
   { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
   { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },

@@ -1,5 +1,6 @@
 <template>
-  <div class="space-y-6">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Digital Invitations">
+    <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
@@ -103,13 +104,36 @@
         </div>
       </div>
     </div>
-  </div>
+    </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const { t } = useI18n();
+
+const navigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard', 'Dashboard') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile', 'Profile') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket', 'Digital Ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats', 'Seat Booking') },
+  { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown', 'Gown') },
+  { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments', 'Payments') },
+  { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat', 'Support') }
+]);
+
+const bottomNavigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home', 'Home') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short', 'Ticket') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short', 'Seats') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile', 'Profile') }
+]);
 
 const toast = useToast();
 

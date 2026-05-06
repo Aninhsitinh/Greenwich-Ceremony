@@ -289,6 +289,24 @@
           </div>
         </div>
 
+        <!-- 🌿 Digital Invitation Shortcut -->
+        <div class="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center shrink-0">
+              <span class="text-2xl">💌</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-gray-900 dark:text-emerald-400 text-sm">Gửi Thiệp Mời Kỹ Thuật Số</h3>
+              <p class="text-xs text-gray-600 dark:text-gray-400">Gửi vé mời kèm bản đồ & RSVP cho người thân</p>
+            </div>
+          </div>
+          <router-link to="/student/invitations"
+            class="shrink-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold transition-all shadow-md shadow-emerald-500/20 flex items-center gap-2">
+            Quản lý Thiệp
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </router-link>
+        </div>
+
         <!-- Action Buttons -->
         <div class="grid grid-cols-2 gap-4">
           <button 
@@ -341,6 +359,7 @@ const navigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
   { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
   { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
   { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
   { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },

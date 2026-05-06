@@ -52,6 +52,12 @@ const routes = [
     },
     // Student Routes
     {
+        path: '/student/invitations',
+        name: 'StudentInvitations',
+        component: () => import('@/views/student/InvitationManager.vue'),
+        meta: { requiresAuth: true, role: 'student' }
+    },
+    {
         path: '/student',
         redirect: '/student/dashboard',
         meta: { requiresAuth: true, role: 'student' },

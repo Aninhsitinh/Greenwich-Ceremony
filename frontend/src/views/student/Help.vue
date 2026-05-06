@@ -95,7 +95,7 @@
                      Hotline: <a href="tel:0933108554" class="hover:underline">0933.108.554</a> - <a href="tel:0971294545" class="hover:underline">0971.294.545</a>
                    </p>
                    <p class="text-xs text-green-600 dark:text-green-400">
-                     Ði?n tho?i: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
+                     ï¿½i?n tho?i: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
                    </p>
                 </div>
               </div>
@@ -158,6 +158,7 @@ const navigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
   { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
   { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
   { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
   { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
