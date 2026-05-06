@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -33,23 +34,30 @@ const storage = multer.diskStorage({
     }
 });
 
-// File filter
+// File filter - Strict MIME type check
 const fileFilter = (req, file, cb) => {
-    // Accept images only
-    if (!file.originalname.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
-        return cb(new Error('Only image files are allowed!'), false);
+    // Check MIME type to prevent extension spoofing
+    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+        return cb(new Error('Invalid file type! Only JPG, PNG, GIF, and WEBP images are allowed.'), false);
     }
+    
+    // Extra safety: still check extension
+    if (!file.originalname.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
+        return cb(new Error('Invalid file extension!'), false);
+    }
+    
     cb(null, true);
 };
 
 const upload = multer({
     storage: storage,
     fileFilter: fileFilter,
-    limits: { fileSize: 50 * 1024 * 1024 } // 50MB limit
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit to prevent Disk DoS
 });
 
-// Upload endpoint
-router.post('/', upload.single('image'), (req, res) => {
+// Upload endpoint - Protected
+router.post('/', protect, upload.single('image'), (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, message: 'No file uploaded' });

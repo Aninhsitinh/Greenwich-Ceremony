@@ -96,21 +96,28 @@ app.use(express.json({ limit: '5mb' }));        // Giảm từ 50mb → 5mb (tr�
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 
-// Rate limiting — tuned for campus WiFi where many users share same IP
-const limiter = rateLimit({
+// 1. Global API Rate Limiter (Protects all routes from spam/DoS)
+const globalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,  // 15 minutes
-    max: 300,                   // Tăng từ 100 → 300 (shared WiFi)
+    max: 1000,                 // 1000 requests per IP per 15 mins
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: (req) => {
         // Rate limit by user ID if authenticated, otherwise by IP
         return req.headers.authorization ? req.headers.authorization.split('.')[2] : req.ip;
     },
-    message: { success: false, message: 'Too many requests, please try again in 15 minutes.' },
-    skip: (req) => {
-        // Never rate-limit health checks
-        return req.path === '/health';
-    }
+    message: { success: false, message: 'Too many requests to the API, please try again in 15 minutes.' },
+    skip: (req) => req.path === '/health'
+});
+
+// 2. Auth Rate Limiter — tuned for campus WiFi where many users share same IP
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,  // 15 minutes
+    max: 300,                  // 300 auth requests per IP per 15 mins
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.ip,
+    message: { success: false, message: 'Too many auth requests, please try again in 15 minutes.' },
 });
 
 // Stricter limiter for login specifically
@@ -121,8 +128,9 @@ const loginLimiter = rateLimit({
 });
 
 // Apply rate limiting
-app.use('/api/auth/login', loginLimiter);   // Stricter for login
-app.use('/api/auth', limiter);              // General auth rate limit
+app.use('/api', globalLimiter);             // Apply globally to all /api routes
+app.use('/api/auth/login', loginLimiter);   // Stricter for login specifically
+app.use('/api/auth', authLimiter);          // General auth rate limit
 
 
 // Health check endpoint — used by load balancer & uptime monitors

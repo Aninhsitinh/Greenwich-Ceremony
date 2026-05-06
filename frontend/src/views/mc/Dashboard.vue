@@ -162,7 +162,10 @@
     <Transition name="toast">
       <div v-if="toastMsg" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 bg-gray-900 border border-blue-500/30 rounded-xl px-4 py-3 flex items-center gap-3 shadow-2xl shadow-blue-500/10">
         <span class="material-symbols-outlined text-orange-400 animate-bounce">auto_awesome</span>
-        <span class="text-white text-sm" v-html="toastMsg"></span>
+        <div class="text-white text-sm flex flex-col">
+          <strong v-if="toastTitle" class="font-bold">{{ toastTitle }}</strong>
+          <span>{{ toastMsg }}</span>
+        </div>
       </div>
     </Transition>
   </div>
@@ -182,6 +185,7 @@ const liveCheckins = ref([]);
 const isRefreshingFeed = ref(false);
 const autoPopulating = ref(false);
 const filterMajor = ref('');
+const toastTitle = ref('');
 const toastMsg = ref('');
 let toastTimeout = null;
 let socket = null;
@@ -265,10 +269,16 @@ const filteredCheckins = computed(() => {
   return liveCheckins.value.filter(c => c.major === filterMajor.value);
 });
 
-const showToast = (msg) => {
-  toastMsg.value = msg;
+const showToast = (title, msg) => {
+  toastTitle.value = title;
+  toastMsg.value = msg || '';
+  // If only one argument is provided, treat it as message
+  if (!msg) {
+    toastMsg.value = title;
+    toastTitle.value = '';
+  }
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => { toastMsg.value = ''; }, 4000);
+  toastTimeout = setTimeout(() => { toastTitle.value = ''; toastMsg.value = ''; }, 4000);
 };
 
 const markReady = async (item) => {
@@ -279,7 +289,7 @@ const markReady = async (item) => {
     }
     const res = await api.patch(`/mc/queue/${item.queueId}/status`, { status: 'ready' });
     if (res.data.success) {
-      showToast(`<strong>${item.studentName}</strong> marked as Ready!`);
+      showToast(item.studentName, `marked as Ready!`);
       item.queueStatus = 'ready'; // Optmistic UI update
     }
   } catch(e) {
@@ -313,7 +323,7 @@ onMounted(async () => {
         
         // 2. Auto-Populate Notification
         if (data.autoAddedToQueue) {
-          showToast(`<strong>${data.studentName}</strong> arrived.<br/>Auto-added to waiting queue!`);
+          showToast(data.studentName, `arrived. Auto-added to waiting queue!`);
         }
       });
     }
