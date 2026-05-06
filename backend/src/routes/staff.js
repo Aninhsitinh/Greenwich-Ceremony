@@ -11,7 +11,8 @@ import {
     toggleStudentStatus,
     getStaffProfile,
     updateStaffProfile,
-    getUserPayments
+    getUserPayments,
+    exportStudentList
 } from '../controllers/staffController.js';
 
 const router = express.Router();
@@ -35,6 +36,7 @@ router.patch('/gown-collection/:gownCollectionId', updateGownStatus);
 router.get('/seat-management', getSeatManagementData);
 
 // Students
+router.get('/export/students', exportStudentList);
 router.get('/students', getStudentList);
 router.patch('/students/:id/status', toggleStudentStatus);
 router.get('/students/:id/payments', getUserPayments);

@@ -1,5 +1,7 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { logAuditAction } from '../utils/auditLogger.js';
+import ExcelJS from 'exceljs';
 
 // @desc    Get dashboard statistics for staff
 // @route   GET /api/staff/statistics
@@ -67,6 +69,42 @@ export const getDashboardStatistics = async (req, res, next) => {
             ? Math.round((attendanceConfirmed / totalRegistrations) * 100)
             : 0;
 
+        // Majors Distribution
+        const majorGroup = await prisma.user.groupBy({
+            by: ['major'],
+            where: { role: 'student' },
+            _count: { id: true }
+        });
+        const majorsDistribution = majorGroup.map(m => ({
+            major: m.major || 'Unknown',
+            count: m._count.id
+        })).sort((a, b) => b.count - a.count);
+
+        // Registration Timeline (last 7 days)
+        const registrationTimeline = [];
+        for (let i = 6; i >= 0; i--) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            date.setHours(0, 0, 0, 0);
+            
+            const nextDate = new Date(date);
+            nextDate.setDate(nextDate.getDate() + 1);
+
+            const count = await prisma.registration.count({
+                where: {
+                    createdAt: {
+                        gte: date,
+                        lt: nextDate
+                    }
+                }
+            });
+
+            registrationTimeline.push({
+                date: date.toISOString().split('T')[0], // YYYY-MM-DD
+                count
+            });
+        }
+
         res.status(200).json(
             formatResponse(true, 'Statistics retrieved successfully', {
                 overview: {
@@ -92,6 +130,10 @@ export const getDashboardStatistics = async (req, res, next) => {
                 attendance: {
                     confirmed: attendanceConfirmed,
                     confirmationRate
+                },
+                charts: {
+                    majorsDistribution,
+                    registrationTimeline
                 }
             })
         );
@@ -344,6 +386,16 @@ export const updateGownStatus = async (req, res, next) => {
             io.to(gownCollection.user.id.toString()).emit('new_notification', notification);
         }
 
+        // Audit Log
+        await logAuditAction({
+            userId: req.user.id,
+            action: 'GOWN_STATUS_UPDATED',
+            details: { newStatus: status, studentName: gownCollection.user.fullName },
+            targetId: gownCollection.id,
+            targetModel: 'GownCollection',
+            ipAddress: req.ip
+        });
+
         res.status(200).json(
             formatResponse(true, 'Gown collection status updated successfully', {
                 gownCollection
@@ -585,6 +637,16 @@ export const toggleStudentStatus = async (req, res, next) => {
             io.to(student.id.toString()).emit('new_notification', notification);
         }
 
+        // Audit Log
+        await logAuditAction({
+            userId: req.user.id,
+            action: 'STUDENT_STATUS_TOGGLED',
+            details: { newStatus: status, studentName: student.fullName },
+            targetId: student.id,
+            targetModel: 'User',
+            ipAddress: req.ip
+        });
+
         res.status(200).json(
             formatResponse(true, `Student status updated to ${status}`, {
                 student: { id: student.id, status: updatedStudent.status }
@@ -674,6 +736,98 @@ export const getUserPayments = async (req, res, next) => {
         res.status(200).json(
             formatResponse(true, 'User payment history retrieved', { payments: mappedPayments })
         );
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Export student list to Excel
+// @route   GET /api/staff/export/students
+// @access  Private (Staff, Admin)
+export const exportStudentList = async (req, res, next) => {
+    try {
+        const students = await prisma.user.findMany({
+            where: { role: 'student' },
+            select: {
+                id: true,
+                studentId: true,
+                fullName: true,
+                email: true,
+                phone: true,
+                major: true,
+                classOf: true,
+                status: true,
+                registrations: {
+                    select: {
+                        registrationStatus: true,
+                        gownSize: true,
+                        gownCollected: true,
+                        attendanceConfirmed: true
+                    }
+                }
+            },
+            orderBy: { studentId: 'asc' }
+        });
+
+        const workbook = new ExcelJS.Workbook();
+        const sheet = workbook.addWorksheet('Students List');
+
+        sheet.columns = [
+            { header: 'Student ID', key: 'studentId', width: 15 },
+            { header: 'Full Name', key: 'fullName', width: 30 },
+            { header: 'Email', key: 'email', width: 30 },
+            { header: 'Phone', key: 'phone', width: 15 },
+            { header: 'Major', key: 'major', width: 30 },
+            { header: 'Status', key: 'status', width: 15 },
+            { header: 'Reg. Status', key: 'regStatus', width: 15 },
+            { header: 'Gown Size', key: 'gownSize', width: 10 },
+            { header: 'Gown Collected', key: 'gownCollected', width: 15 },
+            { header: 'Checked In', key: 'checkedIn', width: 15 },
+        ];
+
+        // Add a styled header row
+        sheet.getRow(1).font = { bold: true };
+        sheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE0E0E0' }
+        };
+
+        students.forEach(student => {
+            const reg = student.registrations[0] || {};
+            sheet.addRow({
+                studentId: student.studentId || 'N/A',
+                fullName: student.fullName,
+                email: student.email,
+                phone: student.phone || 'N/A',
+                major: student.major || 'N/A',
+                status: student.status,
+                regStatus: reg.registrationStatus || 'Not Registered',
+                gownSize: reg.gownSize || 'N/A',
+                gownCollected: reg.gownCollected ? 'Yes' : 'No',
+                checkedIn: reg.attendanceConfirmed ? 'Yes' : 'No'
+            });
+        });
+
+        res.setHeader(
+            'Content-Type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        res.setHeader(
+            'Content-Disposition',
+            'attachment; filename=' + 'students_export.xlsx'
+        );
+
+        await workbook.xlsx.write(res);
+        res.end();
+        
+        // Log action
+        await logAuditAction({
+            userId: req.user.id,
+            action: 'EXPORTED_STUDENTS',
+            ipAddress: req.ip
+        });
+
     } catch (error) {
         next(error);
     }

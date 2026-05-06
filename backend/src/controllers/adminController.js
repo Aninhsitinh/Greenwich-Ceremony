@@ -156,3 +156,53 @@ export const createStaffAccount = async (req, res, next) => {
         next(error);
     }
 };
+
+// @desc    Get audit logs
+// @route   GET /api/admin/audit-logs
+// @access  Private (Admin)
+export const getAuditLogs = async (req, res, next) => {
+    try {
+        const { action, userId, search, page = 1, limit = 50 } = req.query;
+        const parsedPage = parseInt(page) || 1;
+        const parsedLimit = parseInt(limit) || 50;
+
+        const where = {};
+        if (action) where.action = action;
+        if (userId) where.userId = userId;
+
+        if (search) {
+            where.OR = [
+                { details: { contains: search, mode: 'insensitive' } },
+                { user: { fullName: { contains: search, mode: 'insensitive' } } }
+            ];
+        }
+
+        const skip = (parsedPage - 1) * parsedLimit;
+
+        const logs = await prisma.auditLog.findMany({
+            where,
+            include: {
+                user: { select: { fullName: true, email: true, role: true } }
+            },
+            orderBy: { createdAt: 'desc' },
+            skip,
+            take: parsedLimit
+        });
+
+        const total = await prisma.auditLog.count({ where });
+
+        res.status(200).json(
+            formatResponse(true, 'Audit logs retrieved successfully', {
+                logs,
+                pagination: {
+                    current: parsedPage,
+                    total: Math.ceil(total / parsedLimit),
+                    count: logs.length,
+                    totalItems: total
+                }
+            })
+        );
+    } catch (error) {
+        next(error);
+    }
+};

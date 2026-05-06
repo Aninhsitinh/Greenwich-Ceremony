@@ -3,7 +3,8 @@ import { protect, restrictTo } from '../middleware/auth.js';
 import {
     getAllUsers,
     updateUserRole,
-    createStaffAccount
+    createStaffAccount,
+    getAuditLogs
 } from '../controllers/adminController.js';
 
 const router = express.Router();
@@ -16,5 +17,8 @@ router.use(restrictTo('admin'));
 router.get('/users', getAllUsers);
 router.post('/users/staff', createStaffAccount);
 router.patch('/users/:id/role', updateUserRole);
+
+// Audit Logs
+router.get('/audit-logs', getAuditLogs);
 
 export default router;

@@ -57,6 +57,7 @@ model User {
   checkedInTickets    Ticket[]          @relation("TicketScannedBy")
   checkedInRegs       Registration[]    @relation("RegCheckedInBy")
   logisticsConfirmedRegs Registration[] @relation("LogisticsConfirmedBy")
+  auditLogs           AuditLog[]
 }
 
 model Announcement {
@@ -76,6 +77,23 @@ model Announcement {
   @@index([isPublished, publishDate(sort: Desc)])
   @@index([category])
 }
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  action      String   // e.g., "approve_registration", "scan_ticket"
+  details     String?  // JSON string or text describing the action
+  targetId    String?  // The ID of the affected resource
+  targetModel String?  // The model of the affected resource (e.g., "Ticket")
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt(sort: Desc)])
+}
+
 
 model ChatMessage {
   id           String    @id @default(uuid())

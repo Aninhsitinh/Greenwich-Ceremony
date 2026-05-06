@@ -86,6 +86,15 @@
           <div class="flex items-center gap-3">
             <input type="file" ref="studentImportInput" class="hidden" accept=".xlsx, .xls" @change="handleImport">
             <button 
+              @click="handleExport"
+              :disabled="exporting"
+              class="px-4 py-2 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600 rounded-xl font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+            >
+              <span v-if="exporting" class="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span>
+              <span class="material-symbols-outlined text-lg" v-else>download</span>
+              Export
+            </button>
+            <button 
               @click="$refs.studentImportInput.click()"
               :disabled="importing"
               class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-indigo-500/30 transition-all flex items-center gap-2 disabled:opacity-50"
@@ -277,6 +286,7 @@ const bottomNavigation = computed(() => [
 // State
 const loading = ref(true);
 const importing = ref(false);
+const exporting = ref(false);
 const studentImportInput = ref(null);
 const togglingId = ref(null); // Track which student is currently being toggled
 const students = ref([]);
@@ -441,6 +451,26 @@ const handleImport = async (event) => {
     importing.value = false;
     // Reset input
     if (event.target) event.target.value = '';
+  }
+};
+
+const handleExport = async () => {
+  exporting.value = true;
+  try {
+    const response = await api.get('/staff/export/students', { responseType: 'blob' });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'students_export.xlsx');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toast.success('Export downloaded successfully');
+  } catch (error) {
+    console.error('Error exporting students:', error);
+    toast.error('Failed to export students');
+  } finally {
+    exporting.value = false;
   }
 };
 

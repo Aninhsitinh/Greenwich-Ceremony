@@ -2,6 +2,7 @@ import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
 import { generateQRCode, generateTicketNumber } from '../utils/generateQR.js';
 import { updateJourneyStatus } from '../utils/journeyHelpers.js';
+import { logAuditAction } from '../utils/auditLogger.js';
 
 // @desc    Generate ticket for registered user
 // @route   POST /api/tickets/generate
@@ -222,6 +223,16 @@ export const scanTicket = async (req, res, next) => {
                     select: { fullName: true }
                 }
             }
+        });
+
+        // Audit Log
+        await logAuditAction({
+            userId: req.user.id,
+            action: 'TICKET_SCANNED',
+            details: { studentName: ticket.user.fullName, ticketType: ticket.ticketType },
+            targetId: ticket.id,
+            targetModel: 'Ticket',
+            ipAddress: req.ip
         });
 
         // Fetch all seats for this user

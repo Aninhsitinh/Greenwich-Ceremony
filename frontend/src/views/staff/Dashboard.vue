@@ -86,6 +86,27 @@
         </template>
       </div>
 
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card p-6 border-transparent">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Registration Timeline (Last 7 Days)</h2>
+          <div class="h-64 flex items-center justify-center relative">
+             <template v-if="loading"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></template>
+             <Line v-else-if="timelineChartData" :data="timelineChartData" :options="{ responsive: true, maintainAspectRatio: false }" />
+             <p v-else class="text-gray-500 text-sm">No data available</p>
+          </div>
+        </div>
+        
+        <div class="glass-card p-6 border-transparent">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Registrations by Major</h2>
+          <div class="h-64 flex items-center justify-center relative">
+             <template v-if="loading"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></template>
+             <Doughnut v-else-if="majorsChartData" :data="majorsChartData" :options="{ responsive: true, maintainAspectRatio: false }" />
+             <p v-else class="text-gray-500 text-sm">No data available</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Quick Actions & Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Quick Actions -->
@@ -218,6 +239,10 @@ import { useAuthStore } from '@/stores/auth';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 import api from '@/services/api';
 import SkeletonLoader from '@/components/SkeletonLoader.vue';
+import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, ArcElement, LineElement, PointElement, Filler } from 'chart.js';
+import { Doughnut, Line } from 'vue-chartjs';
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, LineElement, PointElement, Filler);
 
 const authStore = useAuthStore();
 const { t } = useI18n();
@@ -308,6 +333,38 @@ const stats = computed(() => {
       progressClass: 'bg-orange-600'
     }
   ];
+});
+
+// Chart Data
+const majorsChartData = computed(() => {
+  if (!statistics.value?.charts?.majorsDistribution || statistics.value.charts.majorsDistribution.length === 0) return null;
+  const data = statistics.value.charts.majorsDistribution;
+  return {
+    labels: data.map(d => d.major),
+    datasets: [{
+      data: data.map(d => d.count),
+      backgroundColor: ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#64748b', '#14b8a6', '#f43f5e']
+    }]
+  };
+});
+
+const timelineChartData = computed(() => {
+  if (!statistics.value?.charts?.registrationTimeline) return null;
+  const data = [...statistics.value.charts.registrationTimeline].reverse();
+  return {
+    labels: data.map(d => {
+      const parts = d.date.split('-');
+      return `${parts[2]}/${parts[1]}`;
+    }),
+    datasets: [{
+      label: 'Registrations',
+      data: data.map(d => d.count),
+      borderColor: '#0ea5e9',
+      tension: 0.4,
+      fill: true,
+      backgroundColor: 'rgba(14, 165, 233, 0.1)'
+    }]
+  };
 });
 
 const quickActions = [
