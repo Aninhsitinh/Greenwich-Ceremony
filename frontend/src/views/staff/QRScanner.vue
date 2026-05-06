@@ -1,63 +1,64 @@
 <template>
-  <div class="min-h-screen bg-background-light dark:bg-background-dark pb-24">
+  <!-- Force light mode for QR Scanner -->
+  <div class="min-h-screen bg-[#f0f4fa] pb-24 qr-scanner-force-light">
     <!-- Header -->
-    <div class="sticky top-0 z-50 flex items-center bg-white dark:bg-background-dark border-b border-gray-100 dark:border-gray-800 p-4 justify-between">
-      <button @click="$router.back()" class="flex size-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300">
+    <div class="sticky top-0 z-50 flex items-center bg-white border-b border-gray-100 p-4 justify-between">
+      <button @click="$router.back()" class="flex size-10 items-center justify-center rounded-lg text-gray-600">
         <span class="material-symbols-outlined">arrow_back</span>
       </button>
-      <h2 class="text-primary dark:text-blue-400 text-lg font-bold">QR Code Scanner</h2>
+      <h2 class="text-[#003087] text-lg font-bold">QR Code Scanner</h2>
       <div class="w-10"></div>
     </div>
 
     <div class="p-4 max-w-2xl mx-auto">
       <!-- Scanner Stats -->
       <div class="grid grid-cols-3 gap-3 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-blue-600 dark:text-blue-400">{{ scannedToday }}</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Scanned Today</p>
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+          <p class="text-2xl font-bold text-blue-600">{{ scannedToday }}</p>
+          <p class="text-xs text-gray-500 mt-1">Scanned Today</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-green-600 dark:text-green-400">{{ totalValid }}</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Valid Tickets</p>
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+          <p class="text-2xl font-bold text-green-600">{{ totalValid }}</p>
+          <p class="text-xs text-gray-500 mt-1">Valid Tickets</p>
         </div>
-        <div class="bg-white dark:bg-gray-800 rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-red-600 dark:text-red-400">{{ totalInvalid }}</p>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Invalid</p>
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
+          <p class="text-2xl font-bold text-red-600">{{ totalInvalid }}</p>
+          <p class="text-xs text-gray-500 mt-1">Invalid</p>
         </div>
       </div>
 
       <!-- Success Message -->
-      <div v-if="scanResult && scanResult.success" class="mb-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg animate-pulse">
+      <div v-if="scanResult && scanResult.success" class="mb-4 p-4 bg-green-50  border border-green-200  rounded-lg animate-pulse">
         <div class="flex items-center gap-3">
           <span class="material-symbols-outlined text-green-600 text-3xl">check_circle</span>
           <div>
-            <p class="text-green-600 dark:text-green-400 font-bold">✓ Ticket Valid!</p>
-            <p class="text-sm text-green-700 dark:text-green-300">{{ scanResult.message }}</p>
+            <p class="text-green-600 font-bold">✓ Ticket Valid!</p>
+            <p class="text-sm text-green-700">{{ scanResult.message }}</p>
           </div>
         </div>
       </div>
 
       <!-- Error Message -->
-      <div v-if="scanResult && !scanResult.success" class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+      <div v-if="scanResult && !scanResult.success" class="mb-4 p-4 bg-red-50  border border-red-200  rounded-lg">
         <div class="flex items-center gap-3">
           <span class="material-symbols-outlined text-red-600 text-3xl">cancel</span>
           <div>
-            <p class="text-red-600 dark:text-red-400 font-bold">✗ Invalid Ticket</p>
-            <p class="text-sm text-red-700 dark:text-red-300">{{ scanResult.message }}</p>
+            <p class="text-red-600 font-bold">✗ Invalid Ticket</p>
+            <p class="text-sm text-red-700">{{ scanResult.message }}</p>
           </div>
         </div>
       </div>
 
       <!-- Scanner Input -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm mb-6">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Scan Ticket</h3>
+      <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Scan Ticket</h3>
         
         <!-- QR Scanner Camera -->
         <div v-show="useCamera" class="mb-6">
           <div v-if="cameraError" class="p-4 bg-red-50 text-red-600 rounded-lg text-center mb-4">
             {{ cameraError }}
           </div>
-          <div id="qr-reader" class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-black w-full min-h-[250px] relative"></div>
+          <div id="qr-reader" class="overflow-hidden rounded-xl border border-gray-200  bg-black w-full min-h-[250px] relative"></div>
           
           <div class="flex justify-center gap-3 mt-4">
             <button 
@@ -78,14 +79,14 @@
         </div>
 
         <!-- Toggle Switch -->
-        <div class="flex items-center justify-between mb-4 pb-4 border-b border-gray-100 dark:border-gray-700">
-          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div class="flex items-center justify-between mb-4 pb-4 border-b border-gray-100 ">
+          <span class="text-sm font-medium text-gray-700">
             {{ useCamera ? 'Switch to Manual Input' : 'Switch to Camera Scanner' }}
           </span>
           <button 
             @click="toggleInputMethod"
             class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            :class="useCamera ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-600'"
+            :class="useCamera ? 'bg-primary' : 'bg-gray-200 '"
           >
             <span 
               class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
@@ -97,7 +98,7 @@
         <!-- Manual Input -->
         <form v-show="!useCamera" @submit.prevent="handleScan" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
               Ticket Number
             </label>
             <input
@@ -106,7 +107,7 @@
               :required="!useCamera"
               type="text"
               placeholder="GRAD-2026-XXXXXXXXXX-XXX"
-              class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary dark:bg-gray-700 dark:text-white font-mono text-sm"
+              class="w-full px-4 py-3 border border-gray-300  rounded-lg focus:ring-2 focus:ring-primary  dark:text-white font-mono text-sm"
               @input="ticketNumber = ticketNumber.toUpperCase()"
             />
             <p class="text-xs text-gray-500 mt-1">Paste or type the ticket number</p>
@@ -127,41 +128,41 @@
       </div>
 
       <!-- Scanned Ticket Details -->
-      <div v-if="lastScannedTicket" class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
-        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Last Scanned Ticket</h3>
+      <div v-if="lastScannedTicket" class="bg-white rounded-xl p-6 shadow-sm">
+        <h3 class="text-lg font-bold text-gray-900 mb-4">Last Scanned Ticket</h3>
         
         <div class="space-y-3">
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Student Name</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ lastScannedTicket.userId?.fullName }}</span>
+            <span class="text-sm text-gray-500">Student Name</span>
+            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.fullName }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Student ID</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ lastScannedTicket.userId?.studentId }}</span>
+            <span class="text-sm text-gray-500">Student ID</span>
+            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.studentId }}</span>
           </div>
           <div class="flex justify-between items-center" v-if="lastScannedTicket.userId?.major">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Major</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ lastScannedTicket.userId?.major }} <span v-if="lastScannedTicket.userId?.classOf">({{ lastScannedTicket.userId?.classOf }})</span></span>
+            <span class="text-sm text-gray-500">Major</span>
+            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.major }} <span v-if="lastScannedTicket.userId?.classOf">({{ lastScannedTicket.userId?.classOf }})</span></span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Ticket Type</span>
-            <span class="font-semibold capitalize text-gray-900 dark:text-white">{{ lastScannedTicket.ticketType || 'Student' }}</span>
+            <span class="text-sm text-gray-500">Ticket Type</span>
+            <span class="font-semibold capitalize text-gray-900">{{ lastScannedTicket.ticketType || 'Student' }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Ticket Number</span>
-            <span class="font-mono text-xs text-gray-900 dark:text-white">{{ lastScannedTicket.ticketNumber }}</span>
+            <span class="text-sm text-gray-500">Ticket Number</span>
+            <span class="font-mono text-xs text-gray-900">{{ lastScannedTicket.ticketNumber }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Seat Number(s)</span>
-            <span class="font-semibold text-gray-900 dark:text-white">{{ lastScannedTicket.seatList || lastScannedTicket.seatNumber || 'N/A' }}</span>
+            <span class="text-sm text-gray-500">Seat Number(s)</span>
+            <span class="font-semibold text-gray-900">{{ lastScannedTicket.seatList || lastScannedTicket.seatNumber || 'N/A' }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Scanned At</span>
-            <span class="text-sm text-gray-900 dark:text-white">{{ formatTime(lastScannedTicket.scannedAt) }}</span>
+            <span class="text-sm text-gray-500">Scanned At</span>
+            <span class="text-sm text-gray-900">{{ formatTime(lastScannedTicket.scannedAt) }}</span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500 dark:text-gray-400">Scanned By</span>
-            <span class="text-sm text-gray-900 dark:text-white">{{ user?.fullName }}</span>
+            <span class="text-sm text-gray-500">Scanned By</span>
+            <span class="text-sm text-gray-900">{{ user?.fullName }}</span>
           </div>
         </div>
       </div>

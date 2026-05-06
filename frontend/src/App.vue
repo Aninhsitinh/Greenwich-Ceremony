@@ -20,18 +20,15 @@ let mediaQueryList;
 
 const applyDarkMode = () => {
   const currentHour = new Date().getHours();
-  // Scheduled dark mode: after 20:00 (>= 20) or before 07:00 (< 7)
+  // Dark mode CHỈ bật vào ban đêm: sau 20:00 (>= 20) hoặc trước 07:00 (< 7)
+  // Ban ngày (7h - 20h) → LUÔN light mode, bỏ qua system preference
   const isNightTime = currentHour >= 20 || currentHour < 7;
   
   if (isNightTime) {
     document.documentElement.classList.add('dark');
   } else {
-    // If not nighttime, fallback to system preference
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    // Ban ngày → luôn bỏ dark class, không care system preference
+    document.documentElement.classList.remove('dark');
   }
 };
 
