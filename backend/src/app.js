@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import { Server } from 'socket.io';
 import { createServer } from 'http';
@@ -50,10 +51,18 @@ const corsOptions = {
     credentials: true,
 };
 
-// Initialize Socket.io
+// Initialize Socket.io with optimized settings for 1000 concurrent users
 const io = new Server(httpServer, {
     cors: corsOptions,
-    maxHttpBufferSize: 5e7, // 50MB to allow large Base64 images
+    maxHttpBufferSize: 1e6,          // Reduce from 50MB to 1MB — images handled via upload routes
+    pingTimeout: 20000,              // 20s timeout
+    pingInterval: 25000,             // Heartbeat every 25s
+    transports: ['websocket', 'polling'],
+    allowUpgrades: true,
+    perMessageDeflate: {             // Compress socket messages
+        threshold: 1024,             // Only compress if > 1KB
+    },
+    connectTimeout: 10000,           // 10s to complete handshake
 });
 
 // Connect to database
@@ -62,41 +71,70 @@ connectDB();
 // Middleware
 app.use(helmet({
     crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
-    contentSecurityPolicy: false, // Optional: more permissive for development/simplicity
+    contentSecurityPolicy: false,
 }));
 app.use(cors(corsOptions));
+
+// ✅ Compression — giảm 60-70% bandwidth cho JSON responses
+// Phải đặt SAU cors và TRƯỚC routes
+app.use(compression({
+    level: 6,           // Balanced: tốc độ vs tỷ lệ nén (1=nhanh nhất, 9=nén nhất)
+    threshold: 1024,    // Chỉ compress response > 1KB (tránh overhead nhỏ)
+    filter: (req, res) => {
+        // Không compress nếu client không hỗ trợ hoặc đã là binary
+        if (req.headers['x-no-compression']) return false;
+        return compression.filter(req, res);
+    },
+}));
 
 // Production Logging for debugging
 if (process.env.NODE_ENV === 'production') {
     if (!process.env.GOOGLE_CLIENT_ID) console.error('⚠️ [CORE] GOOGLE_CLIENT_ID is missing in Render settings!');
     if (!process.env.JWT_SECRET) console.error('⚠️ [CORE] JWT_SECRET is missing in Render settings!');
 }
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(express.json({ limit: '5mb' }));        // Giảm từ 50mb → 5mb (tránh memory spike attack)
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
-// Rate limiting
+
+// Rate limiting — tuned for campus WiFi where many users share same IP
 const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // Limit each IP to 100 requests per windowMs
-    standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-    legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-    message: 'Too many requests from this IP, please try again later.',
+    windowMs: 15 * 60 * 1000,  // 15 minutes
+    max: 300,                   // Tăng từ 100 → 300 (shared WiFi)
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => {
+        // Rate limit by user ID if authenticated, otherwise by IP
+        return req.headers.authorization ? req.headers.authorization.split('.')[2] : req.ip;
+    },
+    message: { success: false, message: 'Too many requests, please try again in 15 minutes.' },
+    skip: (req) => {
+        // Never rate-limit health checks
+        return req.path === '/health';
+    }
 });
 
-// Apply rate limiting to auth routes
-app.use('/api/auth', limiter);
+// Stricter limiter for login specifically
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 30,  // 30 login attempts per 15 min per IP
+    message: { success: false, message: 'Too many login attempts, please try again later.' },
+});
 
-// Routes
+// Apply rate limiting
+app.use('/api/auth/login', loginLimiter);   // Stricter for login
+app.use('/api/auth', limiter);              // General auth rate limit
+
+
+// Health check endpoint — used by load balancer & uptime monitors
+app.get('/health', (req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString(), uptime: process.uptime() });
+});
+
 app.get('/', (req, res) => {
     res.json({
         success: true,
         message: 'Stitch Ceremony Registration API',
         version: '1.0.0',
-        endpoints: {
-            auth: '/api/auth',
-            registrations: '/api/registrations',
-            tickets: '/api/tickets',
-        },
     });
 });
 
@@ -151,28 +189,29 @@ import prisma from './prisma.js';
 const connectedUsers = new Map();
 
 io.on('connection', (socket) => {
-    console.log(`✅ User connected: ${socket.id}`);
+    // ✅ FIX: Không log mỗi connection — với 1000 users sẽ spam console & waste CPU
+    // console.log(`✅ User connected: ${socket.id}`);
 
-    // Store user ID when they authenticate/join
     socket.userId = null;
     socket.userRole = null;
 
     // Join room based on user ID or specific chat room
     socket.on('join', (data) => {
-        // Support both old string format and new object format
         const userId = typeof data === 'string' ? data : data?.userId;
         const userRole = typeof data === 'object' ? data?.role : null;
+
+        if (!userId) return;
 
         socket.join(userId);
         socket.userId = userId;
         socket.userRole = userRole;
-        console.log(`User ${userId} (${userRole || 'unknown'}) joined personal room`);
 
         // Track connection for online status
         if (!connectedUsers.has(userId)) {
             connectedUsers.set(userId, new Set());
-            // This is their first connection, broadcast they are online
-            io.emit('user:online', { userId });
+            // ✅ FIX: Chỉ emit tới ceremony room, KHÔNG broadcast to all 1000 clients
+            // io.emit() cũ sẽ gửi tới TẤT CẢ clients mỗi khi ai join → O(n) traffic spike
+            socket.to('ceremony').emit('user:online', { userId, role: userRole });
         }
         connectedUsers.get(userId).add(socket.id);
     });
@@ -293,18 +332,17 @@ io.on('connection', (socket) => {
     // ─────────────────────────────────────────────────────────────
 
     socket.on('disconnect', () => {
-        console.log(`❌ User disconnected: ${socket.id}`);
+        // ✅ FIX: Không log mỗi disconnect — quá nhiều với 1000 users
         if (socket.userId && connectedUsers.has(socket.userId)) {
             const userSockets = connectedUsers.get(socket.userId);
             userSockets.delete(socket.id);
 
-            // If they have no more active connections, broadcast offline
             if (userSockets.size === 0) {
                 connectedUsers.delete(socket.userId);
-                io.emit('user:offline', { userId: socket.userId });
+                // Only notify ceremony room, not everyone
+                socket.to('ceremony').emit('user:offline', { userId: socket.userId });
             }
         }
-        // Leave ceremony room on disconnect
         socket.leave('ceremony');
     });
 });

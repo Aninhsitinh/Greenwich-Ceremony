@@ -1,72 +1,69 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
 import { updateJourneyStatus } from '../utils/journeyHelpers.js';
+import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
 // @desc    Get available seats
 // @route   GET /api/seats
 // @access  Private
 export const getAvailableSeats = async (req, res, next) => {
     try {
-        // Get all booked seats with essential user info for labels
-        const booked = await prisma.seatBooking.findMany({
-            where: { status: { not: 'cancelled' } },
-            include: {
-                user: {
-                    select: {
-                        fullName: true,
-                        studentId: true,
-                        journeyPaymentCompleted: true
+        // Cache key theo role — student và staff nhìn thấy dữ liệu khác nhau
+        const cacheKey = `seats:available:${req.user.role}`;
+
+        const result = await withCache(cacheKey, async () => {
+            const booked = await prisma.seatBooking.findMany({
+                where: { status: { not: 'cancelled' } },
+                include: {
+                    user: {
+                        select: {
+                            fullName: true,
+                            studentId: true,
+                            journeyPaymentCompleted: true
+                        }
                     }
                 }
-            }
-        });
+            });
 
-        // Transform results to include the correct occupant label based on payment status
-        const transformedBookedSeats = booked.map(seat => {
-            let label = 'Occupied';
-            if (seat.user) {
-                // Modified for Staff: always show Full Name if staff/admin
-                if (req.user.role !== 'student') {
-                    label = seat.user.fullName;
-                } else {
-                    // Rule for students: If paid, show Full Name. If only registered, show Student ID.
-                    if (seat.user.journeyPaymentCompleted) {
+            const transformedBookedSeats = booked.map(seat => {
+                let label = 'Occupied';
+                if (seat.user) {
+                    if (req.user.role !== 'student') {
                         label = seat.user.fullName;
                     } else {
-                        label = seat.user.studentId || 'Registered';
+                        label = seat.user.journeyPaymentCompleted
+                            ? seat.user.fullName
+                            : (seat.user.studentId || 'Registered');
                     }
                 }
-            }
+                return {
+                    id: seat.id,
+                    seatNumber: seat.seatNumber,
+                    seatType: seat.seatType,
+                    guestName: seat.guestName,
+                    occupant: label,
+                    studentId: seat.user?.studentId,
+                    isPaid: seat.user?.journeyPaymentCompleted || false,
+                    ...((req.user.role !== 'student') ? {
+                        user: seat.user,
+                        guestRelation: seat.guestRelation,
+                        guestPhone: seat.guestPhone
+                    } : {})
+                };
+            });
 
-            // Return limited info for privacy/security while fulfilling the "sync" requirement
+            // Settings được cache riêng bởi settingsController
+            const settings = await prisma.systemSettings.findFirst();
+            const capacity = settings ? settings.venueCapacity : 872;
+
             return {
-                id: seat.id,
-                seatNumber: seat.seatNumber,
-                seatType: seat.seatType,
-                guestName: seat.guestName,
-                occupant: label,
-                studentId: seat.user?.studentId,
-                isPaid: seat.user?.journeyPaymentCompleted || false,
-                // Full details for non-students
-                ...((req.user.role !== 'student') ? {
-                    user: seat.user,
-                    guestRelation: seat.guestRelation,
-                    guestPhone: seat.guestPhone
-                } : {})
-            };
-        });
-
-        // Get venue capacity
-        const settings = await prisma.systemSettings.findFirst();
-        const capacity = settings ? settings.venueCapacity : 872;
-
-        res.status(200).json(
-            formatResponse(true, 'Seats retrieved successfully', {
                 bookedSeats: transformedBookedSeats,
                 totalCapacity: capacity,
                 availableSeats: capacity - transformedBookedSeats.length,
-            })
-        );
+            };
+        }, TTL.SEATS);
+
+        res.status(200).json(formatResponse(true, 'Seats retrieved successfully', result));
     } catch (error) {
         next(error);
     }
@@ -199,9 +196,10 @@ export const bookSeat = async (req, res, next) => {
         // Update user journey status
         await updateJourneyStatus(req.user.id, { seatsBooked: true });
 
-        res.status(201).json(
-            formatResponse(true, 'Seat booked successfully', { booking })
-        );
+        // ✅ Invalidate seat cache sau khi có booking mới
+        invalidateCache('seats:');
+
+        res.status(201).json(formatResponse(true, 'Seat booked successfully', { booking }));
     } catch (error) {
         next(error);
     }
@@ -261,9 +259,10 @@ export const cancelBooking = async (req, res, next) => {
             data: { status: 'cancelled' }
         });
 
-        res.status(200).json(
-            formatResponse(true, 'Booking cancelled successfully')
-        );
+        // ✅ Invalidate seat cache sau khi cancel
+        invalidateCache('seats:');
+
+        res.status(200).json(formatResponse(true, 'Booking cancelled successfully'));
     } catch (error) {
         if (error.code === 'P2025') {
             return res.status(404).json(formatResponse(false, 'Booking not found'));
@@ -289,26 +288,28 @@ export const getAllBookings = async (req, res, next) => {
             where.seatType = seatType;
         }
 
-        const bookings = await prisma.seatBooking.findMany({
-            where,
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true }
-                }
+        const bookings = await withCache(
+            `seats:all:p${parsedPage}:l${parsedLimit}:s${status || 'all'}:t${seatType || 'all'}`,
+            async () => {
+                const data = await prisma.seatBooking.findMany({
+                    where,
+                    include: { user: { select: { fullName: true, email: true, studentId: true } } },
+                    take: parsedLimit,
+                    skip: (parsedPage - 1) * parsedLimit,
+                    orderBy: { createdAt: 'desc' }
+                });
+                const count = await prisma.seatBooking.count({ where });
+                return { bookings: data, count };
             },
-            take: parsedLimit,
-            skip: (parsedPage - 1) * parsedLimit,
-            orderBy: { createdAt: 'desc' }
-        });
-
-        const count = await prisma.seatBooking.count({ where });
+            TTL.SEATS
+        );
 
         res.status(200).json(
             formatResponse(true, 'Bookings retrieved successfully', {
-                bookings,
-                totalPages: Math.ceil(count / parsedLimit),
+                bookings: bookings.bookings,
+                totalPages: Math.ceil(bookings.count / parsedLimit),
                 currentPage: parsedPage,
-                total: count,
+                total: bookings.count,
             })
         );
     } catch (error) {

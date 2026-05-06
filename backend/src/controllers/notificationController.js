@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
 // @desc    Get my notifications
 // @route   GET /api/notifications
@@ -10,28 +11,27 @@ export const getMyNotifications = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const notifications = await prisma.notification.findMany({
-            where: { userId: req.user.id },
-            orderBy: { createdAt: 'desc' },
-            take: parsedLimit,
-            skip: (parsedPage - 1) * parsedLimit
-        });
-
-        const count = await prisma.notification.count({
-            where: { userId: req.user.id }
-        });
-
-        const unreadCount = await prisma.notification.count({
-            where: { userId: req.user.id, isRead: false }
-        });
+        // Cache per user, per page — 1000 students cùng poll notifications sẽ hit cache
+        const cacheKey = `notif:${req.user.id}:p${parsedPage}:l${parsedLimit}`;
+        const data = await withCache(cacheKey, async () => {
+            const notifications = await prisma.notification.findMany({
+                where: { userId: req.user.id },
+                orderBy: { createdAt: 'desc' },
+                take: parsedLimit,
+                skip: (parsedPage - 1) * parsedLimit
+            });
+            const count = await prisma.notification.count({ where: { userId: req.user.id } });
+            const unreadCount = await prisma.notification.count({ where: { userId: req.user.id, isRead: false } });
+            return { notifications, count, unreadCount };
+        }, TTL.NOTIFICATIONS);
 
         res.status(200).json(
             formatResponse(true, 'Notifications retrieved successfully', {
-                notifications,
-                totalPages: Math.ceil(count / parsedLimit),
+                notifications: data.notifications,
+                totalPages: Math.ceil(data.count / parsedLimit),
                 currentPage: parsedPage,
-                total: count,
-                unreadCount,
+                total: data.count,
+                unreadCount: data.unreadCount,
             })
         );
     } catch (error) {
@@ -45,15 +45,10 @@ export const getMyNotifications = async (req, res, next) => {
 export const markAsRead = async (req, res, next) => {
     try {
         const { id } = req.params;
-
-        const notification = await prisma.notification.findFirst({
-            where: { id, userId: req.user.id }
-        });
+        const notification = await prisma.notification.findFirst({ where: { id, userId: req.user.id } });
 
         if (!notification) {
-            return res.status(404).json(
-                formatResponse(false, 'Notification not found')
-            );
+            return res.status(404).json(formatResponse(false, 'Notification not found'));
         }
 
         const updatedNotification = await prisma.notification.update({
@@ -61,9 +56,10 @@ export const markAsRead = async (req, res, next) => {
             data: { isRead: true }
         });
 
-        res.status(200).json(
-            formatResponse(true, 'Notification marked as read', { notification: updatedNotification })
-        );
+        // Invalidate user's notification cache
+        invalidateCache(`notif:${req.user.id}:`);
+
+        res.status(200).json(formatResponse(true, 'Notification marked as read', { notification: updatedNotification }));
     } catch (error) {
         next(error);
     }
@@ -79,9 +75,9 @@ export const markAllAsRead = async (req, res, next) => {
             data: { isRead: true }
         });
 
-        res.status(200).json(
-            formatResponse(true, 'All notifications marked as read')
-        );
+        invalidateCache(`notif:${req.user.id}:`);
+
+        res.status(200).json(formatResponse(true, 'All notifications marked as read'));
     } catch (error) {
         next(error);
     }
@@ -93,25 +89,17 @@ export const markAllAsRead = async (req, res, next) => {
 export const deleteNotification = async (req, res, next) => {
     try {
         const { id } = req.params;
-
-        // Verify ownership
-        const notification = await prisma.notification.findFirst({
-            where: { id, userId: req.user.id }
-        });
+        const notification = await prisma.notification.findFirst({ where: { id, userId: req.user.id } });
 
         if (!notification) {
-            return res.status(404).json(
-                formatResponse(false, 'Notification not found')
-            );
+            return res.status(404).json(formatResponse(false, 'Notification not found'));
         }
 
-        await prisma.notification.delete({
-            where: { id: notification.id }
-        });
+        await prisma.notification.delete({ where: { id: notification.id } });
 
-        res.status(200).json(
-            formatResponse(true, 'Notification deleted successfully')
-        );
+        invalidateCache(`notif:${req.user.id}:`);
+
+        res.status(200).json(formatResponse(true, 'Notification deleted successfully'));
     } catch (error) {
         next(error);
     }

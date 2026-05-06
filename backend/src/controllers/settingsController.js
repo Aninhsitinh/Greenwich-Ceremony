@@ -1,47 +1,39 @@
 import prisma from '../prisma.js';
+import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
 // Get current system settings
 export const getSettings = async (req, res) => {
     try {
-        let settings = await prisma.systemSettings.findFirst();
+        // Cache settings 5 phút — admin hiếm khi thay đổi
+        const settings = await withCache('system:settings', async () => {
+            let s = await prisma.systemSettings.findFirst();
+            if (!s) {
+                s = await prisma.systemSettings.create({
+                    data: {
+                        ceremonyDate: new Date('2026-03-13T09:00:00'),
+                        registrationDeadline: new Date('2026-02-20T17:00:00'),
+                        gownCollectionStartDate: new Date('2026-02-20T09:00:00'),
+                        gownCollectionEndDate: new Date('2026-02-20T17:00:00'),
+                    }
+                });
+            }
+            return s;
+        }, TTL.SETTINGS);
 
-        // If no settings exist, create default ones
-        if (!settings) {
-            settings = await prisma.systemSettings.create({
-                data: {
-                    ceremonyDate: new Date('2026-03-13T09:00:00'),
-                    registrationDeadline: new Date('2026-02-20T17:00:00'),
-                    gownCollectionStartDate: new Date('2026-02-20T09:00:00'),
-                    gownCollectionEndDate: new Date('2026-02-20T17:00:00'),
-                }
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: settings
-        });
+        res.status(200).json({ success: true, data: settings });
     } catch (error) {
         console.error('Error fetching settings:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Error fetching system settings'
-        });
+        res.status(500).json({ success: false, message: 'Error fetching system settings' });
     }
 };
 
-// Update system settings
 export const updateSettings = async (req, res) => {
     try {
         const payload = req.body;
-
-        // Prepare Prisma-compatible data payload
         const updates = {};
 
-        // Helper to parse dates correctly for Prisma (ISO-8601)
         const parseDate = (dateStr) => {
             if (!dateStr) return undefined;
-            // Append :00.000Z if it's just YYYY-MM-DDTHH:mm
             if (dateStr.length === 16) return new Date(`${dateStr}:00.000Z`);
             return new Date(dateStr);
         };
@@ -51,7 +43,6 @@ export const updateSettings = async (req, res) => {
         if (payload.gownCollectionStartDate) updates.gownCollectionStartDate = parseDate(payload.gownCollectionStartDate);
         if (payload.gownCollectionEndDate) updates.gownCollectionEndDate = parseDate(payload.gownCollectionEndDate);
         if (payload.rehearsalDate) updates.rehearsalDate = parseDate(payload.rehearsalDate);
-
         if (payload.maxGuestPerStudent !== undefined) updates.maxGuestPerStudent = parseInt(payload.maxGuestPerStudent);
         if (payload.venueCapacity !== undefined) updates.venueCapacity = parseInt(payload.venueCapacity);
         if (payload.isRegistrationOpen !== undefined) updates.isRegistrationOpen = Boolean(payload.isRegistrationOpen);
@@ -60,25 +51,19 @@ export const updateSettings = async (req, res) => {
             'ceremonyLocation', 'ceremonyMapLink', 'rehearsalLocation',
             'rehearsalMapLink', 'gownCollectionLocation', 'gownCollectionMapLink'
         ];
-
         stringFields.forEach(field => {
-            if (payload[field] !== undefined) {
-                updates[field] = String(payload[field]);
-            }
+            if (payload[field] !== undefined) updates[field] = String(payload[field]);
         });
 
         let settings = await prisma.systemSettings.findFirst();
-
         if (settings) {
-            settings = await prisma.systemSettings.update({
-                where: { id: settings.id },
-                data: updates
-            });
+            settings = await prisma.systemSettings.update({ where: { id: settings.id }, data: updates });
         } else {
-            settings = await prisma.systemSettings.create({
-                data: updates
-            });
+            settings = await prisma.systemSettings.create({ data: updates });
         }
+
+        // ✅ Invalidate cache ngay sau khi update
+        invalidateCache('system:settings');
 
         res.status(200).json({
             success: true,
@@ -87,10 +72,6 @@ export const updateSettings = async (req, res) => {
         });
     } catch (error) {
         console.error('Error updating settings:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Error updating system settings',
-            error: error.message
-        });
+        res.status(500).json({ success: false, message: 'Error updating system settings', error: error.message });
     }
 };
