@@ -2,7 +2,7 @@
 
 > **"A Premium Graduation Experience, Orchestrated in Real-Time."**
 
-Stitch là một giải pháp quản lý lễ tốt nghiệp toàn diện (SaaS-ready), được thiết kế để nâng tầm trải nghiệm của sinh viên và tối ưu hóa quy trình tổ chức của nhà trường. Hệ thống kết hợp sức mạnh của **Vue 3**, **NodeJS**, **PostgreSQL** và **Socket.io** để tạo ra một hệ sinh thái đồng bộ từ lúc đăng ký đến khi cầm bằng trên sân khấu.
+Greenwich Ceremony là một giải pháp quản lý lễ tốt nghiệp toàn diện (SaaS-ready), được thiết kế để nâng tầm trải nghiệm của sinh viên và tối ưu hóa quy trình tổ chức của nhà trường. Hệ thống kết hợp sức mạnh của **Vue 3**, **NodeJS**, **PostgreSQL** và **Socket.io** để tạo ra một hệ sinh thái đồng bộ từ lúc đăng ký đến khi cầm bằng trên sân khấu.
 
 ---
 
@@ -96,9 +96,9 @@ Hệ thống được thiết kế theo mô hình **Client-Server** với giao t
 
 ## 🤵 Tác giả
 **Phan Công Duy Khương**
-- 🎓 *Greenwich University Vietnam*
+- 🎓 *University Of Greenwich Vietnam*
 - 📧 Email: khuongpcdgcs230042@fpt.edu.vn
-- 🎨 Role: Full-stack Architect & Lead Designer
+- 🎨 Role: Full-stack Developer.
 
 ---
 *Dự án được phát triển với niềm đam mê dành cho Greenwich Graduation Ceremony 2026 🎓*
