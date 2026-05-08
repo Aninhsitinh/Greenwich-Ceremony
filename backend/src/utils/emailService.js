@@ -4,7 +4,6 @@ import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Default "From" email (Note: Resend requires domain verification for custom emails)
-// In testing/free mode, you might need to use onboarding@resend.dev if domain not verified
 const FROM_EMAIL = 'Greenwich Vietnam <onboarding@resend.dev>';
 
 // Send contact form email
