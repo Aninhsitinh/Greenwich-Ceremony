@@ -2,19 +2,19 @@ import nodemailer from 'nodemailer';
 
 // Create reusable transporter
 const createTransporter = () => {
+    const port = parseInt(process.env.SMTP_PORT) || 465;
     const smtpConfig = {
         host: (process.env.SMTP_HOST || 'smtp.gmail.com').trim(),
-        port: parseInt(process.env.SMTP_PORT) || 587,
-        secure: false,
+        port: port,
+        secure: port === 465, // ✅ Sử dụng SSL/TLS thật sự cho cổng 465
         auth: {
             user: (process.env.SMTP_USER || '').trim(),
             pass: (process.env.SMTP_PASS || '').trim()
         },
-        // ✅ Thêm timeout để tránh bị treo vô tận nếu kết nối SMTP thất bại
-        connectionTimeout: 10000, // 10s
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
-        debug: process.env.NODE_ENV === 'development', // Hiện log chi tiết trong dev
+        connectionTimeout: 15000, // 15s
+        greetingTimeout: 15000,
+        socketTimeout: 20000,
+        debug: true,
         logger: true
     };
 
