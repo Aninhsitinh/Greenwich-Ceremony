@@ -1,321 +1,348 @@
 <template>
-  <!-- Force light mode for QR Scanner -->
-  <div class="min-h-screen bg-[#f0f4fa] pb-24 qr-scanner-force-light">
-    <!-- Header -->
-    <div class="sticky top-0 z-50 flex items-center bg-white border-b border-gray-100 p-4 justify-between">
-      <button @click="$router.back()" class="flex size-10 items-center justify-center rounded-lg text-gray-600">
-        <span class="material-symbols-outlined">arrow_back</span>
-      </button>
-      <h2 class="text-[#003087] text-lg font-bold">QR Code Scanner</h2>
-      <div class="w-10"></div>
+  <div class="min-h-screen pb-24 transition-all duration-1000 qr-root" :style="{ background: bgGradient }">
+
+    <!-- ── Header ── -->
+    <div class="sticky top-0 z-50 bg-black/20 backdrop-blur-2xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button @click="$router.back()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+        <div>
+          <h1 class="text-white font-black text-lg leading-none">QR Scanner</h1>
+          <p class="text-white/60 text-xs mt-0.5">Staff Ticket Verification</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Color palette indicator -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 rounded-full border border-white/20">
+          <div class="w-2 h-2 rounded-full animate-pulse" :style="{ background: dotColor }"></div>
+          <span class="text-white/80 text-xs font-semibold">{{ paletteNames[bgIndex] }}</span>
+        </div>
+      </div>
     </div>
 
-    <div class="p-4 max-w-2xl mx-auto">
-      <!-- Scanner Stats -->
-      <div class="grid grid-cols-3 gap-3 mb-6">
-        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-blue-600">{{ scannedToday }}</p>
-          <p class="text-xs text-gray-500 mt-1">Scanned Today</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-green-600">{{ totalValid }}</p>
-          <p class="text-xs text-gray-500 mt-1">Valid Tickets</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 text-center shadow-sm">
-          <p class="text-2xl font-bold text-red-600">{{ totalInvalid }}</p>
-          <p class="text-xs text-gray-500 mt-1">Invalid</p>
-        </div>
+    <!-- ── Stats Row ── -->
+    <div class="px-4 pt-5 pb-3 grid grid-cols-3 gap-3 max-w-xl mx-auto">
+      <div v-for="(stat, i) in stats" :key="i"
+        class="bg-white/15 backdrop-blur-md rounded-2xl p-4 text-center border border-white/20 shadow-lg">
+        <p class="text-3xl font-black text-white">{{ stat.value }}</p>
+        <p class="text-white/60 text-xs mt-1 font-semibold">{{ stat.label }}</p>
       </div>
+    </div>
 
-      <!-- Success Message -->
-      <div v-if="scanResult && scanResult.success" class="mb-4 p-4 bg-green-50  border border-green-200  rounded-lg animate-pulse">
-        <div class="flex items-center gap-3">
-          <span class="material-symbols-outlined text-green-600 text-3xl">check_circle</span>
+    <div class="px-4 max-w-xl mx-auto space-y-4 pb-6">
+
+      <!-- ── Scan Result Banner ── -->
+      <Transition name="result-slide">
+        <div v-if="scanResult" :class="[
+          'rounded-2xl p-4 border backdrop-blur-md flex items-center gap-3 shadow-xl',
+          scanResult.success
+            ? 'bg-emerald-500/20 border-emerald-400/40 text-white'
+            : 'bg-red-500/20 border-red-400/40 text-white'
+        ]">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
+            :class="scanResult.success ? 'bg-emerald-400/30' : 'bg-red-400/30'">
+            <span class="material-symbols-outlined text-3xl">{{ scanResult.success ? 'check_circle' : 'cancel' }}</span>
+          </div>
           <div>
-            <p class="text-green-600 font-bold">✓ Ticket Valid!</p>
-            <p class="text-sm text-green-700">{{ scanResult.message }}</p>
+            <p class="font-black text-base">{{ scanResult.success ? '✓ Ticket Valid!' : '✗ Invalid Ticket' }}</p>
+            <p class="text-white/80 text-sm">{{ scanResult.message }}</p>
           </div>
         </div>
-      </div>
+      </Transition>
 
-      <!-- Error Message -->
-      <div v-if="scanResult && !scanResult.success" class="mb-4 p-4 bg-red-50  border border-red-200  rounded-lg">
-        <div class="flex items-center gap-3">
-          <span class="material-symbols-outlined text-red-600 text-3xl">cancel</span>
-          <div>
-            <p class="text-red-600 font-bold">✗ Invalid Ticket</p>
-            <p class="text-sm text-red-700">{{ scanResult.message }}</p>
-          </div>
-        </div>
-      </div>
+      <!-- ── Scanner Card ── -->
+      <div class="bg-white/15 backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl overflow-hidden">
 
-      <!-- Scanner Input -->
-      <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
-        <h3 class="text-lg font-bold text-gray-900 mb-4">Scan Ticket</h3>
-        
-        <!-- QR Scanner Camera -->
-        <div v-show="useCamera" class="mb-6">
-          <div v-if="cameraError" class="p-4 bg-red-50 text-red-600 rounded-lg text-center mb-4">
-            {{ cameraError }}
-          </div>
-          <div id="qr-reader" class="overflow-hidden rounded-xl border border-gray-200  bg-black w-full min-h-[250px] relative"></div>
-          
-          <div class="flex justify-center gap-3 mt-4">
-            <button 
-              v-if="!isScanningCamera"
-              @click="startCamera" 
-              class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors flex items-center gap-2"
-            >
-              <span class="material-symbols-outlined text-sm">videocam</span> Start Camera
-            </button>
-            <button 
-              v-if="isScanningCamera"
-              @click="stopCamera" 
-              class="px-4 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition-colors flex items-center gap-2"
-            >
-              <span class="material-symbols-outlined text-sm">videocam_off</span> Stop Camera
-            </button>
-          </div>
-        </div>
-
-        <!-- Toggle Switch -->
-        <div class="flex items-center justify-between mb-4 pb-4 border-b border-gray-100 ">
-          <span class="text-sm font-medium text-gray-700">
-            {{ useCamera ? 'Switch to Manual Input' : 'Switch to Camera Scanner' }}
-          </span>
-          <button 
-            @click="toggleInputMethod"
-            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            :class="useCamera ? 'bg-primary' : 'bg-gray-200 '"
-          >
-            <span 
-              class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-              :class="useCamera ? 'translate-x-6' : 'translate-x-1'"
-            />
+        <!-- Tab switcher -->
+        <div class="flex border-b border-white/10">
+          <button @click="switchMode('camera')"
+            :class="['flex-1 py-3.5 text-sm font-bold transition-colors flex items-center justify-center gap-2',
+              activeMode === 'camera' ? 'bg-white/20 text-white border-b-2 border-white' : 'text-white/60 hover:text-white/80']">
+            <span class="material-symbols-outlined text-base">videocam</span> Camera
+          </button>
+          <button @click="switchMode('manual')"
+            :class="['flex-1 py-3.5 text-sm font-bold transition-colors flex items-center justify-center gap-2',
+              activeMode === 'manual' ? 'bg-white/20 text-white border-b-2 border-white' : 'text-white/60 hover:text-white/80']">
+            <span class="material-symbols-outlined text-base">keyboard</span> Manual
           </button>
         </div>
 
-        <!-- Manual Input -->
-        <form v-show="!useCamera" @submit.prevent="handleScan" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">
-              Ticket Number
-            </label>
-            <input
-              v-model="ticketNumber"
-              ref="ticketInput"
-              :required="!useCamera"
-              type="text"
-              placeholder="GRAD-2026-XXXXXXXXXX-XXX"
-              class="w-full px-4 py-3 border border-gray-300  rounded-lg focus:ring-2 focus:ring-primary  dark:text-white font-mono text-sm"
-              @input="ticketNumber = ticketNumber.toUpperCase()"
-            />
-            <p class="text-xs text-gray-500 mt-1">Paste or type the ticket number</p>
+        <!-- CAMERA MODE -->
+        <div v-show="activeMode === 'camera'" class="p-4">
+          <!-- Scanner viewport -->
+          <div class="relative rounded-2xl overflow-hidden bg-black aspect-square mb-4" style="max-height:320px">
+            <!-- Real camera feed via html5-qrcode -->
+            <div id="qr-reader" class="w-full h-full"></div>
+
+            <!-- Overlay: animated scan line -->
+            <div v-if="isScanningCamera && !cameraError" class="absolute inset-0 pointer-events-none">
+              <!-- Corner marks -->
+              <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl-lg"></div>
+              <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr-lg"></div>
+              <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
+              <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white rounded-br-lg"></div>
+              <!-- Scan line -->
+              <div class="absolute left-6 right-6 h-0.5 bg-gradient-to-r from-transparent via-white to-transparent scan-line"></div>
+            </div>
+
+            <!-- Processing flash -->
+            <Transition name="flash">
+              <div v-if="flashDetected" class="absolute inset-0 bg-white/40 pointer-events-none rounded-2xl"></div>
+            </Transition>
+
+            <!-- Error overlay -->
+            <div v-if="cameraError" class="absolute inset-0 flex flex-col items-center justify-center bg-black/70 p-6 text-center">
+              <span class="material-symbols-outlined text-white/50 text-5xl mb-3">videocam_off</span>
+              <p class="text-white text-sm font-semibold">{{ cameraError }}</p>
+              <button @click="startCamera" class="mt-4 px-4 py-2 bg-white/20 text-white rounded-xl text-sm font-bold hover:bg-white/30 transition-colors">
+                Retry
+              </button>
+            </div>
+
+            <!-- Idle overlay -->
+            <div v-if="!isScanningCamera && !cameraError" class="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
+              <span class="material-symbols-outlined text-white/50 text-6xl mb-3">qr_code_scanner</span>
+              <p class="text-white/70 text-sm font-semibold">Camera not started</p>
+            </div>
           </div>
 
-          <button
-            type="submit"
-            :disabled="scanning || !ticketNumber"
-            class="w-full px-6 py-4 bg-primary text-white rounded-lg font-bold text-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary/20"
-          >
-            <span v-if="!scanning" class="flex items-center justify-center gap-2">
-              <span class="material-symbols-outlined">qr_code_scanner</span>
-              Scan Ticket
-            </span>
-            <div v-else class="spinner mx-auto"></div>
-          </button>
-        </form>
-      </div>
-
-      <!-- Scanned Ticket Details -->
-      <div v-if="lastScannedTicket" class="bg-white rounded-xl p-6 shadow-sm">
-        <h3 class="text-lg font-bold text-gray-900 mb-4">Last Scanned Ticket</h3>
-        
-        <div class="space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Student Name</span>
-            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.fullName }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Student ID</span>
-            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.studentId }}</span>
-          </div>
-          <div class="flex justify-between items-center" v-if="lastScannedTicket.userId?.major">
-            <span class="text-sm text-gray-500">Major</span>
-            <span class="font-semibold text-gray-900">{{ lastScannedTicket.userId?.major }} <span v-if="lastScannedTicket.userId?.classOf">({{ lastScannedTicket.userId?.classOf }})</span></span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Ticket Type</span>
-            <span class="font-semibold capitalize text-gray-900">{{ lastScannedTicket.ticketType || 'Student' }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Ticket Number</span>
-            <span class="font-mono text-xs text-gray-900">{{ lastScannedTicket.ticketNumber }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Seat Number(s)</span>
-            <span class="font-semibold text-gray-900">{{ lastScannedTicket.seatList || lastScannedTicket.seatNumber || 'N/A' }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Scanned At</span>
-            <span class="text-sm text-gray-900">{{ formatTime(lastScannedTicket.scannedAt) }}</span>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-sm text-gray-500">Scanned By</span>
-            <span class="text-sm text-gray-900">{{ user?.fullName }}</span>
+          <div class="flex gap-2">
+            <button v-if="!isScanningCamera" @click="startCamera"
+              class="flex-1 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition-colors flex items-center justify-center gap-2 border border-white/20">
+              <span class="material-symbols-outlined text-base">play_arrow</span> Start Camera
+            </button>
+            <button v-else @click="stopCamera"
+              class="flex-1 py-3 rounded-xl bg-red-500/30 hover:bg-red-500/40 text-white font-bold transition-colors flex items-center justify-center gap-2 border border-red-400/30">
+              <span class="material-symbols-outlined text-base">stop</span> Stop Camera
+            </button>
           </div>
         </div>
+
+        <!-- MANUAL MODE -->
+        <div v-show="activeMode === 'manual'" class="p-4">
+          <form @submit.prevent="handleScan" class="space-y-3">
+            <div>
+              <label class="block text-white/70 text-xs font-bold uppercase tracking-wider mb-2">Ticket Number</label>
+              <input
+                v-model="ticketNumber"
+                ref="ticketInput"
+                type="text"
+                placeholder="GRAD-2026-XXXXXXXXXX-XXX"
+                class="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white font-mono text-sm placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white/40 transition-all"
+                @input="ticketNumber = ticketNumber.toUpperCase()"
+                autocomplete="off"
+              />
+            </div>
+            <button type="submit" :disabled="scanning || !ticketNumber.trim()"
+              class="w-full py-3.5 rounded-xl font-black text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg"
+              :class="scanning ? 'bg-white/20 text-white' : 'bg-white text-gray-900 hover:bg-white/90'">
+              <div v-if="scanning" class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+              <template v-else>
+                <span class="material-symbols-outlined">qr_code_scanner</span>
+                Verify Ticket
+              </template>
+            </button>
+          </form>
+        </div>
       </div>
+
+      <!-- ── Last Scanned Ticket ── -->
+      <Transition name="slide-up">
+        <div v-if="lastScannedTicket" class="bg-white/15 backdrop-blur-xl rounded-3xl border border-white/20 shadow-xl overflow-hidden">
+          <div class="px-5 py-4 border-b border-white/10 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-white text-lg">person</span>
+            </div>
+            <div>
+              <p class="text-white font-bold text-sm">Last Scanned</p>
+              <p class="text-white/50 text-xs">{{ formatTime(lastScannedTicket.scannedAt) }}</p>
+            </div>
+            <div class="ml-auto">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold"
+                :class="lastScannedTicket._valid !== false ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-400/30' : 'bg-red-400/30 text-red-200 border border-red-400/30'">
+                {{ lastScannedTicket._valid !== false ? 'VALID' : 'INVALID' }}
+              </span>
+            </div>
+          </div>
+          <div class="px-5 py-4 space-y-3">
+            <InfoRow label="Student" :value="lastScannedTicket.userId?.fullName || 'N/A'" />
+            <InfoRow label="Student ID" :value="lastScannedTicket.userId?.studentId || 'N/A'" />
+            <InfoRow v-if="lastScannedTicket.userId?.major"
+              label="Major" :value="`${lastScannedTicket.userId.major} (${lastScannedTicket.userId.classOf || ''})`" />
+            <InfoRow label="Ticket #" :value="lastScannedTicket.ticketNumber" mono />
+            <InfoRow label="Seat" :value="lastScannedTicket.seatList || lastScannedTicket.seatNumber || 'TBA'" />
+            <InfoRow label="Scanned By" :value="user?.fullName || 'Staff'" />
+          </div>
+        </div>
+      </Transition>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, defineComponent, h } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import { Html5Qrcode } from 'html5-qrcode';
 import { io } from 'socket.io-client';
 
+// ── Inline sub-component for info rows ──
+const InfoRow = defineComponent({
+  props: { label: String, value: String, mono: Boolean },
+  setup(props) {
+    return () => h('div', { class: 'flex justify-between items-center' }, [
+      h('span', { class: 'text-white/50 text-sm' }, props.label),
+      h('span', { class: `font-semibold text-white text-sm ${props.mono ? 'font-mono text-xs' : ''}` }, props.value)
+    ]);
+  }
+});
+
 const authStore = useAuthStore();
 const user = computed(() => authStore.user);
 
+// ── State ──
 const ticketNumber = ref('');
 const ticketInput = ref(null);
 const scanning = ref(false);
 const scanResult = ref(null);
 const lastScannedTicket = ref(null);
+const activeMode = ref('camera');
+const isScanningCamera = ref(false);
+const cameraError = ref('');
+const flashDetected = ref(false);
+let html5QrCode = null;
+let scanCooldown = false; // Prevents double-scan
 
+// ── Stats ──
 const scannedToday = ref(0);
 const totalValid = ref(0);
 const totalInvalid = ref(0);
+const stats = computed(() => [
+  { value: scannedToday.value, label: 'Scanned Today' },
+  { value: totalValid.value, label: 'Valid' },
+  { value: totalInvalid.value, label: 'Invalid' },
+]);
 
-// Camera Scanner State
-const useCamera = ref(false);
-const isScanningCamera = ref(false);
-const cameraError = ref('');
-let html5QrCode = null;
+// ── Background color cycle (matches app theme) ──
+const palettes = [
+  { from: '#1e1b4b', via: '#312e81', to: '#4338ca', dot: '#818cf8', name: 'Midnight Indigo' },
+  { from: '#0f172a', via: '#1e3a5f', to: '#0c4a6e', dot: '#38bdf8', name: 'Deep Ocean' },
+  { from: '#1a0533', via: '#3b0764', to: '#6b21a8', dot: '#c084fc', name: 'Royal Violet' },
+  { from: '#042f2e', via: '#134e4a', to: '#0f766e', dot: '#2dd4bf', name: 'Emerald Depth' },
+  { from: '#1c1917', via: '#292524', to: '#44403c', dot: '#d6d3d1', name: 'Obsidian' },
+  { from: '#1e3a5f', via: '#1e40af', to: '#1d4ed8', dot: '#93c5fd', name: 'Sapphire' },
+];
+const bgIndex = ref(0);
+const dotColor = computed(() => palettes[bgIndex.value].dot);
+const paletteNames = palettes.map(p => p.name);
+const bgGradient = computed(() => {
+  const p = palettes[bgIndex.value];
+  return `linear-gradient(135deg, ${p.from} 0%, ${p.via} 50%, ${p.to} 100%)`;
+});
 
-// Ceremony sync socket
-let ceremonySocket = null;
+let colorTimer = null;
+const startColorCycle = () => {
+  colorTimer = setInterval(() => {
+    bgIndex.value = (bgIndex.value + 1) % palettes.length;
+  }, 8000); // đổi mỗi 8 giây
+};
 
-const toggleInputMethod = () => {
-  useCamera.value = !useCamera.value;
-  if (useCamera.value) {
-    // Start camera when switching to camera mode
-    startCamera();
-  } else {
-    // Stop camera and focus input when switching to manual mode
-    stopCamera();
-    setTimeout(() => {
-        ticketInput.value?.focus();
-    }, 100);
+// ── Camera controls ──
+const startCamera = async () => {
+  cameraError.value = '';
+  isScanningCamera.value = true;
+  try {
+    if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
+
+    // High-performance config: high fps, tight scan area for speed
+    const config = {
+      fps: 30,               // Tăng từ 10 → 30fps để nhạy hơn
+      qrbox: { width: 240, height: 240 },
+      aspectRatio: 1.0,
+      disableFlip: false,
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: true  // Dùng native BarcodeDetector nếu có (nhanh hơn ~3x)
+      }
+    };
+
+    await html5QrCode.start(
+      { facingMode: 'environment' },
+      config,
+      onScanSuccess,
+      () => {} // Bỏ qua lỗi scan thông thường (mỗi frame không có QR)
+    );
+  } catch (err) {
+    cameraError.value = 'Camera access denied. Allow camera permission or use manual input.';
+    isScanningCamera.value = false;
   }
 };
 
-const onScanSuccess = (decodedText) => {
-    // Prevent double scanning rapidly
-    if (scanning.value) return;
-    
-    // Play a distinct beep for detection
-    playSound('beep');
-    
-    // Temporary visual feedback
-    cameraError.value = 'Detected: Processing...';
-    
-    // Stop scanning briefly, then verify
-    html5QrCode.pause();
-    
-    let scannedTicketNumber = decodedText;
-    
-    // The backend ticketController.generateTicket encodes a JSON object into the QR code
-    // Try to parse it and extract the ticketNumber
-    try {
-        const parsed = JSON.parse(decodedText);
-        if (parsed && parsed.ticketNumber) {
-            scannedTicketNumber = parsed.ticketNumber;
-        }
-    } catch (e) {
-        // It's not JSON, so it might just be the raw ticket number string. Valid fallback.
-        console.log('Scanned QR is not JSON, treating as raw string:', decodedText);
-    }
-    
-    ticketNumber.value = scannedTicketNumber;
-    
-    handleScan().then(() => {
-        cameraError.value = '';
-        setTimeout(() => {
-            if (isScanningCamera.value && html5QrCode) {
-                html5QrCode.resume();
-            }
-        }, 1500); // Wait 1.5 seconds before accepting next scan
-    });
-};
-
-const onScanFailure = (error) => {
-    // Ignore frequent scan failures (happens every frame it doesn't find a code)
-};
-
-const startCamera = async () => {
-    cameraError.value = '';
-    isScanningCamera.value = true;
-    
-    try {
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode('qr-reader');
-        }
-        
-        const config = { 
-            fps: 10, 
-            qrbox: { width: 250, height: 250 },
-            aspectRatio: 1.0
-        };
-        
-        await html5QrCode.start(
-            { facingMode: 'environment' }, // Prefer back camera
-            config,
-            onScanSuccess,
-            onScanFailure
-        );
-    } catch (err) {
-        console.error('Failed to start camera:', err);
-        cameraError.value = 'Camera access denied or not available. Please allow camera permissions or use manual input.';
-        isScanningCamera.value = false;
-    }
-};
-
 const stopCamera = async () => {
-    if (html5QrCode && html5QrCode.isScanning) {
-        try {
-            await html5QrCode.stop();
-            isScanningCamera.value = false;
-        } catch (err) {
-            console.error('Failed to stop camera:', err);
-        }
-    }
+  if (html5QrCode?.isScanning) {
+    try { await html5QrCode.stop(); } catch (e) {}
+  }
+  isScanningCamera.value = false;
 };
 
+const onScanSuccess = async (decodedText) => {
+  if (scanCooldown || scanning.value) return;
+  scanCooldown = true;
+
+  // Flash visual feedback
+  flashDetected.value = true;
+  setTimeout(() => { flashDetected.value = false; }, 200);
+  playSound('beep');
+
+  // Pause scanner
+  try { html5QrCode?.pause(); } catch (e) {}
+
+  // Extract ticketNumber from QR (supports JSON or raw string)
+  let extracted = decodedText;
+  try {
+    const parsed = JSON.parse(decodedText);
+    if (parsed?.ticketNumber) extracted = parsed.ticketNumber;
+  } catch (_) {}
+
+  ticketNumber.value = extracted;
+  await handleScan();
+
+  // Resume after cooldown
+  setTimeout(() => {
+    scanCooldown = false;
+    try { if (isScanningCamera.value) html5QrCode?.resume(); } catch (e) {}
+  }, 1200);
+};
+
+const switchMode = (mode) => {
+  activeMode.value = mode;
+  if (mode === 'camera') {
+    startCamera();
+  } else {
+    stopCamera();
+    setTimeout(() => ticketInput.value?.focus(), 150);
+  }
+};
+
+// ── Scan handler ──
 const handleScan = async () => {
+  if (!ticketNumber.value.trim()) return;
   scanning.value = true;
   scanResult.value = null;
 
   try {
-    const response = await api.post('/tickets/scan', {
-      ticketNumber: ticketNumber.value.trim()
-    });
-
-    if (response.data.success) {
-      const ticket = response.data.data.ticket;
-      scanResult.value = {
-        success: true,
-        message: `Ticket scanned successfully for ${ticket.userId?.fullName}`
-      };
+    const res = await api.post('/tickets/scan', { ticketNumber: ticketNumber.value.trim() });
+    if (res.data.success) {
+      const ticket = res.data.data.ticket;
+      ticket._valid = true;
+      scanResult.value = { success: true, message: `✓ ${ticket.userId?.fullName} — Entry confirmed` };
       lastScannedTicket.value = ticket;
       totalValid.value++;
       scannedToday.value++;
+      playSound('success');
 
-      // Fallback: Manually emit from client in case backend broadcast is blocked by proxy
-      const socket = window._ceremonySocket || window.ceremonySocket;
+      // Emit realtime to ceremony room
+      const socket = window._ceremonySocket;
       if (socket?.connected) {
         socket.emit('ceremony:ticket_scanned', {
           id: ticket.id,
@@ -328,113 +355,121 @@ const handleScan = async () => {
           timestamp: new Date()
         });
       }
-
-      // Play success sound (if available)
-      playSound('success');
-
-      // Clear after 3 seconds
-      setTimeout(() => {
-        scanResult.value = null;
-        ticketNumber.value = '';
-        ticketInput.value?.focus();
-      }, 3000);
     }
-  } catch (error) {
-    const errorData = error.response?.data;
-    
-    scanResult.value = {
-      success: false,
-      message: errorData?.message || 'Invalid or already scanned ticket'
-    };
+  } catch (err) {
+    const errData = err.response?.data;
+    scanResult.value = { success: false, message: errData?.message || 'Invalid or already scanned ticket' };
+    if (errData?.data?.ticket) {
+      const t = errData.data.ticket;
+      t._valid = false;
+      lastScannedTicket.value = t;
+    }
     totalInvalid.value++;
-
-    // If API returns ticket data (e.g., for "Already Scanned"), show it
-    if (errorData?.data?.ticket) {
-        lastScannedTicket.value = errorData.data.ticket;
-    }
-
-    // Play error sound (if available)
+    scannedToday.value++;
     playSound('error');
-
-    // Clear after 3 seconds
+  } finally {
+    scanning.value = false;
+    // Clear result + reset input
     setTimeout(() => {
       scanResult.value = null;
       ticketNumber.value = '';
-      ticketInput.value?.focus();
+      if (activeMode.value === 'manual') ticketInput.value?.focus();
     }, 3000);
-  } finally {
-    scanning.value = false;
   }
 };
 
+// ── Audio ──
 const playSound = (type) => {
-  // Optional: Implement sound feedback
   try {
-      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      if (type === 'success') {
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(800, audioContext.currentTime); // High pitch
-        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
-        oscillator.start();
-        oscillator.stop(audioContext.currentTime + 0.1);
-      } else if (type === 'error') {
-        oscillator.type = 'sawtooth';
-        oscillator.frequency.setValueAtTime(300, audioContext.currentTime); // Low pitch
-        gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
-        oscillator.start();
-        oscillator.stop(audioContext.currentTime + 0.3);
-      } else if (type === 'beep') {
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
-        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
-        oscillator.start();
-        oscillator.stop(audioContext.currentTime + 0.05);
-      }
-  } catch (err) {
-      console.log('Audio feedback not supported');
-  }
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    if (type === 'success') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.start(); osc.stop(ctx.currentTime + 0.3);
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(280, ctx.currentTime);
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.start(); osc.stop(ctx.currentTime + 0.4);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1400, ctx.currentTime);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      osc.start(); osc.stop(ctx.currentTime + 0.08);
+    }
+  } catch (_) {}
 };
 
-const formatTime = (date) => {
-  return new Date(date).toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
+const formatTime = (d) => d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+// ── Socket ──
+let ceremonySocket = null;
+const initSocket = () => {
+  const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+  ceremonySocket = io(base, { transports: ['websocket', 'polling'] });
+  ceremonySocket.on('connect', () => {
+    ceremonySocket.emit('join', { userId: user.value?.id, role: 'staff' });
+    ceremonySocket.emit('ceremony:join', { role: 'staff', name: user.value?.fullName });
+    window._ceremonySocket = ceremonySocket;
   });
 };
 
 onMounted(() => {
-  // Focus input on mount
-  if (!useCamera.value) {
-      ticketInput.value?.focus();
-  }
-
-  // Connect to ceremony room for real-time sync with MC
-  const backendUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-  ceremonySocket = io(backendUrl, { transports: ['websocket', 'polling'] });
-  ceremonySocket.on('connect', () => {
-    ceremonySocket.emit('join', { userId: user.value?.id, role: 'staff' });
-    ceremonySocket.emit('ceremony:join', { role: 'staff', name: user.value?.fullName });
-  });
-
-  // Fetch today's stats
-  // TODO: Implement stats API
+  initSocket();
+  startColorCycle();
+  // Auto-start camera
+  setTimeout(() => startCamera(), 300);
 });
 
 onUnmounted(() => {
-    stopCamera();
-    if (html5QrCode) {
-        html5QrCode.clear();
-    }
-    if (ceremonySocket) {
-        ceremonySocket.disconnect();
-    }
+  stopCamera();
+  if (html5QrCode) { try { html5QrCode.clear(); } catch (_) {} }
+  if (ceremonySocket) ceremonySocket.disconnect();
+  if (colorTimer) clearInterval(colorTimer);
+  window._ceremonySocket = null;
 });
 </script>
+
+<style scoped>
+/* Scan line animation */
+.scan-line {
+  top: 20%;
+  animation: scanMove 2s ease-in-out infinite;
+}
+@keyframes scanMove {
+  0%, 100% { top: 20%; opacity: 0.8; }
+  50% { top: 78%; opacity: 1; }
+}
+
+/* Result transitions */
+.result-slide-enter-active { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.result-slide-leave-active { transition: all 0.2s ease-in; }
+.result-slide-enter-from { opacity: 0; transform: translateY(-16px) scale(0.95); }
+.result-slide-leave-to { opacity: 0; transform: translateY(-8px); }
+
+.slide-up-enter-active { transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.slide-up-leave-active { transition: all 0.2s ease-in; }
+.slide-up-enter-from { opacity: 0; transform: translateY(20px); }
+.slide-up-leave-to { opacity: 0; }
+
+.flash-enter-active, .flash-leave-active { transition: opacity 0.15s ease; }
+.flash-enter-from, .flash-leave-to { opacity: 0; }
+
+/* Force hide html5-qrcode internal UI elements we don't need */
+:deep(#qr-reader__scan_region) { border: none !important; }
+:deep(#qr-reader__header_message) { display: none !important; }
+:deep(#qr-reader__status_span) { display: none !important; }
+:deep(#qr-reader__camera_permission_button) { display: none !important; }
+:deep(#qr-reader__dashboard) { display: none !important; }
+:deep(#qr-reader img) { display: none !important; }
+:deep(#qr-reader video) { width: 100% !important; height: 100% !important; object-fit: cover; border-radius: 16px; }
+</style>
