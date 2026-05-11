@@ -210,11 +210,7 @@
                              <input type="color" v-model="qrColor" class="w-6 h-6 rounded cursor-pointer border-none p-0 bg-transparent" />
                              <span class="text-[10px] font-medium text-gray-500">Dots</span>
                           </div>
-                          <!-- Only show Bg Color if no image or opacity < 1 -->
-                          <div class="flex items-center gap-2 flex-1 p-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600">
-                             <input type="color" v-model="qrBgColor" class="w-6 h-6 rounded cursor-pointer border-none p-0 bg-transparent" />
-                             <span class="text-[10px] font-medium text-gray-500">Base</span>
-                          </div>
+                          <!-- QR background is fixed white for optimal scan readability -->
                        </div>
                    </div>
 
@@ -420,8 +416,8 @@ const formattedTime = computed(() => {
 
 const shapeStyle = computed(() => {
   const style = {
-    // Only set background color (transparent if image exists to let inner div handle it)
-    backgroundColor: customBgImage.value ? 'transparent' : (qrBgColor.value || '#ffffff'),
+    // Background is always white for QR readability; only transparent if custom bg image is active
+    backgroundColor: customBgImage.value ? 'transparent' : '#ffffff',
   };
 
   // Add Clip Path for Shapes
@@ -489,7 +485,7 @@ const initQrCode = () => {
             type: qrPattern.value
         },
         backgroundOptions: {
-            color: customBgImage.value ? 'transparent' : qrBgColor.value,
+            color: customBgImage.value ? 'transparent' : '#ffffff',
         },
         imageOptions: {
             crossOrigin: 'anonymous',
@@ -519,7 +515,7 @@ const updateQrCode = () => {
             type: qrPattern.value
         },
         backgroundOptions: {
-            color: customBgImage.value ? 'transparent' : qrBgColor.value,
+            color: customBgImage.value ? 'transparent' : '#ffffff',
         },
         cornersSquareOptions: {
              type: qrPattern.value === 'dots' ? 'dot' : (qrPattern.value === 'rounded' ? 'extra-rounded' : (qrPattern.value === 'classy' ? 'extra-rounded' : 'square')),

@@ -333,6 +333,17 @@ io.on('connection', (socket) => {
         console.log(`💺 Seat confirmed: ${data.studentName} → ${data.seatNumber}`);
     });
 
+    // ─────────────────────────────────────────────────────────────
+    // SEAT MANAGEMENT REAL-TIME (Staff drag & drop sync)
+    // ─────────────────────────────────────────────────────────────
+    socket.on('seats:join', () => {
+        socket.join('seats-live');
+    });
+
+    socket.on('seats:leave', () => {
+        socket.leave('seats-live');
+    });
+
     // MC or Staff emits to broadcast any ceremony announcement
     socket.on('ceremony:announcement', (data) => {
         io.to('ceremony').emit('ceremony:announcement', {

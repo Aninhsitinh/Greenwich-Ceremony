@@ -109,8 +109,9 @@
 
               <div class="grid md:grid-cols-2 gap-4">
                 <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
-                  <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Guests</p>
-                  <p class="font-bold text-gray-900 dark:text-white">1 Guest (Standard)</p>
+                  <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phụ Huynh Đi Kèm</p>
+                  <p class="font-bold text-gray-900 dark:text-white">{{ registration.parentName || 'Chưa đăng ký' }}</p>
+                  <p v-if="registration.parentRelation" class="text-xs text-gray-500 capitalize mt-0.5">{{ registration.parentRelation }}</p>
                 </div>
               </div>
 
@@ -137,21 +138,51 @@
               {{ editing ? 'Update Registration' : 'Confirm Attendance' }}
             </h2>
 
-            <form @submit.prevent="submitRegistration" class="space-y-8">
-              <!-- Guest Count (Defaulted to 1) -->
-              <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700">
-                <div class="flex items-center justify-between">
+            <form @submit.prevent="submitRegistration" class="space-y-6">
+
+              <!-- Parent Info Banner -->
+              <div class="p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/10 border border-indigo-200 dark:border-indigo-800/30">
+                <div class="flex items-start gap-3">
+                  <span class="material-symbols-outlined text-indigo-500 mt-0.5 flex-shrink-0">group</span>
                   <div>
-                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-300">Number of Guests</label>
-                    <p class="text-xs text-gray-500 mt-1">Every student is allowed 1 guest ticket by default.</p>
-                  </div>
-                  <div class="px-3 py-1 bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 font-bold text-gray-900 dark:text-white">
-                    1 Guest
+                    <p class="text-sm font-bold text-indigo-800 dark:text-indigo-300">1 Phụ Huynh Đi Kèm</p>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Mỗi sinh viên được đăng ký tối đa 1 phụ huynh. Staff sẽ bố trí ghế ngồi cho phụ huynh tại khu vực dành riêng.</p>
                   </div>
                 </div>
               </div>
 
-
+              <!-- Parent Info Form -->
+              <div class="p-5 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700">
+                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
+                  <span class="material-symbols-outlined text-gray-400 text-base">person</span>
+                  Thông Tin Phụ Huynh
+                  <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
+                </label>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên phụ huynh</label>
+                    <input
+                      v-model="form.parentName"
+                      type="text"
+                      placeholder="VD: Nguyễn Văn A"
+                      class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all dark:text-white"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
+                    <select
+                      v-model="form.parentRelation"
+                      class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white"
+                    >
+                      <option value="">-- Chọn quan hệ --</option>
+                      <option value="parent">Cha / Mẹ</option>
+                      <option value="sibling">Anh / Chị / Em</option>
+                      <option value="friend">Bạn bè</option>
+                      <option value="other">Khác</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
 
               <!-- Special Needs -->
               <div>
@@ -167,7 +198,7 @@
               <!-- Confirmation Checkbox -->
               <div class="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30">
                 <label class="flex items-start gap-3 cursor-pointer">
-                  <div class="relative flex items-center">
+                  <div class="relative flex items-center mt-0.5">
                     <input
                       v-model="form.confirmed"
                       type="checkbox"
@@ -254,7 +285,8 @@ const isOnline = ref(navigator.onLine);
 
 const form = ref({
   specialNeeds: '',
-  guestCount: 1,
+  parentName: '',
+  parentRelation: '',
   confirmed: false
 });
 
@@ -278,7 +310,8 @@ const loadRegistration = async () => {
       registration.value = JSON.parse(cachedReg);
       form.value = {
         specialNeeds: registration.value.specialNeeds || '',
-        guestCount: 1,
+        parentName: registration.value.parentName || '',
+        parentRelation: registration.value.parentRelation || '',
         confirmed: true
       };
       return;
@@ -288,10 +321,10 @@ const loadRegistration = async () => {
     if (response.data.success && response.data.data && response.data.data.registration) {
       registration.value = response.data.data.registration;
       localStorage.setItem('offline_registration', JSON.stringify(registration.value));
-      // Populate form for editing
       form.value = {
         specialNeeds: registration.value.specialNeeds || '',
-        guestCount: 1,
+        parentName: registration.value.parentName || '',
+        parentRelation: registration.value.parentRelation || '',
         confirmed: true
       };
     }
@@ -323,11 +356,13 @@ const submitRegistration = async () => {
     const data = {
       ceremonyDate: settings.value?.ceremonyDate || '2026-06-15',
       specialNeeds: form.value.specialNeeds,
-      guestCount: 1
+      parentName: form.value.parentName || null,
+      parentRelation: form.value.parentRelation || null,
+      guestCount: form.value.parentName ? 1 : 0,
     };
 
     if (editing.value) {
-      await api.put(`/registrations/${registration.value.id || registration.value.id}`, data);
+      await api.put(`/registrations/${registration.value.id}`, data);
       successMessage.value = 'Registration updated successfully!';
       editing.value = false;
       await loadRegistration();
@@ -362,12 +397,13 @@ const confirmCancel = () => {
 const cancelRegistration = async () => {
   loading.value = true;
   try {
-    await api.delete(`/registrations/${registration.value.id || registration.value.id}`);
+    await api.delete(`/registrations/${registration.value.id}`);
     registration.value = null;
     successMessage.value = 'Registration cancelled successfully';
     form.value = {
       specialNeeds: '',
-      guestCount: 1,
+      parentName: '',
+      parentRelation: '',
       confirmed: false
     };
   } catch (err) {

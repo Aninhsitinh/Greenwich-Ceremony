@@ -16,7 +16,7 @@
           <button @click="zoom = Math.min(1.5, +(zoom + 0.1).toFixed(1))" class="w-8 h-8 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-white dark:hover:bg-gray-600 transition-all font-bold text-lg flex items-center justify-center">+</button>
         </div>
         <div class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">
-          <span class="text-xs font-bold">{{ selectedSeats.length }}/{{ totalAllowed }} Selected</span>
+          <span class="text-xs font-bold">{{ selectedSeats.length }}/1 Selected</span>
         </div>
       </div>
     </div>
@@ -30,6 +30,15 @@
       <div v-if="errorMessage" class="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-center gap-3 animate-fade-in max-w-7xl mx-auto">
         <span class="material-symbols-outlined text-red-600">error</span>
         <p class="text-red-700 font-semibold">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Parent Seat Notice -->
+      <div class="max-w-7xl mx-auto p-4 rounded-2xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/40 flex items-start gap-3">
+        <span class="material-symbols-outlined text-purple-500 flex-shrink-0">info</span>
+        <div>
+          <p class="font-bold text-purple-800 dark:text-purple-300 text-sm">Khu vực ghế phụ huynh (Hàng A & B)</p>
+          <p class="text-xs text-purple-600 dark:text-purple-400 mt-0.5">Hai hàng đầu tiên (A, B) dành riêng cho phụ huynh — Staff sẽ sắp xếp chỗ ngồi cho phụ huynh. Bạn chỉ cần chọn ghế của mình từ hàng C trở đi.</p>
+        </div>
       </div>
 
       <!-- Stats -->
@@ -76,6 +85,7 @@
             <div class="flex items-center gap-1.5"><div class="w-4 h-4 rounded bg-indigo-600"></div>Selected</div>
             <div class="flex items-center gap-1.5"><div class="w-4 h-4 rounded bg-gray-300 dark:bg-gray-600"></div>Occupied</div>
             <div class="flex items-center gap-1.5"><div class="w-4 h-4 rounded bg-amber-300 border-2 border-amber-400"></div>My Seat</div>
+            <div class="flex items-center gap-1.5"><div class="w-4 h-4 rounded bg-purple-300 dark:bg-purple-700"></div>Parent Zone</div>
           </div>
         </div>
 
@@ -98,18 +108,17 @@
               <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
             </div>
 
-            <!-- ── 6 Seat Sections in a row ── -->
+            <!-- ── 6 Seat Sections ── -->
             <div class="flex items-start justify-center gap-1 px-4 pb-4 pt-2">
               <template v-for="(section, sIdx) in hallSections" :key="section.label">
-                <!-- Section Container -->
                 <div class="flex flex-col items-center">
                   <div class="flex flex-col gap-[2px]">
                     <div v-for="row in section.rows" :key="row.label" class="flex gap-[2px]">
                       <button
                         v-for="seat in row.seats" :key="seat.id"
                         @click="toggleSeat(seat)"
-                        :disabled="seat.status === 'occupied'"
-                        :title="seat.id"
+                        :disabled="seat.status === 'occupied' || seat.isParentZone"
+                        :title="seat.isParentZone ? 'Khu vực ghế phụ huynh (Hàng A/B)' : seat.id"
                         :class="getSeatClass(seat)"
                       ></button>
                     </div>
@@ -117,7 +126,6 @@
                   <p class="text-[9px] text-gray-400 font-bold mt-2 tracking-wide uppercase">{{ section.label.split(' · ')[0] }}</p>
                 </div>
 
-                <!-- Aisle spacing logic -->
                 <div v-if="sIdx < 5" class="self-stretch flex flex-col items-center justify-end pb-5" 
                   :class="sIdx === 0 || sIdx === 4 ? 'px-2' : sIdx === 2 ? 'px-4' : 'px-1'">
                   <div class="flex-1 border-l border-dashed" 
@@ -143,47 +151,28 @@
         <div v-if="selectedSeats.length > 0" class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6 shadow-sm animate-fade-in">
           <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100 dark:border-gray-700">
             <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-              <span class="material-symbols-outlined text-indigo-600">people</span>
+              <span class="material-symbols-outlined text-indigo-600">event_seat</span>
             </div>
-            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Booking Details</h2>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Confirm Your Seat</h2>
           </div>
           <div class="space-y-4">
-            <div v-for="(seat, index) in selectedSeats" :key="seat.id"
-              class="p-4 rounded-xl bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700">
-              <div class="flex items-center justify-between mb-3">
-                <span class="font-bold text-gray-900 dark:text-white">{{ isStudentSeat(index) ? 'My Seat' : `Guest ${getGuestIndex(index)}` }}</span>
+            <div v-for="seat in selectedSeats" :key="seat.id"
+              class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/30">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="font-bold text-gray-900 dark:text-white">My Student Seat</span>
+                  <p class="text-xs text-gray-500 mt-0.5">{{ authStore.user?.fullName }}</p>
+                </div>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">{{ seat.id }}</span>
-              </div>
-              <div v-if="isStudentSeat(index)">
-                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Student Name</label>
-                <div class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-900 dark:text-white font-medium">{{ authStore.user?.fullName }}</div>
-              </div>
-              <div v-else class="space-y-3">
-                <div>
-                  <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Guest Name</label>
-                  <input v-model="guestInfo[seat.id].name" type="text" placeholder="Enter guest name"
-                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none dark:text-white" required />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Relationship</label>
-                  <select v-model="guestInfo[seat.id].relation"
-                    class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm outline-none dark:text-white">
-                    <option value="" disabled selected>Select relationship</option>
-                    <option value="parent">Parent</option>
-                    <option value="sibling">Sibling</option>
-                    <option value="friend">Friend</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
               </div>
             </div>
           </div>
           <div class="flex gap-3 mt-6 pt-5 border-t border-gray-100 dark:border-gray-700">
             <button @click="clearSelection" class="px-5 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">Cancel</button>
-            <button @click="confirmBooking" :disabled="!canSubmit || isSubmitting"
+            <button @click="confirmBooking" :disabled="isSubmitting"
               class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm shadow-lg shadow-indigo-200">
               <div v-if="isSubmitting" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span>Confirm Booking</span>
+              <span>Confirm My Seat</span>
             </button>
           </div>
         </div>
@@ -198,15 +187,23 @@
           </div>
           <div class="space-y-3">
             <div v-for="b in myBookings" :key="b.id"
-              class="flex items-center gap-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800/30">
-              <div class="w-12 h-12 rounded-xl bg-white dark:bg-gray-800 border-2 border-amber-300 flex items-center justify-center font-black text-sm text-amber-700 dark:text-amber-400">{{ b.seatNumber }}</div>
+              class="flex items-center gap-4 p-4 rounded-xl"
+              :class="b.seatType === 'student' ? 'bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800/30' : 'bg-purple-50 dark:bg-purple-900/10 border border-purple-100 dark:border-purple-800/30'">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center font-black text-sm"
+                :class="b.seatType === 'student' ? 'bg-white dark:bg-gray-800 border-2 border-amber-300 text-amber-700 dark:text-amber-400' : 'bg-white dark:bg-gray-800 border-2 border-purple-300 text-purple-700 dark:text-purple-400'">
+                {{ b.seatNumber }}
+              </div>
               <div class="flex-1 min-w-0">
-                <p class="font-bold text-gray-900 dark:text-white truncate">{{ b.seatType === 'student' ? 'My Seat' : (b.guestName || 'Guest') }}</p>
-                <p class="text-xs text-gray-500 mt-0.5">{{ b.seatType === 'student' ? authStore.user?.fullName : (b.guestRelation || '') }}</p>
+                <p class="font-bold text-gray-900 dark:text-white truncate">
+                  {{ b.seatType === 'student' ? 'My Seat' : (b.guestName || 'Parent Seat') }}
+                </p>
+                <p class="text-xs text-gray-500 mt-0.5">
+                  {{ b.seatType === 'student' ? authStore.user?.fullName : 'Staff sẽ sắp xếp lại vị trí cho phụ huynh' }}
+                </p>
               </div>
               <span class="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase"
                 :class="b.seatType === 'student' ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700'">
-                {{ b.seatType === 'student' ? 'Student' : 'Guest' }}
+                {{ b.seatType === 'student' ? 'Student' : 'Parent' }}
               </span>
             </div>
           </div>
@@ -232,7 +229,6 @@ const user = computed(() => authStore.user);
 const selectedSeats = ref([]);
 const myBookings = ref([]);
 const bookedSeats = ref([]);
-const guestInfo = ref({});
 const isSubmitting = ref(false);
 const successMessage = ref('');
 const errorMessage = ref('');
@@ -260,12 +256,9 @@ const doDrag = (e) => {
 // ── Capacity ──
 const totalCapacity = ref(872);
 const availableSeats = ref(872);
-const maxGuests = ref(0);
 
+const PARENT_ROWS = ['A', 'B'];
 const hasStudentSeat = computed(() => myBookings.value.some(b => b.seatType === 'student'));
-const totalAllowed = computed(() => maxGuests.value + 1);
-
-// ── My booked seat numbers (for highlight) ──
 const myBookingNums = computed(() => myBookings.value.map(b => b.seatNumber));
 
 // ── Hall Sections ──
@@ -279,11 +272,12 @@ const hallSections = computed(() => {
         seats: Array.from({ length: cols }, (_, c) => {
           const id = `${prefix}${r}${c + 1}`;
           const booking = bookedSeats.value.find(b => b.seatNumber === id);
+          const isParentZone = PARENT_ROWS.includes(r);
           return {
             id,
             status: booking ? 'occupied' : 'available',
             occupant: booking?.occupant || null,
-            type: ((c + 1) % 2 === 1) ? 1 : 2, // Odd column = Student (1), Even = Guest (2)
+            isParentZone,
             row: r,
             col: c + 1,
             section: prefix.replace('-', '')
@@ -309,139 +303,56 @@ const getSeatClass = (seat) => {
   const isMyBooking = myBookingNums.value.includes(seat.id);
   const isSel = selectedSeats.value.some(s => s.id === seat.id);
 
+  if (seat.isParentZone) {
+    if (seat.status === 'occupied') return base + 'bg-purple-400 dark:bg-purple-600 border-purple-500 cursor-not-allowed';
+    return base + 'bg-purple-100 dark:bg-purple-900/40 border-purple-300 dark:border-purple-700 cursor-not-allowed opacity-70';
+  }
   if (isMyBooking) return base + 'bg-amber-300 border-amber-500 cursor-default';
   if (isSel) return base + 'bg-indigo-600 border-indigo-700 scale-110 shadow-sm cursor-pointer';
   if (seat.status === 'occupied') return base + 'bg-gray-300 dark:bg-gray-600 border-gray-300 dark:border-gray-600 cursor-not-allowed';
   return base + 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-500 hover:bg-indigo-100 hover:border-indigo-400 cursor-pointer';
 };
 
-// ── Navigation ──
-const navigation = computed(() => [
-  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
-  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
-  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
-  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
-  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
-  { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
-  { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
-  { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') },
-]);
-const bottomNavigation = computed(() => [
-  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
-  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
-  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
-  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
-]);
-
 // ── Seat interaction ──
 const toggleSeat = (seat) => {
-  if (seat.status === 'occupied' || myBookingNums.value.includes(seat.id)) return;
-  
-  const index = selectedSeats.value.findIndex(s => s.id === seat.id);
-  
-  if (index > -1) {
-    // Deselect if already selected
-    selectedSeats.value.splice(index, 1);
-    delete guestInfo.value[seat.id];
-  } else {
-    // Picking a new seat
-    if (seat.type === 1) {
-      // AUTO-REPLACE logic for Student Seat
-      if (hasStudentSeat.value) {
-        showError('You already have a confirmed student seat and cannot change it.');
-        return;
-      }
-      
-      const existingSelIndex = selectedSeats.value.findIndex(s => s.type === 1);
-      if (existingSelIndex > -1) {
-        // Swap: remove old and continue to add new
-        const oldId = selectedSeats.value[existingSelIndex].id;
-        selectedSeats.value.splice(existingSelIndex, 1);
-        delete guestInfo.value[oldId];
-      }
-    } else {
-      // Guest logic
-      const myStudentSeat = myBookings.value.find(b => b.seatType === 'student') || selectedSeats.value.find(s => s.type === 1);
-      if (!myStudentSeat) {
-        showError('Please select your student seat first.');
-        return;
-      }
-      
-      // Guest must be in same section and row as student
-      const [sSection, sSeatId] = (myStudentSeat.id || myStudentSeat.seatNumber).split('-');
-      const sRow = sSeatId.charAt(0);
-      const sCol = parseInt(sSeatId.substring(1));
-      
-      if (seat.section !== sSection.replace('-','') || seat.row !== sRow || seat.col !== sCol + 1) {
-         showError(`Please select the guest seat matching your student seat index: ${sSection}-${sRow}${sCol + 1}`);
-         return;
-      }
+  if (seat.status === 'occupied' || myBookingNums.value.includes(seat.id) || seat.isParentZone) return;
 
-      if (maxGuests.value < 1) {
-        showError('Your registration does not include guest seats.');
-        return;
-      }
-      
-      // Only 1 guest seat allowed in this logic
-      const existingGuestIndex = selectedSeats.value.findIndex(s => s.type === 2);
-      if (existingGuestIndex > -1) {
-         const oldId = selectedSeats.value[existingGuestIndex].id;
-         selectedSeats.value.splice(existingGuestIndex, 1);
-         delete guestInfo.value[oldId];
-      }
-    }
-    
-    selectedSeats.value.push(seat);
-    if (seat.type === 2) guestInfo.value[seat.id] = { name: '', relation: '' };
+  // Nếu đã có ghế SV confirmed → không cho chọn thêm
+  if (hasStudentSeat.value) {
+    showError('You already have a confirmed student seat.');
+    return;
+  }
+
+  const index = selectedSeats.value.findIndex(s => s.id === seat.id);
+  if (index > -1) {
+    selectedSeats.value.splice(index, 1);
+  } else {
+    // Chỉ cho chọn 1 ghế — swap nếu đã chọn rồi
+    selectedSeats.value = [seat];
   }
 };
 
-const isStudentSeat = (index) => selectedSeats.value[index].type === 1;
-const getGuestIndex = () => 1;
-const clearSelection = () => { selectedSeats.value = []; guestInfo.value = {}; };
-
-const canSubmit = computed(() =>
-  selectedSeats.value.every(seat => seat.type === 1 || guestInfo.value[seat.id]?.name?.trim())
-);
+const clearSelection = () => { selectedSeats.value = []; };
 
 const confirmBooking = async () => {
-  if (!canSubmit.value) { showError('Please fill in names for all guest seats'); return; }
+  if (selectedSeats.value.length === 0) return;
   isSubmitting.value = true;
   clearMessages();
   try {
-    for (const seat of selectedSeats.value) {
-      const payload = { seatNumber: seat.id, seatType: seat.type === 1 ? 'student' : 'guest' };
-      if (seat.type === 2) {
-        payload.guestName = guestInfo.value[seat.id].name;
-        payload.guestRelation = guestInfo.value[seat.id].relation;
-      }
-      await api.post('/seats/book', payload);
-    }
-    showSuccess('Seats booked successfully!');
+    const seat = selectedSeats.value[0];
+    await api.post('/seats/book', { seatNumber: seat.id });
+    showSuccess('Seat booked successfully! If you registered a parent, their seat has been auto-assigned in rows A/B.');
     await fetchAvailability();
     await fetchMyBookings();
     clearSelection();
   } catch (error) {
-    showError(error.response?.data?.message || 'Failed to book seats.');
+    showError(error.response?.data?.message || 'Failed to book seat.');
   } finally {
     isSubmitting.value = false;
   }
 };
 
 // ── Data fetching ──
-const fetchRegistration = async () => {
-  try {
-    const res = await api.get('/registrations/me');
-    if (res.data.success && res.data.data?.registration) {
-      maxGuests.value = res.data.data.registration.guestCount || 0;
-    } else {
-      showError('Please complete your ceremony registration first.');
-    }
-  } catch (error) {
-    if (error.response?.status === 404) showError('Please complete your ceremony registration first.');
-  }
-};
-
 const fetchAvailability = async () => {
   try {
     const res = await api.get('/seats');
@@ -460,12 +371,11 @@ const fetchMyBookings = async () => {
   } catch (e) { console.error(e); }
 };
 
-const showSuccess = (msg) => { successMessage.value = msg; setTimeout(() => { successMessage.value = ''; }, 5000); };
+const showSuccess = (msg) => { successMessage.value = msg; setTimeout(() => { successMessage.value = ''; }, 6000); };
 const showError = (msg) => { errorMessage.value = msg; setTimeout(() => { errorMessage.value = ''; }, 5000); };
 const clearMessages = () => { successMessage.value = ''; errorMessage.value = ''; };
 
 onMounted(() => {
-  fetchRegistration();
   fetchAvailability();
   fetchMyBookings();
 });
