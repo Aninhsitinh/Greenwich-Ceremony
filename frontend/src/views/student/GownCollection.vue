@@ -22,10 +22,10 @@
           <span class="material-symbols-outlined text-amber-600 dark:text-amber-500 text-3xl">lock</span>
           <div>
             <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Complete Previous Steps First</h3>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">You need to complete seat booking before you can request gown collection.</p>
-            <router-link to="/student/seat-booking" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors">
-              <span class="material-symbols-outlined text-sm">event_seat</span>
-              Go to Seat Booking
+            <p class="text-gray-600 dark:text-gray-400 mb-4">You need to generate your E-Ticket before you can request gown collection.</p>
+            <router-link to="/student/ticket" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors">
+              <span class="material-symbols-outlined text-sm">qr_code_2</span>
+              Go to E-Ticket
             </router-link>
           </div>
         </div>
@@ -222,7 +222,7 @@ const scheduledDate = ref('');
 const notes = ref('');
 const isSubmitting = ref(false);
 const showForm = ref(false);
-const hasSeatBookings = ref(false);
+const hasTicket = ref(false);
 
 const gownSizes = [
   { value: 'XS', label: '150-160cm' },
@@ -253,7 +253,7 @@ const bottomNavigation = computed(() => [
 ]);
 
 const canRequestGown = computed(() => {
-  return hasSeatBookings.value;
+  return hasTicket.value;
 });
 
 const minDate = computed(() => {
@@ -289,16 +289,16 @@ const fetchGownRequest = async () => {
   }
 };
 
-const checkSeatBookings = async () => {
+const checkTicket = async () => {
   try {
-    const response = await api.get('/seats/my-bookings');
+    const response = await api.get('/tickets/me');
     if (response.data.success) {
-      const bookings = response.data.data.bookings || [];
-      hasSeatBookings.value = bookings.length > 0;
+      const tickets = response.data.data.tickets || [];
+      hasTicket.value = tickets.length > 0;
     }
   } catch (error) {
-    console.log('No seat bookings found');
-    hasSeatBookings.value = false;
+    console.log('No tickets found');
+    hasTicket.value = false;
   }
 };
 
@@ -341,7 +341,7 @@ const submitRequest = async () => {
 };
 
 onMounted(() => {
-  checkSeatBookings();
+  checkTicket();
   fetchGownRequest();
 });
 </script>
