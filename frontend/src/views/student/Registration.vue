@@ -145,41 +145,76 @@
                 <div class="flex items-start gap-3">
                   <span class="material-symbols-outlined text-indigo-500 mt-0.5 flex-shrink-0">group</span>
                   <div>
-                    <p class="text-sm font-bold text-indigo-800 dark:text-indigo-300">1 Phụ Huynh Đi Kèm</p>
-                    <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Mỗi sinh viên được đăng ký tối đa 1 phụ huynh. Staff sẽ bố trí ghế ngồi cho phụ huynh tại khu vực dành riêng.</p>
+                    <p class="text-sm font-bold text-indigo-800 dark:text-indigo-300">Tối đa 2 Phụ Huynh Đi Kèm</p>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Mỗi sinh viên được đăng ký tối đa <strong>2 phụ huynh</strong>. Staff sẽ bố trí ghế ngồi cho phụ huynh tại khu vực dành riêng sau khi bạn hoàn tất thanh toán.</p>
                   </div>
                 </div>
               </div>
 
               <!-- Parent Info Form -->
-              <div class="p-5 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700">
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                  <span class="material-symbols-outlined text-gray-400 text-base">person</span>
-                  Thông Tin Phụ Huynh
-                  <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
-                </label>
-                <div class="space-y-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên phụ huynh</label>
-                    <input
-                      v-model="form.parentName"
-                      type="text"
-                      placeholder="VD: Nguyễn Văn A"
-                      class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all dark:text-white"
-                    />
+              <div class="p-5 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-5">
+
+                <!-- Phụ Huynh 1 -->
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">1</span>
+                    Phụ Huynh Thứ Nhất
+                    <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
+                  </label>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên</label>
+                      <input
+                        v-model="form.parentName"
+                        type="text"
+                        placeholder="VD: Nguyễn Văn A"
+                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
+                      <select v-model="form.parentRelation"
+                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white">
+                        <option value="">-- Chọn quan hệ --</option>
+                        <option value="parent">Cha / Mẹ</option>
+                        <option value="sibling">Anh / Chị / Em</option>
+                        <option value="friend">Bạn bè</option>
+                        <option value="other">Khác</option>
+                      </select>
+                    </div>
                   </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
-                    <select
-                      v-model="form.parentRelation"
-                      class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white"
-                    >
-                      <option value="">-- Chọn quan hệ --</option>
-                      <option value="parent">Cha / Mẹ</option>
-                      <option value="sibling">Anh / Chị / Em</option>
-                      <option value="friend">Bạn bè</option>
-                      <option value="other">Khác</option>
-                    </select>
+                </div>
+
+                <hr class="border-gray-200 dark:border-gray-700" />
+
+                <!-- Phụ Huynh 2 -->
+                <div>
+                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-black flex items-center justify-center">2</span>
+                    Phụ Huynh Thứ Hai
+                    <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
+                  </label>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên</label>
+                      <input
+                        v-model="form.parentName2"
+                        type="text"
+                        placeholder="VD: Trần Thị B"
+                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all dark:text-white"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
+                      <select v-model="form.parentRelation2"
+                        class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white">
+                        <option value="">-- Chọn quan hệ --</option>
+                        <option value="parent">Cha / Mẹ</option>
+                        <option value="sibling">Anh / Chị / Em</option>
+                        <option value="friend">Bạn bè</option>
+                        <option value="other">Khác</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -287,6 +322,8 @@ const form = ref({
   specialNeeds: '',
   parentName: '',
   parentRelation: '',
+  parentName2: '',
+  parentRelation2: '',
   confirmed: false
 });
 
@@ -312,6 +349,8 @@ const loadRegistration = async () => {
         specialNeeds: registration.value.specialNeeds || '',
         parentName: registration.value.parentName || '',
         parentRelation: registration.value.parentRelation || '',
+        parentName2: registration.value.parentName2 || '',
+        parentRelation2: registration.value.parentRelation2 || '',
         confirmed: true
       };
       return;
@@ -325,6 +364,8 @@ const loadRegistration = async () => {
         specialNeeds: registration.value.specialNeeds || '',
         parentName: registration.value.parentName || '',
         parentRelation: registration.value.parentRelation || '',
+        parentName2: registration.value.parentName2 || '',
+        parentRelation2: registration.value.parentRelation2 || '',
         confirmed: true
       };
     }
@@ -358,7 +399,9 @@ const submitRegistration = async () => {
       specialNeeds: form.value.specialNeeds,
       parentName: form.value.parentName || null,
       parentRelation: form.value.parentRelation || null,
-      guestCount: form.value.parentName ? 1 : 0,
+      parentName2: form.value.parentName2 || null,
+      parentRelation2: form.value.parentRelation2 || null,
+      guestCount: [form.value.parentName, form.value.parentName2].filter(Boolean).length,
     };
 
     if (editing.value) {
@@ -404,6 +447,8 @@ const cancelRegistration = async () => {
       specialNeeds: '',
       parentName: '',
       parentRelation: '',
+      parentName2: '',
+      parentRelation2: '',
       confirmed: false
     };
   } catch (err) {

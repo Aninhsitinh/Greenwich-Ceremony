@@ -2,12 +2,11 @@ import express from 'express';
 import { body } from 'express-validator';
 import {
     getAvailableSeats,
-    bookSeat,
     getMyBookings,
     cancelBooking,
     getAllBookings,
     adminUpdateSeat,
-    staffAssignParentSeat,
+    staffAssignSeats,
     dragMoveSeat,
     getStudentSeatInfo,
 } from '../controllers/seatController.js';
@@ -17,29 +16,26 @@ import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
 
-// Validation rules
-const bookSeatValidation = [
-    body('seatNumber').notEmpty().withMessage('Seat number is required'),
-];
-
-const assignParentValidation = [
+// ── Validation rules ──
+const assignSeatsValidation = [
     body('userId').notEmpty().withMessage('userId is required'),
-    body('seatNumber').notEmpty().withMessage('seatNumber is required'),
+    body('studentSeatNumber').optional().notEmpty(),
+    body('parentSeat1Number').optional().notEmpty(),
+    body('parentSeat2Number').optional().notEmpty(),
 ];
 
 const dragMoveValidation = [
     body('targetSeatNumber').notEmpty().withMessage('targetSeatNumber is required'),
 ];
 
-// ── Routes ──
+// ── Student routes (read-only) ──
 router.get('/', protect, getAvailableSeats);
-router.post('/book', protect, authorize('student'), bookSeatValidation, validate, bookSeat);
 router.get('/my-bookings', protect, getMyBookings);
-router.delete('/:id', protect, cancelBooking);
-router.get('/all', protect, authorize('admin', 'staff', 'mc'), getAllBookings);
+router.delete('/:id', protect, authorize('admin', 'staff'), cancelBooking); // chỉ staff mới cancel được
 
-// Staff routes
-router.post('/staff-assign-parent', protect, authorize('admin', 'staff'), assignParentValidation, validate, staffAssignParentSeat);
+// ── Staff / Admin routes ──
+router.get('/all', protect, authorize('admin', 'staff', 'mc'), getAllBookings);
+router.post('/staff-assign', protect, authorize('admin', 'staff'), assignSeatsValidation, validate, staffAssignSeats);
 router.patch('/:id/drag-move', protect, authorize('admin', 'staff'), dragMoveValidation, validate, dragMoveSeat);
 router.patch('/:id/admin-update', protect, authorize('admin', 'staff', 'mc'), adminUpdateSeat);
 router.get('/student-info/:userId', protect, authorize('admin', 'staff'), getStudentSeatInfo);

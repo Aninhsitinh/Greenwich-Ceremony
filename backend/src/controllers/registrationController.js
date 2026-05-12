@@ -6,7 +6,7 @@ import { formatResponse } from '../utils/helpers.js';
 // @access  Private (Student)
 export const createRegistration = async (req, res, next) => {
     try {
-        const { ceremonyDate, gownSize, specialRequirements, dietaryRequirements, specialNeeds, guestCount, parentName, parentRelation } = req.body;
+        const { ceremonyDate, gownSize, specialRequirements, dietaryRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         // Check if registration is open
         const settings = await prisma.systemSettings.findFirst();
@@ -39,10 +39,12 @@ export const createRegistration = async (req, res, next) => {
                 specialRequirements,
                 dietaryRequirements,
                 specialNeeds,
-                guestCount: parentName ? 1 : 0,
                 parentName: parentName || null,
                 parentRelation: parentRelation || null,
-                registrationStatus: 'confirmed',  // Auto-confirm for students
+                parentName2: parentName2 || null,
+                parentRelation2: parentRelation2 || null,
+                guestCount: [parentName, parentName2].filter(Boolean).length,
+                registrationStatus: 'confirmed',
                 attendanceConfirmed: true,
             },
             include: {
@@ -97,7 +99,7 @@ export const getMyRegistration = async (req, res, next) => {
 export const updateRegistration = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { gownSize, specialRequirements, specialNeeds, guestCount, parentName, parentRelation } = req.body;
+        const { gownSize, specialRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         let registration = await prisma.registration.findUnique({
             where: { id }
@@ -122,8 +124,12 @@ export const updateRegistration = async (req, res, next) => {
         if (specialNeeds !== undefined) updatedData.specialNeeds = specialNeeds;
         if (parentName !== undefined) updatedData.parentName = parentName || null;
         if (parentRelation !== undefined) updatedData.parentRelation = parentRelation || null;
-        // guestCount auto-follows parentName
-        updatedData.guestCount = (parentName || (parentName === undefined && updatedData.parentName)) ? 1 : 0;
+        if (parentName2 !== undefined) updatedData.parentName2 = parentName2 || null;
+        if (parentRelation2 !== undefined) updatedData.parentRelation2 = parentRelation2 || null;
+        // guestCount = số lượng phụ huynh đã đăng ký tên
+        const pn1 = parentName !== undefined ? parentName : registration.parentName;
+        const pn2 = parentName2 !== undefined ? parentName2 : registration.parentName2;
+        updatedData.guestCount = [pn1, pn2].filter(Boolean).length;
 
         registration = await prisma.registration.update({
             where: { id },

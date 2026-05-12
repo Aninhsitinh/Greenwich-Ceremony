@@ -241,11 +241,15 @@ model Registration {
   registrationStatus  RegistrationStatus @default(pending)
   specialRequirements String?
   specialNeeds        String?
-  guestCount          Int                @default(1)
+  guestCount          Int                @default(2)
   
-  // Parent/Guest Info (1 phụ huynh đi cùng)
-  parentName          String?            // Tên phụ huynh
-  parentRelation      GuestRelation?     // Quan hệ: parent/sibling/friend/other
+  // Thông tin phụ huynh 1
+  parentName          String?            // Tên phụ huynh 1
+  parentRelation      GuestRelation?     // Quan hệ với SV
+  
+  // Thông tin phụ huynh 2
+  parentName2         String?            // Tên phụ huynh 2
+  parentRelation2     GuestRelation?     // Quan hệ phụ huynh 2 với SV
   
   // Logistics Tracking
   invitationCollected    Boolean           @default(false)
