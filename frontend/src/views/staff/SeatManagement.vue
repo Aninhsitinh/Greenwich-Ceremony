@@ -353,19 +353,29 @@ const openAssignModal = async () => {
   assignSearch.value = '';
   assignTarget.value = null;
   assignForm.value = { studentSeat: '', parent1Seat: '', parent2Seat: '' };
-  // Load student list (lấy danh sách user có booked seats hoặc gọi API danh sách sinh viên)
+  // Load student list (Sử dụng đúng endpoint /api/staff/students)
   try {
-    const res = await api.get('/students?limit=500');
+    const res = await api.get('/staff/students?limit=1000');
     if (res.data.success) {
-      allStudents.value = res.data.data.students || res.data.data || [];
+      allStudents.value = res.data.data.students || [];
     }
   } catch (_) {
-    // Fallback: dùng danh sách từ booked seats hiện tại
+    // Fallback: dùng danh sách từ booked seats hiện tại nếu API lỗi
     const seen = new Set();
     allStudents.value = bookedSeats.value
       .filter(b => b.seatType === 'student' && b.user)
-      .map(b => ({ id: b.user.id || b.userId, fullName: b.occupant, studentId: b.studentId, major: b.major, isPaid: b.isPaid }))
-      .filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
+      .map(b => ({
+        id: b.user.id || b.userId,
+        fullName: b.occupant,
+        studentId: b.studentId,
+        major: b.major,
+        isPaid: b.isPaid
+      }))
+      .filter(s => {
+        if (seen.has(s.id)) return false;
+        seen.add(s.id);
+        return true;
+      });
   }
 };
 
