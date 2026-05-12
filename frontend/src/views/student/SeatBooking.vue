@@ -7,8 +7,8 @@
         <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">arrow_back</span>
       </button>
       <div>
-        <h1 class="font-black text-gray-900 dark:text-white text-lg leading-none">Ghế Ngồi Của Tôi</h1>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Thông tin ghế do Staff sắp xếp</p>
+        <h1 class="font-black text-gray-900 dark:text-white text-lg leading-none">{{ $t('student.nav_seats_short') }}</h1>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('student.seats_assigned_by_staff') }}</p>
       </div>
     </div>
 
@@ -17,41 +17,41 @@
       <!-- Loading -->
       <div v-if="loading" class="flex flex-col items-center py-16">
         <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p class="text-gray-500 dark:text-gray-400 font-medium">Đang tải thông tin ghế...</p>
+        <p class="text-gray-500 dark:text-gray-400 font-medium">{{ $t('student.loading_seats') }}</p>
       </div>
 
       <template v-else>
 
-        <!-- ── Chưa thanh toán ── -->
+        <!-- ── Not Paid ── -->
         <div v-if="!isPaid" class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-2xl p-5">
           <div class="flex items-start gap-3">
             <span class="material-symbols-outlined text-amber-500 text-2xl flex-shrink-0">schedule</span>
             <div>
-              <p class="font-bold text-amber-800 dark:text-amber-300">Chờ hoàn tất thanh toán</p>
-              <p class="text-sm text-amber-700 dark:text-amber-400 mt-1">Sau khi bạn hoàn tất thanh toán, Staff sẽ sắp xếp ghế ngồi cho bạn và phụ huynh. Bạn sẽ được thông báo qua hệ thống.</p>
+              <p class="font-bold text-amber-800 dark:text-amber-300">{{ $t('student.awaiting_payment_title') }}</p>
+              <p class="text-sm text-amber-700 dark:text-amber-400 mt-1">{{ $t('student.awaiting_payment_desc') }}</p>
             </div>
           </div>
         </div>
 
-        <!-- ── Đã thanh toán nhưng chưa có ghế ── -->
+        <!-- ── Paid but no seats ── -->
         <div v-else-if="isPaid && myBookings.length === 0" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-2xl p-5">
           <div class="flex items-start gap-3">
             <span class="material-symbols-outlined text-blue-500 text-2xl flex-shrink-0">event_seat</span>
             <div>
-              <p class="font-bold text-blue-800 dark:text-blue-300">Đang xử lý ghế ngồi</p>
-              <p class="text-sm text-blue-700 dark:text-blue-400 mt-1">Bạn đã thanh toán thành công! Staff đang sắp xếp ghế cho bạn. Vui lòng kiểm tra lại sau.</p>
+              <p class="font-bold text-blue-800 dark:text-blue-300">{{ $t('student.processing_seats_title') }}</p>
+              <p class="text-sm text-blue-700 dark:text-blue-400 mt-1">{{ $t('student.processing_seats_desc') }}</p>
             </div>
           </div>
         </div>
 
-        <!-- ── Danh sách ghế đã được gán ── -->
+        <!-- ── Seat List ── -->
         <div v-if="myBookings.length > 0" class="space-y-4">
 
-          <!-- Ghế sinh viên -->
+          <!-- Student Seat -->
           <div v-if="studentSeat" class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
             <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3 flex items-center gap-2">
               <span class="material-symbols-outlined text-white text-lg">school</span>
-              <span class="text-white font-bold text-sm">Ghế Sinh Viên</span>
+              <span class="text-white font-bold text-sm">{{ $t('student.student_seat') }}</span>
             </div>
             <div class="px-5 py-4">
               <div class="flex items-center gap-4">
@@ -64,19 +64,19 @@
                   <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ sectionLabel(studentSeat.seatNumber) }}</p>
                   <div class="flex items-center gap-1.5 mt-2">
                     <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
-                    <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Khu vực sinh viên</span>
+                    <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{{ $t('student.student_zone') }}</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Ghế phụ huynh -->
+          <!-- Parent Seats -->
           <div v-for="(seat, i) in parentSeats" :key="seat.id"
             class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
             <div class="bg-gradient-to-r from-purple-600 to-violet-600 px-5 py-3 flex items-center gap-2">
               <span class="material-symbols-outlined text-white text-lg">group</span>
-              <span class="text-white font-bold text-sm">Ghế Phụ Huynh {{ i + 1 }}</span>
+              <span class="text-white font-bold text-sm">{{ $t('student.parent_seat') }} {{ i + 1 }}</span>
             </div>
             <div class="px-5 py-4">
               <div class="flex items-center gap-4">
@@ -93,58 +93,53 @@
                   </p>
                   <div class="flex items-center gap-1.5 mt-2">
                     <div class="w-2 h-2 rounded-full bg-purple-500"></div>
-                    <span class="text-xs font-semibold text-purple-600 dark:text-purple-400">Khu vực phụ huynh</span>
+                    <span class="text-xs font-semibold text-purple-600 dark:text-purple-400">{{ $t('student.parent_zone') }}</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Phụ huynh chưa có ghế -->
-          <div v-if="unassignedParents.length > 0" v-for="(p, i) in unassignedParents" :key="i"
-            class="bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-dashed border-gray-300 dark:border-gray-600 px-5 py-4 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-700 border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center">
-              <span class="material-symbols-outlined text-gray-400 text-2xl">event_seat</span>
-            </div>
-            <div>
-              <p class="font-bold text-gray-700 dark:text-gray-300">{{ p.name }} <span class="text-xs font-normal text-gray-400">({{ relationLabel(p.relation) }})</span></p>
-              <p class="text-sm text-gray-400 mt-0.5">Chờ Staff sắp xếp ghế</p>
+          <!-- Unassigned parents info -->
+          <div v-if="unassignedParents.length > 0" class="p-4 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{ $t('student.parents_unassigned') }}</p>
+            <div class="space-y-2">
+              <div v-for="p in unassignedParents" :key="p.name" class="flex items-center justify-between">
+                <span class="text-sm font-bold text-gray-700 dark:text-gray-300">{{ p.name }}</span>
+                <span class="text-[10px] font-black text-gray-400 uppercase tracking-tighter italic">{{ $t('student.will_be_assigned_soon') }}</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- ── Info box ── -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-5">
-          <div class="flex items-start gap-3">
-            <span class="material-symbols-outlined text-gray-400 text-xl flex-shrink-0">info</span>
-            <div class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <p><strong class="text-gray-900 dark:text-white">Ghế sinh viên</strong> — Khu vực C-Left và C-Right (trung tâm).</p>
-              <p><strong class="text-gray-900 dark:text-white">Ghế phụ huynh</strong> — Khu vực L-Outer, L-Inner, R-Inner, R-Outer (bên ngoài).</p>
-              <p class="text-xs text-gray-400">Nếu có thay đổi, vui lòng liên hệ Staff tại quầy lễ tân.</p>
-            </div>
-          </div>
         </div>
 
       </template>
+
     </div>
+
+    <!-- Bottom Nav Placeholder for spacing -->
+    <div class="h-20 md:hidden"></div>
+
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const loading = ref(true);
 const myBookings = ref([]);
 const isPaid = ref(false);
 const registration = ref(null);
 
-const studentSeat = computed(() => myBookings.value.find(b => b.seatType === 'student') || null);
+const studentSeat = computed(() => myBookings.value.find(b => b.seatType === 'student'));
 const parentSeats = computed(() => myBookings.value.filter(b => b.seatType === 'guest'));
 
-// Phụ huynh đã đăng ký tên nhưng chưa được gán ghế
+// Parents registered but not yet assigned seats
 const unassignedParents = computed(() => {
   const result = [];
   const assigned = parentSeats.value;
@@ -165,12 +160,24 @@ const unassignedParents = computed(() => {
 
 const sectionLabel = (seatNumber) => {
   const section = seatNumber?.split('-')[0];
-  const map = { L1: 'L-Outer (Phụ huynh)', L2: 'L-Inner (Phụ huynh)', CL: 'C-Left (Sinh viên)', CR: 'C-Right (Sinh viên)', R1: 'R-Inner (Phụ huynh)', R2: 'R-Outer (Phụ huynh)' };
+  const map = { 
+    L1: `L-Outer (${t('student.parent_zone')})`, 
+    L2: `L-Inner (${t('student.parent_zone')})`, 
+    CL: `C-Left (${t('student.student_zone')})`, 
+    CR: `C-Right (${t('student.student_zone')})`, 
+    R1: `R-Inner (${t('student.parent_zone')})`, 
+    R2: `R-Outer (${t('student.parent_zone')})` 
+  };
   return map[section] || section;
 };
 
 const relationLabel = (rel) => {
-  const map = { parent: 'Cha/Mẹ', sibling: 'Anh/Chị/Em', friend: 'Bạn bè', other: 'Khác' };
+  const map = { 
+    parent: t('common.parent', 'Parent'), 
+    sibling: t('common.sibling', 'Sibling'), 
+    friend: t('common.friend', 'Friend'), 
+    other: t('common.other', 'Other') 
+  };
   return map[rel] || rel || '';
 };
 
@@ -190,24 +197,23 @@ const fetchData = async () => {
     if (userRes?.data?.success) {
       const userData = userRes.data.data.user || userRes.data.data;
       isPaid.value = userData.journeyPaymentCompleted || false;
-      // Đồng bộ lại authStore nếu cần
+      // Sync authStore if needed
       if (authStore.user) {
         authStore.user.journeyPaymentCompleted = isPaid.value;
       }
-    } else {
-      isPaid.value = authStore.user?.journeyPaymentCompleted || false;
     }
 
     if (regRes?.data?.success) {
-      const regs = regRes.data.data.registrations || regRes.data.data;
-      registration.value = Array.isArray(regs) ? regs[0] : regs;
+      registration.value = regRes.data.data.registration;
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error('Error fetching seating data:', error);
   } finally {
     loading.value = false;
   }
 };
 
-onMounted(fetchData);
+onMounted(() => {
+  fetchData();
+});
 </script>

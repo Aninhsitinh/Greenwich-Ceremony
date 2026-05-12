@@ -107,18 +107,9 @@
                       ></div>
                     </div>
                   </div>
-                  <p class="text-[9px] text-gray-400 font-bold mt-2 tracking-wide uppercase">{{ section.label }}</p>
-                </div>
-                <div v-if="sIdx < 5" class="self-stretch flex flex-col items-center justify-end pb-5"
-                  :class="sIdx === 0 || sIdx === 4 ? 'px-2' : sIdx === 2 ? 'px-4' : 'px-1'">
-                  <div class="flex-1 border-l border-dashed"
-                    :class="sIdx === 2 ? 'border-l-2 border-gray-400' : 'border-gray-300 dark:border-gray-600'"></div>
+                  <span class="text-[10px] font-black text-gray-400 mt-2 uppercase tracking-tighter">{{ section.label }}</span>
                 </div>
               </template>
-            </div>
-
-            <div class="text-center py-2 text-[9px] text-gray-400 font-semibold tracking-widest uppercase border-t border-gray-100 dark:border-gray-700">
-              Back of Hall
             </div>
           </div>
         </div>
@@ -128,25 +119,24 @@
     <!-- ══ Assign Seats Modal ══ -->
     <Transition name="modal">
       <div v-if="showAssignModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="closeAssignModal">
-        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
-        <div class="relative w-full max-w-lg bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-          <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between flex-shrink-0">
-            <div>
-              <h3 class="text-lg font-black text-gray-900 dark:text-white">Assign Seats to Student</h3>
-              <p class="text-xs text-gray-500 mt-0.5">Gán ghế sinh viên + tối đa 2 phụ huynh</p>
-            </div>
-            <button @click="closeAssignModal" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-              <span class="material-symbols-outlined text-gray-500">close</span>
-            </button>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
+            <h3 class="text-xl font-black text-gray-900 dark:text-white">Assign Seats</h3>
+            <p class="text-xs text-gray-500 mt-1">Select student and input seat numbers</p>
           </div>
 
-          <div class="px-6 py-5 overflow-y-auto space-y-5">
+          <div class="px-6 py-5 overflow-y-auto space-y-6">
             <!-- Search student -->
-            <div>
-              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Tìm sinh viên</label>
-              <input v-model="assignSearch" type="text" placeholder="Nhập tên hoặc MSSV..."
-                class="w-full px-3 py-2.5 border border-gray-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
-              />
+            <div class="relative">
+              <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Search Student</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
+                <input v-model="assignSearch" type="text" placeholder="Name, Student ID, or Major..."
+                  class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                />
+              </div>
+
               <!-- Search results -->
               <div v-if="assignSearch && filteredStudents.length > 0" class="mt-2 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-lg">
                 <button v-for="s in filteredStudents.slice(0,8)" :key="s.id"
@@ -168,7 +158,7 @@
                   <p class="font-black text-gray-900 dark:text-white">{{ assignTarget.fullName }}</p>
                   <p class="text-xs text-gray-500">{{ assignTarget.studentId }} · {{ assignTarget.major }}</p>
                   <p class="text-xs mt-0.5" :class="assignTarget.isPaid ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'">
-                    {{ assignTarget.isPaid ? '✓ Đã thanh toán' : '⚠ Chưa thanh toán' }}
+                    {{ assignTarget.isPaid ? '✓ Paid' : '⚠ Not Paid' }}
                   </p>
                 </div>
                 <button @click="assignTarget = null; assignSearch = ''" class="ml-auto p-1 hover:bg-indigo-100 rounded-lg transition-colors">
@@ -178,10 +168,10 @@
               <!-- Parent info from registration -->
               <div v-if="assignTarget.parentName || assignTarget.parentName2" class="mt-3 pt-3 border-t border-indigo-200 dark:border-indigo-700 space-y-1">
                 <p v-if="assignTarget.parentName" class="text-xs text-indigo-700 dark:text-indigo-300">
-                  <span class="font-bold">PH1:</span> {{ assignTarget.parentName }} ({{ assignTarget.parentRelation }})
+                  <span class="font-bold">P1:</span> {{ assignTarget.parentName }} ({{ assignTarget.parentRelation }})
                 </p>
                 <p v-if="assignTarget.parentName2" class="text-xs text-indigo-700 dark:text-indigo-300">
-                  <span class="font-bold">PH2:</span> {{ assignTarget.parentName2 }} ({{ assignTarget.parentRelation2 }})
+                  <span class="font-bold">P2:</span> {{ assignTarget.parentName2 }} ({{ assignTarget.parentRelation2 }})
                 </p>
               </div>
             </div>
@@ -193,10 +183,10 @@
                 <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                   <span class="inline-flex items-center gap-1">
                     <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black inline-flex items-center justify-center">SV</span>
-                    Ghế sinh viên <span class="text-gray-400 font-normal">(CL-__ hoặc CR-__)</span>
+                    Student Seat <span class="text-gray-400 font-normal">(CL-__ or CR-__)</span>
                   </span>
                 </label>
-                <input v-model="assignForm.studentSeat" type="text" placeholder="VD: CL-A5, CR-B3"
+                <input v-model="assignForm.studentSeat" type="text" placeholder="e.g., CL-A5, CR-B3"
                   class="w-full px-3 py-2.5 border border-indigo-200 dark:border-indigo-700 rounded-xl text-sm bg-white dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none font-mono"
                   @input="assignForm.studentSeat = assignForm.studentSeat.toUpperCase()"
                 />
@@ -206,10 +196,10 @@
                 <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                   <span class="inline-flex items-center gap-1">
                     <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black inline-flex items-center justify-center">P1</span>
-                    Ghế phụ huynh 1 <span class="text-gray-400 font-normal">(L1/L2/R1/R2-__)</span>
+                    Parent Seat 1 <span class="text-gray-400 font-normal">(L1/L2/R1/R2-__)</span>
                   </span>
                 </label>
-                <input v-model="assignForm.parent1Seat" type="text" placeholder="VD: L1-A3, R2-B5"
+                <input v-model="assignForm.parent1Seat" type="text" placeholder="e.g., L1-A3, R2-B5"
                   class="w-full px-3 py-2.5 border border-purple-200 dark:border-purple-700 rounded-xl text-sm bg-white dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none font-mono"
                   @input="assignForm.parent1Seat = assignForm.parent1Seat.toUpperCase()"
                 />
@@ -219,10 +209,10 @@
                 <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                   <span class="inline-flex items-center gap-1">
                     <span class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-black inline-flex items-center justify-center">P2</span>
-                    Ghế phụ huynh 2 <span class="text-gray-400 font-normal">(tuỳ chọn)</span>
+                    Parent Seat 2 <span class="text-gray-400 font-normal">(optional)</span>
                   </span>
                 </label>
-                <input v-model="assignForm.parent2Seat" type="text" placeholder="VD: L2-C2, R1-A7"
+                <input v-model="assignForm.parent2Seat" type="text" placeholder="e.g., L2-C2, R1-A7"
                   class="w-full px-3 py-2.5 border border-violet-200 dark:border-violet-700 rounded-xl text-sm bg-white dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-violet-500 outline-none font-mono"
                   @input="assignForm.parent2Seat = assignForm.parent2Seat.toUpperCase()"
                 />
@@ -231,11 +221,11 @@
           </div>
 
           <div class="px-6 pb-6 flex gap-3 flex-shrink-0 border-t border-gray-100 dark:border-gray-700 pt-4">
-            <button @click="closeAssignModal" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">Huỷ</button>
+            <button @click="closeAssignModal" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">Cancel</button>
             <button @click="submitAssign" :disabled="!assignTarget || assigningSeats || (!assignForm.studentSeat && !assignForm.parent1Seat && !assignForm.parent2Seat)"
               class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
               <div v-if="assigningSeats" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <template v-else><span class="material-symbols-outlined text-base">check</span> Xác nhận gán ghế</template>
+              <template v-else><span class="material-symbols-outlined text-base">check</span> Confirm Assignment</template>
             </button>
           </div>
         </div>
@@ -313,7 +303,6 @@
       </div>
     </Transition>
   </div>
-
 </template>
 
 <script setup>
@@ -353,14 +342,14 @@ const openAssignModal = async () => {
   assignSearch.value = '';
   assignTarget.value = null;
   assignForm.value = { studentSeat: '', parent1Seat: '', parent2Seat: '' };
-  // Load student list (Sử dụng đúng endpoint /api/staff/students)
+  // Load student list
   try {
     const res = await api.get('/staff/students?limit=1000');
     if (res.data.success) {
       allStudents.value = res.data.data.students || [];
     }
   } catch (_) {
-    // Fallback: dùng danh sách từ booked seats hiện tại nếu API lỗi
+    // Fallback: use booked seats if API fails
     const seen = new Set();
     allStudents.value = bookedSeats.value
       .filter(b => b.seatType === 'student' && b.user)
@@ -409,11 +398,11 @@ const submitAssign = async () => {
       ...(assignForm.value.parent2Seat ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
     };
     await api.post('/seats/staff-assign', payload);
-    showNotification('success', `✓ Gán ghế thành công cho ${assignTarget.value.fullName}`);
+    showNotification('success', `✓ Seats assigned successfully for ${assignTarget.value.fullName}`);
     closeAssignModal();
     await refreshData();
   } catch (err) {
-    showNotification('error', err.response?.data?.message || 'Gán ghế thất bại.');
+    showNotification('error', err.response?.data?.message || 'Assignment failed.');
   } finally {
     assigningSeats.value = false;
   }
@@ -468,17 +457,17 @@ const onDrop = async (targetSeat, e) => {
   const { bookingId, sourceSeatId } = draggingBooking.value;
   draggingBooking.value = null;
 
-  // Validate: parent ghế → chỉ kéo vào parent zone và ngược lại
+  // Validate: parent seat → only drag to parent zone and vice versa
   const sourceBooking = bookedSeats.value.find(b => b.seatNumber === sourceSeatId);
   if (!sourceBooking) return;
 
   const targetIsParent = isParentSeatId(targetSeat.id);
   if (sourceBooking.seatType === 'student' && targetIsParent) {
-    showNotification('error', 'Không thể kéo ghế học sinh vào khu vực phụ huynh (L-Outer/L-Inner/R-Inner/R-Outer).');
+    showNotification('error', 'Cannot move student seat to parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
     return;
   }
   if (sourceBooking.seatType === 'guest' && !targetIsParent) {
-    showNotification('error', 'Ghế phụ huynh phải ở trong khu vực phụ huynh (L-Outer/L-Inner/R-Inner/R-Outer).');
+    showNotification('error', 'Parent seat must remain in parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
     return;
   }
 
@@ -491,7 +480,7 @@ const onDrop = async (targetSeat, e) => {
   }
 };
 
-// ── Constants: vùng phụ huynh = 4 cụm L1,L2,R1,R2; học sinh = CL,CR ──
+// ── Constants: parent sections = L1,L2,R1,R2; student = CL,CR ──
 const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
 const isParentSeatId = (seatId) => PARENT_SECTIONS.has(seatId.split('-')[0].toUpperCase());
 const studentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'student').length);

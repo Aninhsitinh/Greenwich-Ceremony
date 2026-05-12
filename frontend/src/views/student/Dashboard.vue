@@ -139,10 +139,9 @@
           <div class="flex items-center justify-between mb-8">
             <div class="space-y-1">
               <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-                <span class="material-symbols-outlined text-blue-600">checklist</span>
-                Your Journey
+                {{ $t('journey.title') }}
               </h2>
-              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Graduation Milestones</p>
+              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('journey.subtitle') }}</p>
             </div>
             <div class="px-4 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 shadow-sm">
               <span class="text-sm font-black text-blue-600 dark:text-blue-400">{{ completedTasks }} / {{ checklist.length }}</span>
@@ -213,9 +212,9 @@
                     <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-1">
                       <span class="material-symbols-outlined text-sm">verified</span>
                     </div>
-                    <span class="text-[8px] font-black uppercase text-emerald-500/80 tracking-widest">Success</span>
+                    <span class="text-[8px] font-black uppercase text-emerald-500/80 tracking-widest">{{ $t('common.success_badge') }}</span>
                   </div>
-                  <div v-else class="text-[10px] font-black text-gray-300 dark:text-gray-700 uppercase tracking-widest">Locked</div>
+                  <div v-else class="text-[10px] font-black text-gray-300 dark:text-gray-700 uppercase tracking-widest">{{ $t('common.locked') }}</div>
                 </div>
               </div>
             </template>
@@ -228,9 +227,9 @@
             <div class="mb-8">
               <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
                 <span class="material-symbols-outlined text-purple-600">inventory_2</span>
-                Logistics Status
+                {{ $t('student.logistics_status') }}
               </h2>
-              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Collection Status</p>
+              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('student.collected') }} Status</p>
             </div>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -246,9 +245,9 @@
                   <span class="material-symbols-outlined text-2xl">{{ registrationData.invitationCollected ? 'verified' : 'mail' }}</span>
                 </div>
                 <div class="flex-1">
-                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Invitation</p>
+                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ $t('student.invitation') }}</p>
                   <p class="font-black text-sm tracking-tight" :class="registrationData.invitationCollected ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">
-                    {{ registrationData.invitationCollected ? 'COLLECTED' : 'PENDING' }}
+                    {{ registrationData.invitationCollected ? $t('common.collected').toUpperCase() : $t('student.pending').toUpperCase() }}
                   </p>
                 </div>
               </div>
@@ -265,9 +264,9 @@
                   <span class="material-symbols-outlined text-2xl">{{ registrationData.wristbandCollected ? 'watch' : 'stadium' }}</span>
                 </div>
                 <div class="flex-1">
-                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Wristband</p>
+                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ $t('student.wristband') }}</p>
                   <p class="font-black text-sm tracking-tight" :class="registrationData.wristbandCollected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'">
-                    {{ registrationData.wristbandCollected ? 'COLLECTED' : 'PENDING' }}
+                    {{ registrationData.wristbandCollected ? $t('common.collected').toUpperCase() : $t('student.pending').toUpperCase() }}
                   </p>
                 </div>
               </div>
@@ -278,7 +277,7 @@
                 <span class="material-symbols-outlined text-sm">history</span>
               </div>
               <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-relaxed">
-                Confirmed by {{ registrationData.collectionConfirmedBy?.fullName || 'Academic Office' }} on <span class="text-blue-600">{{ formatDateShort(registrationData.collectionConfirmedAt) }}</span>
+                {{ $t('student.confirmed_by') }} {{ registrationData.collectionConfirmedBy?.fullName || 'Academic Office' }} {{ $t('student.on') }} <span class="text-blue-600">{{ formatDateShort(registrationData.collectionConfirmedAt) }}</span>
               </p>
             </div>
           </div>
@@ -290,7 +289,7 @@
              <div class="mb-8">
               <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
                 <span class="material-symbols-outlined text-emerald-500">account_balance_wallet</span>
-                Deposit Refund
+                {{ $t('student.deposit_refund') }}
               </h2>
               <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Transaction Completed</p>
             </div>
@@ -300,7 +299,7 @@
                 <span class="material-symbols-outlined text-3xl font-black italic">payments</span>
               </div>
               <div class="flex-1">
-                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">AMOUNT REFUNDED</p>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">{{ $t('student.amount_refunded').toUpperCase() }}</p>
                 <div class="flex items-baseline gap-2">
                   <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">
                     {{ formatCurrency(registrationData.refundAmount) }}
@@ -310,7 +309,7 @@
               </div>
             </div>
             <p class="text-[9px] font-bold text-gray-400 dark:text-gray-600 mt-4 text-center uppercase tracking-widest italic">
-              Processed on {{ formatDateShort(registrationData.refundDate) }}
+              {{ $t('student.processed_on') }} {{ formatDateShort(registrationData.refundDate) }}
             </p>
           </div>
         </div>
@@ -321,9 +320,9 @@
         <div class="mb-8">
           <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
             <span class="material-symbols-outlined text-indigo-500">auto_awesome_motion</span>
-            Important Timeline
+            {{ $t('student.timeline_title') }}
           </h2>
-          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Ceremony Schedule & Deadlines</p>
+          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('student.timeline_subtitle') }}</p>
         </div>
 
         <div class="grid md:grid-cols-4 gap-6">
@@ -378,7 +377,7 @@
               class="mt-6 w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gray-50 hover:bg-indigo-50 dark:bg-gray-900 dark:hover:bg-indigo-900/20 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-black uppercase tracking-widest transition-all border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
             >
               <span class="material-symbols-outlined text-sm">map</span>
-              Navigate
+              {{ $t('student.navigate') }}
             </a>
           </div>
         </div>
@@ -723,7 +722,7 @@ onActivated(() => {
 
 const formatDate = (date) => {
   if (!date) return '';
-  return new Date(date).toLocaleDateString('vi-VN', {
+  return new Date(date).toLocaleDateString('en-GB', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -755,47 +754,47 @@ const bottomNavigation = computed(() => [
 const checklist = computed(() => {
   return [
     {
-      label: 'Complete Registration',
-      description: 'Fill in your graduation details and preferences',
+      label: t('journey.registration.label'),
+      description: t('journey.registration.desc'),
       completed: !!registrationData.value,
       path: '/student/registration',
-      action: 'Start',
+      action: t('journey.registration.action'),
       icon: 'edit_document',
       locked: false
     },
     {
-      label: 'Generate E-Ticket',
-      description: 'Get your digital entry pass with QR code',
+      label: t('journey.ticket.label'),
+      description: t('journey.ticket.desc'),
       completed: !!ticketData.value,
       path: '/student/ticket',
-      action: 'Generate',
+      action: t('journey.ticket.action'),
       icon: 'qr_code_2',
       locked: !registrationData.value
     },
     {
-      label: 'Collect Graduation Gown',
-      description: 'Request and schedule gown collection',
+      label: t('journey.gown.label'),
+      description: t('journey.gown.desc'),
       completed: !!gownCollectionData.value,
       path: '/student/gown-collection',
-      action: 'Request',
+      action: t('journey.gown.action'),
       icon: 'checkroom',
       locked: !ticketData.value
     },
     {
-      label: 'Complete Payment',
-      description: 'Pay for packages and services',
+      label: t('journey.payment.label'),
+      description: t('journey.payment.desc'),
       completed: !!user.value?.journeyPaymentCompleted,
       path: '/student/booking-confirmation',
-      action: 'Pay Now',
+      action: t('journey.payment.action'),
       icon: 'payments',
       locked: !gownCollectionData.value
     },
     {
-      label: 'View My Seats',
-      description: 'View assigned seats for you and parents',
+      label: t('journey.seats.label'),
+      description: t('journey.seats.desc'),
       completed: !!seatData.value && seatData.value.length > 0,
       path: '/student/seat-booking',
-      action: 'View Now',
+      action: t('journey.seats.action'),
       icon: 'event_seat',
       locked: !user.value?.journeyPaymentCompleted
     }

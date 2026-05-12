@@ -21,11 +21,11 @@
         <div class="flex items-start gap-4">
           <span class="material-symbols-outlined text-amber-600 dark:text-amber-500 text-3xl">lock</span>
           <div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Complete Previous Steps First</h3>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">You need to generate your E-Ticket before you can request gown collection.</p>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">{{ $t('student.gown_prev_steps') }}</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">{{ $t('student.gown_ticket_needed') }}</p>
             <router-link to="/student/ticket" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors">
               <span class="material-symbols-outlined text-sm">qr_code_2</span>
-              Go to E-Ticket
+              {{ $t('student.go_to_ticket') }}
             </router-link>
           </div>
         </div>
@@ -42,8 +42,8 @@
                 <span class="material-symbols-outlined text-4xl text-purple-600 dark:text-purple-400">checkroom</span>
               </div>
               <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">Your Gown Collection</h1>
-                <p class="text-gray-500 dark:text-gray-400">Collection details and recorded status</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ $t('student.your_gown_collection') }}</h1>
+                <p class="text-gray-500 dark:text-gray-400">{{ $t('student.collection_desc') }}</p>
               </div>
             </div>
             <span :class="[
@@ -53,19 +53,19 @@
               gownRequest.status === 'returned' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
               'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
             ]">
-              {{ gownRequest.status }}
+              {{ gownRequest.status === 'collected' ? $t('common.collected') : gownRequest.status === 'scheduled' ? $t('student.pending') : gownRequest.status }}
             </span>
           </div>
 
           <!-- Info Grid -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">Gown Size</p>
+              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.gown_size') }}</p>
               <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ gownRequest.size }}</p>
             </div>
 
             <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">Scheduled Date</p>
+              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.scheduled_date') }}</p>
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-gray-400">calendar_today</span>
                 <p class="text-lg font-bold text-gray-900 dark:text-white">{{ formatDate(gownRequest.scheduledDate) }}</p>
@@ -73,7 +73,7 @@
             </div>
 
             <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">Location</p>
+              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.location') }}</p>
               <div class="flex items-start gap-2">
                 <span class="material-symbols-outlined text-gray-400">location_on</span>
                 <p class="text-sm font-medium text-gray-900 dark:text-white">{{ gownRequest.collectionLocation }}</p>
@@ -83,7 +83,7 @@
 
           <!-- Notes -->
           <div v-if="gownRequest.notes" class="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30 mb-6">
-            <p class="text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wider font-semibold mb-1">Your Notes</p>
+            <p class="text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wider font-semibold mb-1">{{ $t('student.your_notes') }}</p>
             <p class="text-sm text-blue-900 dark:text-blue-100">{{ gownRequest.notes }}</p>
           </div>
 
@@ -91,7 +91,7 @@
           <div v-if="gownRequest.status === 'scheduled'">
             <button @click="showForm = true" class="px-6 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
               <span class="material-symbols-outlined">edit</span>
-              Update Request
+              {{ $t('student.update_request') }}
             </button>
           </div>
         </div>
@@ -100,20 +100,20 @@
         <div class="glass-card p-6 border-transparent">
           <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
             <span class="material-symbols-outlined text-blue-600">info</span>
-            Collection Instructions
+            {{ $t('student.collection_instructions') }}
           </h3>
           <ul class="space-y-3">
             <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
               <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>Bring your student ID card</span>
+              <span>{{ $t('student.bring_id') }}</span>
             </li>
             <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
               <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>Gown must be returned within 3 days after ceremony</span>
+              <span>{{ $t('student.return_gown') }}</span>
             </li>
             <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
               <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>Office hours: Monday - Friday, 8:00 AM - 5:00 PM</span>
+              <span>{{ $t('student.office_hours') }}</span>
             </li>
           </ul>
         </div>
@@ -121,13 +121,13 @@
 
       <!-- Request Form -->
       <div v-else-if="canRequestGown" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 shadow-sm">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Record Gown Collection</h1>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">{{ $t('student.record_gown') }}</h1>
 
         <!-- Size Selection -->
         <div class="mb-10">
           <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
             <span class="material-symbols-outlined text-gray-400">straighten</span>
-            Select Size
+            {{ $t('student.select_size') }}
           </h2>
           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
             <button
@@ -146,7 +146,7 @@
             </button>
           </div>
           <div class="p-3 bg-blue-50 dark:bg-blue-900/10 rounded-lg text-xs text-blue-700 dark:text-blue-300">
-            <strong>Size Guide:</strong> XS (150-160cm), S (160-165cm), M (165-170cm), L (170-175cm), XL (175-180cm), XXL (180cm+)
+            <strong>{{ $t('student.size_guide').split(':')[0] }}:</strong> {{ $t('student.size_guide').split(':')[1] }}
           </div>
         </div>
 
@@ -154,7 +154,7 @@
         <div class="mb-10">
           <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
             <span class="material-symbols-outlined text-gray-400">calendar_today</span>
-            Select Date
+            {{ $t('student.select_date') }}
           </h2>
           <input
             v-model="scheduledDate"
@@ -163,19 +163,19 @@
             :max="maxDate"
             class="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all"
           />
-          <p class="mt-2 text-xs text-gray-500">Collection available from May 20 to June 10, 2026</p>
+          <p class="mt-2 text-xs text-gray-500">{{ $t('student.collection_available') }}</p>
         </div>
 
         <!-- Notes -->
         <div class="mb-10">
           <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
             <span class="material-symbols-outlined text-gray-400">note</span>
-            Notes
+            {{ $t('student.notes') }}
           </h2>
           <textarea
             v-model="notes"
             rows="3"
-            placeholder="Any special requests..."
+            :placeholder="$t('student.special_requests')"
             class="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all resize-none"
           ></textarea>
         </div>
@@ -186,7 +186,7 @@
             @click="gownRequest ? (showForm = false) : $router.back()" 
             class="px-6 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
-            Cancel
+            {{ $t('common.cancel') }}
           </button>
           <button
             @click="submitRequest"
@@ -196,7 +196,7 @@
             <div v-if="isSubmitting" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
             <template v-else>
               <span class="material-symbols-outlined text-lg">send</span>
-              <span>Record Collection</span>
+              <span>{{ $t('student.record_collection') }}</span>
             </template>
           </button>
         </div>
@@ -268,7 +268,7 @@ const maxDate = computed(() => {
 
 const formatDate = (dateStr) => {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-GB', {
+  return date.toLocaleDateString(t('locale') === 'vi' ? 'vi-VN' : 'en-GB', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric'
@@ -304,7 +304,7 @@ const checkTicket = async () => {
 
 const submitRequest = async () => {
   if (!selectedSize.value || !scheduledDate.value) {
-    alert('Please select size and scheduled date');
+    alert(t('student.select_size_date_error', 'Please select size and scheduled date'));
     return;
   }
 
@@ -328,13 +328,13 @@ const submitRequest = async () => {
     }
 
     if (response.data.success) {
-      alert(gownRequest.value ? 'Collection details updated!' : 'Gown collection recorded successfully!');
+      alert(gownRequest.value ? t('student.gown_updated_success', 'Collection details updated!') : t('student.gown_recorded_success', 'Gown collection recorded successfully!'));
       await fetchGownRequest();
       showForm.value = false;
     }
   } catch (error) {
     console.error('Error submitting request:', error);
-    alert(error.response?.data?.message || 'Failed to submit request. Please try again.');
+    alert(error.response?.data?.message || t('common.error'));
   } finally {
     isSubmitting.value = false;
   }
