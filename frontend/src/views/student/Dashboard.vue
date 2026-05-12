@@ -773,31 +773,31 @@ const checklist = computed(() => {
       locked: !registrationData.value
     },
     {
-      label: 'Book Guest Seats',
-      description: 'Reserve up to 3 seats for family members',
-      completed: !!seatData.value && seatData.value.length > 0,
-      path: '/student/seat-booking',
-      action: 'Book Now',
-      icon: 'event_seat',
-      locked: !ticketData.value
-    },
-    {
       label: 'Collect Graduation Gown',
       description: 'Request and schedule gown collection',
       completed: !!gownCollectionData.value,
       path: '/student/gown-collection',
       action: 'Request',
       icon: 'checkroom',
-      locked: !seatData.value || seatData.value.length === 0
+      locked: !ticketData.value
     },
     {
       label: 'Complete Payment',
       description: 'Pay for packages and services',
-      completed: !!paymentData.value && paymentData.value.some(p => p.status === 'completed'), // Update logic
+      completed: !!user.value?.journeyPaymentCompleted,
       path: '/student/booking-confirmation',
       action: 'Pay Now',
       icon: 'payments',
       locked: !gownCollectionData.value
+    },
+    {
+      label: 'View My Seats',
+      description: 'View assigned seats for you and parents',
+      completed: !!seatData.value && seatData.value.length > 0,
+      path: '/student/seat-booking',
+      action: 'View Now',
+      icon: 'event_seat',
+      locked: !user.value?.journeyPaymentCompleted
     }
   ];
 });
@@ -813,45 +813,44 @@ const stats = computed(() => {
     'Pending';
 
   return [
-  {
-    icon: 'how_to_reg',
-    value: isRegistered ? 'Done' : 'Pending',
-    label: 'Registration',
-    badge: isRegistered ? '?' : '',
-    badgeClass: isRegistered 
-      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-    iconBgClass: isRegistered ? 'bg-green-600' : 'bg-amber-500'
-  },
-  {
-    icon: 'confirmation_number',
-    value: ticketData.value ? '1' : '0',
-    label: 'Tickets',
-    iconBgClass: ticketData.value ? 'bg-blue-600' : 'bg-gray-400'
-  },
-  {
-    icon: 'event_seat',
-    value: seatData.value ? seatData.value.length.toString() : '0',
-    label: 'Seats Booked',
-    iconBgClass: seatData.value && seatData.value.length > 0 ? 'bg-purple-600' : 'bg-gray-400'
-  },
-  {
-    icon: 'checkroom',
-    value: gownStatus,
-    label: 'Gown Status',
-    iconBgClass: gownCollectionData.value ? 'bg-indigo-600' : 'bg-amber-500'
-  },
-  {
-    icon: 'schedule',
-    value: countdown.value?.days || 0,
-    label: 'Days Left',
-    badge: 'SOON',
-    badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-    iconBgClass: 'bg-orange-600'
-  }
-]});
-
-
+    {
+      icon: 'how_to_reg',
+      value: isRegistered ? 'Done' : 'Pending',
+      label: 'Registration',
+      badge: isRegistered ? 'SUCCESS' : '',
+      badgeClass: isRegistered 
+        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
+        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+      iconBgClass: isRegistered ? 'bg-green-600' : 'bg-amber-500'
+    },
+    {
+      icon: 'confirmation_number',
+      value: ticketData.value ? '1' : '0',
+      label: 'Tickets',
+      iconBgClass: ticketData.value ? 'bg-blue-600' : 'bg-gray-400'
+    },
+    {
+      icon: 'event_seat',
+      value: seatData.value ? seatData.value.length.toString() : '0',
+      label: 'Seats Booked',
+      iconBgClass: seatData.value && seatData.value.length > 0 ? 'bg-purple-600' : 'bg-gray-400'
+    },
+    {
+      icon: 'checkroom',
+      value: gownStatus,
+      label: 'Gown Status',
+      iconBgClass: gownCollectionData.value ? 'bg-indigo-600' : 'bg-amber-500'
+    },
+    {
+      icon: 'schedule',
+      value: countdown.value?.days || 0,
+      label: 'Days Left',
+      badge: 'SOON',
+      badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+      iconBgClass: 'bg-orange-600'
+    }
+  ];
+});
 
 // Timeline
 const timeline = computed(() => [
