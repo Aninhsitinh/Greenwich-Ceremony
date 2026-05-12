@@ -293,7 +293,6 @@ model SeatBooking {
   @@index([userId])
   @@index([seatNumber])
   @@index([status])
-  @@unique([seatNumber, status]) // Partial indexes aren't natively supported in standard Prisma config without custom raw SQL, but standard unique is okay for now.
 }
 
 model SystemSettings {

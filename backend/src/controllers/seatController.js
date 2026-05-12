@@ -82,9 +82,23 @@ async function findAvailableStudentSeat(excludeSeatNumbers = []) {
 
 // Helper: tạo booking record
 async function createSeatBooking(tx, { userId, seatNumber, seatType, guestName, guestRelation }) {
-    const [section, seatId] = seatNumber.split('-');
-    const rowLetter = seatId.charAt(0).toLowerCase();
-    const seatCol = parseInt(seatId.substring(1));
+    if (!seatNumber || !seatNumber.includes('-')) {
+        throw new Error(`Invalid seat number format: ${seatNumber}`);
+    }
+    const [section, seatIdPart] = seatNumber.split('-');
+    if (!seatIdPart) {
+        throw new Error(`Invalid seat number format: ${seatNumber}`);
+    }
+    
+    // Parse row and column (e.g., A1 -> row A, col 1)
+    const rowLetter = seatIdPart.charAt(0).toLowerCase();
+    const seatColStr = seatIdPart.substring(1);
+    const seatCol = parseInt(seatColStr);
+    
+    if (isNaN(seatCol)) {
+        throw new Error(`Invalid seat column in: ${seatNumber}`);
+    }
+
     return tx.seatBooking.create({
         data: {
             userId,
@@ -298,79 +312,90 @@ export const getAllBookings = async (req, res, next) => {
 // @desc    Staff assigns seats for a student + up to 2 parents
 // @route   POST /api/seats/staff-assign
 // @access  Private (Staff, Admin)
+// @desc    Staff assigns or re-assigns seats for a student and their parents
+// @route   POST /api/seats/staff-assign
+// @access  Private (Staff, Admin)
 export const staffAssignSeats = async (req, res, next) => {
     try {
-        const {
+        let {
             userId,
-            studentSeatNumber,   // Ghế sinh viên (CL/CR zone)
-            parentSeat1Number,   // Ghế phụ huynh 1 (L1/L2/R1/R2 zone) — optional
-            parentSeat2Number,   // Ghế phụ huynh 2 (L1/L2/R1/R2 zone) — optional
+            studentSeatNumber,   
+            parentSeat1Number,   
+            parentSeat2Number,   
         } = req.body;
 
         if (!userId) {
             return res.status(400).json(formatResponse(false, 'userId is required'));
         }
 
-        // Validate: ít nhất phải có studentSeatNumber hoặc 1 parent seat
+        // Clean and Normalize inputs
+        studentSeatNumber = studentSeatNumber?.trim().toUpperCase();
+        parentSeat1Number = parentSeat1Number?.trim().toUpperCase();
+        parentSeat2Number = parentSeat2Number?.trim().toUpperCase();
+
+        // Validate: at least one seat
         if (!studentSeatNumber && !parentSeat1Number && !parentSeat2Number) {
             return res.status(400).json(formatResponse(false, 'At least one seat number is required'));
         }
 
         // Validate zones
         if (studentSeatNumber && !isStudentZone(studentSeatNumber)) {
-            return res.status(400).json(formatResponse(false, 'Student seat must be in C-Left or C-Right zone (CL/CR)'));
+            return res.status(400).json(formatResponse(false, 'Student seat must be in CL/CR zone'));
         }
         if (parentSeat1Number && !isParentZone(parentSeat1Number)) {
-            return res.status(400).json(formatResponse(false, 'Parent seat 1 must be in L-Outer, L-Inner, R-Inner, or R-Outer zone'));
+            return res.status(400).json(formatResponse(false, 'Parent seat 1 must be in L1/L2/R1/R2 zone'));
         }
         if (parentSeat2Number && !isParentZone(parentSeat2Number)) {
-            return res.status(400).json(formatResponse(false, 'Parent seat 2 must be in L-Outer, L-Inner, R-Inner, or R-Outer zone'));
-        }
-        if (parentSeat1Number && parentSeat2Number && parentSeat1Number === parentSeat2Number) {
-            return res.status(400).json(formatResponse(false, 'Parent seats 1 and 2 cannot be the same seat'));
+            return res.status(400).json(formatResponse(false, 'Parent seat 2 must be in L1/L2/R1/R2 zone'));
         }
 
-        // Lấy thông tin registration
+        // Check for duplicates in request
+        const uniqueRequested = new Set([studentSeatNumber, parentSeat1Number, parentSeat2Number].filter(Boolean));
+        const requestedCount = [studentSeatNumber, parentSeat1Number, parentSeat2Number].filter(Boolean).length;
+        if (uniqueRequested.size !== requestedCount) {
+            return res.status(400).json(formatResponse(false, 'Duplicate seat numbers in request'));
+        }
+
+        // Fetch registration for metadata
         const registration = await prisma.registration.findFirst({
             where: { userId },
             orderBy: { createdAt: 'desc' }
         });
 
-        // Kiểm tra tất cả các ghế được chọn có trống không
-        const seatsToCheck = [studentSeatNumber, parentSeat1Number, parentSeat2Number].filter(Boolean);
+        // Check if seats are occupied by OTHER users
+        const seatsToCheck = Array.from(uniqueRequested);
         const existingBookings = await prisma.seatBooking.findMany({
             where: {
                 seatNumber: { in: seatsToCheck },
                 status: { not: 'cancelled' },
-                userId: { not: userId }  // Cho phép tái gán ghế của cùng user
+                userId: { not: userId }
             }
         });
+
         if (existingBookings.length > 0) {
             const taken = existingBookings.map(b => b.seatNumber).join(', ');
-            return res.status(400).json(formatResponse(false, `Seats already occupied: ${taken}`));
+            return res.status(400).json(formatResponse(false, `Seats already occupied by others: ${taken}`));
         }
 
         const results = await prisma.$transaction(async (tx) => {
             const created = {};
 
-            // ── Ghế sinh viên ──
+            // 1. Cancel ALL current active seats for this user to avoid unique constraint issues
+            // when re-assigning the same seats or changing types.
+            await tx.seatBooking.updateMany({
+                where: { userId, status: { not: 'cancelled' } },
+                data: { status: 'cancelled' }
+            });
+
+            // 2. Create Student Seat
             if (studentSeatNumber) {
-                // Huỷ ghế SV cũ nếu có
-                await tx.seatBooking.updateMany({
-                    where: { userId, seatType: 'student', status: { not: 'cancelled' } },
-                    data: { status: 'cancelled' }
-                });
                 created.studentBooking = await createSeatBooking(tx, {
                     userId, seatNumber: studentSeatNumber, seatType: 'student'
                 });
             }
 
-            // ── Ghế phụ huynh 1 ──
+            // 3. Create Parent 1 Seat
             if (parentSeat1Number) {
-                await tx.seatBooking.updateMany({
-                    where: { userId, seatType: 'guest', guestName: registration?.parentName || null, status: { not: 'cancelled' } },
-                    data: { status: 'cancelled' }
-                });
                 created.parent1Booking = await createSeatBooking(tx, {
                     userId,
                     seatNumber: parentSeat1Number,
@@ -380,12 +405,8 @@ export const staffAssignSeats = async (req, res, next) => {
                 });
             }
 
-            // ── Ghế phụ huynh 2 ──
+            // 4. Create Parent 2 Seat
             if (parentSeat2Number) {
-                await tx.seatBooking.updateMany({
-                    where: { userId, seatType: 'guest', guestName: registration?.parentName2 || null, status: { not: 'cancelled' } },
-                    data: { status: 'cancelled' }
-                });
                 created.parent2Booking = await createSeatBooking(tx, {
                     userId,
                     seatNumber: parentSeat2Number,
@@ -398,13 +419,13 @@ export const staffAssignSeats = async (req, res, next) => {
             return created;
         });
 
-        // Cập nhật journey status
+        // Update journey status
         if (studentSeatNumber) {
             await updateJourneyStatus(userId, { seatsBooked: true });
         }
+        
         invalidateCache('seats:');
 
-        // Emit realtime
         const io = req.app.get('io');
         if (io) {
             io.to('seats-live').emit('seats:updated', {
@@ -416,6 +437,10 @@ export const staffAssignSeats = async (req, res, next) => {
 
         res.status(201).json(formatResponse(true, 'Seats assigned successfully', results));
     } catch (error) {
+        console.error('[staffAssignSeats Error]:', error);
+        if (error.message.includes('Invalid seat')) {
+            return res.status(400).json(formatResponse(false, error.message));
+        }
         next(error);
     }
 };
