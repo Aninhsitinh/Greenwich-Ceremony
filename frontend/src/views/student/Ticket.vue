@@ -393,11 +393,11 @@ let qrCodeHelper = null;
 const user = computed(() => authStore.user);
 
 const ceremonyYear = computed(() => {
-  return settings.value?.ceremonyDate ? new Date(settings.value.ceremonyDate).getFullYear() : '2026';
+  return settings.value?.ceremonyDate ? new Date(settings.value.ceremonyDate).getFullYear() : new Date().getFullYear();
 });
 
 const formattedDate = computed(() => {
-  if (!settings.value?.ceremonyDate) return '20/06/2026';
+  if (!settings.value?.ceremonyDate) return 'TBA';
   return new Date(settings.value.ceremonyDate).toLocaleDateString('en-GB', {
     day: '2-digit', 
     month: '2-digit', 
@@ -406,7 +406,7 @@ const formattedDate = computed(() => {
 });
 
 const formattedTime = computed(() => {
-  if (!settings.value?.ceremonyDate) return '9:30 AM';
+  if (!settings.value?.ceremonyDate) return 'TBA';
   return new Date(settings.value.ceremonyDate).toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',

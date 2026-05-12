@@ -47,7 +47,7 @@
             </div>
             
             <div class="p-6">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white text-center mb-1">Graduation 2026</h2>
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white text-center mb-1">Graduation {{ ceremonyYear }}</h2>
               <p class="text-sm text-gray-500 text-center mb-6">University of Greenwich</p>
               
               <div class="space-y-4">
@@ -328,6 +328,10 @@ const form = ref({
 });
 
 const hasRegistration = computed(() => !!registration.value);
+
+const ceremonyYear = computed(() => {
+  return settings.value?.ceremonyDate ? new Date(settings.value.ceremonyDate).getFullYear() : new Date().getFullYear();
+});
 
 const loadSettings = async () => {
   try {

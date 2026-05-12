@@ -121,7 +121,7 @@
     "student": {
         "dashboard": "Bảng điều khiển",
         "welcome": "Xin chào",
-        "graduation_ceremony": "Lễ Tốt nghiệp 2026",
+        "graduation_ceremony": "Lễ Tốt nghiệp",
         "active_registration": "Đang mở đăng ký",
         "journey_progress": "Tiến độ hành trình",
         "steps": "Bước",
@@ -211,7 +211,7 @@
         "select_size": "Chọn kích cỡ",
         "size_guide": "Gợi ý: XS (150-160cm), S (160-165cm), M (165-170cm), L (170-175cm), XL (175-180cm), XXL (trên 180cm)",
         "select_date": "Chọn ngày nhận",
-        "collection_available": "Thời gian nhận: từ 20/05 đến 10/06/2026",
+        "collection_available": "Vui lòng chọn ngày trong khoảng thời gian quy định bên dưới",
         "notes": "Ghi chú",
         "special_requests": "Yêu cầu đặc biệt nếu có...",
         "record_collection": "Đăng ký nhận"

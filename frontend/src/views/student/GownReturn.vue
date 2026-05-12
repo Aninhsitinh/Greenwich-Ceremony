@@ -1,0 +1,147 @@
+<template>
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
+    <!-- Header -->
+    <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
+      <div class="flex items-center gap-4">
+        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
+           <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+        <h1 class="text-xl font-black text-gray-900 dark:text-white">Gown Return</h1>
+      </div>
+    </div>
+
+    <div class="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
+      
+      <!-- Status Card -->
+      <div class="glass-card overflow-hidden border-transparent">
+        <div :class="[
+          'p-6 text-center text-white',
+          isReturned ? 'bg-emerald-600' : 'bg-indigo-600'
+        ]">
+          <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white/30">
+            <span class="material-symbols-outlined text-4xl text-white">{{ isReturned ? 'check_circle' : 'assignment_return' }}</span>
+          </div>
+          <h2 class="text-2xl font-black mb-1 uppercase tracking-tighter">{{ isReturned ? 'Gown Returned' : 'Return Your Gown' }}</h2>
+          <p class="text-white/80 text-sm font-medium">{{ isReturned ? 'Thank you for returning the gown!' : 'Please show this QR code to the staff at the return counter.' }}</p>
+        </div>
+
+        <div class="p-8 text-center bg-white dark:bg-gray-800/50">
+          <!-- QR Container -->
+          <div v-if="!isReturned" class="inline-block p-4 bg-white rounded-3xl border-2 border-gray-100 dark:border-gray-700 shadow-inner mb-6">
+            <div ref="qrContainer" class="w-64 h-64"></div>
+          </div>
+
+          <!-- Return Details -->
+          <div class="space-y-4 max-w-xs mx-auto">
+            <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700">
+              <span class="text-gray-500 text-xs font-bold uppercase tracking-widest">Student ID</span>
+              <span class="text-gray-900 dark:text-white font-black">{{ user?.studentId || 'N/A' }}</span>
+            </div>
+            <div class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700">
+              <span class="text-gray-500 text-xs font-bold uppercase tracking-widest">Gown Size</span>
+              <span class="text-gray-900 dark:text-white font-black">{{ gownRequest?.size || 'N/A' }}</span>
+            </div>
+            <div v-if="isReturned" class="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-700">
+              <span class="text-gray-500 text-xs font-bold uppercase tracking-widest">Return Date</span>
+              <span class="text-emerald-600 font-black">{{ formatDate(gownRequest?.returnDate) }}</span>
+            </div>
+          </div>
+
+          <!-- Important Note -->
+          <div v-if="!isReturned" class="mt-8 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl text-left flex gap-3">
+            <span class="material-symbols-outlined text-amber-600">info</span>
+            <div>
+              <p class="text-xs font-bold text-amber-800 dark:text-amber-400 mb-1 uppercase tracking-wide">Instructions</p>
+              <ul class="text-[11px] text-amber-700 dark:text-amber-500 space-y-1 list-disc list-inside">
+                <li>Return at the Gown Collection Point after the ceremony.</li>
+                <li>Ensure all gown accessories are included.</li>
+                <li>Once scanned, your deposit status will be updated.</li>
+              </ul>
+            </div>
+          </div>
+          
+          <button v-else @click="$router.push('/student/dashboard')" class="mt-8 w-full py-4 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black text-sm uppercase tracking-widest hover:opacity-90 transition-opacity">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
+import api from '@/services/api';
+import QRCodeStyling from 'qr-code-styling';
+
+const authStore = useAuthStore();
+const user = computed(() => authStore.user);
+const gownRequest = ref(null);
+const qrContainer = ref(null);
+const loading = ref(true);
+
+const isReturned = computed(() => gownRequest.value?.status === 'returned');
+
+const fetchGownStatus = async () => {
+  try {
+    const res = await api.get('/gown/my-request');
+    if (res.data.success) {
+      gownRequest.value = res.data.data.gownCollection;
+      if (gownRequest.value && !isReturned.value) {
+        setTimeout(initQr, 100);
+      }
+    }
+  } catch (err) {
+    console.error('Error fetching gown status:', err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+const initQr = () => {
+  if (!qrContainer.value || isReturned.value) return;
+
+  const qrData = JSON.stringify({
+    userId: user.value.id,
+    studentId: user.value.studentId,
+    type: 'gown_return'
+  });
+
+  const qrCode = new QRCodeStyling({
+    width: 256,
+    height: 256,
+    data: qrData,
+    dotsOptions: {
+      color: "#4338ca",
+      type: "rounded"
+    },
+    backgroundOptions: {
+      color: "transparent",
+    },
+    cornersSquareOptions: {
+      type: "extra-rounded",
+      color: "#4338ca"
+    },
+    cornersDotOptions: {
+      type: "dot",
+      color: "#4338ca"
+    }
+  });
+
+  qrContainer.value.innerHTML = '';
+  qrCode.append(qrContainer.value);
+};
+
+const formatDate = (date) => {
+  if (!date) return 'N/A';
+  return new Date(date).toLocaleString('en-GB', { 
+    day: '2-digit', 
+    month: 'short', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+};
+
+onMounted(fetchGownStatus);
+</script>

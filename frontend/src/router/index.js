@@ -129,6 +129,11 @@ const routes = [
                 component: () => import('@/views/student/GownCollection.vue'),
             },
             {
+                path: 'gown-return',
+                name: 'StudentGownReturn',
+                component: () => import('@/views/student/GownReturn.vue'),
+            },
+            {
                 path: 'chat',
                 name: 'StudentSupportChat',
                 component: () => import('@/views/student/StudentChat.vue'),

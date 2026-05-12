@@ -45,7 +45,7 @@
               <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
                 {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">{{ user?.fullName || 'Student' }}</span>!
               </h1>
-              <p class="text-gray-600 dark:text-gray-400 text-xl font-medium">{{ $t('student.graduation_ceremony') }}</p>
+              <p class="text-gray-600 dark:text-gray-400 text-xl font-medium">{{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}</p>
             </div>
             
             <!-- Progress Tracker -->
@@ -750,6 +750,11 @@ const bottomNavigation = computed(() => [
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
 ]);
 
+const isCeremonyEnded = computed(() => {
+    if (!ceremonyDate.value) return false;
+    return new Date() > new Date(ceremonyDate.value);
+});
+
 // Journey
 const checklist = computed(() => {
   return [
@@ -802,10 +807,10 @@ const checklist = computed(() => {
       label: 'Gown Return',
       description: 'Return your gown at the collection point after the ceremony',
       completed: gownCollectionData.value?.status === 'returned',
-      path: '/student/gown-collection',
-      action: 'Check Status',
+      path: '/student/gown-return',
+      action: 'Show Return QR',
       icon: 'assignment_return',
-      locked: gownCollectionData.value?.status !== 'collected'
+      locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected'
     }
   ];
 });
@@ -865,8 +870,8 @@ const timeline = computed(() => [
   {
     title: 'Registration Deadline',
     description: 'Online registration portal closes',
-    date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '01/05/2026',
-    time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '5:00 PM',
+    date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+    time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
     location: 'Online',
     icon: 'app_registration',
     status: 'completed',
@@ -876,13 +881,13 @@ const timeline = computed(() => [
   {
     title: 'Gown Collection Period',
     description: 'Collect your graduation gown',
-    date: gownCollectionStartDate.value ? 
+    date: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
       `${new Date(gownCollectionStartDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${new Date(gownCollectionEndDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 
-      '20/05/2026 - 10/06/2026',
-    time: gownCollectionStartDate.value ? 
+      'TBA',
+    time: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
       `${new Date(gownCollectionStartDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - ${new Date(gownCollectionEndDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` :
-      '9 AM - 5 PM',
-    location: gownCollectionLocation.value || 'Building A, Room 101',
+      'TBA',
+    location: gownCollectionLocation.value || 'TBA',
     mapLink: gownCollectionMapLink.value,
     icon: 'checkroom',
     status: 'active',
@@ -892,10 +897,9 @@ const timeline = computed(() => [
   {
     title: 'Rehearsal Day',
     description: 'Mandatory rehearsal for all graduates',
-    date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 
-          (ceremonyDate.value ? new Date(new Date(ceremonyDate.value).getTime() - 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA'),
-    time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '2:00 PM',
-    location: rehearsalLocation.value || 'Main Hall',
+    date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+    time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+    location: rehearsalLocation.value || 'TBA',
     mapLink: rehearsalMapLink.value,
     icon: 'groups',
     status: 'upcoming',
@@ -905,9 +909,9 @@ const timeline = computed(() => [
   {
     title: 'Graduation Ceremony',
     description: 'The big day! Arrive 30 minutes early',
-    date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '13/03/2026',
-    time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '9:00 AM',
-    location: ceremonyLocation.value || 'University Arena',
+    date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+    time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+    location: ceremonyLocation.value || 'TBA',
     mapLink: ceremonyMapLink.value,
     icon: 'school',
     status: 'upcoming',

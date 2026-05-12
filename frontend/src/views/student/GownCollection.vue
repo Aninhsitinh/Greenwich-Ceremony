@@ -256,14 +256,22 @@ const canRequestGown = computed(() => {
   return hasTicket.value;
 });
 
+const settings = ref(null);
+
 const minDate = computed(() => {
-  const date = new Date('2026-05-20');
-  return date.toISOString().split('T')[0];
+  if (settings.value?.gownCollectionStartDate) {
+    return new Date(settings.value.gownCollectionStartDate).toISOString().split('T')[0];
+  }
+  return new Date().toISOString().split('T')[0]; // Fallback to today
 });
 
 const maxDate = computed(() => {
-  const date = new Date('2026-06-10');
-  return date.toISOString().split('T')[0];
+  if (settings.value?.gownCollectionEndDate) {
+    return new Date(settings.value.gownCollectionEndDate).toISOString().split('T')[0];
+  }
+  const date = new Date();
+  date.setMonth(date.getMonth() + 2);
+  return date.toISOString().split('T')[0]; // Fallback to 2 months from now
 });
 
 const formatDate = (dateStr) => {
@@ -302,6 +310,17 @@ const checkTicket = async () => {
   }
 };
 
+const fetchSettings = async () => {
+  try {
+    const res = await api.get('/settings');
+    if (res.data.success) {
+      settings.value = res.data.data;
+    }
+  } catch (err) {
+    console.error('Error fetching settings:', err);
+  }
+};
+
 const submitRequest = async () => {
   if (!selectedSize.value || !scheduledDate.value) {
     alert(t('student.select_size_date_error', 'Please select size and scheduled date'));
@@ -315,7 +334,7 @@ const submitRequest = async () => {
       size: selectedSize.value,
       scheduledDate: scheduledDate.value,
       notes: notes.value,
-      collectionLocation: 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
+      collectionLocation: settings.value?.gownCollectionLocation || 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
       depositAmount: 500000,
       depositPaid: false
     };
@@ -340,8 +359,11 @@ const submitRequest = async () => {
   }
 };
 
-onMounted(() => {
-  checkTicket();
-  fetchGownRequest();
+onMounted(async () => {
+  await Promise.all([
+    fetchSettings(),
+    fetchGownRequest(),
+    checkTicket()
+  ]);
 });
 </script>

@@ -121,7 +121,7 @@
     "student": {
         "dashboard": "Dashboard",
         "welcome": "Welcome",
-        "graduation_ceremony": "Graduation Ceremony 2026",
+        "graduation_ceremony": "Graduation Ceremony",
         "active_registration": "Active Registration",
         "journey_progress": "Journey Progress",
         "steps": "Steps",
@@ -211,7 +211,7 @@
         "select_size": "Select Size",
         "size_guide": "Size Guide: XS (150-160cm), S (160-165cm), M (165-170cm), L (170-175cm), XL (175-180cm), XXL (180cm+)",
         "select_date": "Select Date",
-        "collection_available": "Collection available from May 20 to June 10, 2026",
+        "collection_available": "Please select a date within the collection period below",
         "notes": "Notes",
         "special_requests": "Any special requests...",
         "record_collection": "Record Collection"
