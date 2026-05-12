@@ -75,8 +75,10 @@ connectDB();
 
 // Middleware
 app.use(helmet({
-    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    crossOriginOpenerPolicy: false, // Fix Google Login popup communication
+    crossOriginResourcePolicy: { policy: "cross-origin" }, // Fix image loading
     contentSecurityPolicy: false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" }, // Fix Google GSI/FedCM token retrieval
 }));
 app.use(cors(corsOptions));
 
