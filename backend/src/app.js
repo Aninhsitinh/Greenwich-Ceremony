@@ -102,8 +102,11 @@ if (process.env.NODE_ENV === 'production') {
 app.use(express.json({ limit: '5mb' }));        // Giảm từ 50mb → 5mb (tránh memory spike attack)
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
-// Serve static files from uploads directory
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Serve static files from uploads directory with CORS enabled
+app.use('/uploads', cors(), (req, res, next) => {
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    next();
+}, express.static(path.join(__dirname, '../uploads')));
 
 
 // 1. Global API Rate Limiter (Protects all routes from spam/DoS)

@@ -9,21 +9,33 @@ const apiBaseUrl = import.meta.env.VITE_API_URL || '/api';
  */
 export const getFileUrl = (path) => {
     if (!path) return '';
+    
+    // Cleanup: if it's an old full URL pointing to the frontend Vercel domain, 
+    // convert it to a relative path so it can be resolved to the new backend domain.
+    if (typeof path === 'string' && path.includes('greenwich-ceremony-hrae.vercel.app')) {
+        path = path.split('greenwich-ceremony-hrae.vercel.app').pop();
+    }
+    
     if (path.startsWith('http')) return path;
     
-    // If apiBaseUrl is absolute (production), use it as base. 
-    // If it's relative (/api), use current origin.
+    // In production, we need the absolute backend URL.
     let base = apiBaseUrl;
-    if (base.endsWith('/api')) {
+    
+    if (!base.startsWith('http')) {
+        // Fallback for known production backend URL
+        if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            base = 'https://greenwich-ceremony.onrender.com';
+        } else {
+            base = ''; // Local dev
+        }
+    } else if (base.endsWith('/api')) {
         base = base.substring(0, base.length - 4);
     }
     
-    // In development, if base is just an empty string or '/', it means current origin
-    if (!base || base === '/') {
-        return path.startsWith('/') ? path : `/${path}`;
-    }
-
-    return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+    const cleanBase = base.endsWith('/') ? base.slice(0, -1) : base;
+    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+    
+    return `${cleanBase}${cleanPath}`;
 };
 
 const api = axios.create({
