@@ -16,23 +16,10 @@
       
 
 
-      <!-- Prerequisites Check -->
-      <div v-if="!canRequestGown" class="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800 rounded-lg p-6">
-        <div class="flex items-start gap-4">
-          <span class="material-symbols-outlined text-amber-600 dark:text-amber-500 text-3xl">lock</span>
-          <div>
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">{{ $t('student.gown_prev_steps') }}</h3>
-            <p class="text-gray-600 dark:text-gray-400 mb-4">{{ $t('student.gown_ticket_needed') }}</p>
-            <router-link to="/student/ticket" class="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold transition-colors">
-              <span class="material-symbols-outlined text-sm">qr_code_2</span>
-              {{ $t('student.go_to_ticket') }}
-            </router-link>
-          </div>
-        </div>
-      </div>
+      <!-- Prerequisites Check REMOVED -->
 
       <!-- Existing Request View -->
-      <div v-else-if="gownRequest && !showForm" class="space-y-6">
+      <div v-if="gownRequest && !showForm" class="space-y-6">
         <!-- Status Card -->
         <div class="glass-card p-8 border-transparent relative overflow-hidden">
           <div class="absolute inset-0 mesh-gradient opacity-5 -z-10"></div>
@@ -137,7 +124,7 @@
       </div>
 
       <!-- Request Form -->
-      <div v-else-if="canRequestGown" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 shadow-sm">
+      <div v-else class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 shadow-sm">
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">{{ $t('student.record_gown') }}</h1>
 
         <!-- Size Selection -->
