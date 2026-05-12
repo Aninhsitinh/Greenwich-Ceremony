@@ -315,7 +315,7 @@ const submitRequest = async () => {
       size: selectedSize.value,
       scheduledDate: scheduledDate.value,
       notes: notes.value,
-      collectionLocation: 'Main Office - Building A, Room 101',
+      collectionLocation: 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
       depositAmount: 500000,
       depositPaid: false
     };
