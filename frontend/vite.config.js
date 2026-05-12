@@ -65,8 +65,7 @@ export default defineConfig({
     host: '0.0.0.0', // Listen on all network interfaces
     strictPort: true, // Ensuring port 3000 is always used
     headers: {
-      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-      'Cross-Origin-Embedder-Policy': 'unsafe-none'
+      // Removing strict COOP/COEP to fix Google Login popup communication issues
     },
     https: true, // Use the basic-ssl plugin certificates
     proxy: {

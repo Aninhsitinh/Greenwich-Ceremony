@@ -20,6 +20,7 @@ app.use(Toast)
 app.use(i18n)
 app.use(vue3GoogleLogin, {
     clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+    useFedCM: false,
 })
 
 // Debugging Environment Variable in production

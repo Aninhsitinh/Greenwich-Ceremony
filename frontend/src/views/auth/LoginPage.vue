@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 p-4">
     <div class="w-full max-w-md">
       <!-- Logo & Title -->
@@ -80,7 +80,7 @@
             :callback="handleGoogleLogin"
             :error="handleGoogleError"
             prompt
-            auto-login
+            :use-fedcm="false"
             class="google-login-wrapper"
           />
           <div v-if="googleLoading" class="flex items-center justify-center gap-2 mt-3 text-sm text-gray-500">
