@@ -96,6 +96,23 @@
           </div>
         </div>
 
+        <!-- ── NEW: Collection QR Section ── -->
+        <div v-if="gownRequest.status === 'scheduled'" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
+          <h3 class="text-xl font-black text-gray-900 dark:text-white mb-2 uppercase tracking-tighter">Collection QR Code</h3>
+          <p class="text-gray-500 dark:text-gray-400 text-xs mb-6 font-medium">Show this QR to collect your **Gown + Wristband + Invitation**</p>
+          
+          <div class="inline-block p-4 bg-white rounded-3xl border-2 border-gray-100 dark:border-gray-700 shadow-inner mb-6">
+            <div ref="qrContainer" class="w-64 h-64 mx-auto"></div>
+          </div>
+          
+          <div class="max-w-xs mx-auto p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 rounded-2xl flex gap-3 text-left">
+            <span class="material-symbols-outlined text-emerald-600">qr_code_scanner</span>
+            <p class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 leading-tight">
+              Staff will scan this to confirm you've received all logistical items.
+            </p>
+          </div>
+        </div>
+
         <!-- Collection Instructions -->
         <div class="glass-card p-6 border-transparent">
           <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
@@ -211,6 +228,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import QRCodeStyling from 'qr-code-styling';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -223,6 +241,41 @@ const notes = ref('');
 const isSubmitting = ref(false);
 const showForm = ref(false);
 const hasTicket = ref(false);
+const qrContainer = ref(null);
+
+const initQr = () => {
+  if (!qrContainer.value || gownRequest.value?.status !== 'scheduled') return;
+
+  const qrData = JSON.stringify({
+    userId: authStore.user.id,
+    studentId: authStore.user.studentId,
+    type: 'logistics'
+  });
+
+  const qrCode = new QRCodeStyling({
+    width: 256,
+    height: 256,
+    data: qrData,
+    dotsOptions: {
+      color: "#4338ca",
+      type: "rounded"
+    },
+    backgroundOptions: {
+      color: "transparent",
+    },
+    cornersSquareOptions: {
+      type: "extra-rounded",
+      color: "#4338ca"
+    },
+    cornersDotOptions: {
+      type: "dot",
+      color: "#4338ca"
+    }
+  });
+
+  qrContainer.value.innerHTML = '';
+  qrCode.append(qrContainer.value);
+};
 
 const gownSizes = [
   { value: 'XS', label: '150-160cm' },
@@ -291,6 +344,11 @@ const fetchGownRequest = async () => {
       selectedSize.value = gownRequest.value.size;
       scheduledDate.value = new Date(gownRequest.value.scheduledDate).toISOString().split('T')[0];
       notes.value = gownRequest.value.notes || '';
+      
+      // Trigger QR generation
+      if (gownRequest.value.status === 'scheduled') {
+        setTimeout(initQr, 100);
+      }
     }
   } catch (error) {
     console.log('No existing gown request');
