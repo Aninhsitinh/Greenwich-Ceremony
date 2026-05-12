@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 // Define upload directory - pointing to Frontend's public/uploads folder
 // backend/src/routes -> backend/src -> backend -> d:/stitch_.../backend
 // we need to go up to d:/stitch_ceremony_registration/frontend/public/uploads
-const uploadDir = path.join(__dirname, '../../../frontend/public/uploads');
+const uploadDir = path.join(__dirname, '../../uploads');
 
 // Ensure upload directory exists
 if (!fs.existsSync(uploadDir)) {

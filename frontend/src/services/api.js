@@ -2,6 +2,30 @@ import axios from 'axios';
 
 const apiBaseUrl = import.meta.env.VITE_API_URL || '/api';
 
+/**
+ * Resolves a relative file path to a full backend URL
+ * @param {string} path - Relative path (e.g., /uploads/image.jpg)
+ * @returns {string} Full URL
+ */
+export const getFileUrl = (path) => {
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    
+    // If apiBaseUrl is absolute (production), use it as base. 
+    // If it's relative (/api), use current origin.
+    let base = apiBaseUrl;
+    if (base.endsWith('/api')) {
+        base = base.substring(0, base.length - 4);
+    }
+    
+    // In development, if base is just an empty string or '/', it means current origin
+    if (!base || base === '/') {
+        return path.startsWith('/') ? path : `/${path}`;
+    }
+
+    return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+};
+
 const api = axios.create({
     baseURL: apiBaseUrl,
     headers: {

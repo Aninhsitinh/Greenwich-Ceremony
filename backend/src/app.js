@@ -8,6 +8,11 @@ import { Server } from 'socket.io';
 import { createServer } from 'http';
 import connectDB from './config/database.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Import routes
 import authRoutes from './routes/auth.js';
@@ -94,6 +99,9 @@ if (process.env.NODE_ENV === 'production') {
 }
 app.use(express.json({ limit: '5mb' }));        // Giảm từ 50mb → 5mb (tránh memory spike attack)
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 
 // 1. Global API Rate Limiter (Protects all routes from spam/DoS)

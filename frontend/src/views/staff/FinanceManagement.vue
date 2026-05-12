@@ -328,7 +328,7 @@
                   <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-2">Transfer Receipt</p>
                   <div class="relative group cursor-pointer" @click="openReceiptLightbox(payment.receiptUrl)">
                     <img 
-                      :src="payment.receiptUrl" 
+                      :src="getFileUrl(payment.receiptUrl)" 
                       alt="Payment Receipt" 
                       class="w-full max-h-48 object-contain rounded-xl border border-gray-200 dark:border-gray-600 bg-white"
                     />
@@ -383,7 +383,7 @@
       <button @click="showReceiptLightbox = false" class="absolute top-6 right-6 p-3 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors z-10">
         <span class="material-symbols-outlined text-2xl">close</span>
       </button>
-      <img :src="lightboxImageUrl" alt="Receipt Full View" class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl" />
+      <img :src="getFileUrl(lightboxImageUrl)" alt="Receipt Full View" class="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl" />
     </div>
   </div>
   </ResponsiveLayout>
@@ -394,6 +394,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 import ConfettiEffect from '@/components/ConfettiEffect.vue';
 

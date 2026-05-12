@@ -238,7 +238,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/services/api';
+import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
 const router = useRouter();
@@ -266,7 +266,7 @@ const avatarStyle = computed(() => {
     return `background-image: url('${profilePhoto.value}')`;
   }
   if (user.value?.profilePhoto) {
-    return `background-image: url('${user.value.profilePhoto}')`;
+    return `background-image: url('')`;
   }
   return `background-image: url('https://ui-avatars.com/api/?name=${user.value?.fullName}&background=111827&color=fff&size=200')`;
 });

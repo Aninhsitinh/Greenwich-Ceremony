@@ -50,7 +50,7 @@
               <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden">
                 <img 
                   v-if="activeStaff.avatar" 
-                  :src="activeStaff.avatar" 
+                  :src="getFileUrl(activeStaff.avatar)" 
                   alt="Staff Avatar"
                   class="w-full h-full object-cover"
                 />
@@ -102,7 +102,7 @@
             >
               <img 
                 v-if="message.senderId?.profilePhoto || message.profilePhoto" 
-                :src="message.senderId?.profilePhoto || message.profilePhoto" 
+                :src="getFileUrl(message.senderId?.profilePhoto || message.profilePhoto)" 
                 alt="Staff Avatar"
                 class="w-full h-full object-cover"
               />
@@ -182,7 +182,7 @@ import { ref, computed, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import socketService from '@/services/socketService';
-import api from '@/services/api';
+import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
 // Navigation Config
