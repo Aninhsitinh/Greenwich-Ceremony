@@ -152,6 +152,14 @@ export const updatePaymentStatus = async (req, res, next) => {
             data: updatedData
         });
 
+        // ✅ Nếu status chuyển sang 'completed', cập nhật journeyPaymentCompleted cho User
+        if (status === 'completed') {
+            await prisma.user.update({
+                where: { id: payment.userId },
+                data: { journeyPaymentCompleted: true }
+            });
+        }
+
         res.status(200).json(
             formatResponse(true, 'Payment updated successfully', { payment: updatedPayment })
         );

@@ -189,6 +189,19 @@ export const getAvailableSeats = async (req, res, next) => {
 // @access  Private
 export const getMyBookings = async (req, res, next) => {
     try {
+        // Kiểm tra trạng thái thanh toán từ DB để đảm bảo chính xác nhất
+        const user = await prisma.user.findUnique({
+            where: { id: req.user.id },
+            select: { journeyPaymentCompleted: true }
+        });
+
+        // Nếu chưa thanh toán xong, không trả về danh sách ghế
+        if (!user?.journeyPaymentCompleted) {
+            return res.status(200).json(
+                formatResponse(true, 'Vui lòng hoàn tất thanh toán để xem thông tin ghế ngồi.', { bookings: [] })
+            );
+        }
+
         const bookings = await prisma.seatBooking.findMany({
             where: {
                 userId: req.user.id,

@@ -177,17 +177,26 @@ const relationLabel = (rel) => {
 const fetchData = async () => {
   loading.value = true;
   try {
-    const [bookingRes, regRes] = await Promise.all([
+    const [bookingRes, regRes, userRes] = await Promise.all([
       api.get('/seats/my-bookings'),
       api.get('/registrations/me').catch(() => null),
+      api.get('/auth/me').catch(() => null),
     ]);
 
     if (bookingRes.data.success) {
       myBookings.value = bookingRes.data.data.bookings || [];
     }
 
-    const user = authStore.user;
-    isPaid.value = user?.journeyPaymentCompleted || false;
+    if (userRes?.data?.success) {
+      const userData = userRes.data.data.user || userRes.data.data;
+      isPaid.value = userData.journeyPaymentCompleted || false;
+      // Đồng bộ lại authStore nếu cần
+      if (authStore.user) {
+        authStore.user.journeyPaymentCompleted = isPaid.value;
+      }
+    } else {
+      isPaid.value = authStore.user?.journeyPaymentCompleted || false;
+    }
 
     if (regRes?.data?.success) {
       const regs = regRes.data.data.registrations || regRes.data.data;
