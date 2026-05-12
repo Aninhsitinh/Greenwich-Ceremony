@@ -32,6 +32,19 @@
 
     <div class="px-4 max-w-xl mx-auto space-y-4 pb-6">
 
+      <!-- ── Mode Selector ── -->
+      <div class="bg-white/15 backdrop-blur-xl rounded-3xl p-1.5 border border-white/20 flex gap-1">
+        <button v-for="mode in scanModes" :key="mode.id"
+          @click="scanMode = mode.id"
+          :class="[
+            'flex-1 py-3 px-2 rounded-2xl text-[10px] font-black uppercase tracking-tighter transition-all flex flex-col items-center justify-center gap-1',
+            scanMode === mode.id ? 'bg-white text-gray-900 shadow-xl scale-105' : 'text-white/60 hover:text-white hover:bg-white/10'
+          ]">
+          <span class="material-symbols-outlined text-lg">{{ mode.icon }}</span>
+          {{ mode.label }}
+        </button>
+      </div>
+
       <!-- ── Scan Result Banner ── -->
       <Transition name="result-slide">
         <div v-if="scanResult" :class="[
@@ -44,8 +57,8 @@
             :class="scanResult.success ? 'bg-emerald-400/30' : 'bg-red-400/30'">
             <span class="material-symbols-outlined text-3xl">{{ scanResult.success ? 'check_circle' : 'cancel' }}</span>
           </div>
-          <div>
-            <p class="font-black text-base">{{ scanResult.success ? '✓ Ticket Valid!' : '✗ Invalid Ticket' }}</p>
+          <div class="flex-1">
+            <p class="font-black text-base">{{ scanResult.success ? '✓ Action Success' : '✗ Error' }}</p>
             <p class="text-white/80 text-sm">{{ scanResult.message }}</p>
           </div>
         </div>
@@ -121,58 +134,64 @@
 
         <!-- MANUAL MODE -->
         <div v-show="activeMode === 'manual'" class="p-4">
-          <form @submit.prevent="handleScan" class="space-y-3">
+          <form @submit.prevent="handleManualSubmit" class="space-y-3">
             <div>
-              <label class="block text-white/70 text-xs font-bold uppercase tracking-wider mb-2">Ticket Number</label>
+              <label class="block text-white/70 text-xs font-bold uppercase tracking-wider mb-2">Student ID or Ticket #</label>
               <input
-                v-model="ticketNumber"
+                v-model="manualInput"
                 ref="ticketInput"
                 type="text"
-                placeholder="GRAD-2026-XXXXXXXXXX-XXX"
+                placeholder="Ex: SV12345 or TICKET-..."
                 class="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white font-mono text-sm placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white/40 transition-all"
-                @input="ticketNumber = ticketNumber.toUpperCase()"
+                @input="manualInput = manualInput.toUpperCase()"
                 autocomplete="off"
               />
             </div>
-            <button type="submit" :disabled="scanning || !ticketNumber.trim()"
+            <button type="submit" :disabled="scanning || !manualInput.trim()"
               class="w-full py-3.5 rounded-xl font-black text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg"
               :class="scanning ? 'bg-white/20 text-white' : 'bg-white text-gray-900 hover:bg-white/90'">
               <div v-if="scanning" class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
               <template v-else>
                 <span class="material-symbols-outlined">qr_code_scanner</span>
-                Verify Ticket
+                Process Action
               </template>
             </button>
           </form>
         </div>
       </div>
 
-      <!-- ── Last Scanned Ticket ── -->
+      <!-- ── Last Scanned / Status Info ── -->
       <Transition name="slide-up">
-        <div v-if="lastScannedTicket" class="bg-white/15 backdrop-blur-xl rounded-3xl border border-white/20 shadow-xl overflow-hidden">
+        <div v-if="lastActionData" class="bg-white/15 backdrop-blur-xl rounded-3xl border border-white/20 shadow-xl overflow-hidden">
           <div class="px-5 py-4 border-b border-white/10 flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
               <span class="material-symbols-outlined text-white text-lg">person</span>
             </div>
             <div>
-              <p class="text-white font-bold text-sm">Last Scanned</p>
-              <p class="text-white/50 text-xs">{{ formatTime(lastScannedTicket.scannedAt) }}</p>
-            </div>
-            <div class="ml-auto">
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold"
-                :class="lastScannedTicket._valid !== false ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-400/30' : 'bg-red-400/30 text-red-200 border border-red-400/30'">
-                {{ lastScannedTicket._valid !== false ? 'VALID' : 'INVALID' }}
-              </span>
+              <p class="text-white font-bold text-sm">Last Action Info</p>
+              <p class="text-white/50 text-xs">{{ scanMode === 'entry' ? 'Entry Verification' : (scanMode === 'logistics' ? 'Logistics Handover' : 'Quick Return') }}</p>
             </div>
           </div>
           <div class="px-5 py-4 space-y-3">
-            <InfoRow label="Student" :value="lastScannedTicket.userId?.fullName || 'N/A'" />
-            <InfoRow label="Student ID" :value="lastScannedTicket.userId?.studentId || 'N/A'" />
-            <InfoRow v-if="lastScannedTicket.userId?.major"
-              label="Major" :value="`${lastScannedTicket.userId.major} (${lastScannedTicket.userId.classOf || ''})`" />
-            <InfoRow label="Ticket #" :value="lastScannedTicket.ticketNumber" mono />
-            <InfoRow label="Seat" :value="lastScannedTicket.seatList || lastScannedTicket.seatNumber || 'TBA'" />
-            <InfoRow label="Scanned By" :value="user?.fullName || 'Staff'" />
+            <InfoRow label="Student" :value="lastActionData.fullName || lastActionData.userId?.fullName || 'N/A'" />
+            <InfoRow label="Student ID" :value="lastActionData.studentId || lastActionData.userId?.studentId || 'N/A'" />
+            <InfoRow v-if="lastActionData.major || lastActionData.userId?.major"
+              label="Major" :value="lastActionData.major || lastActionData.userId?.major" />
+            
+            <div v-if="scanMode === 'logistics'" class="pt-2 mt-2 border-t border-white/10 space-y-1">
+               <div class="flex justify-between items-center text-[10px] text-white/50">
+                  <span>Wristband & Invitation</span>
+                  <span class="text-emerald-400 font-bold">READY TO HANDOVER</span>
+               </div>
+               <div class="flex justify-between items-center text-[10px] text-white/50">
+                  <span>Gown</span>
+                  <span class="text-emerald-400 font-bold">READY TO HANDOVER</span>
+               </div>
+            </div>
+            
+            <div v-if="scanMode === 'return'" class="pt-2 mt-2 border-t border-white/10 text-center">
+               <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest animate-pulse">✓ Lễ phục đã thu hồi thành công</span>
+            </div>
           </div>
         </div>
       </Transition>
@@ -202,11 +221,11 @@ const authStore = useAuthStore();
 const user = computed(() => authStore.user);
 
 // ── State ──
-const ticketNumber = ref('');
+const manualInput = ref('');
 const ticketInput = ref(null);
 const scanning = ref(false);
 const scanResult = ref(null);
-const lastScannedTicket = ref(null);
+const lastActionData = ref(null);
 const activeMode = ref('camera');
 const isScanningCamera = ref(false);
 const cameraError = ref('');
@@ -214,14 +233,22 @@ const flashDetected = ref(false);
 let html5QrCode = null;
 let scanCooldown = false; // Prevents double-scan
 
+// ── New Modes ──
+const scanMode = ref('entry'); // 'entry', 'logistics', 'return'
+const scanModes = [
+  { id: 'entry', label: 'Entry Check-in', icon: 'login' },
+  { id: 'logistics', label: 'Gown/Wristband', icon: 'checkroom' },
+  { id: 'return', label: 'Quick Return', icon: 'assignment_return' },
+];
+
 // ── Stats ──
-const scannedToday = ref(0);
-const totalValid = ref(0);
-const totalInvalid = ref(0);
+const actionCount = ref(0);
+const totalSuccess = ref(0);
+const totalError = ref(0);
 const stats = computed(() => [
-  { value: scannedToday.value, label: 'Scanned Today' },
-  { value: totalValid.value, label: 'Valid' },
-  { value: totalInvalid.value, label: 'Invalid' },
+  { value: actionCount.value, label: 'Actions Today' },
+  { value: totalSuccess.value, label: 'Success' },
+  { value: totalError.value, label: 'Error' },
 ]);
 
 // ── Background color cycle (matches app theme) ──
@@ -297,15 +324,22 @@ const onScanSuccess = async (decodedText) => {
   // Pause scanner
   try { html5QrCode?.pause(); } catch (e) {}
 
-  // Extract ticketNumber from QR (supports JSON or raw string)
-  let extracted = decodedText;
+  // Extract ID/Ticket from QR
+  let userId = null;
+  let ticketId = null;
+  let rawText = decodedText;
+
   try {
     const parsed = JSON.parse(decodedText);
-    if (parsed?.ticketNumber) extracted = parsed.ticketNumber;
-  } catch (_) {}
+    if (parsed?.userId) userId = parsed.userId;
+    if (parsed?.ticketNumber) ticketId = parsed.ticketNumber;
+  } catch (_) {
+    // If not JSON, treat as raw ticket number or student ID
+    if (decodedText.includes('GRAD-')) ticketId = decodedText;
+    else rawText = decodedText;
+  }
 
-  ticketNumber.value = extracted;
-  await handleScan();
+  await performAction({ userId, ticketNumber: ticketId, rawText });
 
   // Resume after cooldown
   setTimeout(() => {
@@ -324,57 +358,80 @@ const switchMode = (mode) => {
   }
 };
 
-// ── Scan handler ──
-const handleScan = async () => {
-  if (!ticketNumber.value.trim()) return;
+const handleManualSubmit = async () => {
+    if (!manualInput.value.trim()) return;
+    await performAction({ rawText: manualInput.value.trim() });
+    manualInput.value = '';
+};
+
+// ── Action Performer ──
+const performAction = async ({ userId, ticketNumber, rawText }) => {
   scanning.value = true;
   scanResult.value = null;
 
   try {
-    const res = await api.post('/tickets/scan', { ticketNumber: ticketNumber.value.trim() });
-    if (res.data.success) {
-      const ticket = res.data.data.ticket;
-      ticket._valid = true;
-      scanResult.value = { success: true, message: `✓ ${ticket.userId?.fullName} — Entry confirmed` };
-      lastScannedTicket.value = ticket;
-      totalValid.value++;
-      scannedToday.value++;
+    let response;
+    
+    if (scanMode.value === 'entry') {
+      // Logic cũ cho vé
+      response = await api.post('/tickets/scan', { 
+        ticketNumber: ticketNumber || rawText 
+      });
+    } else if (scanMode.value === 'logistics') {
+      // Logic mới cho bàn giao đồ
+      response = await api.post('/scan/logistics', { 
+        userId: userId, 
+        studentId: rawText 
+      });
+    } else if (scanMode.value === 'return') {
+      // Logic mới cho trả đồ
+      response = await api.post('/scan/return', { 
+        userId: userId, 
+        studentId: rawText 
+      });
+    }
+
+    if (response?.data?.success) {
+      const data = response.data.data;
+      scanResult.value = { success: true, message: response.data.message };
+      lastActionData.ref = data.student || data.ticket || data;
+      // In Vue 3 script setup, ref assignment is .value
+      lastActionData.value = data.student || data.ticket || data;
+      
+      totalSuccess.value++;
+      actionCount.value++;
       playSound('success');
 
-      // Emit realtime to ceremony room
-      const socket = window._ceremonySocket;
-      if (socket?.connected) {
-        socket.emit('ceremony:ticket_scanned', {
-          id: ticket.id,
-          studentName: ticket.userId?.fullName,
-          studentId: ticket.userId?.studentId,
-          major: ticket.userId?.major,
-          seatNumber: ticket.seatList || ticket.seatNumber || null,
-          ticketNumber: ticket.ticketNumber,
-          scannedBy: user.value?.fullName,
-          timestamp: new Date()
-        });
+      // Socket notification for entry mode
+      if (scanMode.value === 'entry') {
+        const ticket = data.ticket;
+        const socket = window._ceremonySocket;
+        if (socket?.connected) {
+          socket.emit('ceremony:ticket_scanned', {
+            id: ticket.id,
+            studentName: ticket.userId?.fullName,
+            studentId: ticket.userId?.studentId,
+            major: ticket.userId?.major,
+            seatNumber: ticket.seatList || ticket.seatNumber || null,
+            ticketNumber: ticket.ticketNumber,
+            scannedBy: user.value?.fullName,
+            timestamp: new Date()
+          });
+        }
       }
     }
   } catch (err) {
     const errData = err.response?.data;
-    scanResult.value = { success: false, message: errData?.message || 'Invalid or already scanned ticket' };
-    if (errData?.data?.ticket) {
-      const t = errData.data.ticket;
-      t._valid = false;
-      lastScannedTicket.value = t;
-    }
-    totalInvalid.value++;
-    scannedToday.value++;
+    scanResult.value = { success: false, message: errData?.message || 'Action failed' };
+    totalError.value++;
+    actionCount.value++;
     playSound('error');
   } finally {
     scanning.value = false;
-    // Clear result + reset input
     setTimeout(() => {
       scanResult.value = null;
-      ticketNumber.value = '';
       if (activeMode.value === 'manual') ticketInput.value?.focus();
-    }, 3000);
+    }, 4000);
   }
 };
 

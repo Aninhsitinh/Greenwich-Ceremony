@@ -26,6 +26,8 @@ import contactRoutes from './routes/contact.js';
 import chatRoutes from './routes/chatRoutes.js';
 import importRoutes from './routes/import.js';
 import financeRoutes from './routes/finance.js';
+import scanRoutes from './routes/scanRoutes.js';
+
 
 // Load environment variables
 dotenv.config();
@@ -170,6 +172,8 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/import', importRoutes);
 app.use('/api/finance', financeRoutes);
+app.use('/api/scan', scanRoutes);
+
 
 // Staff routes
 import staffRoutes from './routes/staff.js';

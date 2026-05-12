@@ -797,6 +797,15 @@ const checklist = computed(() => {
       action: t('journey.seats.action'),
       icon: 'event_seat',
       locked: !user.value?.journeyPaymentCompleted
+    },
+    {
+      label: 'Gown Return',
+      description: 'Return your gown at the collection point after the ceremony',
+      completed: gownCollectionData.value?.status === 'returned',
+      path: '/student/gown-collection',
+      action: 'Check Status',
+      icon: 'assignment_return',
+      locked: gownCollectionData.value?.status !== 'collected'
     }
   ];
 });
