@@ -67,20 +67,39 @@ export const createRegistration = async (req, res, next) => {
 // @access  Private
 export const getMyRegistration = async (req, res, next) => {
     try {
-        const registration = await prisma.registration.findFirst({
+        const registrationRaw = await prisma.registration.findFirst({
             where: { userId: req.user.id },
             include: {
                 user: {
                     select: { fullName: true, email: true, studentId: true, profilePhoto: true }
+                },
+                gownCollections: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1,
+                    include: {
+                        collectionConfirmedBy: {
+                            select: { fullName: true }
+                        }
+                    }
                 }
             }
         });
 
-        if (!registration) {
+        if (!registrationRaw) {
             return res.status(200).json(
                 formatResponse(true, 'No registration found', { registration: null })
             );
         }
+
+        const gown = registrationRaw.gownCollections?.[0] || {};
+        const registration = {
+            ...registrationRaw,
+            invitationCollected: gown.invitationCollected || false,
+            wristbandCollected: gown.wristbandCollected || false,
+            collectionConfirmedAt: gown.collectionConfirmedAt || null,
+            collectionConfirmedById: gown.collectionConfirmedById || null,
+            collectionConfirmedBy: gown.collectionConfirmedBy || null
+        };
 
         res.status(200).json(
             formatResponse(true, 'Registration retrieved successfully', { registration })
@@ -247,19 +266,38 @@ export const getAllRegistrations = async (req, res, next) => {
             where.registrationStatus = status;
         }
 
-        const registrations = await prisma.registration.findMany({
+        const registrationsRaw = await prisma.registration.findMany({
             where,
             include: {
                 user: {
                     select: { fullName: true, email: true, studentId: true, major: true, classOf: true }
                 },
-                collectionConfirmedBy: {
-                    select: { fullName: true }
+                gownCollections: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1,
+                    include: {
+                        collectionConfirmedBy: {
+                            select: { fullName: true }
+                        }
+                    }
                 }
             },
             take: parsedLimit,
             skip: (parsedPage - 1) * parsedLimit,
             orderBy: { createdAt: 'desc' }
+        });
+
+        // Flatten logistics data from gownCollections[0] back to registration object for frontend compatibility
+        const registrations = registrationsRaw.map(reg => {
+            const gown = reg.gownCollections?.[0] || {};
+            return {
+                ...reg,
+                invitationCollected: gown.invitationCollected || false,
+                wristbandCollected: gown.wristbandCollected || false,
+                collectionConfirmedAt: gown.collectionConfirmedAt || null,
+                collectionConfirmedById: gown.collectionConfirmedById || null,
+                collectionConfirmedBy: gown.collectionConfirmedBy || null
+            };
         });
 
         const count = await prisma.registration.count({ where });
@@ -441,7 +479,8 @@ export const updateLogisticsStatus = async (req, res, next) => {
         const { invitationCollected, wristbandCollected } = req.body;
 
         const registration = await prisma.registration.findUnique({
-            where: { id }
+            where: { id },
+            include: { user: true }
         });
 
         if (!registration) {
@@ -450,51 +489,66 @@ export const updateLogisticsStatus = async (req, res, next) => {
             );
         }
 
-        const updatedData = {};
-        if (invitationCollected !== undefined) updatedData.invitationCollected = invitationCollected;
-        if (wristbandCollected !== undefined) updatedData.wristbandCollected = wristbandCollected;
-
-        const finalInvitation = invitationCollected !== undefined ? !!invitationCollected : registration.invitationCollected;
-        const finalWristband = wristbandCollected !== undefined ? !!wristbandCollected : registration.wristbandCollected;
-
-        if (finalInvitation || finalWristband) {
-            // Always update staff ID if a staff member is performing the update
-            updatedData.collectionConfirmedAt = registration.collectionConfirmedAt || new Date();
-            updatedData.collectionConfirmedById = req.user.id;
-        } else {
-            // Both are false, clear the confirmation info
-            updatedData.collectionConfirmedAt = null;
-            updatedData.collectionConfirmedById = null;
-        }
-
-        const updatedRegistration = await prisma.registration.update({
-            where: { id },
-            data: updatedData,
-            include: {
-                user: {
-                    select: { fullName: true, studentId: true, major: true }
-                },
-                collectionConfirmedBy: {
-                    select: { fullName: true }
-                }
-            }
+        // Find or create GownCollection
+        let gown = await prisma.gownCollection.findFirst({
+            where: { userId: registration.userId },
+            orderBy: { createdAt: 'desc' }
         });
 
-        // Emit real-time update to staff and other clients in the ceremony room
+        const updateData = {};
+        if (invitationCollected !== undefined) updateData.invitationCollected = !!invitationCollected;
+        if (wristbandCollected !== undefined) updateData.wristbandCollected = !!wristbandCollected;
+
+        if (updateData.invitationCollected || updateData.wristbandCollected) {
+            updateData.collectionConfirmedAt = new Date();
+            updateData.collectionConfirmedById = req.user.id;
+        } else {
+            updateData.collectionConfirmedAt = null;
+            updateData.collectionConfirmedById = null;
+        }
+
+        if (gown) {
+            gown = await prisma.gownCollection.update({
+                where: { id: gown.id },
+                data: updateData,
+                include: { collectionConfirmedBy: { select: { fullName: true } } }
+            });
+        } else {
+            gown = await prisma.gownCollection.create({
+                data: {
+                    userId: registration.userId,
+                    registrationId: registration.id,
+                    size: 'M',
+                    ...updateData,
+                    scheduledDate: new Date()
+                },
+                include: { collectionConfirmedBy: { select: { fullName: true } } }
+            });
+        }
+
+        // Flatten for frontend
+        const updatedRegistration = {
+            ...registration,
+            invitationCollected: gown.invitationCollected,
+            wristbandCollected: gown.wristbandCollected,
+            collectionConfirmedAt: gown.collectionConfirmedAt,
+            collectionConfirmedById: gown.collectionConfirmedById,
+            collectionConfirmedBy: gown.collectionConfirmedBy
+        };
+
+        // Emit real-time update
         const io = req.app.get('io');
         if (io) {
             io.to('ceremony').emit('logistics:updated', {
-                registrationId: updatedRegistration.id,
-                studentId: updatedRegistration.user.studentId,
-                studentName: updatedRegistration.user.fullName,
-                invitationCollected: updatedRegistration.invitationCollected,
-                wristbandCollected: updatedRegistration.wristbandCollected,
-                collectionConfirmedAt: updatedRegistration.collectionConfirmedAt,
+                registrationId: registration.id,
+                studentId: registration.user.studentId,
+                studentName: registration.user.fullName,
+                invitationCollected: gown.invitationCollected,
+                wristbandCollected: gown.wristbandCollected,
+                collectionConfirmedAt: gown.collectionConfirmedAt,
                 confirmedBy: req.user.fullName || 'Staff'
             });
-
-            // Also notify the specific student
-            io.to(updatedRegistration.userId).emit('student:logistics_updated', updatedRegistration);
+            io.to(registration.userId).emit('student:logistics_updated', updatedRegistration);
         }
 
         res.status(200).json(
@@ -517,7 +571,8 @@ export const confirmSelfCollection = async (req, res, next) => {
             where: {
                 userId,
                 registrationStatus: { not: 'cancelled' }
-            }
+            },
+            include: { user: true }
         });
 
         if (!registration) {
@@ -526,51 +581,63 @@ export const confirmSelfCollection = async (req, res, next) => {
             );
         }
 
-        const finalInvitation = invitationCollected !== undefined ? !!invitationCollected : registration.invitationCollected;
-        const finalWristband = wristbandCollected !== undefined ? !!wristbandCollected : registration.wristbandCollected;
-
-        const updatedData = {
-            invitationCollected: finalInvitation,
-            wristbandCollected: finalWristband
-        };
-
-        if (finalInvitation || finalWristband) {
-            if (!registration.collectionConfirmedAt) {
-                updatedData.collectionConfirmedAt = new Date();
-            }
-        } else {
-            updatedData.collectionConfirmedAt = null;
-            updatedData.collectionConfirmedById = null;
-        }
-
-        const updatedRegistration = await prisma.registration.update({
-            where: { id: registration.id },
-            data: updatedData,
-            include: {
-                user: {
-                    select: { fullName: true, studentId: true, major: true }
-                },
-                collectionConfirmedBy: {
-                    select: { fullName: true }
-                }
-            }
+        let gown = await prisma.gownCollection.findFirst({
+            where: { userId },
+            orderBy: { createdAt: 'desc' }
         });
 
-        // Emit real-time update to staff in the ceremony room
+        const updateData = {
+            invitationCollected: !!invitationCollected,
+            wristbandCollected: !!wristbandCollected
+        };
+
+        if (updateData.invitationCollected || updateData.wristbandCollected) {
+            updateData.collectionConfirmedAt = new Date();
+        } else {
+            updateData.collectionConfirmedAt = null;
+            updateData.collectionConfirmedById = null;
+        }
+
+        if (gown) {
+            gown = await prisma.gownCollection.update({
+                where: { id: gown.id },
+                data: updateData,
+                include: { collectionConfirmedBy: { select: { fullName: true } } }
+            });
+        } else {
+            gown = await prisma.gownCollection.create({
+                data: {
+                    userId,
+                    registrationId: registration.id,
+                    size: 'M',
+                    ...updateData,
+                    scheduledDate: new Date()
+                },
+                include: { collectionConfirmedBy: { select: { fullName: true } } }
+            });
+        }
+
+        const updatedRegistration = {
+            ...registration,
+            invitationCollected: gown.invitationCollected,
+            wristbandCollected: gown.wristbandCollected,
+            collectionConfirmedAt: gown.collectionConfirmedAt,
+            collectionConfirmedById: gown.collectionConfirmedById,
+            collectionConfirmedBy: gown.collectionConfirmedBy
+        };
+
         const io = req.app.get('io');
         if (io) {
             io.to('ceremony').emit('logistics:updated', {
-                registrationId: updatedRegistration.id,
-                studentId: updatedRegistration.user.studentId,
-                studentName: updatedRegistration.user.fullName,
-                invitationCollected: updatedRegistration.invitationCollected,
-                wristbandCollected: updatedRegistration.wristbandCollected,
-                collectionConfirmedAt: updatedRegistration.collectionConfirmedAt,
+                registrationId: registration.id,
+                studentId: registration.user.studentId,
+                studentName: registration.user.fullName,
+                invitationCollected: gown.invitationCollected,
+                wristbandCollected: gown.wristbandCollected,
+                collectionConfirmedAt: gown.collectionConfirmedAt,
                 confirmedBy: 'Self Confirmed'
             });
-
-            // Also notify the specific student (in case they have multiple tabs open)
-            io.to(updatedRegistration.userId).emit('student:logistics_updated', updatedRegistration);
+            io.to(userId).emit('student:logistics_updated', updatedRegistration);
         }
 
         res.status(200).json(
