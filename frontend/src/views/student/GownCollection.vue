@@ -36,13 +36,13 @@
               v-for="size in gownSizes"
               :key="size.value"
               @click="handleSizeSelect(size.value)"
-              :disabled="isSubmitting || !!gownRequest"
+              :disabled="isSubmitting || gownRequest?.status === 'collected'"
               :class="[
                 'p-4 rounded-2xl border-2 text-center transition-all relative overflow-hidden',
                 selectedSize === size.value
                   ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-4 ring-gray-900/10'
                   : 'border-gray-100 bg-gray-50 text-gray-400 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700',
-                !!gownRequest ? 'cursor-not-allowed opacity-80' : ''
+                gownRequest?.status === 'collected' ? 'cursor-not-allowed opacity-80' : ''
               ]"
             >
               <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-black/10">
@@ -141,7 +141,7 @@ const authStore = useAuthStore();
 const { t } = useI18n();
 
 const gownRequest = ref(null);
-const selectedSize = ref('');
+const selectedSize = ref(null);
 const scheduledDate = ref('');
 const notes = ref('');
 const isSubmitting = ref(false);
@@ -303,7 +303,7 @@ const fetchSettings = async () => {
 };
 
 const handleSizeSelect = async (size) => {
-  if (gownRequest.value) return; // Lock if already has a request
+  if (gownRequest.value?.status === 'collected') return; // Lock only if collected
   selectedSize.value = size;
   await submitRequest();
 };
