@@ -8,7 +8,6 @@ import {
     getAllRegistrations,
     confirmRegistration,
     toggleRegistrationStatus,
-    markGownCollected,
     updateLogisticsStatus,
     confirmSelfCollection,
 } from '../controllers/registrationController.js';
@@ -21,7 +20,6 @@ const router = express.Router();
 // Validation rules
 const createRegistrationValidation = [
     body('ceremonyDate').isISO8601().withMessage('Please provide a valid ceremony date'),
-    body('gownSize').optional().isIn(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']).withMessage('Invalid gown size'),
 ];
 
 // Routes
@@ -33,7 +31,6 @@ router.put('/:id', protect, updateRegistration);
 router.delete('/:id', protect, cancelRegistration);
 router.patch('/:id/status', protect, authorize('admin', 'staff'), toggleRegistrationStatus);
 router.put('/:id/confirm', protect, authorize('admin'), confirmRegistration);
-router.put('/:id/gown-collected', protect, authorize('staff', 'admin'), markGownCollected);
 router.patch('/:id/logistics', protect, authorize('staff', 'admin'), updateLogisticsStatus);
 
 export default router;

@@ -6,7 +6,7 @@ import { formatResponse } from '../utils/helpers.js';
 // @access  Private (Student)
 export const createRegistration = async (req, res, next) => {
     try {
-        const { ceremonyDate, gownSize, specialRequirements, dietaryRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
+        const { ceremonyDate, specialRequirements, dietaryRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         // Check if registration is open
         const settings = await prisma.systemSettings.findFirst();
@@ -35,7 +35,6 @@ export const createRegistration = async (req, res, next) => {
             data: {
                 userId: req.user.id,
                 ceremonyDate: ceremonyDate ? new Date(ceremonyDate) : new Date(),
-                gownSize,
                 specialRequirements,
                 dietaryRequirements,
                 specialNeeds,
@@ -115,7 +114,7 @@ export const getMyRegistration = async (req, res, next) => {
 export const updateRegistration = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { gownSize, specialRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
+        const { specialRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         let registration = await prisma.registration.findUnique({
             where: { id }
@@ -135,7 +134,6 @@ export const updateRegistration = async (req, res, next) => {
         }
 
         const updatedData = {};
-        if (gownSize) updatedData.gownSize = gownSize;
         if (specialRequirements) updatedData.specialRequirements = specialRequirements;
         if (specialNeeds !== undefined) updatedData.specialNeeds = specialNeeds;
         if (parentName !== undefined) updatedData.parentName = parentName || null;
@@ -200,7 +198,6 @@ export const cancelRegistration = async (req, res, next) => {
                 data: {
                     registrationStatus: 'cancelled',
                     attendanceConfirmed: false,
-                    gownCollected: false,
                     isDepositRefunded: false,
                     refundAmount: 0
                 }
@@ -435,41 +432,6 @@ export const confirmRegistration = async (req, res, next) => {
     }
 };
 
-// @desc    Mark gown as collected
-// @route   PUT /api/registrations/:id/gown-collected
-// @access  Private (Staff)
-export const markGownCollected = async (req, res, next) => {
-    try {
-        const { id } = req.params;
-
-        const registration = await prisma.registration.findUnique({
-            where: { id }
-        });
-
-        if (!registration) {
-            return res.status(404).json(
-                formatResponse(false, 'Registration not found')
-            );
-        }
-
-        const updatedRegistration = await prisma.registration.update({
-            where: { id },
-            data: {
-                gownCollected: true,
-                gownCollectionTime: new Date()
-            }
-        });
-
-        res.status(200).json(
-            formatResponse(true, 'Gown collection recorded successfully', { registration: updatedRegistration })
-        );
-    } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json(formatResponse(false, 'Registration not found'));
-        }
-        next(error);
-    }
-};
 // @desc    Update logistics status (Invitation/Wristband)
 // @route   PATCH /api/registrations/:id/logistics
 // @access  Private (Staff, Admin)

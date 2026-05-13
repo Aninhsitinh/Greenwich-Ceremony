@@ -183,7 +183,13 @@ export const getAllRegistrations = async (req, res, next) => {
 
         const where = {};
         if (status) where.registrationStatus = status;
-        if (gownSize) where.gownSize = gownSize;
+        if (gownSize) {
+            where.gownCollections = {
+                some: {
+                    size: gownSize
+                }
+            };
+        }
 
         const skip = (parsedPage - 1) * parsedLimit;
 
@@ -192,6 +198,10 @@ export const getAllRegistrations = async (req, res, next) => {
             include: {
                 user: {
                     select: { fullName: true, email: true, studentId: true, phone: true, major: true }
+                },
+                gownCollections: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1
                 }
             },
             orderBy: { createdAt: 'desc' },
@@ -199,7 +209,17 @@ export const getAllRegistrations = async (req, res, next) => {
             take: parsedLimit
         });
 
-        const mappedRegistrations = registrations.map(r => ({ ...r, userId: r.user }));
+        const mappedRegistrations = registrations.map(r => {
+            const gown = r.gownCollections?.[0] || {};
+            return { 
+                ...r, 
+                userId: r.user,
+                gownSize: gown.size || 'N/A',
+                gownCollected: gown.status === 'collected',
+                invitationCollected: gown.invitationCollected || false,
+                wristbandCollected: gown.wristbandCollected || false
+            };
+        });
 
         const total = await prisma.registration.count({ where });
 
@@ -798,6 +818,8 @@ export const exportStudentList = async (req, res, next) => {
             { header: 'Reg. Status', key: 'regStatus', width: 15 },
             { header: 'Gown Size', key: 'gownSize', width: 10 },
             { header: 'Gown Collected', key: 'gownCollected', width: 15 },
+            { header: 'Invitation', key: 'invitation', width: 15 },
+            { header: 'Wristband', key: 'wristband', width: 15 },
             { header: 'Checked In', key: 'checkedIn', width: 15 },
         ];
 
@@ -822,6 +844,8 @@ export const exportStudentList = async (req, res, next) => {
                 regStatus: reg.registrationStatus || 'Not Registered',
                 gownSize: gown.size || 'N/A',
                 gownCollected: gown.status === 'collected' ? 'Yes' : 'No',
+                invitation: gown.invitationCollected ? 'Yes' : 'No',
+                wristband: gown.wristbandCollected ? 'Yes' : 'No',
                 checkedIn: reg.attendanceConfirmed ? 'Yes' : 'No'
             });
         });
