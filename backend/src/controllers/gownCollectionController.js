@@ -91,9 +91,7 @@ export const getMyGownCollection = async (req, res, next) => {
                 registration: {
                     select: { 
                         ceremonyDate: true, 
-                        attendanceConfirmed: true,
-                        invitationCollected: true,
-                        wristbandCollected: true
+                        attendanceConfirmed: true
                     }
                 },
                 user: {
@@ -152,12 +150,49 @@ export const updateGownSize = async (req, res, next) => {
 
         const updatedGownCollection = await prisma.gownCollection.update({
             where: { id: gownCollection.id },
-            data: updatedData
+            data: updatedData,
+            include: {
+                registration: {
+                    select: { 
+                        ceremonyDate: true, 
+                        attendanceConfirmed: true
+                    }
+                }
+            }
         });
 
         res.status(200).json(
             formatResponse(true, 'Gown collection updated successfully', {
                 gownCollection: updatedGownCollection
+            })
+        );
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Update gown collection (Staff)
+// @route   PUT /api/gown-collection/:id
+// @access  Private (Staff/Admin)
+export const updateGownCollection = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { status, depositPaid, notes } = req.body;
+
+        const gownCollection = await prisma.gownCollection.update({
+            where: { id },
+            data: {
+                status,
+                depositPaid,
+                notes,
+                collectionDate: status === 'collected' ? new Date() : undefined,
+                returnDate: status === 'returned' ? new Date() : undefined
+            }
+        });
+
+        res.status(200).json(
+            formatResponse(true, 'Gown collection updated successfully', {
+                gownCollection
             })
         );
     } catch (error) {

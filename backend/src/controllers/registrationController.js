@@ -72,9 +72,6 @@ export const getMyRegistration = async (req, res, next) => {
             include: {
                 user: {
                     select: { fullName: true, email: true, studentId: true, profilePhoto: true }
-                },
-                collectionConfirmedBy: {
-                    select: { fullName: true }
                 }
             }
         });
