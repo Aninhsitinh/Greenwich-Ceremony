@@ -396,8 +396,6 @@ const fetchSettings = async () => {
 };
 
 const submitRequest = async () => {
-  if (!selectedSize.value || !scheduledDate.value) {
-    alert(t('student.select_size_date_error', 'Please select size and scheduled date'));
   if (!selectedSize.value) {
     alert(t('student.select_size_error', 'Please select a size'));
     return;
