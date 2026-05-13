@@ -42,17 +42,19 @@ app.set('trust proxy', 1);
 // Setup CORS options
 const corsOptions = {
     origin: function (origin, callback) {
+        const allowedOrigins = [
+            process.env.FRONTEND_URL,
+            'https://greenwich-ceremony-hrae.vercel.app',
+            'https://greenwich-ceremony.vercel.app',
+            'https://greenwich-ceremony.onrender.com'
+        ].filter(Boolean);
+
         // Allow all origins in development or no-origin (like Postman)
-        if (!origin || process.env.NODE_ENV !== 'production') {
+        if (!origin || process.env.NODE_ENV !== 'production' || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            // Production strict check against FRONTEND_URL
-            const allowedOrigin = process.env.FRONTEND_URL || 'https://greenwich-ceremony-hrae.vercel.app';
-            if (origin === allowedOrigin || !origin) {
-                callback(null, true);
-            } else {
-                callback(new Error('Not allowed by CORS'));
-            }
+            console.warn(`⚠️ [CORS] Rejected origin: ${origin}`);
+            callback(new Error('Not allowed by CORS'));
         }
     },
     credentials: true,
