@@ -86,10 +86,6 @@
                       <p class="text-sm text-gray-500">Seat {{ seat.seatNumber }} • {{ seat.guestName || `Guest ${index + 1}` }}</p>
                     </div>
                   </div>
-                  <div class="text-right">
-                    <span class="font-bold text-gray-400 dark:text-gray-500 line-through text-xs mr-2">100,000₫</span>
-                    <span class="font-black text-emerald-500 text-sm">FREE</span>
-                  </div>
                 </div>
               </div>
             </div>
@@ -150,6 +146,17 @@
               </div>
             </div>
 
+            <!-- Receipt Viewer -->
+            <div v-if="receiptUrl" class="mb-6">
+              <p class="text-xs font-bold text-gray-500 uppercase mb-2 text-left">Your Receipt</p>
+              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 aspect-video bg-gray-50 dark:bg-gray-900 flex items-center justify-center" @click="showReceiptLightbox = true">
+                <img :src="getFileUrl(receiptUrl)" alt="Receipt" class="object-cover w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-300" />
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                </div>
+              </div>
+            </div>
+
             <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
               Return to Dashboard
             </button>
@@ -179,12 +186,31 @@
               </div>
             </div>
 
+            <!-- Receipt Viewer -->
+            <div v-if="receiptUrl" class="mb-6">
+              <p class="text-xs font-bold text-gray-500 uppercase mb-2 text-left">Your Receipt</p>
+              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 aspect-video bg-gray-50 dark:bg-gray-900 flex items-center justify-center" @click="showReceiptLightbox = true">
+                <img :src="getFileUrl(receiptUrl)" alt="Receipt" class="object-cover w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-300" />
+                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
+                </div>
+              </div>
+            </div>
+
             <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
               Return to Dashboard
             </button>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Receipt Lightbox -->
+    <div v-if="showReceiptLightbox" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm" @click.self="showReceiptLightbox = false">
+      <button @click="showReceiptLightbox = false" class="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <img :src="getFileUrl(receiptUrl)" alt="Receipt Full Size" class="max-w-full max-h-[90vh] object-contain rounded-lg" />
     </div>
   </div>
 </template>
@@ -194,7 +220,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import api from '@/services/api';
+import api, { getFileUrl } from '@/services/api';
 import JourneyTimeline from '@/components/JourneyTimeline.vue';
 import ConfettiEffect from '@/components/ConfettiEffect.vue';
 
@@ -210,6 +236,8 @@ const paymentCompleted = ref(false);
 const paymentPending = ref(false);
 const transactionId = ref('');
 const paidAmount = ref(0);
+const receiptUrl = ref('');
+const showReceiptLightbox = ref(false);
 const confettiRef = ref(null);
 
 // Navigation constants
@@ -264,10 +292,12 @@ const loadBookingData = async () => {
                 localStorage.removeItem('current_txn_id');
                 transactionId.value = completedPayment.transactionId;
                 paidAmount.value = completedPayment.amount;
+                receiptUrl.value = completedPayment.receiptUrl;
             } else if (pendingPayment) {
                 paymentPending.value = true;
                 transactionId.value = pendingPayment.transactionId;
                 paidAmount.value = pendingPayment.amount;
+                receiptUrl.value = pendingPayment.receiptUrl;
             }
         }
     } catch (err) {
