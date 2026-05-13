@@ -231,7 +231,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
@@ -292,6 +292,15 @@ const initQr = () => {
   qrContainer.value.innerHTML = '';
   qrCode.append(qrContainer.value);
 };
+
+// Watch for changes in gownRequest or form visibility to re-init QR
+watch([gownRequest, showForm, qrContainer], () => {
+  if (gownRequest.value && !showForm.value && qrContainer.value) {
+    nextTick(() => {
+      initQr();
+    });
+  }
+}, { immediate: true });
 
 const gownSizes = [
   { value: 'XS', label: '150-160cm' },
