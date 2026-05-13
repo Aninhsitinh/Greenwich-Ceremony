@@ -27,15 +27,14 @@ export const createGownCollection = async (req, res, next) => {
 
         const colDate = scheduledDate ? new Date(scheduledDate) : new Date();
 
-        // Create gown collection - AUTOMATED as 'collected'
+        // Create gown collection - DEFAULT TO 'scheduled'
         const gownCollection = await prisma.gownCollection.create({
             data: {
                 userId,
                 registrationId: registration.id,
                 size,
                 scheduledDate: colDate,
-                collectionDate: colDate,
-                status: 'collected',
+                status: 'scheduled',
                 notes
             }
         });
@@ -44,8 +43,7 @@ export const createGownCollection = async (req, res, next) => {
         await prisma.user.update({
             where: { id: userId },
             data: {
-                journeyGownCollected: true,
-                journeyCurrentStep: 5 // Move to next step (Payment/Confirmation)
+                journeyCurrentStep: 4 // Move to Gown Scheduled step
             }
         });
 
@@ -53,7 +51,6 @@ export const createGownCollection = async (req, res, next) => {
         await prisma.registration.update({
             where: { id: registration.id },
             data: {
-                gownCollected: true,
                 gownSize: size,
                 gownCollectionTime: colDate
             }
@@ -66,7 +63,7 @@ export const createGownCollection = async (req, res, next) => {
                 studentId: req.user.studentId,
                 studentName: req.user.fullName,
                 size,
-                status: 'collected',
+                status: 'scheduled',
                 collectionDate: colDate
             });
         }
@@ -92,7 +89,12 @@ export const getMyGownCollection = async (req, res, next) => {
             where: { userId },
             include: {
                 registration: {
-                    select: { ceremonyDate: true, attendanceConfirmed: true }
+                    select: { 
+                        ceremonyDate: true, 
+                        attendanceConfirmed: true,
+                        invitationCollected: true,
+                        wristbandCollected: true
+                    }
                 },
                 user: {
                     select: { fullName: true, email: true, studentId: true }

@@ -100,6 +100,47 @@
           </div>
         </div>
 
+        <!-- ── NEW: Logistics Status Section ── -->
+        <div v-if="gownRequest && !showForm" class="glass-card p-6 border-transparent bg-gray-900 text-white">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
+              <span class="material-symbols-outlined text-purple-400">inventory_2</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black uppercase tracking-tight">Logistics Status</h3>
+              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest">Collected Status</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <!-- Invitation Card -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-white/70">mail</span>
+              </div>
+              <div>
+                <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
+                <p :class="['text-sm font-black uppercase', gownRequest.registration?.invitationCollected ? 'text-emerald-400' : 'text-white/30']">
+                  {{ gownRequest.registration?.invitationCollected ? 'Collected' : 'Pending' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Wristband Card -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-white/70">stadium</span>
+              </div>
+              <div>
+                <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
+                <p :class="['text-sm font-black uppercase', gownRequest.registration?.wristbandCollected ? 'text-emerald-400' : 'text-white/30']">
+                  {{ gownRequest.registration?.wristbandCollected ? 'Collected' : 'Pending' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-else-if="isCollected" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
           <div class="py-6">
             <span class="material-symbols-outlined text-6xl text-emerald-500 mb-4">check_circle</span>
@@ -162,35 +203,7 @@
           </div>
         </div>
 
-        <!-- Schedule Date -->
-        <div class="mb-10">
-          <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-gray-400">calendar_today</span>
-            {{ $t('student.select_date') }}
-          </h2>
-          <input
-            v-model="scheduledDate"
-            type="date"
-            :min="minDate"
-            :max="maxDate"
-            class="w-full h-12 px-4 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all"
-          />
-          <p class="mt-2 text-xs text-gray-500">{{ $t('student.collection_available') }}</p>
-        </div>
-
-        <!-- Notes -->
-        <div class="mb-10">
-          <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-gray-400">note</span>
-            {{ $t('student.notes') }}
-          </h2>
-          <textarea
-            v-model="notes"
-            rows="3"
-            :placeholder="$t('student.special_requests')"
-            class="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all resize-none"
-          ></textarea>
-        </div>
+        <!-- Schedule Date & Notes REMOVED for simplification -->
 
         <!-- Actions -->
         <div class="flex gap-4 pt-6 border-t border-gray-100 dark:border-gray-700">
@@ -239,7 +252,9 @@ const hasTicket = ref(false);
 const qrContainer = ref(null);
 
 const isCollected = computed(() => {
-  return gownRequest.value?.status === 'collected' || gownRequest.value?.status === 'returned';
+  return gownRequest.value?.status === 'collected' && 
+         gownRequest.value?.registration?.invitationCollected && 
+         gownRequest.value?.registration?.wristbandCollected;
 });
 
 const initQr = () => {
@@ -383,6 +398,8 @@ const fetchSettings = async () => {
 const submitRequest = async () => {
   if (!selectedSize.value || !scheduledDate.value) {
     alert(t('student.select_size_date_error', 'Please select size and scheduled date'));
+  if (!selectedSize.value) {
+    alert(t('student.select_size_error', 'Please select a size'));
     return;
   }
 
@@ -391,11 +408,11 @@ const submitRequest = async () => {
   try {
     const requestData = {
       size: selectedSize.value,
-      scheduledDate: scheduledDate.value,
-      notes: notes.value,
+      scheduledDate: new Date().toISOString(),
       collectionLocation: settings.value?.gownCollectionLocation || 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
       depositAmount: 500000,
-      depositPaid: false
+      depositPaid: false,
+      notes: 'Quick collection request'
     };
 
     let response;
