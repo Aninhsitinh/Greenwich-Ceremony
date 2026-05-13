@@ -96,15 +96,15 @@
             <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
               <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
               <div class="flex items-center gap-2">
-                <span :class="['w-2 h-2 rounded-full', gownRequest?.registration?.invitationCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
-                <p class="text-sm font-black uppercase">{{ gownRequest?.registration?.invitationCollected ? 'Collected' : 'Pending' }}</p>
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.invitationCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <p class="text-sm font-black uppercase">{{ gownRequest?.invitationCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
             <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
               <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
               <div class="flex items-center gap-2">
-                <span :class="['w-2 h-2 rounded-full', gownRequest?.registration?.wristbandCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
-                <p class="text-sm font-black uppercase">{{ gownRequest?.registration?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.wristbandCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <p class="text-sm font-black uppercase">{{ gownRequest?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
           </div>
@@ -151,8 +151,8 @@ const qrContainer = ref(null);
 
 const isCollected = computed(() => {
   return gownRequest.value?.status === 'collected' && 
-         gownRequest.value?.registration?.invitationCollected && 
-         gownRequest.value?.registration?.wristbandCollected;
+         gownRequest.value?.invitationCollected && 
+         gownRequest.value?.wristbandCollected;
 });
 
 const initQr = () => {
@@ -161,6 +161,7 @@ const initQr = () => {
   const qrData = JSON.stringify({
     userId: authStore.user.id,
     studentId: authStore.user.studentId,
+    size: selectedSize.value, // Send selected size to backend during scan
     type: 'logistics'
   });
 
@@ -305,7 +306,10 @@ const fetchSettings = async () => {
 const handleSizeSelect = async (size) => {
   if (gownRequest.value?.status === 'collected') return; // Lock only if collected
   selectedSize.value = size;
-  await submitRequest();
+  // NO AUTO-SAVE here. Defer to Staff Scan.
+  nextTick(() => {
+    initQr();
+  });
 };
 
 const submitRequest = async () => {

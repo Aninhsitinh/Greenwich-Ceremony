@@ -392,10 +392,19 @@ const performAction = async ({ userId, ticketNumber, rawText }) => {
       }
     }
 
+    let parsedData = null;
+    try {
+      parsedData = JSON.parse(rawText);
+    } catch (e) {}
+
     if (finalMode === 'entry') {
       response = await api.post('/tickets/scan', { ticketNumber: ticketNumber || rawText, userId: targetUserId });
     } else if (finalMode === 'logistics') {
-      response = await api.post('/scan/logistics', { userId: targetUserId, studentId: rawText });
+      response = await api.post('/scan/logistics', { 
+        userId: targetUserId, 
+        studentId: rawText,
+        size: parsedData?.size 
+      });
     } else if (finalMode === 'return') {
       response = await api.post('/scan/return', { userId: targetUserId, studentId: rawText });
     }

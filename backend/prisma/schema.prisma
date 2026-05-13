@@ -59,7 +59,7 @@ model User {
   tickets             Ticket[]
   checkedInTickets    Ticket[]          @relation("TicketScannedBy")
   checkedInRegs       Registration[]    @relation("RegCheckedInBy")
-  logisticsConfirmedRegs Registration[] @relation("LogisticsConfirmedBy")
+  logisticsConfirmedBy GownCollection[] @relation("LogisticsConfirmedBy")
   auditLogs           AuditLog[]
   guestInvitations    GuestInvitation[]
 }
@@ -132,6 +132,13 @@ model GownCollection {
   depositAmount      Int                  @default(500000)
   notes              String?
   collectionLocation String               @default("Main Office - Building A, Room 101")
+  // Logistics Tracking (Moved from Registration)
+  invitationCollected    Boolean           @default(false)
+  wristbandCollected     Boolean           @default(false)
+  collectionConfirmedAt  DateTime?
+  collectionConfirmedById String?
+  collectionConfirmedBy  User?             @relation("LogisticsConfirmedBy", fields: [collectionConfirmedById], references: [id])
+
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 
@@ -252,12 +259,7 @@ model Registration {
   parentName2         String?            // Tên phụ huynh 2
   parentRelation2     GuestRelation?     // Quan hệ phụ huynh 2 với SV
   
-  // Logistics Tracking
-  invitationCollected    Boolean           @default(false)
-  wristbandCollected     Boolean           @default(false)
-  collectionConfirmedAt  DateTime?
-  collectionConfirmedById String?
-  collectionConfirmedBy  User?             @relation("LogisticsConfirmedBy", fields: [collectionConfirmedById], references: [id])
+  // Logistics Tracking moved to GownCollection
   
   // Finance/Refund Tracking (for Step 4)
   isDepositRefunded      Boolean           @default(false)

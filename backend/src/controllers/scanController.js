@@ -8,7 +8,7 @@ import { formatResponse } from '../utils/helpers.js';
  */
 export const scanLogistics = async (req, res, next) => {
     try {
-        const { userId, studentId } = req.body;
+        const { userId, studentId, size } = req.body;
         
         if (!userId && !studentId) {
             return res.status(400).json(formatResponse(false, 'Missing userId or studentId'));
@@ -28,25 +28,8 @@ export const scanLogistics = async (req, res, next) => {
             return res.status(404).json(formatResponse(false, 'Student not found'));
         }
 
-        // 1. Cập nhật Registration (Vòng tay & Giấy mời)
-        const registration = await prisma.registration.findFirst({
-            where: { userId: user.id }
-        });
-
-        if (registration) {
-            await prisma.registration.update({
-                where: { id: registration.id },
-                data: {
-                    invitationCollected: true,
-                    wristbandCollected: true,
-                    collectionConfirmedAt: new Date(),
-                    collectionConfirmedById: req.user.id
-                }
-            });
-        }
-
-        // 2. Cập nhật GownCollection (Lễ phục)
-        const gown = await prisma.gownCollection.findFirst({
+        // 1. Tìm hoặc tạo GownCollection record
+        let gown = await prisma.gownCollection.findFirst({
             where: { 
                 userId: user.id,
                 status: { not: 'returned' }
@@ -54,23 +37,50 @@ export const scanLogistics = async (req, res, next) => {
             orderBy: { createdAt: 'desc' }
         });
 
-        let gownStatus = 'Not found';
+        const collectionData = {
+            invitationCollected: true,
+            wristbandCollected: true,
+            status: 'collected',
+            collectionDate: new Date(),
+            collectionConfirmedAt: new Date(),
+            collectionConfirmedById: req.user.id
+        };
+
         if (gown) {
-            await prisma.gownCollection.update({
+            gown = await prisma.gownCollection.update({
                 where: { id: gown.id },
+                data: collectionData
+            });
+        } else {
+            // Lấy registrationId từ bảng Registration
+            const registration = await prisma.registration.findFirst({
+                where: { userId: user.id }
+            });
+
+            if (!registration) {
+                return res.status(400).json(formatResponse(false, 'Student must register first'));
+            }
+
+            gown = await prisma.gownCollection.create({
                 data: {
-                    status: 'collected',
-                    collectionDate: new Date()
+                    userId: user.id,
+                    registrationId: registration.id,
+                    size: size || 'M', // Fallback to M if not provided
+                    ...collectionData,
+                    scheduledDate: new Date(),
+                    depositAmount: 500000,
+                    depositPaid: false
                 }
             });
-            gownStatus = 'Collected';
-
-            // Cập nhật journey status
-            await prisma.user.update({
-                where: { id: user.id },
-                data: { journeyGownCollected: true }
-            });
         }
+
+        // Cập nhật journey status cho User
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { journeyGownCollected: true }
+        });
+
+        let gownStatus = 'Collected';
 
         // Emit real-time update to student
         const io = req.app.get('io');
