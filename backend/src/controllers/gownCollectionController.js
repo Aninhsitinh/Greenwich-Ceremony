@@ -47,12 +47,11 @@ export const createGownCollection = async (req, res, next) => {
             }
         });
 
-        // Update Registration record
-        await prisma.registration.update({
-            where: { id: registration.id },
+        // Update User journey status
+        await prisma.user.update({
+            where: { id: userId },
             data: {
-                gownSize: size,
-                gownCollectionTime: colDate
+                journeyCurrentStep: 4 // Move to Gown Scheduled step
             }
         });
 

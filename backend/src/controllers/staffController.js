@@ -37,8 +37,8 @@ export const getDashboardStatistics = async (req, res, next) => {
         const availableSeats = totalCapacity - totalSeatsBooked;
         const occupancyRate = Math.round((totalSeatsBooked / totalCapacity) * 100);
 
-        // Gown collection stats
-        const gownsCollected = await prisma.registration.count({ where: { gownCollected: true } });
+        // Gown collection stats from GownCollection table
+        const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected' } });
         const gownCollectionRate = totalRegistrations > 0
             ? Math.round((gownsCollected / totalRegistrations) * 100)
             : 0;
@@ -50,15 +50,15 @@ export const getDashboardStatistics = async (req, res, next) => {
             where: { createdAt: { gte: sevenDaysAgo } }
         });
 
-        // Gown size distribution
-        const gownSizeGroup = await prisma.registration.groupBy({
-            by: ['gownSize'],
-            _count: { gownSize: true }
+        // Gown size distribution from GownCollection table
+        const gownSizeGroup = await prisma.gownCollection.groupBy({
+            by: ['size'],
+            _count: { size: true }
         });
 
         const gownSizeDistribution = gownSizeGroup.map(g => ({
-            size: g.gownSize || 'Unknown',
-            count: g._count.gownSize
+            size: g.size || 'Unknown',
+            count: g._count.size
         }));
 
         // Attendance confirmation rate
@@ -251,7 +251,7 @@ export const getGownCollectionList = async (req, res, next) => {
                     select: { fullName: true, email: true, studentId: true, phone: true }
                 },
                 registration: {
-                    select: { gownSize: true, ceremonyDate: true }
+                    select: { ceremonyDate: true }
                 }
             },
             orderBy: { createdAt: 'desc' },
@@ -353,7 +353,7 @@ export const updateGownStatus = async (req, res, next) => {
                         select: { id: true, fullName: true, email: true, studentId: true }
                     },
                     registration: {
-                        select: { gownSize: true, ceremonyDate: true }
+                        select: { ceremonyDate: true }
                     }
                 }
             });
@@ -520,13 +520,19 @@ export const getStudentList = async (req, res, next) => {
             select: {
                 userId: true,
                 registrationStatus: true,
-                gownSize: true,
-                gownCollected: true,
                 attendanceConfirmed: true,
                 checkedInAt: true,
                 checkedInBy: {
                     select: { fullName: true }
                 }
+            }
+        });
+
+        const gownCollections = await prisma.gownCollection.findMany({
+            where: { userId: { in: studentIds } },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                collectionConfirmedBy: { select: { fullName: true } }
             }
         });
 
@@ -545,11 +551,19 @@ export const getStudentList = async (req, res, next) => {
         // Map registration and seat booking data to students
         students = students.map(student => {
             const registration = registrations.find(r => r.userId === student.id);
+            const gown = gownCollections.find(g => g.userId === student.id) || {};
             const seats = seatBookings.filter(s => s.userId === student.id);
             return {
                 ...student,
-                id: student.id,
-                registration: registration ? { ...registration } : null,
+                registration: registration ? {
+                    ...registration,
+                    gownSize: gown.size || 'N/A',
+                    gownCollected: gown.status === 'collected',
+                    invitationCollected: gown.invitationCollected || false,
+                    wristbandCollected: gown.wristbandCollected || false,
+                    collectionConfirmedAt: gown.collectionConfirmedAt || null,
+                    collectionConfirmedBy: gown.collectionConfirmedBy || null
+                } : null,
                 seatBookings: seats,
                 seatsBooked: seats.length > 0
             };
@@ -760,10 +774,12 @@ export const exportStudentList = async (req, res, next) => {
                 registrations: {
                     select: {
                         registrationStatus: true,
-                        gownSize: true,
-                        gownCollected: true,
                         attendanceConfirmed: true
                     }
+                },
+                gownCollections: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1
                 }
             },
             orderBy: { studentId: 'asc' }
@@ -795,6 +811,7 @@ export const exportStudentList = async (req, res, next) => {
 
         students.forEach(student => {
             const reg = student.registrations[0] || {};
+            const gown = student.gownCollections?.[0] || {};
             sheet.addRow({
                 studentId: student.studentId || 'N/A',
                 fullName: student.fullName,
@@ -803,8 +820,8 @@ export const exportStudentList = async (req, res, next) => {
                 major: student.major || 'N/A',
                 status: student.status,
                 regStatus: reg.registrationStatus || 'Not Registered',
-                gownSize: reg.gownSize || 'N/A',
-                gownCollected: reg.gownCollected ? 'Yes' : 'No',
+                gownSize: gown.size || 'N/A',
+                gownCollected: gown.status === 'collected' ? 'Yes' : 'No',
                 checkedIn: reg.attendanceConfirmed ? 'Yes' : 'No'
             });
         });
