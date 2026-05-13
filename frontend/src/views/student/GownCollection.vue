@@ -14,212 +14,115 @@
 
     <div class="w-full max-w-5xl mx-auto px-4 py-6 space-y-6">
       
-
-
-      <!-- Prerequisites Check REMOVED -->
-
-      <!-- Existing Request View -->
-      <div v-if="gownRequest && !showForm" class="space-y-6">
-        <!-- Status Card -->
+      <!-- 1. Selection UI (Only shown if NOT collected) -->
+      <div v-if="!isCollected" class="space-y-6">
+        
+        <!-- Size Selector -->
         <div class="glass-card p-8 border-transparent relative overflow-hidden">
           <div class="absolute inset-0 mesh-gradient opacity-5 -z-10"></div>
-          <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
-                <span class="material-symbols-outlined text-4xl text-purple-600 dark:text-purple-400">checkroom</span>
-              </div>
-              <div>
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ $t('student.your_gown_collection') }}</h1>
-                <p class="text-gray-500 dark:text-gray-400">{{ $t('student.collection_desc') }}</p>
-              </div>
-            </div>
-            <span :class="[
-              'px-4 py-2 rounded-lg text-sm font-bold uppercase tracking-wider',
-              gownRequest.status === 'collected' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-              gownRequest.status === 'scheduled' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-              gownRequest.status === 'returned' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
-              'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-            ]">
-              {{ gownRequest.status === 'collected' ? $t('common.collected') : gownRequest.status === 'scheduled' ? $t('student.pending') : gownRequest.status }}
-            </span>
-          </div>
-
-          <!-- Info Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.gown_size') }}</p>
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ gownRequest.size }}</p>
-            </div>
-
-            <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.scheduled_date') }}</p>
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-gray-400">calendar_today</span>
-                <p class="text-lg font-bold text-gray-900 dark:text-white">{{ formatDate(gownRequest.scheduledDate) }}</p>
-              </div>
-            </div>
-
-            <div class="glass-card p-6 border-transparent hover-lift">
-              <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.location') }}</p>
-              <div class="flex items-start gap-2">
-                <span class="material-symbols-outlined text-gray-400">location_on</span>
-                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ settings?.gownCollectionLocation || gownRequest.collectionLocation }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Notes -->
-          <div v-if="gownRequest.notes" class="p-4 rounded-lg bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30 mb-6">
-            <p class="text-xs text-blue-600 dark:text-blue-400 uppercase tracking-wider font-semibold mb-1">{{ $t('student.your_notes') }}</p>
-            <p class="text-sm text-blue-900 dark:text-blue-100">{{ gownRequest.notes }}</p>
-          </div>
-
-          <!-- Actions -->
-          <div v-if="gownRequest.status === 'scheduled'">
-            <button @click="showForm = true" class="px-6 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
-              <span class="material-symbols-outlined">edit</span>
-              {{ $t('student.update_request') }}
-            </button>
-          </div>
-        </div>
-
-        <!-- ── Collection QR Section ── -->
-        <div v-if="gownRequest && !showForm && !isCollected" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
-          <h3 class="text-xl font-black text-gray-900 dark:text-white mb-2 uppercase tracking-tighter">Collection QR Code</h3>
-          <p class="text-gray-500 dark:text-gray-400 text-xs mb-6 font-medium">Show this QR to collect your **Gown + Wristband + Invitation**</p>
           
-          <div class="inline-block p-4 bg-white rounded-3xl border-2 border-gray-100 dark:border-gray-700 shadow-inner mb-6">
-            <div ref="qrContainer" class="w-64 h-64 mx-auto"></div>
-          </div>
-          
-          <div class="max-w-xs mx-auto p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800 rounded-2xl flex gap-3 text-left">
-            <span class="material-symbols-outlined text-emerald-600">qr_code_scanner</span>
-            <p class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 leading-tight">
-              Staff will scan this to confirm you've received all logistical items.
-            </p>
-          </div>
-        </div>
-
-        <!-- ── NEW: Logistics Status Section ── -->
-        <div v-if="gownRequest && !showForm" class="glass-card p-6 border-transparent bg-gray-900 text-white">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center">
-              <span class="material-symbols-outlined text-purple-400">inventory_2</span>
+          <div class="flex items-center gap-4 mb-8">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
+              <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">straighten</span>
             </div>
             <div>
-              <h3 class="text-lg font-black uppercase tracking-tight">Logistics Status</h3>
-              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest">Collected Status</p>
+              <h2 class="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">{{ $t('student.select_size') }}</h2>
+              <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{{ $t('student.size_guide') }}</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <!-- Invitation Card -->
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
-                <span class="material-symbols-outlined text-white/70">mail</span>
-              </div>
-              <div>
-                <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
-                <p :class="['text-sm font-black uppercase', gownRequest.registration?.invitationCollected ? 'text-emerald-400' : 'text-white/30']">
-                  {{ gownRequest.registration?.invitationCollected ? 'Collected' : 'Pending' }}
-                </p>
-              </div>
-            </div>
-
-            <!-- Wristband Card -->
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
-              <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
-                <span class="material-symbols-outlined text-white/70">stadium</span>
-              </div>
-              <div>
-                <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
-                <p :class="['text-sm font-black uppercase', gownRequest.registration?.wristbandCollected ? 'text-emerald-400' : 'text-white/30']">
-                  {{ gownRequest.registration?.wristbandCollected ? 'Collected' : 'Pending' }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div v-else-if="isCollected" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
-          <div class="py-6">
-            <span class="material-symbols-outlined text-6xl text-emerald-500 mb-4">check_circle</span>
-            <h3 class="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Items Collected!</h3>
-            <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">You have already received your gown and wristband.</p>
-          </div>
-        </div>
-
-        <!-- Collection Instructions -->
-        <div class="glass-card p-6 border-transparent">
-          <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-blue-600">info</span>
-            {{ $t('student.collection_instructions') }}
-          </h3>
-          <ul class="space-y-3">
-            <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
-              <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>{{ $t('student.bring_id') }}</span>
-            </li>
-            <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
-              <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>{{ $t('student.return_gown') }}</span>
-            </li>
-            <li class="flex items-start gap-3 text-gray-600 dark:text-gray-400">
-              <span class="material-symbols-outlined text-green-500 text-xl">check_circle</span>
-              <span>{{ $t('student.office_hours') }}</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Request Form -->
-      <div v-else class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8 shadow-sm">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">{{ $t('student.record_gown') }}</h1>
-
-        <!-- Size Selection -->
-        <div class="mb-10">
-          <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-gray-400">straighten</span>
-            {{ $t('student.select_size') }}
-          </h2>
-          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+          <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
             <button
               v-for="size in gownSizes"
               :key="size.value"
               @click="handleSizeSelect(size.value)"
               :disabled="isSubmitting"
               :class="[
-                'p-4 rounded-lg border-2 text-center transition-all relative overflow-hidden',
+                'p-4 rounded-2xl border-2 text-center transition-all relative overflow-hidden',
                 selectedSize === size.value
-                  ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-2 ring-gray-200 dark:ring-gray-700'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-600',
-                isSubmitting && selectedSize === size.value ? 'opacity-70' : ''
+                  ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-4 ring-gray-900/10'
+                  : 'border-gray-100 bg-gray-50 text-gray-400 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700'
               ]"
             >
-              <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-gray-900/10 backdrop-blur-[1px]">
-                <div class="w-5 h-5 border-2 border-white dark:border-gray-900 border-t-transparent rounded-full animate-spin"></div>
+              <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-black/10">
+                <div class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               </div>
-              <div class="text-xl font-bold mb-1">{{ size.value }}</div>
-              <div class="text-[10px] opacity-80">{{ size.label }}</div>
+              <div class="text-xl font-black">{{ size.value }}</div>
+              <div class="text-[8px] opacity-60 font-bold uppercase">{{ size.label }}</div>
             </button>
           </div>
-          <div class="p-3 bg-blue-50 dark:bg-blue-900/10 rounded-lg text-xs text-blue-700 dark:text-blue-300">
-            <strong>{{ $t('student.size_guide').split(':')[0] }}:</strong> {{ $t('student.size_guide').split(':')[1] }}
+        </div>
+
+        <!-- QR Display Section (Only shown if Size is selected) -->
+        <div v-if="selectedSize" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div class="mb-6">
+            <h3 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Ready for Collection</h3>
+            <p class="text-gray-500 dark:text-gray-400 text-xs font-medium">Show this to staff to collect your **Gown, Wristband & Invitation**</p>
+          </div>
+          
+          <div class="inline-block p-4 bg-white rounded-[2.5rem] border-4 border-emerald-500/20 shadow-2xl mb-8">
+            <div ref="qrContainer" class="w-64 h-64 mx-auto"></div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-2xl mx-auto">
+             <div class="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-100 dark:border-gray-700">
+                <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">Pickup Location</p>
+                <p class="text-sm font-bold text-gray-900 dark:text-white leading-tight">
+                  {{ settings?.gownCollectionLocation || 'Campus Main Hall' }}
+                </p>
+             </div>
+             <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/30 flex items-center gap-3">
+                <span class="material-symbols-outlined text-emerald-600">verified</span>
+                <p class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 uppercase leading-tight">
+                  All items verified for your Student ID
+                </p>
+             </div>
           </div>
         </div>
 
-        <!-- Schedule Date & Notes REMOVED for simplification -->
-
-        <!-- Actions -->
-        <div class="flex gap-4 pt-6 border-t border-gray-100 dark:border-gray-700">
-          <button 
-            @click="gownRequest ? (showForm = false) : $router.back()" 
-            class="w-full px-6 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          >
-            {{ $t('common.cancel') }}
-          </button>
+        <!-- Logistics Tracker (Always visible if not collected) -->
+        <div class="glass-card p-6 border-transparent bg-gray-900 text-white">
+           <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <span class="material-symbols-outlined text-white/70">inventory_2</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-black uppercase tracking-tight">Logistics Status</h3>
+              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest">Real-time tracking</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
+              <div class="flex items-center gap-2">
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.registration?.invitationCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <p class="text-sm font-black uppercase">{{ gownRequest?.registration?.invitationCollected ? 'Collected' : 'Pending' }}</p>
+              </div>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
+              <div class="flex items-center gap-2">
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.registration?.wristbandCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <p class="text-sm font-black uppercase">{{ gownRequest?.registration?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- 2. Completed State -->
+      <div v-else class="glass-card p-12 text-center border-transparent relative overflow-hidden">
+         <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
+         <div class="w-24 h-24 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-emerald-500/20">
+            <span class="material-symbols-outlined text-5xl">check_circle</span>
+         </div>
+         <h2 class="text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter mb-2">All Items Collected!</h2>
+         <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 font-medium">You have successfully received your gown, wristband, and invitation. Enjoy your graduation ceremony!</p>
+         <button @click="$router.push('/student/dashboard')" class="px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-transform">
+           Back to Dashboard
+         </button>
+      </div>
+
     </div>
   </div>
 </template>
