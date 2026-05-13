@@ -290,12 +290,12 @@ const submitPayment = async () => {
     // Step 2: Create payment record with status "pending"
     await api.post('/payments', {
       amount: amount.value,
-      paymentType: 'graduation_package',
+      paymentType: 'gown_rental',
       paymentMethod: 'qr',
       transactionId: transactionId.value,
       status: 'pending',
       receiptUrl: receiptUrl,
-      notes: `QR Transfer to TPBank - ${transactionId.value}`
+      notes: `Gown Rental Deposit - ${transactionId.value}`
     });
 
     // Step 3: Show success

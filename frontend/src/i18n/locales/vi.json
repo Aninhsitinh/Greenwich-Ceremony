@@ -79,9 +79,9 @@
             "action": "Đăng ký"
         },
         "payment": {
-            "label": "Hoàn tất thanh toán",
-            "desc": "Thanh toán các gói dịch vụ tốt nghiệp",
-            "action": "Thanh toán"
+            "label": "Đặt cọc lễ phục",
+            "desc": "Đóng tiền đặt cọc để nhận lễ phục (hoàn trả 100%)",
+            "action": "Đóng tiền cọc"
         },
         "seats": {
             "label": "Xem chỗ ngồi của tôi",

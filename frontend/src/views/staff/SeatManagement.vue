@@ -158,7 +158,7 @@
                   <p class="font-black text-gray-900 dark:text-white">{{ assignTarget.fullName }}</p>
                   <p class="text-xs text-gray-500">{{ assignTarget.studentId }} · {{ assignTarget.major }}</p>
                   <p class="text-xs mt-0.5" :class="assignTarget.isPaid ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'">
-                    {{ assignTarget.isPaid ? '✓ Paid' : '⚠ Not Paid' }}
+                    {{ assignTarget.isPaid ? '✓ Gown Deposit Paid' : '⚠ Gown Deposit Pending' }}
                   </p>
                 </div>
                 <button @click="assignTarget = null; assignSearch = ''" class="ml-auto p-1 hover:bg-indigo-100 rounded-lg transition-colors">

@@ -20,7 +20,7 @@ export const getRefundStatus = async (req, res, next) => {
                         major: true,
                         payments: {
                             where: {
-                                paymentType: 'graduation_package',
+                                paymentType: 'gown_rental',
                                 status: { in: ['completed', 'pending'] }
                             },
                             select: {
@@ -33,6 +33,10 @@ export const getRefundStatus = async (req, res, next) => {
                                 receiptUrl: true,
                                 createdAt: true
                             }
+                        },
+                        gownCollections: {
+                            orderBy: { createdAt: 'desc' },
+                            take: 1
                         }
                     }
                 }
@@ -41,10 +45,17 @@ export const getRefundStatus = async (req, res, next) => {
 
         // Calculate refundable amount for each registration
         const data = registrations.map(reg => {
-            const totalPaid = reg.user.payments.reduce((sum, p) => sum + p.amount, 0);
+            const gownPayment = reg.user.payments.find(p => p.status === 'completed');
+            const gownCollection = reg.user.gownCollections[0];
+            
+            // Refundable amount is either the deposit amount from collection record or the actual paid amount
+            // We cap it at the deposit amount to ensure we only refund the gown part if they paid for other things
+            const depositLimit = gownCollection ? gownCollection.depositAmount : 500000;
+            
             return {
                 ...reg,
-                refundableAmount: totalPaid
+                refundableAmount: gownPayment ? Math.min(gownPayment.amount, depositLimit) : 0,
+                gownPaymentDetails: gownPayment || null
             };
         });
 
@@ -113,7 +124,11 @@ export const bulkProcessRefunds = async (req, res, next) => {
                     user: {
                         include: {
                             payments: {
-                                where: { paymentType: 'graduation_package', status: 'completed' }
+                                where: { paymentType: 'gown_rental', status: 'completed' }
+                            },
+                            gownCollections: {
+                                orderBy: { createdAt: 'desc' },
+                                take: 1
                             }
                         }
                     }
@@ -121,12 +136,17 @@ export const bulkProcessRefunds = async (req, res, next) => {
             });
 
             if (reg && !reg.isDepositRefunded) {
-                const totalPaid = reg.user.payments.reduce((sum, p) => sum + p.amount, 0);
+                const gownPayment = reg.user.payments.find(p => p.status === 'completed');
+                const gownCollection = reg.user.gownCollections[0];
+                const depositLimit = gownCollection ? gownCollection.depositAmount : 500000;
+                
+                const refundAmount = gownPayment ? Math.min(gownPayment.amount, depositLimit) : 0;
+
                 const updated = await prisma.registration.update({
                     where: { id },
                     data: {
                         isDepositRefunded: true,
-                        refundAmount: totalPaid,
+                        refundAmount: refundAmount,
                         refundDate: new Date()
                     }
                 });

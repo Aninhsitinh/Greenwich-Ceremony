@@ -79,9 +79,9 @@
             "action": "Request"
         },
         "payment": {
-            "label": "Complete Payment",
-            "desc": "Pay for packages and services",
-            "action": "Pay Now"
+            "label": "Gown Deposit",
+            "desc": "Pay refundable deposit for your graduation gown",
+            "action": "Pay Deposit"
         },
         "seats": {
             "label": "View My Seats",

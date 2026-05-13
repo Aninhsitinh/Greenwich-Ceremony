@@ -16,6 +16,7 @@
       
 
 
+
     <!-- Journey Timeline -->
     <JourneyTimeline
       v-if="!loading"
@@ -60,21 +61,22 @@
 
               <div v-else class="space-y-4">
                 <!-- Gown Rental -->
-                <div v-if="gownCollection" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+                <div v-if="gownCollection" class="flex items-center justify-between p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-800/30">
                   <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400 flex items-center justify-center">
+                    <div class="w-12 h-12 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 flex items-center justify-center">
                       <span class="material-symbols-outlined text-xl">checkroom</span>
                     </div>
                     <div>
-                      <h3 class="font-bold text-gray-900 dark:text-white">Graduation Gown Rental</h3>
-                      <p class="text-sm text-gray-500">Size: {{ gownCollection.size }} • Scheduled</p>
+                      <h3 class="font-bold text-gray-900 dark:text-white">Graduation Gown Deposit</h3>
+                      <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-0.5">Refundable upon return</p>
+                      <p class="text-xs text-gray-500 mt-1">Size: {{ gownCollection.size }} • Scheduled</p>
                     </div>
                   </div>
                   <span class="font-bold text-gray-900 dark:text-white">500,000₫</span>
                 </div>
 
                 <!-- Seat Bookings -->
-                <div v-for="(seat, index) in seatBookings" :key="seat.id || seat.id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+                <div v-for="(seat, index) in seatBookings" :key="seat.id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700 opacity-80">
                   <div class="flex items-center gap-4">
                     <div :class="['w-12 h-12 rounded-lg flex items-center justify-center', getSeatTypeColor(seat)]">
                       <span class="material-symbols-outlined text-xl">{{ getSeatTypeIcon(seat) }}</span>
@@ -84,7 +86,10 @@
                       <p class="text-sm text-gray-500">Seat {{ seat.seatNumber }} • {{ seat.guestName || `Guest ${index + 1}` }}</p>
                     </div>
                   </div>
-                  <span class="font-bold text-gray-900 dark:text-white">{{ formatCurrency(getSeatPrice(seat)) }}</span>
+                  <div class="text-right">
+                    <span class="font-bold text-gray-400 dark:text-gray-500 line-through text-xs mr-2">100,000₫</span>
+                    <span class="font-black text-emerald-500 text-sm">FREE</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -92,7 +97,10 @@
             <!-- Total Footer -->
             <div v-if="totalAmount > 0" class="p-6 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-700">
               <div class="flex items-center justify-between">
-                <span class="text-lg font-bold text-gray-900 dark:text-white">Total Amount</span>
+                <div>
+                  <span class="text-lg font-bold text-gray-900 dark:text-white">Total Amount</span>
+                  <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Gown Deposit only</p>
+                </div>
                 <span class="text-2xl font-black text-blue-600 dark:text-blue-400">
                   {{ formatCurrency(totalAmount) }}
                 </span>
@@ -107,7 +115,7 @@
           <div v-if="totalAmount > 0 && !paymentCompleted && !paymentPending" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden">
             <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
             <h3 class="font-extrabold text-gray-900 dark:text-white mb-4 font-lexend">Complete Payment</h3>
-            <p class="text-sm text-gray-500 mb-6 font-medium">Scan QR code to transfer via TPBank and upload your receipt.</p>
+            <p class="text-sm text-gray-500 mb-6 font-medium">Scan QR code to transfer via TPBank and upload your receipt. The 500k deposit is fully refundable.</p>
             
             <button 
               @click="navigateToGateway"
@@ -204,7 +212,7 @@ const transactionId = ref('');
 const paidAmount = ref(0);
 const confettiRef = ref(null);
 
-// ... Navigation constants
+// Navigation constants
 const navigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
@@ -271,7 +279,7 @@ const loadBookingData = async () => {
 };
 
 const getSeatPrice = (seat) => {
-  return 100000;
+  return 0; // Seats are now free
 };
 
 const getSeatTypeColor = (seat) => {
@@ -287,9 +295,7 @@ const totalAmount = computed(() => {
   if (gownCollection.value) {
     total += 500000;
   }
-  seatBookings.value.forEach(seat => {
-    total += getSeatPrice(seat);
-  });
+  // Seats are free, so we don't add anything here
   return total;
 });
 
@@ -299,8 +305,6 @@ const formatCurrency = (amount) => {
     currency: 'VND'
   }).format(amount);
 };
-
-
 
 const navigateToGateway = () => {
     console.log('Navigating to gateway with amount:', totalAmount.value);
