@@ -53,6 +53,17 @@ export const createRegistration = async (req, res, next) => {
             }
         });
 
+        // Emit real-time update to staff
+        const io = req.app.get('io');
+        if (io) {
+            io.to('ceremony').emit('registration:created', {
+                registrationId: registration.id,
+                studentName: registration.user.fullName,
+                studentId: registration.user.studentId,
+                timestamp: new Date()
+            });
+        }
+
         res.status(201).json(
             formatResponse(true, 'Registration created successfully', { registration })
         );
@@ -155,6 +166,19 @@ export const updateRegistration = async (req, res, next) => {
             }
         });
 
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to('ceremony').emit('registration:updated', {
+                registrationId: registration.id,
+                studentName: registration.user.fullName,
+                studentId: registration.user.studentId,
+                timestamp: new Date()
+            });
+            // Also notify the student's room
+            io.to(registration.userId).emit('student:registration_updated', registration);
+        }
+
         res.status(200).json(
             formatResponse(true, 'Registration updated successfully', { registration })
         );
@@ -236,6 +260,17 @@ export const cancelRegistration = async (req, res, next) => {
                     journeyCurrentStep: 1
                 }
             });
+            // Notify staff/admin
+            const io = req.app.get('io');
+            if (io) {
+                io.to('ceremony').emit('registration:cancelled', {
+                    registrationId: registration.id,
+                    studentName: registration.user.fullName,
+                    studentId: registration.user.studentId,
+                    timestamp: new Date()
+                });
+                io.to(registration.userId).emit('student:registration_cancelled');
+            }
         });
 
         res.status(200).json(
@@ -378,6 +413,17 @@ export const toggleRegistrationStatus = async (req, res, next) => {
         const io = req.app.get('io');
         if (io) {
             io.to(updatedRegistration.user.id.toString()).emit('new_notification', notification);
+        }
+
+        // Emit real-time update
+        if (io) {
+            io.to('ceremony').emit('registration:status_updated', {
+                registrationId: updatedRegistration.id,
+                status: updatedRegistration.registrationStatus,
+                studentName: updatedRegistration.user.fullName,
+                timestamp: new Date()
+            });
+            io.to(updatedRegistration.userId).emit('student:status_updated', { status: updatedRegistration.registrationStatus });
         }
 
         res.status(200).json(

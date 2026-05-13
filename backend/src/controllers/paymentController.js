@@ -152,6 +152,19 @@ export const updatePaymentStatus = async (req, res, next) => {
             data: updatedData
         });
 
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to(payment.userId).emit('payment:updated', updatedPayment);
+            if (status === 'completed') {
+                io.to('ceremony').emit('payment:completed', {
+                    userId: payment.userId,
+                    amount: payment.amount,
+                    timestamp: new Date()
+                });
+            }
+        }
+
         // ✅ Nếu status chuyển sang 'completed', cập nhật journeyPaymentCompleted cho User
         if (status === 'completed') {
             await prisma.user.update({
@@ -161,7 +174,7 @@ export const updatePaymentStatus = async (req, res, next) => {
         }
 
         res.status(200).json(
-            formatResponse(true, 'Payment updated successfully', { payment: updatedPayment })
+            formatResponse(true, 'Payment status updated successfully', { payment: updatedPayment })
         );
     } catch (error) {
         if (error.code === 'P2025') {

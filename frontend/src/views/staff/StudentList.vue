@@ -251,7 +251,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onActivated, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, onActivated, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
 
@@ -480,9 +480,36 @@ watch([searchQuery, filterMajor, filterStatus], () => {
 
 onMounted(() => {
   loadStudents();
+
+  // Socket.io Real-time synchronization
+  const socket = window._ceremonySocket;
+  if (socket) {
+    socket.on('registration:created', () => {
+      loadStudents(pagination.value.current);
+    });
+    socket.on('registration:updated', () => {
+      loadStudents(pagination.value.current);
+    });
+    socket.on('registration:cancelled', () => {
+      loadStudents(pagination.value.current);
+    });
+    socket.on('registration:status_updated', () => {
+      loadStudents(pagination.value.current);
+    });
+  }
+});
+
+onUnmounted(() => {
+  const socket = window._ceremonySocket;
+  if (socket) {
+    socket.off('registration:created');
+    socket.off('registration:updated');
+    socket.off('registration:cancelled');
+    socket.off('registration:status_updated');
+  }
 });
 
 onActivated(() => {
-  loadStudents();
+  loadStudents(pagination.value.current);
 });
 </script>

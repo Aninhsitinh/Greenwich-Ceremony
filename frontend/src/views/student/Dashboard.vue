@@ -620,26 +620,36 @@ onMounted(() => {
         role: authStore.user.role, 
         name: authStore.user.fullName 
     });
+
+    socketService.on('student:registration_updated', (data) => {
+      registrationData.value = data;
+      saveDashboardCache();
+    });
+
+    socketService.on('student:status_updated', ({ status }) => {
+      if (registrationData.value) {
+        registrationData.value.registrationStatus = status;
+        saveDashboardCache();
+      }
+    });
+
+    socketService.on('payment:updated', () => {
+      loadDashboardData();
+    });
+
+    socketService.on('refund:processed', () => {
+      loadDashboardData();
+    });
+
+    socketService.on('student:logistics_updated', (data) => {
+      gownCollectionData.value = data;
+      saveDashboardCache();
+    });
+
+    socketService.on('logistics:collected', () => {
+      loadDashboardData();
+    });
   }
-
-  socketService.on('student:logistics_updated', (updatedRegistration) => {
-    if (registrationData.value && registrationData.value.id === updatedRegistration.id) {
-        registrationData.value = { ...registrationData.value, ...updatedRegistration };
-    }
-  });
-
-  socketService.on('logistics:updated', (data) => {
-    // If it's about me, update my data
-    if (registrationData.value && registrationData.value.id === data.registrationId) {
-        registrationData.value = {
-            ...registrationData.value,
-            invitationCollected: data.invitationCollected,
-            wristbandCollected: data.wristbandCollected,
-            collectionConfirmedAt: data.collectionConfirmedAt,
-            collectionConfirmedBy: { fullName: data.confirmedBy }
-        };
-    }
-  });
 
 
 });
@@ -647,6 +657,15 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('online', handleOnline);
   window.removeEventListener('offline', handleOffline);
+  const socket = window._ceremonySocket;
+  if (socket) {
+    socket.off('student:registration_updated');
+    socket.off('student:status_updated');
+    socket.off('payment:updated');
+    socket.off('refund:processed');
+    socket.off('student:logistics_updated');
+    socket.off('logistics:collected');
+  }
 });
 
 // Reload data when navigating back to Dashboard

@@ -32,17 +32,15 @@
 
     <div class="px-4 max-w-xl mx-auto space-y-4 pb-6">
 
-      <!-- ── Mode Selector ── -->
-      <div class="bg-white/15 backdrop-blur-xl rounded-3xl p-1.5 border border-white/20 flex gap-1">
-        <button v-for="mode in scanModes" :key="mode.id"
-          @click="scanMode = mode.id"
-          :class="[
-            'flex-1 py-3 px-2 rounded-2xl text-[10px] font-black uppercase tracking-tighter transition-all flex flex-col items-center justify-center gap-1',
-            scanMode === mode.id ? 'bg-white text-gray-900 shadow-xl scale-105' : 'text-white/60 hover:text-white hover:bg-white/10'
-          ]">
-          <span class="material-symbols-outlined text-lg">{{ mode.icon }}</span>
-          {{ mode.label }}
-        </button>
+      <!-- Single Mode Indicator -->
+      <div class="bg-white/15 backdrop-blur-xl rounded-3xl p-4 border border-white/20 flex items-center justify-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-xl animate-pulse">auto_awesome</span>
+        </div>
+        <div class="flex-1">
+          <h2 class="text-white font-black text-sm uppercase tracking-wider">Smart Auto-Detect</h2>
+          <p class="text-white/60 text-[10px]">Scanning for Tickets, Gowns, or Logistics...</p>
+        </div>
       </div>
 
       <!-- ── Scan Result Banner ── -->
@@ -233,14 +231,8 @@ const flashDetected = ref(false);
 let html5QrCode = null;
 let scanCooldown = false; // Prevents double-scan
 
-// ── New Modes ──
-const scanMode = ref('auto'); // 'auto', 'entry', 'logistics', 'return'
-const scanModes = [
-  { id: 'auto', label: 'Auto-Detect', icon: 'auto_awesome' },
-  { id: 'entry', label: 'Entry Check-in', icon: 'login' },
-  { id: 'logistics', label: 'Gown/Wristband', icon: 'checkroom' },
-  { id: 'return', label: 'Quick Return', icon: 'assignment_return' },
-];
+// ── Scan Mode ──
+const scanMode = ref('auto');
 
 // ── Stats ──
 const actionCount = ref(0);
@@ -371,25 +363,22 @@ const performAction = async ({ userId, ticketNumber, rawText }) => {
   scanResult.value = null;
 
   try {
-    let response;
-    
     let finalMode = scanMode.value;
     let targetUserId = userId;
+    let response;
 
-    // Smart Auto-Detect logic
-    if (finalMode === 'auto') {
-      try {
-        const parsed = JSON.parse(rawText);
-        if (parsed.type === 'logistics') finalMode = 'logistics';
-        else if (parsed.type === 'gown_return') finalMode = 'return';
-        else if (parsed.type === 'entry' || parsed.ticketNumber) finalMode = 'entry';
-        
-        targetUserId = parsed.userId;
-      } catch (e) {
-        // Fallback for non-JSON text (likely Ticket Number or Student ID)
-        if (rawText.startsWith('TICKET-')) finalMode = 'entry';
-        else finalMode = 'logistics'; // Default fallback
-      }
+    // Smart Auto-Detect logic is always active
+    try {
+      const parsed = JSON.parse(rawText);
+      if (parsed.type === 'logistics') finalMode = 'logistics';
+      else if (parsed.type === 'gown_return') finalMode = 'return';
+      else if (parsed.type === 'entry' || parsed.ticketNumber) finalMode = 'entry';
+      
+      targetUserId = parsed.userId;
+    } catch (e) {
+      // Fallback for non-JSON text (likely Ticket Number or Student ID)
+      if (rawText.startsWith('TICKET-')) finalMode = 'entry';
+      else finalMode = 'logistics'; // Default fallback
     }
 
     let parsedData = null;
@@ -420,7 +409,7 @@ const performAction = async ({ userId, ticketNumber, rawText }) => {
       playSound('success');
 
       // Socket notification for entry mode
-      if (scanMode.value === 'entry') {
+      if (finalMode === 'entry') {
         const ticket = data.ticket;
         const socket = window._ceremonySocket;
         if (socket?.connected) {

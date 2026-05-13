@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onActivated } from 'vue';
+import { computed, ref, onMounted, onUnmounted, onActivated } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
@@ -485,6 +485,58 @@ const getTimeAgo = (date) => {
 onMounted(() => {
   loadStatistics();
   loadRecentRegistrations();
+
+  // Socket.io Real-time synchronization
+  const socket = window._ceremonySocket;
+  if (socket) {
+    socket.on('registration:created', () => {
+      loadStatistics();
+      loadRecentRegistrations();
+    });
+    socket.on('registration:updated', () => {
+      loadStatistics();
+      loadRecentRegistrations();
+    });
+    socket.on('registration:cancelled', () => {
+      loadStatistics();
+      loadRecentRegistrations();
+    });
+    socket.on('registration:status_updated', () => {
+      loadStatistics();
+      loadRecentRegistrations();
+    });
+    socket.on('payment:completed', () => {
+      loadStatistics();
+    });
+    socket.on('logistics:collected', () => {
+      loadStatistics();
+      loadRecentRegistrations();
+    });
+    socket.on('logistics:updated', () => {
+      loadStatistics();
+    });
+    socket.on('gown:updated', () => {
+      loadStatistics();
+    });
+    socket.on('ceremony:ticket_scanned', () => {
+      loadStatistics();
+    });
+  }
+});
+
+onUnmounted(() => {
+  const socket = window._ceremonySocket;
+  if (socket) {
+    socket.off('registration:created');
+    socket.off('registration:updated');
+    socket.off('registration:cancelled');
+    socket.off('registration:status_updated');
+    socket.off('payment:completed');
+    socket.off('logistics:collected');
+    socket.off('logistics:updated');
+    socket.off('gown:updated');
+    socket.off('ceremony:ticket_scanned');
+  }
 });
 
 // Reload when navigating back (like student dashboard)

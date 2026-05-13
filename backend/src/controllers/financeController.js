@@ -74,6 +74,19 @@ export const processRefund = async (req, res, next) => {
             }
         });
 
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to(registration.userId).emit('refund:processed', {
+                amount: registration.refundAmount,
+                timestamp: registration.refundDate
+            });
+            io.to('ceremony').emit('finance:refund_processed', {
+                registrationId: registration.id,
+                amount: registration.refundAmount
+            });
+        }
+
         res.status(200).json({
             success: true,
             message: 'Refund processed successfully',
@@ -119,6 +132,18 @@ export const bulkProcessRefunds = async (req, res, next) => {
                 });
                 results.push(updated);
             }
+        }
+
+        // Emit real-time update for bulk
+        const io = req.app.get('io');
+        if (io) {
+            results.forEach(res => {
+                io.to(res.userId).emit('refund:processed', {
+                    amount: res.refundAmount,
+                    timestamp: res.refundDate
+                });
+            });
+            io.to('ceremony').emit('finance:bulk_refunds', { count: results.length });
         }
 
         res.status(200).json({

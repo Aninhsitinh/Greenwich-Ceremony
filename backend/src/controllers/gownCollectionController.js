@@ -160,6 +160,17 @@ export const updateGownSize = async (req, res, next) => {
             }
         });
 
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to('ceremony').emit('gown:updated', {
+                studentId: req.user.studentId,
+                studentName: req.user.fullName,
+                size: updatedGownCollection.size,
+                status: updatedGownCollection.status
+            });
+        }
+
         res.status(200).json(
             formatResponse(true, 'Gown collection updated successfully', {
                 gownCollection: updatedGownCollection
@@ -188,6 +199,16 @@ export const updateGownCollection = async (req, res, next) => {
                 returnDate: status === 'returned' ? new Date() : undefined
             }
         });
+
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to(gownCollection.userId).emit('student:logistics_updated', gownCollection);
+            io.to('ceremony').emit('logistics:updated', {
+                registrationId: gownCollection.registrationId,
+                status: gownCollection.status
+            });
+        }
 
         res.status(200).json(
             formatResponse(true, 'Gown collection updated successfully', {
