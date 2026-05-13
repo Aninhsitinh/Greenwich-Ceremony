@@ -72,6 +72,16 @@ export const scanLogistics = async (req, res, next) => {
             });
         }
 
+        // Emit real-time update to student
+        const io = req.app.get('io');
+        if (io) {
+            io.to(user.id).emit('logistics:collected', {
+                invitation: true,
+                wristband: true,
+                gown: gownStatus
+            });
+        }
+
         res.status(200).json(formatResponse(true, 'Logistics (Gown & Wristband) updated successfully', {
             student: {
                 fullName: user.fullName,

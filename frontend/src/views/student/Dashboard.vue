@@ -220,100 +220,36 @@
             </template>
           </div>
         </div>
-        <!-- Logistics and Payments Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Item Collection Status -->
-          <div v-if="registrationData" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
-            <div class="mb-8">
-              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-                <span class="material-symbols-outlined text-purple-600">inventory_2</span>
-                {{ $t('student.logistics_status') }}
-              </h2>
-              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('student.collected') }} Status</p>
+        <!-- Refund Status (Compact & Premium) -->
+        <div v-if="registrationData && registrationData.isDepositRefunded" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+           <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full mix-blend-multiply filter blur-3xl"></div>
+           
+           <div class="mb-8">
+            <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+              <span class="material-symbols-outlined text-emerald-500">account_balance_wallet</span>
+              {{ $t('student.deposit_refund') }}
+            </h2>
+            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Transaction Completed</p>
+          </div>
+          
+          <div class="p-6 rounded-3xl bg-emerald-500/5 dark:bg-emerald-500/10 border-2 border-emerald-500/20 flex items-center gap-6 relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-glow shadow-emerald-500/40">
+              <span class="material-symbols-outlined text-3xl font-black italic">payments</span>
             </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <!-- Invitation Card -->
-              <div 
-                class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
-                :class="registrationData.invitationCollected 
-                  ? 'bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20 shadow-sm' 
-                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 shadow-sm'">
-                
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-lg"
-                  :class="registrationData.invitationCollected ? 'bg-emerald-500 text-white shadow-emerald-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
-                  <span class="material-symbols-outlined text-2xl">{{ registrationData.invitationCollected ? 'verified' : 'mail' }}</span>
-                </div>
-                <div class="flex-1">
-                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ $t('student.invitation') }}</p>
-                  <p class="font-black text-sm tracking-tight" :class="registrationData.invitationCollected ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400'">
-                    {{ registrationData.invitationCollected ? $t('common.collected').toUpperCase() : $t('student.pending').toUpperCase() }}
-                  </p>
-                </div>
+            <div class="flex-1">
+              <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">{{ $t('student.amount_refunded').toUpperCase() }}</p>
+              <div class="flex items-baseline gap-2">
+                <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">
+                  {{ formatCurrency(registrationData.refundAmount) }}
+                </h3>
+                <span class="text-emerald-500/40 text-[10px] font-black italic tracking-tighter">VND</span>
               </div>
-
-              <!-- Wristband -->
-              <div 
-                class="group/item p-5 rounded-2xl border-2 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
-                :class="registrationData.wristbandCollected 
-                  ? 'bg-blue-500/5 dark:bg-blue-500/10 border-blue-500/20 shadow-sm' 
-                  : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-800 shadow-sm'">
-                
-                <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-lg"
-                  :class="registrationData.wristbandCollected ? 'bg-blue-500 text-white shadow-blue-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-400'">
-                  <span class="material-symbols-outlined text-2xl">{{ registrationData.wristbandCollected ? 'watch' : 'stadium' }}</span>
-                </div>
-                <div class="flex-1">
-                  <p class="text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ $t('student.wristband') }}</p>
-                  <p class="font-black text-sm tracking-tight" :class="registrationData.wristbandCollected ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'">
-                    {{ registrationData.wristbandCollected ? $t('common.collected').toUpperCase() : $t('student.pending').toUpperCase() }}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div v-if="registrationData.collectionConfirmedAt" class="p-4 bg-gray-50/50 dark:bg-gray-900/50 backdrop-blur-sm rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400">
-                <span class="material-symbols-outlined text-sm">history</span>
-              </div>
-              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest leading-relaxed">
-                {{ $t('student.confirmed_by') }} {{ registrationData.collectionConfirmedBy?.fullName || 'Academic Office' }} {{ $t('student.on') }} <span class="text-blue-600">{{ formatDateShort(registrationData.collectionConfirmedAt) }}</span>
-              </p>
             </div>
           </div>
-
-          <!-- Refund Status (Compact & Premium) -->
-          <div v-if="registrationData && registrationData.isDepositRefunded" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
-             <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full mix-blend-multiply filter blur-3xl"></div>
-             
-             <div class="mb-8">
-              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-                <span class="material-symbols-outlined text-emerald-500">account_balance_wallet</span>
-                {{ $t('student.deposit_refund') }}
-              </h2>
-              <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">Transaction Completed</p>
-            </div>
-            
-            <div class="p-6 rounded-3xl bg-emerald-500/5 dark:bg-emerald-500/10 border-2 border-emerald-500/20 flex items-center gap-6 relative z-10">
-              <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-glow shadow-emerald-500/40">
-                <span class="material-symbols-outlined text-3xl font-black italic">payments</span>
-              </div>
-              <div class="flex-1">
-                <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">{{ $t('student.amount_refunded').toUpperCase() }}</p>
-                <div class="flex items-baseline gap-2">
-                  <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">
-                    {{ formatCurrency(registrationData.refundAmount) }}
-                  </h3>
-                  <span class="text-emerald-500/40 text-[10px] font-black italic tracking-tighter">VND</span>
-                </div>
-              </div>
-            </div>
-            <p class="text-[9px] font-bold text-gray-400 dark:text-gray-600 mt-4 text-center uppercase tracking-widest italic">
-              {{ $t('student.processed_on') }} {{ formatDateShort(registrationData.refundDate) }}
-            </p>
-          </div>
+          <p class="text-[9px] font-bold text-gray-400 dark:text-gray-600 mt-4 text-center uppercase tracking-widest italic">
+            {{ $t('student.processed_on') }} {{ formatDateShort(registrationData.refundDate) }}
+          </p>
         </div>
-      </div>
 
       <!-- Timeline Section -->
       <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
@@ -382,9 +318,7 @@
           </div>
         </div>
       </div>
-    
-
-
+    </div>
   </ResponsiveLayout>
 </template>
 

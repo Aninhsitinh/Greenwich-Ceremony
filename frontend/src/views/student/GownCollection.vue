@@ -36,12 +36,13 @@
               v-for="size in gownSizes"
               :key="size.value"
               @click="handleSizeSelect(size.value)"
-              :disabled="isSubmitting"
+              :disabled="isSubmitting || !!gownRequest"
               :class="[
                 'p-4 rounded-2xl border-2 text-center transition-all relative overflow-hidden',
                 selectedSize === size.value
                   ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-4 ring-gray-900/10'
-                  : 'border-gray-100 bg-gray-50 text-gray-400 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700'
+                  : 'border-gray-100 bg-gray-50 text-gray-400 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700',
+                !!gownRequest ? 'cursor-not-allowed opacity-80' : ''
               ]"
             >
               <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-black/10">
@@ -302,6 +303,7 @@ const fetchSettings = async () => {
 };
 
 const handleSizeSelect = async (size) => {
+  if (gownRequest.value) return; // Lock if already has a request
   selectedSize.value = size;
   await submitRequest();
 };
@@ -332,7 +334,7 @@ const submitRequest = async () => {
     }
 
     if (response.data.success) {
-      alert(gownRequest.value ? t('student.gown_updated_success', 'Collection details updated!') : t('student.gown_recorded_success', 'Gown collection recorded successfully!'));
+      // alert removed for smoother auto-save
       await fetchGownRequest();
       showForm.value = false;
     }
@@ -350,5 +352,12 @@ onMounted(async () => {
     fetchGownRequest(),
     checkTicket()
   ]);
+
+  // Real-time logistics sync
+  if (window._ceremonySocket) {
+    window._ceremonySocket.on('logistics:collected', () => {
+      fetchGownRequest();
+    });
+  }
 });
 </script>
