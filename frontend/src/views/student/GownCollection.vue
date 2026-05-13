@@ -63,7 +63,7 @@
               <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-2">{{ $t('student.location') }}</p>
               <div class="flex items-start gap-2">
                 <span class="material-symbols-outlined text-gray-400">location_on</span>
-                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ gownRequest.collectionLocation }}</p>
+                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ settings?.gownCollectionLocation || gownRequest.collectionLocation }}</p>
               </div>
             </div>
           </div>
@@ -83,8 +83,8 @@
           </div>
         </div>
 
-        <!-- ── NEW: Collection QR Section ── -->
-        <div v-if="gownRequest.status === 'scheduled'" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
+        <!-- ── Collection QR Section ── -->
+        <div v-if="gownRequest && !showForm && !isCollected" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
           <h3 class="text-xl font-black text-gray-900 dark:text-white mb-2 uppercase tracking-tighter">Collection QR Code</h3>
           <p class="text-gray-500 dark:text-gray-400 text-xs mb-6 font-medium">Show this QR to collect your **Gown + Wristband + Invitation**</p>
           
@@ -97,6 +97,14 @@
             <p class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 leading-tight">
               Staff will scan this to confirm you've received all logistical items.
             </p>
+          </div>
+        </div>
+
+        <div v-else-if="isCollected" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50">
+          <div class="py-6">
+            <span class="material-symbols-outlined text-6xl text-emerald-500 mb-4">check_circle</span>
+            <h3 class="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Items Collected!</h3>
+            <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">You have already received your gown and wristband.</p>
           </div>
         </div>
 
@@ -230,8 +238,12 @@ const showForm = ref(false);
 const hasTicket = ref(false);
 const qrContainer = ref(null);
 
+const isCollected = computed(() => {
+  return gownRequest.value?.status === 'collected' || gownRequest.value?.status === 'returned';
+});
+
 const initQr = () => {
-  if (!qrContainer.value || gownRequest.value?.status !== 'scheduled') return;
+  if (!qrContainer.value || !gownRequest.value || isCollected.value) return;
 
   const qrData = JSON.stringify({
     userId: authStore.user.id,
@@ -239,12 +251,14 @@ const initQr = () => {
     type: 'logistics'
   });
 
+  const themeColor = "#10b981"; // Strictly Emerald for Collection
+
   const qrCode = new QRCodeStyling({
     width: 256,
     height: 256,
     data: qrData,
     dotsOptions: {
-      color: "#4338ca",
+      color: themeColor,
       type: "rounded"
     },
     backgroundOptions: {
@@ -252,11 +266,11 @@ const initQr = () => {
     },
     cornersSquareOptions: {
       type: "extra-rounded",
-      color: "#4338ca"
+      color: themeColor
     },
     cornersDotOptions: {
       type: "dot",
-      color: "#4338ca"
+      color: themeColor
     }
   });
 

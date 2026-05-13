@@ -234,8 +234,9 @@ let html5QrCode = null;
 let scanCooldown = false; // Prevents double-scan
 
 // ── New Modes ──
-const scanMode = ref('entry'); // 'entry', 'logistics', 'return'
+const scanMode = ref('auto'); // 'auto', 'entry', 'logistics', 'return'
 const scanModes = [
+  { id: 'auto', label: 'Auto-Detect', icon: 'auto_awesome' },
   { id: 'entry', label: 'Entry Check-in', icon: 'login' },
   { id: 'logistics', label: 'Gown/Wristband', icon: 'checkroom' },
   { id: 'return', label: 'Quick Return', icon: 'assignment_return' },
@@ -372,29 +373,36 @@ const performAction = async ({ userId, ticketNumber, rawText }) => {
   try {
     let response;
     
-    if (scanMode.value === 'entry') {
-      // Logic cũ cho vé
-      response = await api.post('/tickets/scan', { 
-        ticketNumber: ticketNumber || rawText 
-      });
-    } else if (scanMode.value === 'logistics') {
-      // Logic mới cho bàn giao đồ
-      response = await api.post('/scan/logistics', { 
-        userId: userId, 
-        studentId: rawText 
-      });
-    } else if (scanMode.value === 'return') {
-      // Logic mới cho trả đồ
-      response = await api.post('/scan/return', { 
-        userId: userId, 
-        studentId: rawText 
-      });
+    let finalMode = scanMode.value;
+    let targetUserId = userId;
+
+    // Smart Auto-Detect logic
+    if (finalMode === 'auto') {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed.type === 'logistics') finalMode = 'logistics';
+        else if (parsed.type === 'gown_return') finalMode = 'return';
+        else if (parsed.type === 'entry' || parsed.ticketNumber) finalMode = 'entry';
+        
+        targetUserId = parsed.userId;
+      } catch (e) {
+        // Fallback for non-JSON text (likely Ticket Number or Student ID)
+        if (rawText.startsWith('TICKET-')) finalMode = 'entry';
+        else finalMode = 'logistics'; // Default fallback
+      }
+    }
+
+    if (finalMode === 'entry') {
+      response = await api.post('/tickets/scan', { ticketNumber: ticketNumber || rawText, userId: targetUserId });
+    } else if (finalMode === 'logistics') {
+      response = await api.post('/scan/logistics', { userId: targetUserId, studentId: rawText });
+    } else if (finalMode === 'return') {
+      response = await api.post('/scan/return', { userId: targetUserId, studentId: rawText });
     }
 
     if (response?.data?.success) {
       const data = response.data.data;
       scanResult.value = { success: true, message: response.data.message };
-      lastActionData.ref = data.student || data.ticket || data;
       // In Vue 3 script setup, ref assignment is .value
       lastActionData.value = data.student || data.ticket || data;
       
