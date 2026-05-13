@@ -274,11 +274,16 @@
           >
             <!-- Status Badge -->
             <div class="flex justify-between items-start mb-6">
-              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-lg" :class="event.badgeClass.includes('green') ? 'bg-emerald-500 shadow-emerald-500/20' : event.badgeClass.includes('amber') ? 'bg-amber-500 shadow-amber-500/20' : 'bg-indigo-500 shadow-indigo-500/20'">
+              <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-lg" 
+                :class="[
+                  event.status === 'completed' ? 'bg-emerald-500 shadow-emerald-500/20' : 
+                  event.status === 'active' ? 'bg-amber-500 shadow-amber-500/20' : 
+                  'bg-indigo-600 shadow-indigo-500/20'
+                ]">
                 <span class="material-symbols-outlined text-xl">{{ event.icon }}</span>
               </div>
-              <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest bg-gray-100 dark:bg-gray-900/50 text-gray-500">
-                {{ event.status }}
+              <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest" :class="event.badgeClass">
+                {{ event.badge }}
               </span>
             </div>
             
@@ -649,6 +654,10 @@ onMounted(() => {
     socketService.on('logistics:collected', () => {
       loadDashboardData();
     });
+
+    socketService.on('settings:updated', () => {
+      loadJourneyProgress(); // This reloads settings and data
+    });
   }
 
 
@@ -665,6 +674,7 @@ onUnmounted(() => {
     socket.off('refund:processed');
     socket.off('student:logistics_updated');
     socket.off('logistics:collected');
+    socket.off('settings:updated');
   }
 });
 
@@ -818,58 +828,135 @@ const stats = computed(() => {
   ];
 });
 
-// Timeline
-const timeline = computed(() => [
-  {
-    title: 'Registration Deadline',
-    description: 'Online registration portal closes',
-    date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
-    time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
-    location: 'Online',
-    icon: 'app_registration',
-    status: 'completed',
-    badge: 'IMPORTANT',
-    badgeClass: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-  },
-  {
-    title: 'Gown Collection Period',
-    description: 'Collect your graduation gown',
-    date: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
-      `${new Date(gownCollectionStartDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${new Date(gownCollectionEndDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 
-      'TBA',
-    time: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
-      `${new Date(gownCollectionStartDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - ${new Date(gownCollectionEndDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` :
-      'TBA',
-    location: gownCollectionLocation.value || 'TBA',
-    mapLink: gownCollectionMapLink.value,
-    icon: 'checkroom',
-    status: 'active',
-    badge: 'ACTIVE',
-    badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-  },
-  {
-    title: 'Rehearsal Day',
-    description: 'Mandatory rehearsal for all graduates',
-    date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
-    time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
-    location: rehearsalLocation.value || 'TBA',
-    mapLink: rehearsalMapLink.value,
-    icon: 'groups',
-    status: 'upcoming',
-    badge: 'UPCOMING',
-    badgeClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-  },
-  {
-    title: 'Graduation Ceremony',
-    description: 'The big day! Arrive 30 minutes early',
-    date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
-    time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
-    location: ceremonyLocation.value || 'TBA',
-    mapLink: ceremonyMapLink.value,
-    icon: 'school',
-    status: 'upcoming',
-    badge: 'UPCOMING',
-    badgeClass: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
+// Timeline Status Helper
+const getEventStatus = (startDate, endDate = null) => {
+  if (!startDate) return { status: 'upcoming', badge: 'TBA', class: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' };
+  
+  const now = new Date();
+  const start = new Date(startDate);
+  const end = endDate ? new Date(endDate) : new Date(start.getTime() + 24 * 60 * 60 * 1000); // Default to 24h if no end date
+
+  if (now > end) {
+    return { status: 'completed', badge: 'COMPLETED', class: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' };
+  } else if (now >= start && now <= end) {
+    return { status: 'active', badge: 'ACTIVE', class: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' };
+  } else {
+    return { status: 'upcoming', badge: 'UPCOMING', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' };
   }
-]);
+};
+
+// Timeline
+const timeline = computed(() => {
+  const regStatus = getEventStatus(null, registrationDeadline.value); // Registration only has deadline
+  const gownStatus = getEventStatus(gownCollectionStartDate.value, gownCollectionEndDate.value);
+  const rehearsalStatus = getEventStatus(rehearsalDate.value);
+  const ceremonyStatus = getEventStatus(ceremonyDate.value);
+
+  // Manual override for registration since it's a deadline
+  const now = new Date();
+  const regDeadline = registrationDeadline.value ? new Date(registrationDeadline.value) : null;
+  let regStatusFinal = { 
+    status: now > regDeadline ? 'completed' : 'active', 
+    badge: now > regDeadline ? 'COMPLETED' : 'OPEN',
+    class: now > regDeadline 
+      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
+      : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+  };
+
+  return [
+    {
+      title: 'Registration Deadline',
+      description: 'Online registration portal closes',
+      date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+      time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+      location: 'Online',
+      icon: 'app_registration',
+      status: regStatusFinal.status,
+      badge: regStatusFinal.badge,
+      badgeClass: regStatusFinal.class
+    },
+    {
+      title: 'Gown Collection Period',
+      description: 'Collect your graduation gown',
+      date: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
+        `${new Date(gownCollectionStartDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${new Date(gownCollectionEndDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}` : 
+        'TBA',
+      time: gownCollectionStartDate.value && gownCollectionEndDate.value ? 
+        `${new Date(gownCollectionStartDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - ${new Date(gownCollectionEndDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` :
+        'TBA',
+      location: gownCollectionLocation.value || 'TBA',
+      mapLink: gownCollectionMapLink.value,
+      icon: 'checkroom',
+      status: gownStatus.status,
+      badge: gownStatus.badge,
+      badgeClass: gownStatus.class
+    },
+    {
+      title: 'Rehearsal Day',
+      description: 'Mandatory rehearsal for all graduates',
+      date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+      time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+      location: rehearsalLocation.value || 'TBA',
+      mapLink: rehearsalMapLink.value,
+      icon: 'groups',
+      status: rehearsalStatus.status,
+      badge: rehearsalStatus.badge,
+      badgeClass: rehearsalStatus.class
+    },
+    {
+      title: 'Graduation Ceremony',
+      description: 'The big day! Arrive 30 minutes early',
+      date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+      time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+      location: ceremonyLocation.value || 'TBA',
+      mapLink: ceremonyMapLink.value,
+      icon: 'school',
+      status: ceremonyStatus.status,
+      badge: ceremonyStatus.badge,
+      badgeClass: ceremonyStatus.class
+    }
+  ];
+});
 </script>
+
+<style scoped>
+.glass-card {
+  @apply bg-white/80 dark:bg-gray-800/80 backdrop-blur-xl border border-white/20 dark:border-gray-700/30 rounded-[2.5rem];
+}
+
+.shadow-glow {
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.6);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    transform: scale(1);
+  }
+}
+
+.shadow-premium {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-gray-200 dark:bg-gray-700 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600;
+}
+</style>

@@ -65,6 +65,12 @@ export const updateSettings = async (req, res) => {
         // ✅ Invalidate cache ngay sau khi update
         invalidateCache('system:settings');
 
+        // Emit real-time update
+        const io = req.app.get('io');
+        if (io) {
+            io.to('ceremony').emit('settings:updated', settings);
+        }
+
         res.status(200).json({
             success: true,
             message: 'Settings updated successfully',
