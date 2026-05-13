@@ -186,14 +186,19 @@
             <button
               v-for="size in gownSizes"
               :key="size.value"
-              @click="selectedSize = size.value"
+              @click="handleSizeSelect(size.value)"
+              :disabled="isSubmitting"
               :class="[
-                'p-4 rounded-lg border-2 text-center transition-all',
+                'p-4 rounded-lg border-2 text-center transition-all relative overflow-hidden',
                 selectedSize === size.value
                   ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-2 ring-gray-200 dark:ring-gray-700'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-600'
+                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-600',
+                isSubmitting && selectedSize === size.value ? 'opacity-70' : ''
               ]"
             >
+              <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-gray-900/10 backdrop-blur-[1px]">
+                <div class="w-5 h-5 border-2 border-white dark:border-gray-900 border-t-transparent rounded-full animate-spin"></div>
+              </div>
               <div class="text-xl font-bold mb-1">{{ size.value }}</div>
               <div class="text-[10px] opacity-80">{{ size.label }}</div>
             </button>
@@ -209,20 +214,9 @@
         <div class="flex gap-4 pt-6 border-t border-gray-100 dark:border-gray-700">
           <button 
             @click="gownRequest ? (showForm = false) : $router.back()" 
-            class="px-6 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            class="w-full px-6 py-3 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
           >
             {{ $t('common.cancel') }}
-          </button>
-          <button
-            @click="submitRequest"
-            :disabled="!selectedSize || !scheduledDate || isSubmitting"
-            class="flex-1 px-6 py-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            <div v-if="isSubmitting" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-            <template v-else>
-              <span class="material-symbols-outlined text-lg">send</span>
-              <span>{{ $t('student.record_collection') }}</span>
-            </template>
           </button>
         </div>
       </div>
@@ -402,6 +396,11 @@ const fetchSettings = async () => {
   } catch (err) {
     console.error('Error fetching settings:', err);
   }
+};
+
+const handleSizeSelect = async (size) => {
+  selectedSize.value = size;
+  await submitRequest();
 };
 
 const submitRequest = async () => {
