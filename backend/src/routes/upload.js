@@ -1,38 +1,14 @@
 import express from 'express';
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import { v4 as uuidv4 } from 'uuid';
 import { protect } from '../middleware/auth.js';
+import { bucket } from '../config/firebase.js';
 
 const router = express.Router();
 
-// Get directory name in ES module
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-// Define upload directory - pointing to Frontend's public/uploads folder
-// backend/src/routes -> backend/src -> backend -> d:/stitch_.../backend
-// we need to go up to d:/stitch_ceremony_registration/frontend/public/uploads
-const uploadDir = path.join(__dirname, '../../uploads');
-
-// Ensure upload directory exists
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Configure storage
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-        // Create unique filename: timestamp-originalName
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const ext = path.extname(file.originalname);
-        cb(null, 'upload-' + uniqueSuffix + ext);
-    }
-});
+// Configure storage (in memory instead of disk)
+const storage = multer.memoryStorage();
 
 // File filter - Strict MIME type check
 const fileFilter = (req, file, cb) => {
@@ -53,24 +29,45 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
     storage: storage,
     fileFilter: fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit to prevent Disk DoS
+    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
 });
 
 // Upload endpoint - Protected
-router.post('/', protect, upload.single('image'), (req, res) => {
+router.post('/', protect, upload.single('image'), async (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, message: 'No file uploaded' });
         }
 
-        // Return path relative to public folder (accessible via frontend dev server)
-        // file.filename is just the name. Path should be /uploads/filename
-        const imageUrl = `/uploads/${req.file.filename}`;
+        if (!bucket) {
+            return res.status(500).json({ success: false, message: 'Firebase Storage is not configured on the server.' });
+        }
+
+        // Create unique filename: timestamp-originalName
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        const ext = path.extname(req.file.originalname);
+        const filename = 'uploads/upload-' + uniqueSuffix + ext;
+
+        const file = bucket.file(filename);
+        const token = uuidv4();
+
+        // Upload the file to Firebase Storage with a download token
+        await file.save(req.file.buffer, {
+            metadata: {
+                contentType: req.file.mimetype,
+                metadata: {
+                    firebaseStorageDownloadTokens: token
+                }
+            }
+        });
+
+        // Get the public URL using the token
+        const publicUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(filename)}?alt=media&token=${token}`;
 
         res.json({
             success: true,
-            message: 'Image uploaded successfully',
-            url: imageUrl
+            message: 'Image uploaded successfully to Firebase',
+            url: publicUrl
         });
     } catch (error) {
         console.error('Upload error:', error);
