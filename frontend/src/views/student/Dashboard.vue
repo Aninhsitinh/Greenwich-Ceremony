@@ -751,7 +751,7 @@ const checklist = computed(() => {
     {
       label: t('journey.payment.label'),
       description: t('journey.payment.desc'),
-      completed: !!user.value?.journeyPaymentCompleted,
+      completed: !!user.value?.journeyPaymentCompleted || (paymentData.value && paymentData.value.some(p => p.status === 'completed' && p.paymentType === 'gown_rental')),
       path: '/student/booking-confirmation',
       action: t('journey.payment.action'),
       icon: 'payments',
