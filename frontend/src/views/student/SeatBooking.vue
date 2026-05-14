@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-24">
+  <div class="min-h-screen bg-white dark:bg-black pb-24">
 
     <!-- Header -->
-    <div class="sticky top-0 z-40 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center gap-3">
-      <button @click="$router.back()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-        <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">arrow_back</span>
+    <div class="sticky top-0 z-40 bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-gray-100 dark:border-white/10 px-4 py-3 flex items-center gap-3">
+      <button @click="$router.back()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
+        <span class="material-symbols-outlined text-black dark:text-gray-400">arrow_back</span>
       </button>
       <div>
-        <h1 class="font-black text-gray-900 dark:text-white text-lg leading-none">{{ $t('student.nav_seats_short') }}</h1>
+        <h1 class="font-black text-black dark:text-white text-lg leading-none">{{ $t('student.nav_seats_short') }}</h1>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('student.seats_assigned_by_staff') }}</p>
       </div>
     </div>
@@ -48,16 +48,16 @@
         <div v-if="myBookings.length > 0" class="space-y-6">
 
           <!-- Interactive Floor Plan -->
-          <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-premium">
-            <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-900/50">
-               <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Interactive Floor Plan</h3>
+          <div class="bg-white dark:bg-black rounded-3xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-premium">
+            <div class="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex justify-between items-center bg-gray-50/50 dark:bg-white/5">
+               <h3 class="text-sm font-black text-black dark:text-white uppercase tracking-widest">Interactive Floor Plan</h3>
                <span class="text-[10px] font-bold text-indigo-500 uppercase">Live View</span>
             </div>
             <InteractiveFloorPlan :my-seats="myBookings" />
           </div>
 
           <!-- Student Seat -->
-          <div v-if="studentSeat" class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
+          <div v-if="studentSeat" class="bg-white dark:bg-black rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
             <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3 flex items-center gap-2">
               <span class="material-symbols-outlined text-white text-lg">school</span>
               <span class="text-white font-bold text-sm">{{ $t('student.student_seat') }}</span>
@@ -69,7 +69,7 @@
                   <span class="text-xs font-bold text-indigo-500">{{ studentSeat.seatNumber.split('-')[1] }}</span>
                 </div>
                 <div>
-                  <p class="text-2xl font-black text-gray-900 dark:text-white">{{ studentSeat.seatNumber }}</p>
+                  <p class="text-2xl font-black text-black dark:text-white">{{ studentSeat.seatNumber }}</p>
                   <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ sectionLabel(studentSeat.seatNumber) }}</p>
                   <div class="flex items-center gap-1.5 mt-2">
                     <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
@@ -82,7 +82,7 @@
 
           <!-- Parent Seats -->
           <div v-for="(seat, i) in parentSeats" :key="seat.id"
-            class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
+            class="bg-white dark:bg-black rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
             <div class="bg-gradient-to-r from-purple-600 to-violet-600 px-5 py-3 flex items-center gap-2">
               <span class="material-symbols-outlined text-white text-lg">group</span>
               <span class="text-white font-bold text-sm">{{ $t('student.parent_seat') }} {{ i + 1 }}</span>
@@ -94,7 +94,7 @@
                   <span class="text-xs font-bold text-purple-500">{{ seat.seatNumber.split('-')[1] }}</span>
                 </div>
                 <div>
-                  <p class="text-2xl font-black text-gray-900 dark:text-white">{{ seat.seatNumber }}</p>
+                  <p class="text-2xl font-black text-black dark:text-white">{{ seat.seatNumber }}</p>
                   <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ sectionLabel(seat.seatNumber) }}</p>
                   <p v-if="seat.guestName" class="text-sm font-semibold text-purple-600 dark:text-purple-400 mt-1">
                     {{ seat.guestName }}

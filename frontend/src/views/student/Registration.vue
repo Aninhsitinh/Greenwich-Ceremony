@@ -8,7 +8,7 @@
       
       <!-- Back Button -->
       <div class="flex items-center justify-between">
-        <button @click="$router.push('/student/dashboard')" class="flex items-center gap-2 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors">
+        <button @click="$router.push('/student/dashboard')" class="flex items-center gap-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors">
           <span class="material-symbols-outlined">arrow_back</span>
           <span class="text-sm font-semibold">Back to Dashboard</span>
         </button>
@@ -35,7 +35,7 @@
       <div class="grid lg:grid-cols-3 gap-6">
         <!-- Event Card -->
         <div class="lg:col-span-1">
-          <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden sticky top-24">
+          <div class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 overflow-hidden sticky top-24 shadow-sm">
             <div class="bg-gray-900 dark:bg-gray-700 h-32 relative flex items-center justify-center overflow-hidden">
                <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 20px 20px;"></div>
                <span class="material-symbols-outlined text-gray-700 dark:text-gray-600 text-8xl absolute -bottom-4 -right-4 transform rotate-12">school</span>
@@ -47,7 +47,7 @@
             </div>
             
             <div class="p-6">
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white text-center mb-1">Graduation {{ ceremonyYear }}</h2>
+              <h2 class="text-xl font-bold text-black dark:text-white text-center mb-1">Graduation {{ ceremonyYear }}</h2>
               <p class="text-sm text-gray-500 text-center mb-6">University of Greenwich</p>
               
               <div class="space-y-4">
@@ -55,7 +55,7 @@
                   <span class="material-symbols-outlined text-gray-400">calendar_month</span>
                   <div>
                     <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Date</p>
-                    <p class="font-semibold text-gray-900 dark:text-white">{{ settings?.ceremonyDate ? new Date(settings.ceremonyDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'Loading...' }}</p>
+                    <p class="font-semibold text-black dark:text-white">{{ settings?.ceremonyDate ? new Date(settings.ceremonyDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'Loading...' }}</p>
                   </div>
                 </div>
                 
@@ -63,7 +63,7 @@
                   <span class="material-symbols-outlined text-gray-400">schedule</span>
                   <div>
                     <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Time</p>
-                    <p class="font-semibold text-gray-900 dark:text-white">{{ settings?.ceremonyDate ? new Date(settings.ceremonyDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Loading...' }}</p>
+                    <p class="font-semibold text-black dark:text-white">{{ settings?.ceremonyDate ? new Date(settings.ceremonyDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Loading...' }}</p>
                   </div>
                 </div>
                 
@@ -71,7 +71,7 @@
                   <span class="material-symbols-outlined text-gray-400">location_on</span>
                   <div>
                     <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Venue</p>
-                    <p class="font-semibold text-gray-900 dark:text-white">{{ settings?.ceremonyLocation || 'Loading...' }}</p>
+                    <p class="font-semibold text-black dark:text-white">{{ settings?.ceremonyLocation || 'Loading...' }}</p>
                   </div>
                 </div>
               </div>
@@ -82,9 +82,9 @@
         <!-- Registration Status / Form -->
         <div class="lg:col-span-2">
           <!-- Existing Registration View -->
-          <div v-if="hasRegistration && !editing" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8">
+          <div v-if="hasRegistration && !editing" class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 p-8 shadow-sm">
             <div class="flex items-center justify-between mb-8">
-              <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
+              <h2 class="text-2xl font-bold text-black dark:text-white flex items-center gap-3">
                 Your Registration
               </h2>
               <span :class="[
@@ -98,26 +98,26 @@
             </div>
 
             <div class="space-y-6">
-              <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+              <div class="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">
                 <div class="flex items-center gap-3 mb-2">
                    <span class="material-symbols-outlined text-gray-400">person</span>
                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Student Info</p>
                 </div>
-                <p class="font-bold text-gray-900 dark:text-white">{{ authStore.user?.fullName }}</p>
+                <p class="font-bold text-black dark:text-white">{{ authStore.user?.fullName }}</p>
                 <p class="text-sm text-gray-600 dark:text-gray-400">{{ authStore.user?.studentId }}</p>
               </div>
 
               <div class="grid md:grid-cols-2 gap-4">
-                <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+                <div class="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">
                   <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phụ Huynh Đi Kèm</p>
-                  <p class="font-bold text-gray-900 dark:text-white">{{ registration.parentName || 'Chưa đăng ký' }}</p>
+                  <p class="font-bold text-black dark:text-white">{{ registration.parentName || 'Chưa đăng ký' }}</p>
                   <p v-if="registration.parentRelation" class="text-xs text-gray-500 capitalize mt-0.5">{{ registration.parentRelation }}</p>
                 </div>
               </div>
 
-              <div v-if="registration.specialNeeds" class="p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700">
+              <div v-if="registration.specialNeeds" class="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">
                 <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Special Needs</p>
-                <p class="font-medium text-gray-900 dark:text-white">{{ registration.specialNeeds }}</p>
+                <p class="font-medium text-black dark:text-white">{{ registration.specialNeeds }}</p>
               </div>
             </div>
 
@@ -133,8 +133,8 @@
           </div>
 
           <!-- Registration Form -->
-          <div v-else class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8">
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+          <div v-else class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 p-8 shadow-sm">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-6">
               {{ editing ? 'Update Registration' : 'Confirm Attendance' }}
             </h2>
 
@@ -152,11 +152,11 @@
               </div>
 
               <!-- Parent Info Form -->
-              <div class="p-5 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 space-y-5">
+              <div class="p-5 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 space-y-5">
 
                 <!-- Phụ Huynh 1 -->
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                  <label class="block text-sm font-bold text-black dark:text-gray-300 mb-3 flex items-center gap-2">
                     <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">1</span>
                     Phụ Huynh Thứ Nhất
                     <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
@@ -189,7 +189,7 @@
 
                 <!-- Phụ Huynh 2 -->
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                  <label class="block text-sm font-bold text-black dark:text-gray-300 mb-3 flex items-center gap-2">
                     <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-black flex items-center justify-center">2</span>
                     Phụ Huynh Thứ Hai
                     <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
@@ -221,12 +221,12 @@
 
               <!-- Special Needs -->
               <div>
-                <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Special Accessibility Needs</label>
+                <label class="block text-sm font-bold text-black dark:text-gray-300 mb-2">Special Accessibility Needs</label>
                 <textarea
                   v-model="form.specialNeeds"
                   rows="3"
                   placeholder="E.g., wheelchair access, sign language interpreter..."
-                  class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white resize-none"
+                  class="w-full px-3 py-2 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-lg text-sm focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white resize-none"
                 ></textarea>
               </div>
 
@@ -237,14 +237,14 @@
                     <input
                       v-model="form.confirmed"
                       type="checkbox"
-                      class="peer h-5 w-5 cursor-pointer appearance-none rounded border border-gray-300 transition-all checked:border-gray-900 checked:bg-gray-900 dark:border-gray-600 dark:checked:border-white dark:checked:bg-white"
+                      class="peer h-5 w-5 cursor-pointer appearance-none rounded border border-gray-300 transition-all checked:border-black checked:bg-black dark:border-white/20 dark:checked:border-white dark:checked:bg-white"
                     />
                     <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 transition-opacity peer-checked:opacity-100 dark:text-gray-900">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
                     </div>
                   </div>
                   <div class="flex-1">
-                    <p class="font-bold text-gray-900 dark:text-white text-sm">I confirm my attendance</p>
+                    <p class="font-bold text-black dark:text-white text-sm">I confirm my attendance</p>
                     <p class="text-xs text-gray-500 mt-1">I understand that this registration is required to receive my certificate.</p>
                   </div>
                 </label>
@@ -263,7 +263,7 @@
                 <button
                   type="submit"
                   :disabled="!form.confirmed || loading"
-                  class="flex-1 px-6 py-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  class="flex-1 px-6 py-3 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   <div v-if="loading" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
                   <template v-else>

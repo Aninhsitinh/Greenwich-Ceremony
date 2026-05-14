@@ -13,7 +13,7 @@
           v-model="searchQuery"
           type="text" 
           placeholder="Search for help..."
-          class="w-full h-12 pl-12 pr-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white"
+          class="w-full h-12 pl-12 pr-4 bg-white dark:bg-black border border-gray-100 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white shadow-sm"
         />
       </div>
 
@@ -23,25 +23,25 @@
           v-for="quick in quickHelp" 
           :key="quick.id"
           @click="scrollToSection(quick.section)"
-          class="p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors group"
+          class="p-4 bg-white dark:bg-black border border-gray-100 dark:border-white/10 rounded-lg text-center hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group shadow-sm"
         >
-          <div class="w-10 h-10 mx-auto mb-3 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center group-hover:bg-gray-200 dark:group-hover:bg-gray-600 transition-colors">
-            <span class="material-symbols-outlined text-gray-700 dark:text-gray-300">{{ quick.icon }}</span>
+          <div class="w-10 h-10 mx-auto mb-3 rounded-full bg-gray-50 dark:bg-white/5 flex items-center justify-center group-hover:bg-gray-100 dark:group-hover:bg-white/10 transition-colors">
+            <span class="material-symbols-outlined text-black dark:text-white">{{ quick.icon }}</span>
           </div>
-          <p class="font-semibold text-gray-900 dark:text-white text-sm">{{ quick.label }}</p>
+          <p class="font-semibold text-black dark:text-white text-sm">{{ quick.label }}</p>
         </button>
       </div>
 
       <!-- FAQ Section -->
-      <div id="faq" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden mb-6">
-        <div class="p-6 border-b border-gray-100 dark:border-gray-700">
-           <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+      <div id="faq" class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 overflow-hidden mb-6 shadow-sm">
+        <div class="p-6 border-b border-gray-50 dark:border-white/10">
+           <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
              <span class="material-symbols-outlined text-gray-500">help</span>
              Frequently Asked Questions
            </h2>
         </div>
         
-        <div class="divide-y divide-gray-100 dark:divide-gray-700">
+        <div class="divide-y divide-gray-50 dark:divide-white/10">
           <div 
             v-for="(faq, index) in filteredFaqs" 
             :key="index"
@@ -49,9 +49,9 @@
           >
             <button 
               @click="toggleFaq(index)"
-              class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+              class="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
             >
-              <span class="font-medium text-gray-900 dark:text-white pr-4">{{ faq.question }}</span>
+              <span class="font-medium text-black dark:text-white pr-4">{{ faq.question }}</span>
               <span :class="['material-symbols-outlined text-gray-400 transition-transform', expandedFaq === index && 'rotate-180']">
                 expand_more
               </span>
@@ -65,43 +65,43 @@
 
       <div class="grid md:grid-cols-2 gap-6">
         <!-- Contact Support -->
-        <div id="contact" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
-          <div class="p-6 border-b border-gray-100 dark:border-gray-700">
-             <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <div id="contact" class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 overflow-hidden h-fit shadow-sm">
+          <div class="p-6 border-b border-gray-50 dark:border-white/10">
+             <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
                <span class="material-symbols-outlined text-gray-500">support_agent</span>
                Contact Support
              </h2>
           </div>
           
           <div class="p-6 space-y-4">
-            <a href="mailto:graduation@greenwich.edu.vn" class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 transition-colors group">
-              <div class="w-10 h-10 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center">
-                <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">mail</span>
+            <a href="mailto:graduation@greenwich.edu.vn" class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
+              <div class="w-10 h-10 rounded-full bg-white dark:bg-black border border-gray-100 dark:border-white/10 flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-black dark:text-white">mail</span>
               </div>
               <div>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">Email Support</p>
+                <p class="font-bold text-black dark:text-white text-sm">Email Support</p>
                 <p class="text-xs text-blue-600 dark:text-blue-400">graduation@greenwich.edu.vn</p>
               </div>
             </a>
             
-            <div class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 transition-colors group">
-              <div class="w-10 h-10 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center">
-                <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">phone</span>
+            <div class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
+              <div class="w-10 h-10 rounded-full bg-white dark:bg-black border border-gray-100 dark:border-white/10 flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-black dark:text-white">phone</span>
               </div>
               <div class="flex-1">
-                <p class="font-bold text-gray-900 dark:text-white text-sm mb-1">Hotline & Phone</p>
+                <p class="font-bold text-black dark:text-white text-sm mb-1">Hotline & Phone</p>
                 <div class="flex flex-col gap-1">
                    <p class="text-xs text-green-600 dark:text-green-400">
                      Hotline: <a href="tel:0933108554" class="hover:underline">0933.108.554</a> - <a href="tel:0971294545" class="hover:underline">0971.294.545</a>
                    </p>
                    <p class="text-xs text-green-600 dark:text-green-400">
-                     �i?n tho?i: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
+                     Điện thoại: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
                    </p>
                 </div>
               </div>
             </div>
             
-            <div class="pt-4 border-t border-gray-100 dark:border-gray-700">
+            <div class="pt-4 border-t border-gray-50 dark:border-white/10">
                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Office Hours</p>
                <p class="text-sm text-gray-600 dark:text-gray-400">Mon - Fri: 8:00 AM - 5:00 PM</p>
                <p class="text-sm text-gray-600 dark:text-gray-400">Sat: 8:00 AM - 12:00 PM</p>
@@ -110,15 +110,15 @@
         </div>
 
         <!-- Venue Information -->
-        <div id="venue" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden h-fit">
-          <div class="p-6 border-b border-gray-100 dark:border-gray-700">
-             <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <div id="venue" class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 overflow-hidden h-fit shadow-sm">
+          <div class="p-6 border-b border-gray-50 dark:border-white/10">
+             <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
                <span class="material-symbols-outlined text-gray-500">location_on</span>
                Venue Information
              </h2>
           </div>
           
-          <div class="bg-gray-100 dark:bg-gray-700 h-48 relative">
+          <div class="bg-gray-50 dark:bg-white/5 h-48 relative">
               <iframe 
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5!2d106.69!3d10.76!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ1JzM2LjAiTiAxMDbCsDQxJzI0LjAiRQ!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s"
                 width="100%" 
@@ -130,12 +130,12 @@
           </div>
           
           <div class="p-6">
-            <h3 class="font-bold text-gray-900 dark:text-white mb-2">FPT Greenwich Vietnam</h3>
+            <h3 class="font-bold text-black dark:text-white mb-2">FPT Greenwich Vietnam</h3>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">590 Vo Van Kiet, Cau Kho Ward, District 1, HCMC</p>
             
             <div class="flex gap-2 text-xs text-gray-500">
-               <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700">Gates open 7:30 AM</span>
-               <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700">Parking available</span>
+               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">Gates open 7:30 AM</span>
+               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">Parking available</span>
             </div>
           </div>
         </div>
@@ -146,10 +146,11 @@
 </template>
 
 <script setup>
-const { t } = useI18n();
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+
+const { t } = useI18n();
 
 const searchQuery = ref('');
 const expandedFaq = ref(null);

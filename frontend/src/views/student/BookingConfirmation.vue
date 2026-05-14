@@ -1,14 +1,14 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
+  <div class="min-h-screen bg-white dark:bg-black pb-10">
     <!-- Sticky Top Navigation -->
-    <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
+    <div class="sticky top-0 z-40 bg-white/70 dark:bg-black/70 backdrop-blur-2xl border-b border-gray-100 dark:border-white/10 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
       <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
 
       <div class="flex items-center gap-4">
-        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
+        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
            <span class="material-symbols-outlined">arrow_back</span>
         </button>
-        <h1 class="text-xl font-black text-gray-900 dark:text-white">{{ $t('student.payment_title') }}</h1>
+        <h1 class="text-xl font-black text-black dark:text-white">{{ $t('student.payment_title') }}</h1>
       </div>
     </div>
 
@@ -41,16 +41,16 @@
       <div v-else class="grid lg:grid-cols-3 gap-6">
         <!-- Order Summary -->
         <div class="lg:col-span-2 space-y-6">
-          <div class="glass-card border-transparent overflow-hidden">
-            <div class="p-6 border-b border-white/10 flex items-center gap-3">
+          <div class="glass-card border-transparent overflow-hidden bg-white dark:bg-black shadow-sm">
+            <div class="p-6 border-b border-gray-100 dark:border-white/10 flex items-center gap-3">
               <span class="material-symbols-outlined text-primary">receipt_long</span>
-              <h2 class="text-xl font-extrabold text-gray-900 dark:text-white font-lexend">Booking Summary</h2>
+              <h2 class="text-xl font-extrabold text-black dark:text-white font-lexend">Booking Summary</h2>
             </div>
 
             <div class="p-6">
               <!-- Empty State -->
               <div v-if="!gownCollection && seatBookings.length === 0" class="text-center py-8">
-                <div class="w-16 h-16 rounded-3xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-4 rotate-12">
+                <div class="w-16 h-16 rounded-3xl bg-gray-50 dark:bg-white/5 flex items-center justify-center mx-auto mb-4 rotate-12">
                   <span class="material-symbols-outlined text-gray-400 text-3xl">shopping_cart_off</span>
                 </div>
                 <p class="text-gray-500 dark:text-gray-400 mb-6 font-medium">No items to pay for</p>
@@ -67,22 +67,22 @@
                       <span class="material-symbols-outlined text-xl">checkroom</span>
                     </div>
                     <div>
-                      <h3 class="font-bold text-gray-900 dark:text-white">Graduation Gown Deposit</h3>
+                      <h3 class="font-bold text-black dark:text-white">Graduation Gown Deposit</h3>
                       <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-0.5">Refundable upon return</p>
                       <p class="text-xs text-gray-500 mt-1">Size: {{ gownCollection.size }} • Scheduled</p>
                     </div>
                   </div>
-                  <span class="font-bold text-gray-900 dark:text-white">500,000₫</span>
+                  <span class="font-bold text-black dark:text-white">500,000₫</span>
                 </div>
 
                 <!-- Seat Bookings -->
-                <div v-for="(seat, index) in seatBookings" :key="seat.id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-700 opacity-80">
+                <div v-for="(seat, index) in seatBookings" :key="seat.id" class="flex items-center justify-between p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 opacity-80">
                   <div class="flex items-center gap-4">
                     <div :class="['w-12 h-12 rounded-lg flex items-center justify-center', getSeatTypeColor(seat)]">
                       <span class="material-symbols-outlined text-xl">{{ getSeatTypeIcon(seat) }}</span>
                     </div>
                     <div>
-                      <h3 class="font-bold text-gray-900 dark:text-white">Guest Seat Ticket</h3>
+                      <h3 class="font-bold text-black dark:text-white">Guest Seat Ticket</h3>
                       <p class="text-sm text-gray-500">Seat {{ seat.seatNumber }} • {{ seat.guestName || `Guest ${index + 1}` }}</p>
                     </div>
                   </div>
@@ -91,10 +91,10 @@
             </div>
 
             <!-- Total Footer -->
-            <div v-if="totalAmount > 0" class="p-6 bg-gray-50 dark:bg-gray-900/50 border-t border-gray-100 dark:border-gray-700">
+            <div v-if="totalAmount > 0" class="p-6 bg-gray-50 dark:bg-white/5 border-t border-gray-100 dark:border-white/10">
               <div class="flex items-center justify-between">
                 <div>
-                  <span class="text-lg font-bold text-gray-900 dark:text-white">Total Amount</span>
+                  <span class="text-lg font-bold text-black dark:text-white">Total Amount</span>
                   <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Gown Deposit only</p>
                 </div>
                 <span class="text-2xl font-black text-blue-600 dark:text-blue-400">
@@ -108,9 +108,9 @@
         <!-- Payment Actions -->
         <div class="lg:col-span-1">
           <!-- Pay Now Button -->
-          <div v-if="totalAmount > 0 && !paymentCompleted && !paymentPending" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden">
+          <div v-if="totalAmount > 0 && !paymentCompleted && !paymentPending" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden bg-white dark:bg-black shadow-lg">
             <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-            <h3 class="font-extrabold text-gray-900 dark:text-white mb-4 font-lexend">Complete Payment</h3>
+            <h3 class="font-extrabold text-black dark:text-white mb-4 font-lexend">Complete Payment</h3>
             <p class="text-sm text-gray-500 mb-6 font-medium">Scan QR code to transfer via TPBank and upload your receipt. The 500k deposit is fully refundable.</p>
             
             <button 
@@ -123,12 +123,12 @@
           </div>
 
           <!-- Pending Staff Review State -->
-          <div v-else-if="paymentPending" class="bg-white dark:bg-gray-800 rounded-2xl border-2 border-amber-200 dark:border-amber-800 p-8 text-center sticky top-24 animate-fade-in">
-            <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+          <div v-else-if="paymentPending" class="bg-white dark:bg-black rounded-2xl border-2 border-amber-200 dark:border-amber-800/40 p-8 text-center sticky top-24 animate-fade-in shadow-xl">
+            <div class="w-16 h-16 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
               <span class="material-symbols-outlined text-3xl">hourglass_top</span>
             </div>
             
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 class="text-xl font-bold text-black dark:text-white mb-2">
               Awaiting Verification
             </h2>
             <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
@@ -136,9 +136,9 @@
             </p>
 
             <div class="bg-amber-50 dark:bg-amber-900/10 rounded-xl p-4 mb-6 text-sm border border-amber-100 dark:border-amber-800">
-              <div class="flex justify-between py-2 border-b border-amber-100 dark:border-amber-800">
+              <div class="flex justify-between py-2 border-b border-amber-50 dark:border-amber-800/30">
                 <span class="text-gray-500">Transaction ID</span>
-                <span class="font-mono font-bold text-gray-900 dark:text-white">{{ transactionId }}</span>
+                <span class="font-mono font-bold text-black dark:text-white">{{ transactionId }}</span>
               </div>
               <div class="flex justify-between py-2">
                 <span class="text-gray-500">Status</span>
@@ -149,7 +149,7 @@
             <!-- Receipt Viewer -->
             <div v-if="receiptUrl" class="mb-6">
               <p class="text-xs font-bold text-gray-500 uppercase mb-2 text-left">Your Receipt</p>
-              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 aspect-video bg-gray-50 dark:bg-gray-900 flex items-center justify-center" @click="showReceiptLightbox = true">
+              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-100 dark:border-white/10 aspect-video bg-gray-50 dark:bg-white/5 flex items-center justify-center" @click="showReceiptLightbox = true">
                 <img :src="getFileUrl(receiptUrl)" alt="Receipt" class="object-cover w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-300" />
                 <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
@@ -157,39 +157,39 @@
               </div>
             </div>
 
-            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
+            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-all shadow-lg">
               Return to Dashboard
             </button>
           </div>
 
           <!-- Approved Payment State -->
-          <div v-else-if="paymentCompleted" class="bg-white dark:bg-gray-800 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800 p-8 text-center sticky top-24 animate-fade-in">
-            <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
+          <div v-else-if="paymentCompleted" class="bg-white dark:bg-black rounded-2xl border-2 border-emerald-200 dark:border-emerald-800/40 p-8 text-center sticky top-24 animate-fade-in shadow-xl">
+            <div class="w-16 h-16 rounded-full bg-green-50 dark:bg-emerald-900/20 text-green-600 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
               <span class="material-symbols-outlined text-3xl">check</span>
             </div>
             
-            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 class="text-2xl font-bold text-black dark:text-white mb-2">
               Payment Approved
             </h2>
             <p class="text-gray-500 dark:text-gray-400 mb-6">
               Your booking is confirmed.
             </p>
 
-            <div class="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 mb-6 text-sm">
-              <div class="flex justify-between py-2 border-b border-gray-200 dark:border-gray-700">
+            <div class="bg-gray-50 dark:bg-white/5 rounded-xl p-4 mb-6 text-sm">
+              <div class="flex justify-between py-2 border-b border-gray-100 dark:border-white/10">
                 <span class="text-gray-500">Transaction ID</span>
-                <span class="font-mono font-bold text-gray-900 dark:text-white">{{ transactionId }}</span>
+                <span class="font-mono font-bold text-black dark:text-white">{{ transactionId }}</span>
               </div>
               <div class="flex justify-between py-2">
                 <span class="text-gray-500">Amount Paid</span>
-                <span class="font-bold text-gray-900 dark:text-white">{{ formatCurrency(paidAmount || totalAmount) }}</span>
+                <span class="font-bold text-black dark:text-white">{{ formatCurrency(paidAmount || totalAmount) }}</span>
               </div>
             </div>
 
             <!-- Receipt Viewer -->
             <div v-if="receiptUrl" class="mb-6">
               <p class="text-xs font-bold text-gray-500 uppercase mb-2 text-left">Your Receipt</p>
-              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 aspect-video bg-gray-50 dark:bg-gray-900 flex items-center justify-center" @click="showReceiptLightbox = true">
+              <div class="relative group cursor-pointer overflow-hidden rounded-xl border border-gray-100 dark:border-white/10 aspect-video bg-gray-50 dark:bg-white/5 flex items-center justify-center" @click="showReceiptLightbox = true">
                 <img :src="getFileUrl(receiptUrl)" alt="Receipt" class="object-cover w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-300" />
                 <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <span class="material-symbols-outlined text-white text-3xl">zoom_in</span>
@@ -197,7 +197,7 @@
               </div>
             </div>
 
-            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-all">
+            <button @click="$router.push('/student/dashboard')" class="w-full py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-all shadow-lg">
               Return to Dashboard
             </button>
           </div>

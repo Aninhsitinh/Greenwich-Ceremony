@@ -42,7 +42,7 @@
             </div>
             
             <div class="space-y-2">
-              <h1 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white tracking-tight">
+              <h1 class="text-4xl md:text-5xl font-black text-black dark:text-white tracking-tight">
                 {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">{{ user?.fullName || 'Student' }}</span>!
               </h1>
               <p class="text-gray-600 dark:text-gray-400 text-xl font-medium">{{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}</p>
@@ -56,14 +56,14 @@
                   {{ completedTasks }}/{{ checklist.length }} Steps
                 </span>
               </div>
-              <div class="h-3 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden relative">
+              <div class="h-3 rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden relative">
                 <div 
                   class="h-full bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500 shadow-glow transition-all duration-1000 ease-out"
                   :style="{ width: progressPercentage + '%' }"
                 ></div>
               </div>
               <div class="flex items-center justify-between mt-3">
-                 <p class="text-xs font-bold text-gray-900 dark:text-white">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
+                 <p class="text-xs font-bold text-black dark:text-white">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
                  <span class="text-[10px] text-gray-400 font-medium uppercase tracking-tighter italic">Almost there!</span>
               </div>
             </div>
@@ -74,23 +74,23 @@
             <p class="text-[10px] uppercase tracking-[0.3em] mb-6 font-black text-blue-600 dark:text-blue-400">{{ $t('student.ceremony_in') }}</p>
             <div class="grid grid-cols-3 gap-4 mb-6">
               <div class="space-y-1">
-                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.days }}</div>
+                <div class="text-3xl font-black text-black dark:text-white">{{ countdown.days }}</div>
                 <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.days') }}</p>
               </div>
               <div class="space-y-1">
-                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.hours }}</div>
+                <div class="text-3xl font-black text-black dark:text-white">{{ countdown.hours }}</div>
                 <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.hours') }}</p>
               </div>
               <div class="space-y-1">
-                <div class="text-3xl font-black text-gray-900 dark:text-white">{{ countdown.mins }}</div>
+                <div class="text-3xl font-black text-black dark:text-white">{{ countdown.mins }}</div>
                 <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.mins') }}</p>
               </div>
             </div>
-            <div class="pt-5 border-t border-gray-100 dark:border-gray-800 flex items-center justify-center gap-3">
+            <div class="pt-5 border-t border-gray-100 dark:border-white/10 flex items-center justify-center gap-3">
                 <div class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20">
                   <span class="material-symbols-outlined text-blue-600 text-lg">calendar_month</span>
                 </div>
-                <span class="text-sm font-black text-gray-900 dark:text-white tracking-widest">
+                <span class="text-sm font-black text-black dark:text-white tracking-widest">
                   {{ ceremonyDate ? new Date(ceremonyDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) : 'MAR 13' }}
                 </span>
             </div>
@@ -126,7 +126,7 @@
               </div>
               <span v-if="stat.badge" class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest shadow-sm" :class="stat.badgeClass">{{ stat.badge }}</span>
             </div>
-            <p class="text-3xl font-black text-gray-900 dark:text-white mb-1 italic tracking-tighter">{{ stat.value }}</p>
+            <p class="text-3xl font-black text-black dark:text-white mb-1 italic tracking-tighter">{{ stat.value }}</p>
             <p class="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-[0.1em]">{{ stat.label }}</p>
           </div>
         </template>
@@ -138,7 +138,7 @@
         <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
           <div class="flex items-center justify-between mb-8">
             <div class="space-y-1">
-              <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+              <h2 class="text-2xl font-black text-black dark:text-white flex items-center gap-3">
                 {{ $t('journey.title') }}
               </h2>
               <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('journey.subtitle') }}</p>
@@ -166,10 +166,10 @@
                 class="group p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden"
                 :class="[
                   item.locked 
-                    ? 'bg-gray-50/30 dark:bg-gray-900/10 border-gray-100/50 dark:border-gray-800/30 opacity-60 cursor-not-allowed' 
+                    ? 'bg-white dark:bg-black border-gray-50 dark:border-white/5 opacity-60 cursor-not-allowed' 
                     : item.completed
                       ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100/50 dark:border-emerald-800/20 hover:border-emerald-300 cursor-pointer shadow-sm hover:shadow-glow'
-                      : 'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-700 hover:border-blue-500/50 hover:shadow-premium hover:-translate-y-1 cursor-pointer'
+                      : 'bg-white dark:bg-black border-gray-100 dark:border-white/10 hover:border-blue-500/50 hover:shadow-premium hover:-translate-y-1 cursor-pointer'
                 ]"
               >
                 <div class="flex items-center gap-5 relative z-10">
@@ -191,8 +191,8 @@
 
                   <div class="flex-1 min-w-0">
                     <p class="font-black text-lg tracking-tight mb-0.5" :class="{
-                      'text-gray-900 dark:text-white': !item.locked,
-                      'text-gray-400 dark:text-gray-600': item.locked,
+                      'text-black dark:text-white': !item.locked,
+                      'text-gray-400 dark:text-gray-700': item.locked,
                       'text-emerald-600 dark:text-emerald-400': item.completed
                     }">
                       {{ item.label }}
@@ -203,7 +203,7 @@
                   <!-- Action / Status Badge -->
                   <button
                     v-if="!item.completed && !item.locked"
-                    class="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-black dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900 text-xs font-black transition-all shadow-lg active:scale-95"
+                    class="px-5 py-2.5 rounded-xl bg-black hover:bg-gray-900 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-black text-xs font-black transition-all shadow-lg active:scale-95"
                     @click.stop="$router.push(item.path)"
                   >
                     {{ item.action }}
@@ -225,7 +225,7 @@
            <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full mix-blend-multiply filter blur-3xl"></div>
            
            <div class="mb-8">
-            <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+            <h2 class="text-2xl font-black text-black dark:text-white flex items-center gap-3">
               <span class="material-symbols-outlined text-emerald-500">account_balance_wallet</span>
               {{ $t('student.deposit_refund') }}
             </h2>
@@ -239,7 +239,7 @@
             <div class="flex-1">
               <p class="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400 mb-2">{{ $t('student.amount_refunded').toUpperCase() }}</p>
               <div class="flex items-baseline gap-2">
-                <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">
+                <h3 class="text-3xl font-black text-black dark:text-white tracking-tighter">
                   {{ formatCurrency(registrationData.refundAmount) }}
                 </h3>
                 <span class="text-emerald-500/40 text-[10px] font-black italic tracking-tighter">VND</span>
@@ -254,7 +254,7 @@
       <!-- Timeline Section -->
       <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
         <div class="mb-8">
-          <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+          <h2 class="text-2xl font-black text-black dark:text-white flex items-center gap-3">
             <span class="material-symbols-outlined text-indigo-500">auto_awesome_motion</span>
             {{ $t('student.timeline_title') }}
           </h2>
@@ -267,9 +267,9 @@
             :key="event.title"
             class="relative p-6 rounded-3xl border-2 transition-all duration-300 hover:shadow-premium group/event"
             :class="[
-              event.status === 'completed' ? 'bg-gray-50/50 dark:bg-gray-900/20 border-gray-100 dark:border-gray-800/50 opacity-80' : 
-              event.status === 'active' ? 'bg-white dark:bg-gray-800 border-indigo-500 shadow-glow ring-4 ring-indigo-500/10' :
-              'bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-700'
+              event.status === 'completed' ? 'bg-gray-50/50 dark:bg-white/5 border-gray-100 dark:border-white/5 opacity-80' : 
+              event.status === 'active' ? 'bg-white dark:bg-black border-indigo-500 shadow-glow ring-4 ring-indigo-500/10' :
+              'bg-white dark:bg-black border-gray-100 dark:border-white/10'
             ]"
           >
             <!-- Status Badge -->
@@ -287,7 +287,7 @@
               </span>
             </div>
             
-            <h3 class="font-black text-lg text-gray-900 dark:text-white mb-2 tracking-tight line-clamp-1 group-hover/event:text-indigo-600 transition-colors">{{ event.title }}</h3>
+            <h3 class="font-black text-lg text-black dark:text-white mb-2 tracking-tight line-clamp-1 group-hover/event:text-indigo-600 transition-colors">{{ event.title }}</h3>
             <p class="text-[10px] text-gray-500 dark:text-gray-400 mb-6 font-medium leading-relaxed line-clamp-2">{{ event.description }}</p>
             
             <div class="space-y-3 pt-4 border-t border-gray-50 dark:border-gray-800/50">

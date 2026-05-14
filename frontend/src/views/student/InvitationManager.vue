@@ -4,7 +4,7 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+        <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
           <span class="text-2xl">🌿</span> Thiệp Mời Kỹ Thuật Số
         </h2>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Mời khách mời nhận vé điện tử có RSVP</p>
@@ -18,8 +18,8 @@
 
     <!-- Send Form -->
     <div v-if="showForm"
-      class="bg-white dark:bg-gray-800/80 border border-emerald-200/50 dark:border-emerald-500/20 rounded-2xl p-6 shadow-sm">
-      <h3 class="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+      class="bg-white dark:bg-black border border-emerald-200/50 dark:border-emerald-500/20 rounded-2xl p-6 shadow-sm">
+      <h3 class="font-bold text-black dark:text-white mb-4 flex items-center gap-2">
         <span class="material-symbols-outlined text-emerald-600">mail</span>
         Thông tin Khách mời
       </h3>
@@ -27,12 +27,12 @@
         <div>
           <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Tên khách mời *</label>
           <input v-model="form.guestName" type="text" placeholder="Ví dụ: Nguyễn Văn A"
-            class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            class="w-full px-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg text-sm text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Email khách mời *</label>
           <input v-model="form.guestEmail" type="email" placeholder="example@gmail.com"
-            class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            class="w-full px-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg text-sm text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
@@ -62,9 +62,9 @@
     </div>
 
     <!-- Invitations List -->
-    <div class="bg-white dark:bg-gray-800/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl overflow-hidden shadow-sm">
-      <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
-        <span class="font-semibold text-gray-900 dark:text-white text-sm">Thiệp đã gửi ({{ invitations.length }})</span>
+    <div class="bg-white dark:bg-black border border-gray-100 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
+      <div class="px-5 py-4 border-b border-gray-50 dark:border-white/10 flex items-center justify-between">
+        <span class="font-semibold text-black dark:text-white text-sm">Thiệp đã gửi ({{ invitations.length }})</span>
         <button @click="fetchInvitations" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
           <span class="material-symbols-outlined text-sm">refresh</span>
         </button>
@@ -87,7 +87,7 @@
             {{ inv.guestName?.[0]?.toUpperCase() || '?' }}
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-gray-900 dark:text-white text-sm font-semibold truncate">{{ inv.guestName }}</p>
+            <p class="text-black dark:text-white text-sm font-semibold truncate">{{ inv.guestName }}</p>
             <p class="text-gray-500 dark:text-gray-400 text-xs truncate">{{ inv.guestEmail }}</p>
             <p class="text-gray-400 text-xs mt-0.5">Gửi lúc {{ formatDate(inv.sentAt) }}</p>
           </div>

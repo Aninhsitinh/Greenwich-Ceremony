@@ -7,14 +7,14 @@
     <div class="w-full max-w-2xl mx-auto px-4 py-6">
       
       <!-- Back Link -->
-      <button @click="$router.back()" class="flex items-center gap-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white mb-6 transition-colors">
+      <button @click="$router.back()" class="flex items-center gap-2 text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white mb-6 transition-colors">
         <span class="material-symbols-outlined text-sm">arrow_back</span>
         <span class="text-sm font-semibold">Back to Settings</span>
       </button>
 
-      <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-        <div class="p-6 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
-           <h1 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+      <div class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
+        <div class="p-6 border-b border-gray-50 dark:border-white/10 bg-gray-50 dark:bg-white/5">
+           <h1 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
              <span class="material-symbols-outlined text-gray-500">lock_reset</span>
              Change Password
            </h1>
@@ -24,12 +24,12 @@
         <div class="p-8">
            <!-- Progress Steps -->
            <div class="flex items-center justify-between mb-8 relative max-w-sm mx-auto">
-              <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 dark:bg-gray-700 -z-10"></div>
+              <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-100 dark:bg-white/10 -z-10"></div>
               
               <div class="relative z-10 flex flex-col items-center gap-2">
                 <div 
                   class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors duration-300"
-                  :class="step >= 1 ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
+                  :class="step >= 1 ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-gray-100 text-gray-400 dark:bg-white/5 dark:text-gray-500'"
                 >1</div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500">Verify</span>
               </div>
@@ -37,7 +37,7 @@
               <div class="relative z-10 flex flex-col items-center gap-2">
                 <div 
                   class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors duration-300"
-                  :class="step >= 2 ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
+                  :class="step >= 2 ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-gray-100 text-gray-400 dark:bg-white/5 dark:text-gray-500'"
                 >2</div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500">OTP</span>
               </div>
@@ -45,19 +45,19 @@
               <div class="relative z-10 flex flex-col items-center gap-2">
                 <div 
                   class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-colors duration-300"
-                  :class="step >= 3 ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
+                  :class="step >= 3 ? 'bg-black text-white dark:bg-white dark:text-black' : 'bg-gray-100 text-gray-400 dark:bg-white/5 dark:text-gray-500'"
                 >3</div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500">New Password</span>
               </div>
            </div>
 
            <!-- Messages -->
-           <div v-if="successMessage" class="mb-6 p-4 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 flex items-center gap-3 animate-fade-in">
+           <div v-if="successMessage" class="mb-6 p-4 rounded-lg bg-green-50 dark:bg-emerald-900/20 border border-green-200 dark:border-emerald-800/40 text-green-700 dark:text-emerald-400 flex items-center gap-3 animate-fade-in">
               <span class="material-symbols-outlined">check_circle</span>
               <span class="font-medium">{{ successMessage }}</span>
            </div>
 
-           <div v-if="errorMessage" class="mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 flex items-center gap-3 animate-fade-in">
+           <div v-if="errorMessage" class="mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 text-red-700 dark:text-red-400 flex items-center gap-3 animate-fade-in">
               <span class="material-symbols-outlined">error</span>
               <span class="font-medium">{{ errorMessage }}</span>
            </div>
@@ -65,19 +65,19 @@
            <!-- Step 1: Request OTP -->
            <div v-if="step === 1" class="space-y-6 animate-slide-up">
               <div class="text-center">
-                <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div class="w-16 h-16 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4">
                   <span class="material-symbols-outlined text-3xl text-gray-600 dark:text-gray-400">mail</span>
                 </div>
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Verify it's you</h3>
+                <h3 class="text-lg font-bold text-black dark:text-white mb-2">Verify it's you</h3>
                 <p class="text-gray-500 dark:text-gray-400 mb-6">
                   We will send a one-time password (OTP) to your email address:<br>
-                  <span class="font-bold text-gray-900 dark:text-white">{{ userEmail }}</span>
+                  <span class="font-bold text-black dark:text-white">{{ userEmail }}</span>
                 </p>
                 
                 <button 
                    @click="handleRequestOTP" 
                    :disabled="loading"
-                   class="w-full md:w-auto px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2 mx-auto"
+                   class="w-full md:w-auto px-8 py-3 bg-black dark:bg-white text-white dark:text-black rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2 mx-auto"
                 >
                    <span v-if="loading" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                    <span v-else>Send Verification Code</span>
@@ -88,7 +88,7 @@
            <!-- Step 2: Verify OTP -->
            <form v-else-if="step === 2" @submit.prevent="handleVerifyOTP" class="space-y-6 animate-slide-up max-w-sm mx-auto">
               <div class="text-center">
-                 <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Enter Verification Code</h3>
+                 <h3 class="text-lg font-bold text-black dark:text-white mb-2">Enter Verification Code</h3>
                  <p class="text-sm text-gray-500 dark:text-gray-400">Sent to {{ userEmail }}</p>
               </div>
 
@@ -98,7 +98,7 @@
                   type="text"
                   required
                   maxlength="6"
-                  class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all font-mono text-2xl text-center tracking-[0.5em] text-gray-900 dark:text-white"
+                  class="w-full px-4 py-3 bg-gray-50 dark:bg-black border border-gray-200 dark:border-white/20 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white outline-none transition-all font-mono text-2xl text-center tracking-[0.5em] text-black dark:text-white"
                   placeholder="000000"
                   @input="otp = otp.replace(/[^0-9]/g, '')"
                 />
@@ -106,14 +106,14 @@
 
               <div class="flex items-center justify-between text-sm">
                 <span class="text-gray-500">Didn't receive code?</span>
-                <button type="button" @click="handleRequestOTP" class="font-bold text-gray-900 dark:text-white hover:underline">Resend</button>
+                <button type="button" @click="handleRequestOTP" class="font-bold text-black dark:text-white hover:underline">Resend</button>
               </div>
 
               <div class="flex gap-4 pt-4">
-                 <button type="button" @click="step = 1" class="px-6 py-3 rounded-xl border border-gray-300 dark:border-gray-600 font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                 <button type="button" @click="step = 1" class="px-6 py-3 rounded-xl border border-gray-300 dark:border-white/20 font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                     Back
                  </button>
-                 <button type="submit" :disabled="loading || otp.length !== 6" class="flex-1 px-6 py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2">
+                 <button type="submit" :disabled="loading || otp.length !== 6" class="flex-1 px-6 py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2">
                     <span v-if="loading" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     <span v-else>Verify Code</span>
                  </button>
@@ -123,7 +123,7 @@
            <!-- Step 3: New Password -->
            <form v-else-if="step === 3" @submit.prevent="handleResetPassword" class="space-y-6 animate-slide-up max-w-md mx-auto">
               <div class="text-center mb-6">
-                 <h3 class="text-lg font-bold text-gray-900 dark:text-white">Set New Password</h3>
+                 <h3 class="text-lg font-bold text-black dark:text-white">Set New Password</h3>
               </div>
 
               <div>
@@ -134,7 +134,7 @@
                      :type="showNewPassword ? 'text' : 'password'"
                      required
                      minlength="6"
-                     class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white pr-12"
+                     class="w-full px-4 py-3 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white pr-12"
                    />
                    <button
                      type="button"
@@ -153,7 +153,7 @@
                      v-model="confirmPassword"
                      :type="showConfirmPassword ? 'text' : 'password'"
                      required
-                     class="w-full px-4 py-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white pr-12"
+                     class="w-full px-4 py-3 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-xl focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white pr-12"
                    />
                    <button
                      type="button"
@@ -166,7 +166,7 @@
               </div>
 
               <div class="flex gap-4 pt-4">
-                 <button type="submit" :disabled="loading" class="w-full px-6 py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2">
+                 <button type="submit" :disabled="loading" class="w-full px-6 py-3 rounded-xl bg-black dark:bg-white text-white dark:text-black font-bold hover:opacity-90 transition-opacity shadow-lg flex items-center justify-center gap-2">
                     <span v-if="loading" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
                     <span v-else>Change Password</span>
                  </button>
@@ -182,6 +182,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { authService } from '@/services/authService';
 import ResponsiveLayout from '@/components/ResponsiveLayout.vue';

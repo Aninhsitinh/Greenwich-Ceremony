@@ -18,7 +18,7 @@
       </div>
 
       <!-- Profile Hero Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-8">
+      <div class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 p-8 shadow-sm">
         <div class="flex flex-col items-center">
           <!-- Avatar -->
           <div class="relative mb-6">
@@ -43,7 +43,7 @@
             </button>
           </div>
           
-          <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-1">{{ user?.fullName || 'Student' }}</h1>
+          <h1 class="text-2xl font-bold text-black dark:text-white mb-1">{{ user?.fullName || 'Student' }}</h1>
           <p class="text-gray-500 dark:text-gray-400 mb-6">{{ user?.email }}</p>
           
           <!-- Badges -->
@@ -59,19 +59,19 @@
       <button 
         v-if="!editing"
         @click="editing = true"
-        class="w-full py-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
+        class="w-full py-3 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 shadow-lg"
       >
         <span class="material-symbols-outlined">edit</span>
         Edit Profile
       </button>
 
       <!-- Profile Information Form -->
-      <div v-if="editing" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 animate-fade-in">
-        <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
-          <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-            <span class="material-symbols-outlined text-gray-900 dark:text-white">person</span>
+      <div v-if="editing" class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 p-6 animate-fade-in shadow-sm">
+        <div class="flex items-center gap-3 mb-6 border-b border-gray-50 dark:border-white/10 pb-4">
+          <div class="w-10 h-10 rounded-lg bg-gray-50 dark:bg-white/5 flex items-center justify-center">
+            <span class="material-symbols-outlined text-black dark:text-white">person</span>
           </div>
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Personal Information</h2>
+          <h2 class="text-lg font-bold text-black dark:text-white">Personal Information</h2>
         </div>
 
         <form @submit.prevent="handleUpdate" class="space-y-4">
@@ -96,7 +96,7 @@
               v-model="formData.fullName"
               type="text"
               required
-              class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent transition-all"
+              class="w-full px-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-lg text-black dark:text-white focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent transition-all"
             />
           </div>
 
@@ -134,7 +134,7 @@
               type="number"
               min="2020"
               max="2030"
-              class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent transition-all"
+              class="w-full px-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-lg text-black dark:text-white focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent transition-all"
             />
           </div>
 
@@ -155,7 +155,7 @@
             <div class="flex items-center gap-2 mb-3">
               <span class="text-lg">🌟</span>
               <div>
-                <p class="text-sm font-bold text-gray-900 dark:text-white">Career Spotlight <span class="text-gray-400 font-normal">(Tùy chọn)</span></p>
+                <p class="text-sm font-bold text-black dark:text-white">Career Spotlight <span class="text-gray-400 font-normal">(Tùy chọn)</span></p>
                 <p class="text-xs text-amber-600 dark:text-amber-400">Thông tin này sẽ được hiển thị vinh danh khi bạn bước lên sân khấu nhận bằng</p>
               </div>
             </div>
@@ -193,7 +193,7 @@
             <button
               type="submit"
               :disabled="loading"
-              class="flex-1 py-2.5 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              class="flex-1 py-2.5 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               <div v-if="loading" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               <template v-else>
@@ -206,12 +206,12 @@
       </div>
 
       <!-- Account Settings -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-        <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
-          <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-            <span class="material-symbols-outlined text-gray-900 dark:text-white">settings</span>
+      <div class="bg-white dark:bg-black rounded-lg border border-gray-100 dark:border-white/10 p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-6 border-b border-gray-50 dark:border-white/10 pb-4">
+          <div class="w-10 h-10 rounded-lg bg-gray-50 dark:bg-white/5 flex items-center justify-center">
+            <span class="material-symbols-outlined text-black dark:text-white">settings</span>
           </div>
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Account Settings</h2>
+          <h2 class="text-lg font-bold text-black dark:text-white">Account Settings</h2>
         </div>
         
         <div class="space-y-2">

@@ -8,7 +8,7 @@
       <!-- Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Ceremony Insight</h1>
+          <h1 class="text-3xl font-black text-black dark:text-white tracking-tight">Ceremony Insight</h1>
           <p class="text-gray-500 dark:text-gray-400 font-medium">Real-time statistics and data visualization</p>
         </div>
         <div class="flex items-center gap-3">
@@ -28,7 +28,7 @@
             </div>
             <span class="text-[10px] font-black uppercase tracking-widest text-gray-400">{{ stat.trend }}</span>
           </div>
-          <p class="text-3xl font-black text-gray-900 dark:text-white italic tracking-tighter">{{ stat.value }}</p>
+          <p class="text-3xl font-black text-black dark:text-white italic tracking-tighter">{{ stat.value }}</p>
           <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ stat.label }}</p>
         </div>
       </div>
@@ -36,20 +36,20 @@
       <!-- Main Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Distribution by Major -->
-        <div class="lg:col-span-1 glass-card p-6 border-transparent">
-          <h3 class="text-lg font-black text-gray-900 dark:text-white mb-6">Major Distribution</h3>
+        <div class="lg:col-span-1 glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
+          <h3 class="text-lg font-black text-black dark:text-white mb-6">Major Distribution</h3>
           <div v-if="loading" class="h-64 flex items-center justify-center"><div class="spinner spinner-primary"></div></div>
           <div v-else class="h-[300px]">
-             <apexchart type="donut" height="100%" :options="donutOptions" :series="donutSeries"></apexchart>
+             <apexchart type="donut" height="100%" :options="{ ...donutOptions, theme: { mode: currentThemeMode } }" :series="donutSeries"></apexchart>
           </div>
         </div>
 
         <!-- Registration Timeline -->
-        <div class="lg:col-span-2 glass-card p-6 border-transparent">
-          <h3 class="text-lg font-black text-gray-900 dark:text-white mb-6">Registration Growth</h3>
+        <div class="lg:col-span-2 glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
+          <h3 class="text-lg font-black text-black dark:text-white mb-6">Registration Growth</h3>
           <div v-if="loading" class="h-64 flex items-center justify-center"><div class="spinner spinner-primary"></div></div>
           <div v-else class="h-[300px]">
-             <apexchart type="area" height="100%" :options="areaOptions" :series="areaSeries"></apexchart>
+             <apexchart type="area" height="100%" :options="{ ...areaOptions, theme: { mode: currentThemeMode } }" :series="areaSeries"></apexchart>
           </div>
         </div>
       </div>
@@ -57,20 +57,20 @@
       <!-- Operational Status -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
          <!-- Deposit Refund Status -->
-         <div class="glass-card p-6 border-transparent">
-          <h3 class="text-lg font-black text-gray-900 dark:text-white mb-6">Refund & Finance Status</h3>
+         <div class="glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
+          <h3 class="text-lg font-black text-black dark:text-white mb-6">Refund & Finance Status</h3>
           <div v-if="loading" class="h-64 flex items-center justify-center"><div class="spinner spinner-primary"></div></div>
           <div v-else class="h-[300px]">
-             <apexchart type="bar" height="100%" :options="barOptions" :series="barSeries"></apexchart>
+             <apexchart type="bar" height="100%" :options="{ ...barOptions, theme: { mode: currentThemeMode } }" :series="barSeries"></apexchart>
           </div>
         </div>
 
         <!-- Check-in Velocity -->
-        <div class="glass-card p-6 border-transparent">
-          <h3 class="text-lg font-black text-gray-900 dark:text-white mb-6">Check-in Status</h3>
+        <div class="glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
+          <h3 class="text-lg font-black text-black dark:text-white mb-6">Check-in Status</h3>
           <div v-if="loading" class="h-64 flex items-center justify-center"><div class="spinner spinner-primary"></div></div>
           <div v-else class="h-[300px]">
-             <apexchart type="radialBar" height="100%" :options="radialOptions" :series="radialSeries"></apexchart>
+             <apexchart type="radialBar" height="100%" :options="{ ...radialOptions, theme: { mode: currentThemeMode } }" :series="radialSeries"></apexchart>
           </div>
         </div>
       </div>
@@ -125,8 +125,17 @@ const donutOptions = ref({
   colors: ['#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#14b8a6'],
   plotOptions: { pie: { donut: { size: '70%', labels: { show: true, total: { show: true, label: 'Total' } } } } },
   dataLabels: { enabled: false },
-  legend: { position: 'bottom', labels: { colors: 'currentColor' } },
-  theme: { mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+  legend: { position: 'bottom', labels: { colors: 'currentColor' } }
+});
+
+const isDark = ref(document.documentElement.classList.contains('dark'));
+const currentThemeMode = computed(() => isDark.value ? 'dark' : 'light');
+
+onMounted(() => {
+  const observer = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark');
+  });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 });
 
 const areaSeries = ref([]);
@@ -138,8 +147,7 @@ const areaOptions = ref({
   dataLabels: { enabled: false },
   xaxis: { categories: [], labels: { style: { colors: '#888' } } },
   yaxis: { labels: { style: { colors: '#888' } } },
-  tooltip: { theme: 'dark' },
-  theme: { mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+  tooltip: { theme: 'dark' }
 });
 
 const barSeries = ref([]);
@@ -149,8 +157,7 @@ const barOptions = ref({
   plotOptions: { bar: { borderRadius: 8, columnWidth: '50%' } },
   xaxis: { categories: ['Paid', 'Pending'], labels: { style: { colors: '#888' } } },
   yaxis: { labels: { style: { colors: '#888' } } },
-  dataLabels: { enabled: false },
-  theme: { mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+  dataLabels: { enabled: false }
 });
 
 const radialSeries = ref([0]);
@@ -168,10 +175,8 @@ const radialOptions = ref({
       }
     }
   },
-  fill: { type: 'gradient', gradient: { shade: 'dark', type: 'horizontal', gradientToColors: ['#87D4F9'], stops: [0, 100] } },
   stroke: { lineCap: 'round' },
-  labels: ['Check-in Status'],
-  theme: { mode: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }
+  labels: ['Check-in Status']
 });
 
 const loadData = async () => {

@@ -1,6 +1,6 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
-    <div class="w-full max-w-5xl bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[600px] animate-fade-in">
+  <div class="min-h-screen flex items-center justify-center bg-white dark:bg-black p-4">
+    <div class="w-full max-w-5xl bg-white dark:bg-black rounded-3xl shadow-2xl overflow-hidden flex flex-col lg:flex-row min-h-[600px] animate-fade-in border border-gray-100 dark:border-white/10">
       
       <!-- Left Side: Order Info -->
       <div class="w-full lg:w-1/3 p-8 text-white flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-[#672481] via-[#8b35b0] to-[#4a1a6b]">
@@ -45,10 +45,10 @@
       </div>
 
       <!-- Right Side: QR & Upload -->
-      <div class="w-full lg:w-2/3 bg-white dark:bg-gray-800 flex flex-col relative">
+      <div class="w-full lg:w-2/3 bg-white dark:bg-black flex flex-col relative">
          <!-- Header -->
-         <div class="p-6 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Bank Transfer via QR Code</h2>
+         <div class="p-6 border-b border-gray-100 dark:border-white/10 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-black dark:text-white">Bank Transfer via QR Code</h2>
             <button @click="cancelPayment" class="text-sm text-gray-500 hover:text-red-500 transition-colors">Cancel</button>
          </div>
 
@@ -60,7 +60,7 @@
               <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce-small">
                  <span class="material-symbols-outlined text-5xl">check_circle</span>
               </div>
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Payment Submitted!</h3>
+              <h3 class="text-2xl font-bold text-black dark:text-white mb-2">Payment Submitted!</h3>
               <p class="text-gray-500 dark:text-gray-400 mb-2">Your receipt has been uploaded successfully.</p>
               <p class="text-sm text-amber-600 dark:text-amber-400 font-semibold mb-8">
                 <span class="material-symbols-outlined text-base align-middle mr-1">info</span>
@@ -91,22 +91,22 @@
              </div>
 
              <!-- Bank Info Card -->
-             <div class="bg-gray-50 dark:bg-gray-700/50 rounded-2xl p-5 space-y-3 border border-gray-100 dark:border-gray-600">
-               <div class="flex items-center gap-3 pb-3 border-b border-gray-200 dark:border-gray-600">
+             <div class="bg-gray-50 dark:bg-white/5 rounded-2xl p-5 space-y-3 border border-gray-100 dark:border-white/10 shadow-sm">
+               <div class="flex items-center gap-3 pb-3 border-b border-gray-100 dark:border-white/10">
                  <img :src="tpbankLogo" class="h-8 w-auto object-contain rounded" alt="TPBank" />
                  <div>
-                   <p class="font-bold text-gray-900 dark:text-white text-sm">TPBank - Ngân hàng TMCP Tiên Phong</p>
+                   <p class="font-bold text-black dark:text-white text-sm">TPBank - Ngân hàng TMCP Tiên Phong</p>
                    <p class="text-xs text-gray-500">VietQR • Napas 247</p>
                  </div>
                </div>
                <div class="grid grid-cols-2 gap-3 text-sm">
                  <div>
                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Account Number</p>
-                   <p class="font-mono font-bold text-gray-900 dark:text-white">2020 9090 008</p>
+                   <p class="font-mono font-bold text-black dark:text-white">2020 9090 008</p>
                  </div>
                  <div>
                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Account Holder</p>
-                   <p class="font-bold text-gray-900 dark:text-white text-xs">PHAN HIEU TRUONG DH FPT TAI TPHCM</p>
+                   <p class="font-bold text-black dark:text-white text-xs">PHAN HIEU TRUONG DH FPT TAI TPHCM</p>
                  </div>
                  <div>
                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Amount</p>
@@ -114,7 +114,7 @@
                  </div>
                  <div>
                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Transfer Content</p>
-                   <p class="font-mono font-bold text-gray-900 dark:text-white">{{ transactionId }}</p>
+                   <p class="font-mono font-bold text-black dark:text-white">{{ transactionId }}</p>
                  </div>
                </div>
              </div>
@@ -132,7 +132,7 @@
            <!-- Step 2: Upload Receipt -->
            <div v-else-if="currentStep === 2" class="space-y-6 animate-fade-in">
              <div class="text-center">
-               <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Upload Payment Receipt</h3>
+               <h3 class="text-xl font-bold text-black dark:text-white mb-2">Upload Payment Receipt</h3>
                <p class="text-sm text-gray-500 dark:text-gray-400">Please upload a screenshot of your successful bank transfer for verification by staff.</p>
              </div>
 
@@ -141,7 +141,7 @@
                class="relative border-2 border-dashed rounded-2xl p-8 text-center transition-all cursor-pointer group"
                :class="receiptPreview 
                  ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-900/10' 
-                 : 'border-gray-300 dark:border-gray-600 hover:border-purple-400 hover:bg-purple-50/50 dark:hover:bg-purple-900/10'"
+                 : 'border-gray-200 dark:border-white/10 hover:border-purple-400 hover:bg-gray-50 dark:hover:bg-white/5'"
                @click="$refs.receiptInput.click()"
                @dragover.prevent="isDragging = true"
                @dragleave.prevent="isDragging = false"
@@ -157,7 +157,7 @@
 
                <!-- Preview -->
                <div v-if="receiptPreview" class="space-y-4">
-                 <img :src="receiptPreview" alt="Receipt Preview" class="max-h-64 mx-auto rounded-xl shadow-md border border-gray-200" />
+                 <img :src="receiptPreview" alt="Receipt Preview" class="max-h-64 mx-auto rounded-xl shadow-md border border-gray-200 dark:border-white/20" />
                  <div class="flex items-center justify-center gap-2 text-emerald-600 dark:text-emerald-400">
                    <span class="material-symbols-outlined">check_circle</span>
                    <span class="font-bold text-sm">{{ receiptFile?.name }}</span>
@@ -167,10 +167,10 @@
 
                <!-- Empty State -->
                <div v-else class="space-y-3">
-                 <div class="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+                 <div class="w-16 h-16 rounded-2xl bg-gray-50 dark:bg-white/5 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
                    <span class="material-symbols-outlined text-3xl text-gray-400 group-hover:text-purple-500 transition-colors">cloud_upload</span>
                  </div>
-                 <p class="font-bold text-gray-700 dark:text-gray-300">Drag & drop your receipt here</p>
+                 <p class="font-bold text-black dark:text-white">Drag & drop your receipt here</p>
                  <p class="text-sm text-gray-400">or click to browse • JPG, PNG, WebP supported</p>
                </div>
              </div>
@@ -189,7 +189,7 @@
 
                <button 
                  @click="currentStep = 1"
-                 class="w-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-sm transition-colors py-2 flex items-center justify-center gap-1"
+                 class="w-full text-gray-400 hover:text-black dark:hover:text-white text-sm transition-colors py-2 flex items-center justify-center gap-1"
                >
                  <span class="material-symbols-outlined text-base">arrow_back</span>
                  Back to QR Code
