@@ -1,14 +1,12 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
+  <div class="min-h-screen bg-white dark:bg-black pb-10">
     <!-- Sticky Top Navigation -->
-    <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
-      <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-
+    <div class="sticky top-0 z-40 bg-white dark:bg-black border-b border-gray-100 dark:border-white/10 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm">
       <div class="flex items-center gap-4">
-        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
+        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-black dark:text-white transition-colors flex items-center justify-center">
            <span class="material-symbols-outlined">arrow_back</span>
         </button>
-        <h1 class="text-xl font-black text-gray-900 dark:text-white">{{ $t('student.gown_title') }}</h1>
+        <h1 class="text-xl font-black text-black dark:text-white tracking-tight">{{ $t('student.gown_title') }}</h1>
       </div>
     </div>
 
@@ -18,16 +16,16 @@
       <div v-if="!isCollected" class="space-y-6">
         
         <!-- Size Selector -->
-        <div class="glass-card p-8 border-transparent relative overflow-hidden">
-          <div class="absolute inset-0 mesh-gradient opacity-5 -z-10"></div>
+        <div class="glass-card p-8 border-transparent relative overflow-hidden bg-white dark:bg-black shadow-2xl">
+          <div class="absolute inset-0 mesh-gradient opacity-5 dark:opacity-20 -z-10"></div>
           
           <div class="flex items-center gap-4 mb-8">
-            <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center border border-purple-500/20">
               <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">straighten</span>
             </div>
             <div>
-              <h2 class="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">{{ $t('student.select_size') }}</h2>
-              <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">{{ $t('student.size_guide') }}</p>
+              <h2 class="text-xl font-black text-black dark:text-white uppercase tracking-tighter">{{ $t('student.select_size') }}</h2>
+              <p class="text-[10px] text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest">{{ $t('student.size_guide') }}</p>
             </div>
           </div>
 
@@ -36,56 +34,62 @@
               v-for="size in gownSizes"
               :key="size.value"
               @click="handleSizeSelect(size.value)"
-              :disabled="isSubmitting || gownRequest?.status === 'collected'"
+              :disabled="isSubmitting || isSizeLocked"
               :class="[
                 'p-4 rounded-2xl border-2 text-center transition-all relative overflow-hidden',
                 selectedSize === size.value
-                  ? 'border-gray-900 bg-gray-900 text-white dark:border-white dark:bg-white dark:text-gray-900 ring-4 ring-gray-900/10'
-                  : 'border-gray-100 bg-gray-50 text-gray-400 hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700',
-                gownRequest?.status === 'collected' ? 'cursor-not-allowed opacity-80' : ''
+                  ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black shadow-lg'
+                  : 'border-gray-100 bg-white text-gray-400 hover:border-black dark:bg-black dark:border-white/10 dark:hover:border-white',
+                isSizeLocked ? 'cursor-not-allowed opacity-50 grayscale' : ''
               ]"
             >
-              <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-black/10">
+              <div v-if="isSubmitting && selectedSize === size.value" class="absolute inset-0 flex items-center justify-center bg-black/10 dark:bg-white/10">
                 <div class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
               </div>
               <div class="text-xl font-black">{{ size.value }}</div>
               <div class="text-[8px] opacity-60 font-bold uppercase">{{ size.label }}</div>
             </button>
           </div>
+          
+          <div v-if="isSizeLocked" class="mt-4 p-3 bg-amber-50 dark:bg-amber-900/10 rounded-xl border border-amber-100 dark:border-amber-800/30 flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-600 text-sm">lock</span>
+            <p class="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">Size is locked because collection has started.</p>
+          </div>
         </div>
 
         <!-- QR Display Section (Only shown if Size is selected) -->
-        <div v-if="selectedSize" class="glass-card p-8 border-transparent text-center bg-white dark:bg-gray-800/50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div v-if="selectedSize" class="glass-card p-8 border-transparent text-center bg-white dark:bg-black shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div class="mb-6">
-            <h3 class="text-2xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">Ready for Collection</h3>
-            <p class="text-gray-500 dark:text-gray-400 text-xs font-medium">Show this to staff to collect your **Gown, Wristband & Invitation**</p>
+            <h3 class="text-2xl font-black text-black dark:text-white uppercase tracking-tighter">Ready for Collection</h3>
+            <p class="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-widest">Show this to staff to collect your items</p>
           </div>
           
-          <div class="inline-block p-4 bg-white rounded-[2.5rem] border-4 border-emerald-500/20 shadow-2xl mb-8">
-            <div ref="qrContainer" class="w-64 h-64 mx-auto"></div>
+          <div class="inline-block p-4 bg-white dark:bg-black rounded-[2.5rem] border-4 border-emerald-500/20 shadow-2xl mb-8 relative">
+             <div class="absolute inset-0 bg-white dark:bg-black rounded-[2.5rem] -z-10"></div>
+            <div ref="qrContainer" class="w-64 h-64 mx-auto flex items-center justify-center overflow-hidden rounded-2xl"></div>
           </div>
           
           <!-- Deposit Warning Info -->
-          <div class="mb-8 p-4 bg-indigo-50 dark:bg-indigo-900/10 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 flex items-start gap-3 text-left max-w-2xl mx-auto">
-            <span class="material-symbols-outlined text-indigo-600 mt-1">info</span>
+          <div class="mb-8 p-5 bg-indigo-50 dark:bg-indigo-900/10 rounded-2xl border border-indigo-100 dark:border-indigo-800/30 flex items-start gap-3 text-left max-w-2xl mx-auto">
+            <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-400 mt-1">info</span>
             <div>
-              <p class="text-sm font-bold text-indigo-900 dark:text-indigo-300">Gown Rental Deposit: 500,000 VNĐ</p>
-              <p class="text-xs text-indigo-700/70 dark:text-indigo-400/70 leading-relaxed">
+              <p class="text-sm font-black text-indigo-900 dark:text-indigo-300">Gown Rental Deposit: 500,000 VNĐ</p>
+              <p class="text-[11px] text-indigo-700/80 dark:text-indigo-400/80 leading-relaxed font-medium">
                 This amount is a security deposit and will be **100% refunded** to your original payment method once you return the gown to staff after the ceremony.
               </p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-2xl mx-auto">
-             <div class="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-2xl border border-gray-100 dark:border-gray-700">
+             <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/10">
                 <p class="text-[10px] text-gray-400 font-bold uppercase mb-1">Pickup Location</p>
-                <p class="text-sm font-bold text-gray-900 dark:text-white leading-tight">
+                <p class="text-sm font-black text-black dark:text-white leading-tight">
                   {{ settings?.gownCollectionLocation || 'Campus Main Hall' }}
                 </p>
              </div>
              <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/30 flex items-center gap-3">
                 <span class="material-symbols-outlined text-emerald-600">verified</span>
-                <p class="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 uppercase leading-tight">
+                <p class="text-[10px] font-black text-emerald-800 dark:text-emerald-400 uppercase leading-tight">
                   All items verified for your Student ID
                 </p>
              </div>
@@ -93,9 +97,9 @@
         </div>
 
         <!-- Logistics Tracker (Always visible if not collected) -->
-        <div class="glass-card p-6 border-transparent bg-gray-900 text-white">
+        <div class="glass-card p-6 border-transparent bg-black dark:bg-[#0a0a0a] text-white shadow-2xl">
            <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10">
               <span class="material-symbols-outlined text-white/70">inventory_2</span>
             </div>
             <div>
@@ -104,18 +108,18 @@
             </div>
           </div>
           <div class="grid grid-cols-2 gap-4">
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 transition-all hover:bg-white/10">
               <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
               <div class="flex items-center gap-2">
                 <span :class="['w-2 h-2 rounded-full', gownRequest?.invitationCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
-                <p class="text-sm font-black uppercase">{{ gownRequest?.invitationCollected ? 'Collected' : 'Pending' }}</p>
+                <p class="text-sm font-black uppercase tracking-wider">{{ gownRequest?.invitationCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 transition-all hover:bg-white/10">
               <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
               <div class="flex items-center gap-2">
                 <span :class="['w-2 h-2 rounded-full', gownRequest?.wristbandCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
-                <p class="text-sm font-black uppercase">{{ gownRequest?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
+                <p class="text-sm font-black uppercase tracking-wider">{{ gownRequest?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
           </div>
@@ -123,14 +127,14 @@
       </div>
 
       <!-- 2. Completed State -->
-      <div v-else class="glass-card p-12 text-center border-transparent relative overflow-hidden">
-         <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-         <div class="w-24 h-24 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-emerald-500/20">
+      <div v-else class="glass-card p-12 text-center border-transparent relative overflow-hidden bg-white dark:bg-black shadow-2xl">
+         <div class="absolute inset-0 mesh-gradient opacity-10 dark:opacity-30 -z-10"></div>
+         <div class="w-24 h-24 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-emerald-500/30">
             <span class="material-symbols-outlined text-5xl">check_circle</span>
          </div>
-         <h2 class="text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter mb-2">All Items Collected!</h2>
-         <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 font-medium">You have successfully received your gown, wristband, and invitation. Enjoy your graduation ceremony!</p>
-         <button @click="$router.push('/student/dashboard')" class="px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-transform">
+         <h2 class="text-3xl font-black text-black dark:text-white uppercase tracking-tighter mb-2">All Items Collected!</h2>
+         <p class="text-gray-500 dark:text-gray-400 max-w-sm mx-auto mb-8 font-black uppercase text-[10px] tracking-widest">You have successfully received your gown, wristband, and invitation.</p>
+         <button @click="$router.push('/student/dashboard')" class="px-8 py-3 bg-black dark:bg-white text-white dark:text-black rounded-2xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-transform shadow-xl">
            Back to Dashboard
          </button>
       </div>
@@ -164,6 +168,14 @@ const isCollected = computed(() => {
   return gownRequest.value?.status === 'collected' && 
          gownRequest.value?.invitationCollected && 
          gownRequest.value?.wristbandCollected;
+});
+
+const isSizeLocked = computed(() => {
+  if (!gownRequest.value) return false;
+  // Lock if any item is collected or status is collected
+  return gownRequest.value.status === 'collected' || 
+         gownRequest.value.invitationCollected || 
+         gownRequest.value.wristbandCollected;
 });
 
 const initQr = () => {
