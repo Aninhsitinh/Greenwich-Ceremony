@@ -45,7 +45,16 @@
         </div>
 
         <!-- ── Seat List ── -->
-        <div v-if="myBookings.length > 0" class="space-y-4">
+        <div v-if="myBookings.length > 0" class="space-y-6">
+
+          <!-- Interactive Floor Plan -->
+          <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-premium">
+            <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-900/50">
+               <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-widest">Interactive Floor Plan</h3>
+               <span class="text-[10px] font-bold text-indigo-500 uppercase">Live View</span>
+            </div>
+            <InteractiveFloorPlan :my-seats="myBookings" />
+          </div>
 
           <!-- Student Seat -->
           <div v-if="studentSeat" class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm">
@@ -128,6 +137,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import InteractiveFloorPlan from '@/components/InteractiveFloorPlan.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

@@ -26,7 +26,9 @@ export default defineConfig({
         name: 'Greenwich Ceremony Registration',
         short_name: 'Greenwich Ceremony',
         description: 'Greenwich Vietnam Graduation Ceremony Registration',
-        theme_color: '#ffffff',
+        theme_color: '#070b14',
+        background_color: '#070b14',
+        display: 'standalone',
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -48,8 +50,34 @@ export default defineConfig({
           }
         ]
       },
+      workbox: {
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/student/'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'student-routes-cache',
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 7 // 1 week
+              }
+            }
+          },
+          {
+            urlPattern: ({ request }) => request.destination === 'image',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'image-cache',
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
+              }
+            }
+          }
+        ]
+      },
       devOptions: {
-        enabled: false, // Disable PWA in dev to bypass SSL script fetch errors
+        enabled: false, 
         type: 'module',
         suppressWarnings: true,
       }

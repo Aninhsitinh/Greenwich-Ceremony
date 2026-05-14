@@ -9,25 +9,64 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { RouterView } from 'vue-router';
+import { useToast } from 'vue-toastification';
+import socketService from '@/services/socketService';
 
 const authStore = useAuthStore();
+const toast = useToast();
 
 let darkModeInterval;
 let mediaQueryList;
 
+const setupSocketListeners = () => {
+  if (!authStore.isAuthenticated || !authStore.user) return;
+
+  socketService.connect(authStore.token, authStore.user.id);
+
+  // Payment notifications
+  socketService.on('payment:updated', (payment) => {
+    if (payment.status === 'completed') {
+      toast.success(`Thanh toán ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(payment.amount)} đã được duyệt!`);
+    } else if (payment.status === 'failed') {
+      toast.error('Giao dịch thanh toán của bạn không thành công.');
+    }
+  });
+
+  // Registration/Gown notifications
+  socketService.on('student:status_updated', ({ status }) => {
+    const statusMsg = status === 'confirmed' ? 'đã được xác nhận' : 'đã chuyển sang trạng thái chờ';
+    toast.info(`Trạng thái đăng ký của bạn ${statusMsg}.`);
+  });
+
+  socketService.on('student:logistics_updated', (data) => {
+    if (data.invitationCollected || data.wristbandCollected) {
+      toast.success('Xác nhận: Bạn đã nhận đủ vật phẩm (Lễ phục/Vòng tay).');
+    }
+  });
+
+  // General notifications
+  socketService.on('new_notification', (notification) => {
+    toast.info(notification.message, {
+      title: notification.title
+    });
+  });
+
+  // Ticket Scanned
+  socketService.on('ticket:scanned', (data) => {
+    toast.success('Vé của bạn đã được quét thành công. Chào mừng bạn đến buổi lễ!');
+  });
+};
+
 const applyDarkMode = () => {
   const currentHour = new Date().getHours();
-  // Dark mode CHỈ bật vào ban đêm: sau 20:00 (>= 20) hoặc trước 07:00 (< 7)
-  // Ban ngày (7h - 20h) → LUÔN light mode, bỏ qua system preference
   const isNightTime = currentHour >= 20 || currentHour < 7;
   
   if (isNightTime) {
     document.documentElement.classList.add('dark');
   } else {
-    // Ban ngày → luôn bỏ dark class, không care system preference
     document.documentElement.classList.remove('dark');
   }
 };
@@ -35,6 +74,15 @@ const applyDarkMode = () => {
 const handleSystemThemeChange = () => {
   applyDarkMode();
 };
+
+// Watch for auth changes to connect/disconnect socket
+watch(() => authStore.isAuthenticated, (val) => {
+  if (val) {
+    setupSocketListeners();
+  } else {
+    socketService.disconnect();
+  }
+});
 
 // Check authentication status on app load
 onMounted(async () => {
@@ -53,6 +101,7 @@ onMounted(async () => {
   if (authStore.isAuthenticated) {
     try {
       await authStore.fetchCurrentUser();
+      setupSocketListeners();
     } catch (error) {
       console.error('Failed to fetch user:', error);
     }
@@ -62,6 +111,7 @@ onMounted(async () => {
 onUnmounted(() => {
   if (darkModeInterval) clearInterval(darkModeInterval);
   if (mediaQueryList) mediaQueryList.removeEventListener('change', handleSystemThemeChange);
+  socketService.disconnect();
 });
 </script>
 

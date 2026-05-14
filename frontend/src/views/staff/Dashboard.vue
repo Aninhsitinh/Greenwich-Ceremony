@@ -376,6 +376,13 @@ const quickActions = [
     description: 'Verify student tickets'
   },
   { 
+    icon: 'analytics', 
+    label: 'Ceremony Analytics', 
+    path: '/staff/analytics', 
+    variant: 'secondary',
+    description: 'Real-time stats & charts'
+  },
+  { 
     icon: 'checkroom', 
     label: 'Gown Collection', 
     path: '/staff/gown-collection',

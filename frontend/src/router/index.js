@@ -151,6 +151,11 @@ const routes = [
                 component: () => import('@/views/staff/Dashboard.vue'),
             },
             {
+                path: 'analytics',
+                name: 'StaffAnalytics',
+                component: () => import('@/views/staff/Analytics.vue'),
+            },
+            {
                 path: 'qr-scanner',
                 name: 'StaffQRScanner',
                 component: () => import('@/views/staff/QRScanner.vue'),

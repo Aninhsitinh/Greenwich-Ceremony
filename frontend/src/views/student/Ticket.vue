@@ -51,275 +51,190 @@
       </div>
 
       <!-- Ticket Display -->
-      <div v-else class="space-y-6">
-        <div class="glass-card border-transparent overflow-hidden shadow-2xl scale-95 hover:scale-100 transition-transform duration-500">
-          <!-- Ticket Header -->
-          <div class="mesh-gradient animate-mesh p-8 text-white relative overflow-hidden">
-             <!-- Background Pattern -->
-            <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+      <div v-else class="space-y-8">
+        <!-- The Premium Ticket Card -->
+        <div ref="ticketCard" class="ticket-premium relative overflow-hidden rounded-[2.5rem] shadow-2xl transition-all duration-700 hover:shadow-indigo-500/20 group">
+          <!-- Cosmic Background Layer -->
+          <div class="absolute inset-0 bg-[#070b14] -z-20"></div>
+          <div class="absolute inset-0 mesh-gradient opacity-40 animate-mesh -z-10"></div>
+          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay -z-10"></div>
+          
+          <!-- Animated Glows -->
+          <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-600/20 rounded-full blur-[100px] animate-pulse"></div>
+          <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-purple-600/20 rounded-full blur-[100px] animate-pulse" style="animation-delay: 1s"></div>
 
-            <div class="relative z-10">
-                <div class="flex items-start justify-between mb-6">
+          <!-- Glass Container -->
+          <div class="relative z-10 backdrop-blur-xl border border-white/10 p-1">
+            <div class="rounded-[2.4rem] border border-white/5 overflow-hidden">
+              <!-- Top Section (Branding) -->
+              <div class="p-8 pb-4 flex items-start justify-between">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full mb-4 border border-white/20">
-                    <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                    <span class="text-[10px] font-bold uppercase tracking-wider">Valid Entry</span>
-                    </div>
-                    <h1 class="text-3xl font-bold mb-1 font-greenwich">Greenwich</h1>
-                    <p class="text-white/70 text-sm">Graduation Ceremony {{ ceremonyYear }}</p>
+                  <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 rounded-full mb-4">
+                    <span class="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-400">Official Entry Pass</span>
+                  </div>
+                  <h2 class="text-4xl font-black text-white tracking-tighter italic">GREENWICH</h2>
+                  <p class="text-white/60 text-xs font-bold uppercase tracking-[0.3em] mt-1">Graduation Ceremony {{ ceremonyYear }}</p>
                 </div>
-                <div class="w-16 h-16 bg-white rounded-lg p-2 flex items-center justify-center">
-                    <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-full h-full object-contain" />
-                </div>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-8">
-                <div>
-                    <p class="text-xs text-white/50 uppercase tracking-wider font-semibold mb-1">Date</p>
-                    <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-gray-400">calendar_today</span>
-                    <span class="font-bold text-lg">{{ formattedDate }}</span>
-                    </div>
-                </div>
-                <div>
-                    <p class="text-xs text-white/50 uppercase tracking-wider font-semibold mb-1">Time</p>
-                    <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-gray-400">schedule</span>
-                    <span class="font-bold text-lg">{{ formattedTime }}</span>
-                    </div>
-                </div>
-                </div>
-             </div>
-          </div>
-
-          <!-- Perforated Line -->
-          <div class="relative h-4 bg-white dark:bg-gray-800 -mt-2">
-            <div class="absolute top-0 left-0 w-4 h-4 rounded-full bg-gray-50 dark:bg-gray-900 -translate-x-2 -translate-y-2"></div>
-            <div class="absolute top-0 right-0 w-4 h-4 rounded-full bg-gray-50 dark:bg-gray-900 translate-x-2 -translate-y-2"></div>
-            <div class="absolute top-0 left-4 right-4 border-t-2 border-dashed border-gray-200 dark:border-gray-600"></div>
-          </div>
-
-          <!-- Ticket Body -->
-          <div class="relative z-10 p-8">
-            <div class="flex flex-col md:flex-row items-center gap-8">
-              <!-- QR Code Section -->
-              <div class="flex-shrink-0 text-center flex flex-col items-center">
-                <!-- QR Container -->
-                <div 
-                  class="p-4 border border-gray-200 rounded-xl mb-4 shadow-sm inline-block relative overflow-hidden"
-                  :style="shapeStyle"
-                >
-                   <!-- Background Overlay for Opacity -->
-                   <div 
-                      v-if="customBgImage"
-                      class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat transition-opacity"
-                      :style="{ 
-                         backgroundImage: `url(${customBgImage})`,
-                         backgroundSize: bgScale === 'stretch' ? '100% 100%' : bgScale,
-                         opacity: bgOpacity 
-                      }"
-                   ></div>
-                   
-                   <!-- QR Code -->
-                   <div ref="qrCodeContainer" class="w-[200px] h-[200px] relative z-10"></div>
-                </div>
-                <p class="font-mono text-sm text-gray-500 tracking-wider mb-4">{{ ticket.ticketNumber }}</p>
-                
-                <!-- QR Design Studio -->
-                <div class="w-full max-w-[280px] space-y-4 bg-gray-50 dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                   <div class="text-xs font-bold text-gray-500 uppercase tracking-widest text-center border-b border-gray-200 dark:border-gray-700 pb-2 mb-2">
-                      Design Your Ticket
-                   </div>
-                   
-                   <!-- Step 1: Background Art -->
-                   <div>
-                       <div class="flex items-center justify-between mb-2">
-                           <div class="flex items-center gap-2">
-                              <span class="flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-[10px] font-bold">1</span>
-                              <span class="text-xs font-bold text-gray-700 dark:text-gray-200">Background Art</span>
-                           </div>
-                           <button 
-                              v-if="customBgImage" 
-                              @click="removeBgImage" 
-                              class="text-[10px] text-red-500 hover:text-red-700 font-medium"
-                           >
-                              Remove
-                           </button>
-                       </div>
-                       
-                       <button 
-                          @click="$refs.bgInput.click()" 
-                          class="w-full text-xs py-2 px-3 rounded-lg bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 shadow-sm hover:shadow-md hover:border-blue-300 transition-all flex items-center justify-center gap-2 group mb-2"
-                       >
-                          <span class="material-symbols-outlined text-sm text-blue-500 group-hover:scale-110 transition-transform">add_photo_alternate</span>
-                          <span class="text-gray-600 dark:text-gray-300 font-medium">{{ customBgImage ? 'Change Image' : 'Upload Image' }}</span>
-                       </button>
-                       <input type="file" ref="bgInput" class="hidden" accept="image/*" @change="handleBgImageUpload" />
-
-                       <!-- Bg Controls -->
-                       <div v-if="customBgImage" class="p-2 bg-white dark:bg-gray-700/50 rounded-lg border border-gray-100 dark:border-gray-600/50 space-y-2">
-                          <div>
-                             <span class="text-[10px] font-bold text-gray-400 block mb-1">Scale Mode</span>
-                             <div class="flex gap-1">
-                                <button @click="bgScale = 'cover'" class="flex-1 text-[10px] py-1 rounded border transition-colors" :class="bgScale === 'cover' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'border-gray-200 text-gray-500'">Fill</button>
-                                <button @click="bgScale = 'stretch'" class="flex-1 text-[10px] py-1 rounded border transition-colors" :class="bgScale === 'stretch' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'border-gray-200 text-gray-500'">Stretch</button>
-                                <button @click="bgScale = 'contain'" class="flex-1 text-[10px] py-1 rounded border transition-colors" :class="bgScale === 'contain' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'border-gray-200 text-gray-500'">Fit</button>
-                             </div>
-                          </div>
-                          <div>
-                             <div class="flex justify-between text-[10px] text-gray-400 mb-1">
-                                <span>Opacity</span>
-                                <span>{{ Math.round(bgOpacity * 100) }}%</span>
-                             </div>
-                             <input type="range" v-model.number="bgOpacity" min="0.1" max="1" step="0.1" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer" />
-                          </div>
-                       </div>
-                   </div>
-
-                   <!-- Step 2: QR Code Style -->
-                   <div class="pt-2 border-t border-gray-200 dark:border-gray-700">
-                       <div class="flex items-center gap-2 mb-2">
-                          <span class="flex items-center justify-center w-5 h-5 rounded-full bg-purple-100 text-purple-600 text-[10px] font-bold">2</span>
-                          <span class="text-xs font-bold text-gray-700 dark:text-gray-200">QR Code Style</span>
-                       </div>
-                       
-                       <div class="grid grid-cols-2 gap-2 mb-2">
-                          <!-- Shape Selector -->
-                          <div class="col-span-2">
-                              <select v-model="qrShape" class="w-full text-[10px] p-1.5 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-200">
-                                 <option value="square">Square Shape</option>
-                                 <option value="circle">Circle Shape</option>
-                                 <option value="heart">Heart Shape</option>
-                                 <option value="hexagon">Hexagon Shape</option>
-                              </select>
-                          </div>
-                          <!-- Pattern Selector -->
-                          <div class="col-span-2">
-                              <select v-model="qrPattern" class="w-full text-[10px] p-1.5 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 dark:text-gray-200">
-                                 <option value="square">Classic Pattern</option>
-                                 <option value="dots">Modern Dots</option>
-                                 <option value="rounded">Rounded</option>
-                                 <option value="classy">Classy</option>
-                              </select>
-                          </div>
-                       </div>
-                       
-                       <!-- Colors -->
-                       <div class="flex items-center justify-between gap-2">
-                          <div class="flex items-center gap-2 flex-1 p-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600">
-                             <input type="color" v-model="qrColor" class="w-6 h-6 rounded cursor-pointer border-none p-0 bg-transparent" />
-                             <span class="text-[10px] font-medium text-gray-500">Dots</span>
-                          </div>
-                          <!-- QR background is fixed white for optimal scan readability -->
-                       </div>
-                   </div>
-
-                   <!-- Step 3: Center Brand -->
-                   <div class="pt-2 border-t border-gray-200 dark:border-gray-700">
-                       <div class="flex items-center justify-between mb-2">
-                           <div class="flex items-center gap-2">
-                              <span class="flex items-center justify-center w-5 h-5 rounded-full bg-pink-100 text-pink-600 text-[10px] font-bold">3</span>
-                              <span class="text-xs font-bold text-gray-700 dark:text-gray-200">Center Brand</span>
-                           </div>
-                           <button 
-                              v-if="customQrImage" 
-                              @click="removeQrImage" 
-                              class="text-[10px] text-red-500 hover:text-red-700 font-medium"
-                           >
-                              Remove
-                           </button>
-                       </div>
-                       
-                       <button 
-                          @click="$refs.qrInput.click()" 
-                          class="w-full text-xs py-2 px-3 rounded-lg bg-gray-50 dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 hover:border-pink-400 hover:bg-pink-50 transition-all flex items-center justify-center gap-2 text-gray-500"
-                       >
-                          <span class="material-symbols-outlined text-sm">stars</span>
-                          <span>{{ customQrImage ? 'Change Logo' : 'Add Logo' }}</span>
-                       </button>
-                       <input type="file" ref="qrInput" class="hidden" accept="image/*" @change="handleQrImageUpload" />
-                   </div>
-                   
-                   <!-- Reset -->
-                   <button @click="resetQrStyle" class="text-[10px] text-gray-400 hover:text-gray-600 underline self-center w-full mt-2">
-                      Reset to Default
-                   </button>
+                <div class="w-20 h-20 bg-white p-3 rounded-3xl shadow-xl rotate-3 group-hover:rotate-0 transition-transform duration-500">
+                  <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-full h-full object-contain" />
                 </div>
               </div>
 
-              <!-- Details -->
-              <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
-                <div>
-                  <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Student Name</p>
-                  <p class="font-bold text-gray-900 dark:text-white text-lg">{{ user?.fullName || 'N/A' }}</p>
+              <!-- Main Content (QR + Info) -->
+              <div class="p-8 pt-0 flex flex-col md:flex-row items-center gap-10">
+                <!-- QR Part -->
+                <div class="flex-shrink-0 text-center space-y-4">
+                  <div class="qr-premium-wrapper p-4 bg-white rounded-[2rem] shadow-2xl relative group/qr">
+                    <div ref="qrCodeContainer" class="w-[180px] h-[180px]"></div>
+                    <div class="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover/qr:opacity-100 transition-opacity rounded-[2rem] pointer-events-none"></div>
+                  </div>
+                  <p class="font-mono text-[10px] font-bold text-white/40 tracking-[0.4em] uppercase">{{ ticket.ticketNumber }}</p>
                 </div>
-                
-                <div>
-                  <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Student ID</p>
-                  <p class="font-bold text-gray-900 dark:text-white text-lg">{{ user?.studentId || 'N/A' }}</p>
+
+                <!-- Info Part -->
+                <div class="flex-1 w-full space-y-8">
+                  <!-- Name & ID -->
+                  <div class="space-y-4">
+                    <div>
+                      <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-1">Graduand</p>
+                      <h3 class="text-2xl font-black text-white tracking-tight">{{ user?.fullName || 'N/A' }}</h3>
+                      <p class="text-indigo-400 font-bold text-sm tracking-widest uppercase">{{ user?.studentId || 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-white/5">
+                      <div>
+                        <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-1">Date</p>
+                        <p class="font-bold text-white">{{ formattedDate }}</p>
+                      </div>
+                      <div>
+                        <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-1">Entry Time</p>
+                        <p class="font-bold text-white">{{ formattedTime }}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Seating Details (Glass Capsule) -->
+                  <div class="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                    <p class="text-[10px] text-indigo-400 font-black uppercase tracking-widest mb-2 flex items-center gap-2">
+                      <span class="material-symbols-outlined text-xs">event_seat</span>
+                      Seating Assignment
+                    </p>
+                    <p class="text-white font-bold text-sm leading-relaxed">{{ seatList }}</p>
+                  </div>
                 </div>
-                
-                <div class="sm:col-span-2">
-                  <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Seat Number(s)</p>
-                  <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-gray-400">event_seat</span>
-                    <p class="font-bold text-gray-900 dark:text-white text-lg">{{ seatList }}</p>
+              </div>
+
+              <!-- Footer (Safety Features) -->
+              <div class="bg-white/5 border-t border-white/10 p-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10">
+                    <span class="material-symbols-outlined text-white/70">{{ ticket.isScanned ? 'check_circle' : 'verified_user' }}</span>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-white/40 font-black uppercase tracking-widest">Status</p>
+                    <p class="text-white font-bold text-xs uppercase">{{ ticket.isScanned ? 'Used' : 'Active & Valid' }}</p>
                   </div>
                 </div>
                 
-                <div>
-                  <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Status</p>
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm font-bold" :class="ticket.isScanned ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'">
-                    <span class="material-symbols-outlined text-lg">{{ ticket.isScanned ? 'check_circle' : 'verified' }}</span>
-                    {{ ticket.isScanned ? 'Scanned' : 'Valid' }}
-                  </div>
+                <!-- Anti-fraud hologram effect -->
+                <div class="h-8 w-24 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-full blur-md animate-pulse"></div>
+                
+                <div class="text-right">
+                   <p class="text-[9px] text-white/30 font-bold uppercase tracking-widest">Digital Security Key</p>
+                   <p class="text-[10px] font-mono text-indigo-400/70">{{ ticket.id.slice(-12).toUpperCase() }}</p>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Scanned Footer -->
-          <div v-if="ticket.isScanned" class="relative z-10 bg-green-50 dark:bg-green-900/90 backdrop-blur-sm border-t border-green-100 dark:border-green-800 p-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-400">
-            <span class="material-symbols-outlined">check_circle</span>
-            <span class="font-semibold text-sm">Checked in at {{ formatDate(ticket.scannedAt) }}</span>
           </div>
         </div>
 
         <!-- 🌿 Digital Invitation Shortcut -->
-        <div class="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center shrink-0">
-              <span class="text-2xl">💌</span>
+        <div class="glass-card p-6 border-transparent bg-gradient-to-br from-emerald-500/5 to-teal-500/5 hover-lift">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-5">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                <span class="text-3xl">✉️</span>
+              </div>
+              <div>
+                <h3 class="font-black text-gray-900 dark:text-white text-lg tracking-tight">Send Digital Invitations</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Invite family members with maps & RSVP</p>
+              </div>
             </div>
-            <div>
-              <h3 class="font-bold text-gray-900 dark:text-emerald-400 text-sm">Gửi Thiệp Mời Kỹ Thuật Số</h3>
-              <p class="text-xs text-gray-600 dark:text-gray-400">Gửi vé mời kèm bản đồ & RSVP cho người thân</p>
-            </div>
+            <router-link to="/student/invitations"
+              class="w-full sm:w-auto px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl text-sm font-black transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2">
+              Manage Guests
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </router-link>
           </div>
-          <router-link to="/student/invitations"
-            class="shrink-0 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold transition-all shadow-md shadow-emerald-500/20 flex items-center gap-2">
-            Quản lý Thiệp
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </router-link>
         </div>
 
         <!-- Action Buttons -->
         <div class="grid grid-cols-2 gap-4">
           <button 
             @click="deleteTicket"
-            class="py-3 rounded-lg border border-red-200 text-red-600 font-semibold hover:bg-red-50 transition-colors flex items-center justify-center gap-2"
+            class="py-4 rounded-2xl border-2 border-red-100 dark:border-red-900/30 text-red-600 font-black text-sm hover:bg-red-50 dark:hover:bg-red-900/10 transition-all flex items-center justify-center gap-2 active:scale-95"
           >
-            <span class="material-symbols-outlined">delete</span>
+            <span class="material-symbols-outlined text-lg">cancel</span>
             Cancel Ticket
           </button>
           
           <button 
             @click="downloadTicket" 
-            class="py-3 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
+            class="py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm transition-all shadow-xl shadow-indigo-500/20 flex items-center justify-center gap-2 active:scale-95"
           >
-            <span class="material-symbols-outlined">download</span>
-            Download Card
+            <div v-if="isDownloading" class="spinner w-4 h-4"></div>
+            <template v-else>
+              <span class="material-symbols-outlined text-lg">download</span>
+              Download Pass
+            </template>
           </button>
+        </div>
+
+        <!-- Design Studio (Collapsible) -->
+        <div class="glass-card border-transparent overflow-hidden">
+           <button @click="showStudio = !showStudio" class="w-full p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+              <div class="flex items-center gap-3">
+                 <span class="material-symbols-outlined text-indigo-500">palette</span>
+                 <span class="font-black text-sm uppercase tracking-widest text-gray-700 dark:text-gray-300">Customize Your Ticket Style</span>
+              </div>
+              <span class="material-symbols-outlined transition-transform duration-300" :class="showStudio ? 'rotate-180' : ''">expand_more</span>
+           </button>
+           
+           <div v-show="showStudio" class="p-6 pt-0 border-t border-gray-100 dark:border-gray-700 space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6">
+                 <!-- Step 1: Background Art -->
+                 <div class="space-y-4">
+                     <div class="flex items-center justify-between">
+                         <h4 class="text-xs font-black uppercase tracking-widest text-gray-400">1. Background Art</h4>
+                         <button v-if="customBgImage" @click="removeBgImage" class="text-[10px] font-bold text-red-500 uppercase">Remove</button>
+                     </div>
+                     <button @click="$refs.bgInput.click()" class="w-full p-4 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 hover:border-indigo-500 hover:bg-indigo-50/50 transition-all text-sm font-bold text-gray-500 flex flex-col items-center gap-2">
+                        <span class="material-symbols-outlined text-2xl">add_photo_alternate</span>
+                        {{ customBgImage ? 'Change Art' : 'Upload Background Image' }}
+                     </button>
+                     <input type="file" ref="bgInput" class="hidden" accept="image/*" @change="handleBgImageUpload" />
+                 </div>
+
+                 <!-- Step 2: QR Style -->
+                 <div class="space-y-4">
+                     <h4 class="text-xs font-black uppercase tracking-widest text-gray-400">2. QR Customization</h4>
+                     <div class="grid grid-cols-2 gap-3">
+                        <select v-model="qrPattern" class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold">
+                           <option value="square">Classic Pattern</option>
+                           <option value="dots">Modern Dots</option>
+                           <option value="rounded">Rounded Style</option>
+                           <option value="classy">Classy Flow</option>
+                        </select>
+                        <div class="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-between px-4">
+                           <span class="text-[10px] font-black uppercase text-gray-400">Color</span>
+                           <input type="color" v-model="qrColor" class="w-6 h-6 rounded-lg cursor-pointer bg-transparent border-none" />
+                        </div>
+                     </div>
+                     <button @click="resetQrStyle" class="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-indigo-500 transition-colors w-full text-center">Reset Design</button>
+                 </div>
+              </div>
+           </div>
         </div>
 
         <!-- Notes -->
@@ -372,9 +287,12 @@ const bottomNavigation = computed(() => [
 const ticket = ref(null);
 const loading = ref(true);
 const generating = ref(false);
+const isDownloading = ref(false);
+const showStudio = ref(false);
 const settings = ref(null);
 const myBookings = ref([]);
 const isOnline = ref(navigator.onLine);
+const ticketCard = ref(null);
 
 // QR Customization State
 const customQrImage = ref(localStorage.getItem('ticketCustomQrImage') || null);
@@ -665,108 +583,29 @@ const generateTicket = async () => {
 };
 
 const downloadTicket = async () => {
-  if (!qrCodeHelper) return;
-
-  // 1. Get raw QR code as SVG blob
-  const qrBlob = await qrCodeHelper.getRawData('svg');
-  const qrUrl = URL.createObjectURL(qrBlob);
-
-  // 2. Create a temporary canvas for composition
-  const canvas = document.createElement('canvas');
-  canvas.width = 300; // Customizable size
-  canvas.height = 300;
-  const ctx = canvas.getContext('2d');
+  if (!ticketCard.value) return;
+  isDownloading.value = true;
   
-  // Save context for clipping
-  ctx.save();
-  
-  // 3. Apply Shape Clipping
-  ctx.beginPath();
-  const w = canvas.width;
-  const h = canvas.height;
-  
-  if (qrShape.value === 'circle') {
-      ctx.arc(w/2, h/2, w/2, 0, Math.PI * 2);
-  } else if (qrShape.value === 'hexagon') {
-      ctx.moveTo(w * 0.5, 0);
-      ctx.lineTo(w, h * 0.25);
-      ctx.lineTo(w, h * 0.75);
-      ctx.lineTo(w * 0.5, h);
-      ctx.lineTo(0, h * 0.75);
-      ctx.lineTo(0, h * 0.25);
-      ctx.closePath();
-  } else if (qrShape.value === 'heart') {
-      // Standard Heart Path for Canvas
-      const topCurveHeight = h * 0.3;
-      ctx.moveTo(w / 2, h * 0.2);
-      ctx.bezierCurveTo(w / 2, h * 0.15, w * 0.45, 0, w * 0.2, 0);
-      ctx.bezierCurveTo(0, 0, 0, h * 0.25, 0, h * 0.25);
-      ctx.bezierCurveTo(0, h * 0.45, w * 0.25, h * 0.65, w / 2, h * 0.95);
-      ctx.bezierCurveTo(w * 0.75, h * 0.65, w, h * 0.45, w, h * 0.25);
-      ctx.bezierCurveTo(w, h * 0.25, w, 0, w * 0.8, 0);
-      ctx.bezierCurveTo(w * 0.55, 0, w / 2, h * 0.15, w / 2, h * 0.2);
-  } else {
-      // Square (Default)
-      ctx.rect(0, 0, w, h);
+  try {
+    const html2canvas = (await import('html2canvas')).default;
+    const canvas = await html2canvas(ticketCard.value, {
+      scale: 2, // High resolution
+      useCORS: true,
+      backgroundColor: '#070b14',
+      borderRadius: 40,
+      logging: false
+    });
+    
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png', 1.0);
+    link.download = `Greenwich_Ticket_${user.value?.studentId || 'Graduation'}.png`;
+    link.click();
+  } catch (error) {
+    console.error('Download failed:', error);
+    alert('Failed to download ticket. Please try taking a screenshot.');
+  } finally {
+    isDownloading.value = false;
   }
-  ctx.clip();
-
-  // 4. Draw Background (Color or Image)
-  if (customBgImage.value) {
-      const bgImg = new Image();
-      bgImg.src = customBgImage.value;
-      await new Promise(resolve => {
-          bgImg.onload = () => {
-              ctx.globalAlpha = bgOpacity.value; // Apply Opacity
-              if (bgScale.value === 'stretch') {
-                  // Stretch to fill
-                  ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-              } else if (bgScale.value === 'contain') {
-                  // Contain fit
-                  const ratio = Math.min(canvas.width / bgImg.width, canvas.height / bgImg.height);
-                  const centerShift_x = (canvas.width - bgImg.width * ratio) / 2;
-                  const centerShift_y = (canvas.height - bgImg.height * ratio) / 2;
-                  ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, centerShift_x, centerShift_y, bgImg.width * ratio, bgImg.height * ratio);
-              } else {
-                  // Cover fit (default)
-                  const ratio = Math.max(canvas.width / bgImg.width, canvas.height / bgImg.height);
-                  const centerShift_x = (canvas.width - bgImg.width * ratio) / 2;
-                  const centerShift_y = (canvas.height - bgImg.height * ratio) / 2;
-                  ctx.drawImage(bgImg, 0, 0, bgImg.width, bgImg.height, centerShift_x, centerShift_y, bgImg.width * ratio, bgImg.height * ratio);
-              }
-              ctx.globalAlpha = 1.0; // Reset Opacity
-              resolve();
-          };
-          bgImg.onerror = resolve;
-      });
-  } else {
-      ctx.fillStyle = qrBgColor.value || '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-
-  // 5. Draw QR Code on top
-  const qrImg = new Image();
-  qrImg.src = qrUrl;
-  await new Promise(resolve => {
-      qrImg.onload = () => {
-          // Draw QR centered, slightly smaller than canvas
-          const padding = 20;
-          ctx.drawImage(qrImg, padding, padding, canvas.width - 2*padding, canvas.height - 2*padding);
-          resolve();
-      };
-      qrImg.error = resolve;
-  });
-  
-  // Restore context (remove clipping)
-  ctx.restore();
-
-  // 6. Download combined image
-  const link = document.createElement('a');
-  link.href = canvas.toDataURL('image/png');
-  link.download = `graduation-ticket-${ticket.value.ticketNumber}.png`;
-  link.click();
-  
-  URL.revokeObjectURL(qrUrl);
 };
 
 const deleteTicket = async () => {
