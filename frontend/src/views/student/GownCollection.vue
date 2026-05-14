@@ -97,28 +97,28 @@
         </div>
 
         <!-- Logistics Tracker (Always visible if not collected) -->
-        <div class="glass-card p-6 border-transparent bg-black dark:bg-[#0a0a0a] text-white shadow-2xl">
+        <div class="glass-card p-6 border-transparent bg-white dark:bg-black text-black dark:text-white shadow-2xl transition-all">
            <div class="flex items-center gap-3 mb-6">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/10">
-              <span class="material-symbols-outlined text-white/70">inventory_2</span>
+            <div class="w-10 h-10 rounded-xl bg-gray-50 dark:bg-white/10 flex items-center justify-center border border-gray-100 dark:border-white/10">
+              <span class="material-symbols-outlined text-black/70 dark:text-white/70">inventory_2</span>
             </div>
             <div>
               <h3 class="text-lg font-black uppercase tracking-tight">Logistics Status</h3>
-              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest">Real-time tracking</p>
+              <p class="text-[10px] text-gray-400 dark:text-white/50 font-bold uppercase tracking-widest">Real-time tracking</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-4">
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 transition-all hover:bg-white/10">
-              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
+            <div class="bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-2xl p-4 transition-all hover:bg-gray-100 dark:hover:bg-white/10">
+              <p class="text-[10px] text-gray-400 dark:text-white/50 font-bold uppercase tracking-widest mb-1">Invitation</p>
               <div class="flex items-center gap-2">
-                <span :class="['w-2 h-2 rounded-full', gownRequest?.invitationCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.invitationCollected ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-gray-300 dark:bg-gray-600']"></span>
                 <p class="text-sm font-black uppercase tracking-wider">{{ gownRequest?.invitationCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
-            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 transition-all hover:bg-white/10">
-              <p class="text-[10px] text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
+            <div class="bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-2xl p-4 transition-all hover:bg-gray-100 dark:hover:bg-white/10">
+              <p class="text-[10px] text-gray-400 dark:text-white/50 font-bold uppercase tracking-widest mb-1">Wristband</p>
               <div class="flex items-center gap-2">
-                <span :class="['w-2 h-2 rounded-full', gownRequest?.wristbandCollected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-gray-600']"></span>
+                <span :class="['w-2 h-2 rounded-full', gownRequest?.wristbandCollected ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-gray-300 dark:bg-gray-600']"></span>
                 <p class="text-sm font-black uppercase tracking-wider">{{ gownRequest?.wristbandCollected ? 'Collected' : 'Pending' }}</p>
               </div>
             </div>
