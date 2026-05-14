@@ -85,8 +85,8 @@
               <div class="p-8 pt-4 flex flex-col md:flex-row items-center gap-12">
                 <!-- QR Part -->
                 <div class="flex-shrink-0 text-center space-y-4">
-                  <div class="qr-premium-wrapper p-5 bg-white rounded-[2.5rem] shadow-xl dark:shadow-[0_0_40px_rgba(255,255,255,0.1)] relative group/qr flex items-center justify-center border border-gray-50 dark:border-white/5">
-                    <div ref="qrCodeContainer" class="w-[200px] h-[200px] flex items-center justify-center overflow-hidden rounded-xl"></div>
+                  <div class="qr-premium-wrapper p-5 bg-white dark:bg-black rounded-[2.5rem] shadow-xl dark:shadow-[0_0_40px_rgba(0,0,0,0.5)] relative group/qr flex items-center justify-center border border-gray-50 dark:border-white/10">
+                    <div ref="qrCodeContainer" class="w-[200px] h-[200px] flex items-center justify-center overflow-hidden rounded-xl bg-white dark:bg-black"></div>
                     <div class="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover/qr:opacity-100 transition-opacity rounded-[2.5rem] pointer-events-none"></div>
                   </div>
                   <div class="space-y-1">
@@ -314,7 +314,7 @@ const bgOpacity = ref(parseFloat(localStorage.getItem('ticketBgOpacity')) || 1.0
 const qrShape = ref(localStorage.getItem('ticketQrShape') || 'square'); // square, circle, heart, hexagon
 const qrPattern = ref(localStorage.getItem('ticketQrPattern') || 'square');
 const qrColor = ref(localStorage.getItem('ticketQrColor') || (document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'));
-const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || 'rgba(255, 255, 255, 0)'); // Default transparent if bg image exists, else white
+const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || (document.documentElement.classList.contains('dark') ? '#000000' : '#ffffff'));
 const qrCodeContainer = ref(null);
 const qrInput = ref(null);
 const bgInput = ref(null);
@@ -648,6 +648,9 @@ onMounted(() => {
      const isDark = document.documentElement.classList.contains('dark');
      if (!localStorage.getItem('ticketQrColor')) {
         qrColor.value = isDark ? '#ffffff' : '#000000';
+     }
+     if (!localStorage.getItem('ticketQrBgColor')) {
+        qrBgColor.value = isDark ? '#000000' : '#ffffff';
      }
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
