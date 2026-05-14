@@ -52,31 +52,31 @@
 
       <!-- Ticket Display -->
       <div v-else class="space-y-8">
-        <!-- The Premium Ticket Card -->
-        <div ref="ticketCard" class="ticket-premium relative overflow-hidden rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-all duration-700 hover:shadow-indigo-500/30 group">
-          <!-- Force Dark Background for the Card -->
-          <div class="absolute inset-0 bg-[#0a0f1d] -z-20"></div>
-          <div class="absolute inset-0 mesh-gradient opacity-60 animate-mesh -z-10"></div>
-          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-20 mix-blend-overlay -z-10"></div>
+        <!-- The Premium Ticket Card (Adaptive Theme) -->
+        <div ref="ticketCard" class="ticket-premium relative overflow-hidden rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] transition-all duration-700 group border border-gray-100 dark:border-white/10">
+          <!-- Background Layers -->
+          <div class="absolute inset-0 bg-white dark:bg-[#0a0f1d] -z-20"></div>
+          <div class="absolute inset-0 mesh-gradient opacity-5 dark:opacity-60 animate-mesh -z-10"></div>
+          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] dark:opacity-20 mix-blend-overlay -z-10"></div>
           
-          <!-- Animated Glows -->
-          <div class="absolute -top-32 -left-32 w-80 h-80 bg-indigo-600/30 rounded-full blur-[120px] animate-pulse"></div>
-          <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-purple-600/30 rounded-full blur-[120px] animate-pulse" style="animation-delay: 1.5s"></div>
+          <!-- Animated Glows (Only visible in dark mode or subtle in light) -->
+          <div class="absolute -top-32 -left-32 w-80 h-80 bg-indigo-500/5 dark:bg-indigo-600/30 rounded-full blur-[120px] animate-pulse"></div>
+          <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-purple-500/5 dark:bg-purple-600/30 rounded-full blur-[120px] animate-pulse" style="animation-delay: 1.5s"></div>
 
           <!-- Glass Container -->
-          <div class="relative z-10 backdrop-blur-md border border-white/10 p-1">
-            <div class="rounded-[2.4rem] border border-white/5 overflow-hidden">
+          <div class="relative z-10 backdrop-blur-sm p-1">
+            <div class="rounded-[2.4rem] overflow-hidden">
               <!-- Top Section (Branding) -->
               <div class="p-8 pb-4 flex items-start justify-between relative">
                 <div>
-                  <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 border border-indigo-500/30 rounded-full mb-4">
-                    <span class="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
-                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-300">Official Entry Pass</span>
+                  <div class="inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 dark:border-indigo-500/30 rounded-full mb-4">
+                    <span class="w-2 h-2 bg-indigo-500 dark:bg-indigo-400 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-300">Official Entry Pass</span>
                   </div>
-                  <h2 class="text-4xl font-black text-white tracking-tighter italic drop-shadow-lg">GREENWICH</h2>
-                  <p class="text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">Graduation Ceremony {{ ceremonyYear }}</p>
+                  <h2 class="text-4xl font-black text-gray-900 dark:text-white tracking-tighter italic drop-shadow-sm dark:drop-shadow-lg">GREENWICH</h2>
+                  <p class="text-indigo-600/60 dark:text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">Graduation Ceremony {{ ceremonyYear }}</p>
                 </div>
-                <div class="w-20 h-20 bg-white p-3 rounded-[2rem] shadow-2xl rotate-3 group-hover:rotate-0 transition-all duration-500 transform hover:scale-110">
+                <div class="w-20 h-20 bg-white p-3 rounded-[2rem] shadow-xl dark:shadow-2xl rotate-3 group-hover:rotate-0 transition-all duration-500 transform hover:scale-110 border border-gray-100 dark:border-white/10">
                   <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-full h-full object-contain" />
                 </div>
               </div>
@@ -85,14 +85,13 @@
               <div class="p-8 pt-4 flex flex-col md:flex-row items-center gap-12">
                 <!-- QR Part -->
                 <div class="flex-shrink-0 text-center space-y-4">
-                  <div class="qr-premium-wrapper p-5 bg-white rounded-[2.5rem] shadow-[0_0_40px_rgba(255,255,255,0.1)] relative group/qr flex items-center justify-center">
-                    <!-- Adjusted Container to match 200px QR -->
+                  <div class="qr-premium-wrapper p-5 bg-white rounded-[2.5rem] shadow-xl dark:shadow-[0_0_40px_rgba(255,255,255,0.1)] relative group/qr flex items-center justify-center border border-gray-50 dark:border-white/5">
                     <div ref="qrCodeContainer" class="w-[200px] h-[200px] flex items-center justify-center overflow-hidden rounded-xl"></div>
                     <div class="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover/qr:opacity-100 transition-opacity rounded-[2.5rem] pointer-events-none"></div>
                   </div>
                   <div class="space-y-1">
-                    <p class="font-mono text-[10px] font-black text-indigo-400/60 tracking-[0.4em] uppercase">{{ ticket.ticketNumber }}</p>
-                    <div class="h-0.5 w-12 bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent mx-auto"></div>
+                    <p class="font-mono text-[10px] font-black text-gray-400 dark:text-indigo-400/60 tracking-[0.4em] uppercase">{{ ticket.ticketNumber }}</p>
+                    <div class="h-0.5 w-12 bg-gradient-to-r from-transparent via-indigo-500/20 dark:via-indigo-500/30 to-transparent mx-auto"></div>
                   </div>
                 </div>
 
@@ -101,61 +100,61 @@
                   <!-- Name & ID -->
                   <div class="space-y-5">
                     <div>
-                      <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-2">Graduand</p>
-                      <h3 class="text-3xl font-black text-white tracking-tight leading-tight">{{ user?.fullName || 'N/A' }}</h3>
+                      <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-2">Graduand</p>
+                      <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ user?.fullName || 'N/A' }}</h3>
                       <div class="flex items-center gap-2 mt-2">
-                         <span class="px-2 py-0.5 bg-white/10 rounded text-[10px] font-black text-indigo-300 tracking-widest border border-white/10 uppercase">{{ user?.studentId || 'N/A' }}</span>
+                         <span class="px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded text-[10px] font-black text-indigo-600 dark:text-indigo-300 tracking-widest border border-gray-200 dark:border-white/10 uppercase">{{ user?.studentId || 'N/A' }}</span>
                       </div>
                     </div>
                     
-                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-white/10">
+                    <div class="grid grid-cols-2 gap-6 pt-6 border-t border-gray-100 dark:border-white/10">
                       <div>
-                        <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-1.5">Date</p>
-                        <p class="font-black text-white text-lg">{{ formattedDate }}</p>
+                        <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Date</p>
+                        <p class="font-black text-gray-900 dark:text-white text-lg">{{ formattedDate }}</p>
                       </div>
                       <div>
-                        <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-1.5">Entry Time</p>
-                        <p class="font-black text-white text-lg">{{ formattedTime }}</p>
+                        <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Entry Time</p>
+                        <p class="font-black text-gray-900 dark:text-white text-lg">{{ formattedTime }}</p>
                       </div>
                     </div>
                   </div>
 
                   <!-- Seating Details (Glass Capsule) -->
-                  <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl shadow-inner group/seat transition-all hover:bg-white/10">
-                    <p class="text-[10px] text-indigo-400 font-black uppercase tracking-widest mb-3 flex items-center gap-2">
+                  <div class="p-5 rounded-2xl bg-gray-50/50 dark:bg-white/5 border border-gray-100 dark:border-white/10 backdrop-blur-xl shadow-sm dark:shadow-inner group/seat transition-all hover:bg-gray-100 dark:hover:bg-white/10">
+                    <p class="text-[10px] text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-widest mb-3 flex items-center gap-2">
                       <span class="material-symbols-outlined text-sm animate-bounce">event_seat</span>
                       Seating Assignment
                     </p>
-                    <p class="text-white font-black text-base tracking-wide">{{ seatList }}</p>
+                    <p class="text-gray-900 dark:text-white font-black text-base tracking-wide">{{ seatList }}</p>
                   </div>
                 </div>
               </div>
 
               <!-- Footer (Safety Features) -->
-              <div class="bg-black/20 border-t border-white/10 p-6 flex flex-wrap items-center justify-between gap-6">
+              <div class="bg-gray-50/80 dark:bg-black/20 border-t border-gray-100 dark:border-white/10 p-6 flex flex-wrap items-center justify-between gap-6">
                 <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 shadow-lg group-hover:border-indigo-500/50 transition-colors">
-                    <span class="material-symbols-outlined text-white/80 text-2xl" :class="ticket.isScanned ? 'text-emerald-400' : 'text-indigo-400'">
+                  <div class="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 flex items-center justify-center border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-lg group-hover:border-indigo-500/50 transition-colors">
+                    <span class="material-symbols-outlined text-2xl" :class="ticket.isScanned ? 'text-emerald-500' : 'text-indigo-500 dark:text-indigo-400'">
                       {{ ticket.isScanned ? 'check_circle' : 'verified_user' }}
                     </span>
                   </div>
                   <div>
-                    <p class="text-[10px] text-white/40 font-black uppercase tracking-widest mb-0.5">Validation Status</p>
-                    <p class="font-black text-xs uppercase tracking-wider" :class="ticket.isScanned ? 'text-emerald-400' : 'text-white'">
+                    <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-0.5">Validation Status</p>
+                    <p class="font-black text-xs uppercase tracking-wider" :class="ticket.isScanned ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-900 dark:text-white'">
                       {{ ticket.isScanned ? 'Used • Completed' : 'Active • Priority Entry' }}
                     </p>
                   </div>
                 </div>
                 
                 <div class="flex-1 min-w-[100px] max-w-[200px]">
-                   <div class="h-1.5 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+                   <div class="h-1.5 w-full bg-gray-200 dark:bg-white/5 rounded-full overflow-hidden border border-gray-100 dark:border-white/5">
                       <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 animate-shimmer" style="width: 100%; background-size: 200% 100%"></div>
                    </div>
                 </div>
                 
                 <div class="text-right">
-                   <p class="text-[9px] text-white/30 font-black uppercase tracking-[0.2em]">Security Key</p>
-                   <p class="text-[11px] font-mono font-black text-indigo-400 tracking-tighter">{{ ticket.id.slice(-16).toUpperCase() }}</p>
+                   <p class="text-[9px] text-gray-400 dark:text-white/30 font-black uppercase tracking-[0.2em]">Security Key</p>
+                   <p class="text-[11px] font-mono font-black text-indigo-600 dark:text-indigo-400 tracking-tighter">{{ ticket.id.slice(-16).toUpperCase() }}</p>
                 </div>
               </div>
             </div>
@@ -314,7 +313,7 @@ const bgScale = ref(localStorage.getItem('ticketBgScale') || 'cover'); // 'cover
 const bgOpacity = ref(parseFloat(localStorage.getItem('ticketBgOpacity')) || 1.0);
 const qrShape = ref(localStorage.getItem('ticketQrShape') || 'square'); // square, circle, heart, hexagon
 const qrPattern = ref(localStorage.getItem('ticketQrPattern') || 'square');
-const qrColor = ref(localStorage.getItem('ticketQrColor') || '#000000');
+const qrColor = ref(localStorage.getItem('ticketQrColor') || (document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'));
 const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || 'rgba(255, 255, 255, 0)'); // Default transparent if bg image exists, else white
 const qrCodeContainer = ref(null);
 const qrInput = ref(null);
@@ -634,16 +633,29 @@ const formatDate = (dateStr) => {
 const handleOnline = () => { isOnline.value = true; fetchTicket(); };
 const handleOffline = () => { isOnline.value = false; };
 
+// Sync QR color with theme
+let themeObserver = null;
+
 onMounted(() => {
   window.addEventListener('online', handleOnline);
   window.addEventListener('offline', handleOffline);
   fetchTicket();
   fetchSettings();
   fetchMyBookings();
+
+  // Watch for theme changes
+  themeObserver = new MutationObserver(() => {
+     const isDark = document.documentElement.classList.contains('dark');
+     if (!localStorage.getItem('ticketQrColor')) {
+        qrColor.value = isDark ? '#ffffff' : '#000000';
+     }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 });
 
 onUnmounted(() => {
   window.removeEventListener('online', handleOnline);
   window.removeEventListener('offline', handleOffline);
+  if (themeObserver) themeObserver.disconnect();
 });
 </script>
