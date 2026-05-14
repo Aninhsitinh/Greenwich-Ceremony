@@ -55,7 +55,7 @@
         <!-- The Premium Ticket Card (Adaptive Theme) -->
         <div ref="ticketCard" class="ticket-premium relative overflow-hidden rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)] transition-all duration-700 group border border-gray-100 dark:border-white/10">
           <!-- Background Layers -->
-          <div class="absolute inset-0 bg-white dark:bg-[#0a0f1d] -z-20"></div>
+          <div class="absolute inset-0 bg-white dark:bg-black -z-20"></div>
           <div class="absolute inset-0 mesh-gradient opacity-5 dark:opacity-60 animate-mesh -z-10"></div>
           <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03] dark:opacity-20 mix-blend-overlay -z-10"></div>
           

@@ -27,27 +27,27 @@
     --cosmic-glow: rgba(0, 48, 135, 0.35);
     
     /* Background & Surfaces */
-    --background-light: #f0f4fa;
-    --background-dark: #070b14; /* Deeper dark for better contrast with glass */
+    --background-light: #ffffff;
+    --background-dark: #000000;
     --surface-light: #ffffff;
-    --surface-dark: #111827;
+    --surface-dark: #0a0a0a;
 
     /* Glassmorphism v2 (More refined) */
-    --glass-light: rgba(255, 255, 255, 0.85);
-    --glass-dark: rgba(17, 24, 39, 0.7);
-    --glass-border-light: rgba(255, 255, 255, 0.4);
-    --glass-border-dark: rgba(255, 255, 255, 0.08);
+    --glass-light: rgba(255, 255, 255, 0.9);
+    --glass-dark: rgba(0, 0, 0, 0.8);
+    --glass-border-light: rgba(0, 0, 0, 0.05);
+    --glass-border-dark: rgba(255, 255, 255, 0.1);
 
     /* Shadows & Glows */
     --shadow-glow: 0 0 30px rgba(0, 48, 135, 0.25);
     --shadow-glow-strong: 0 0 50px rgba(0, 48, 135, 0.4);
     --shadow-premium: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
 
-    /* Text Colors (Restored) */
-    --text-primary-light: #0f172a;
-    --text-primary-dark: #f8fafc;
-    --text-secondary-light: #64748b;
-    --text-secondary-dark: #94a3b8;
+    /* Text Colors */
+    --text-primary-light: #000000;
+    --text-primary-dark: #ffffff;
+    --text-secondary-light: #4b5563;
+    --text-secondary-dark: #9ca3af;
 
     /* Base Shadows (Restored) */
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
