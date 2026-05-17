@@ -312,7 +312,7 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import api from '@/services/api';
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import fbImg from '@/assets/images/facebook.png';
 import ytImg from '@/assets/images/youtube.png';
 import ttImg from '@/assets/images/tik-tok.png';

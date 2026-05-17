@@ -185,7 +185,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import { authService } from '@/services/authService';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();

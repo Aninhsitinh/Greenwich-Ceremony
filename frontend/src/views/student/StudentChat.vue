@@ -49,7 +49,7 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { getFileUrl } from '@/services/api';
 import { useStudentChat } from '@/composables/useStudentChat';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import ChatSidebar from '@/components/chat/ChatSidebar.vue';
 import ChatHeader from '@/components/chat/ChatHeader.vue';
 import ChatMessagesArea from '@/components/chat/ChatMessagesArea.vue';

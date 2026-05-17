@@ -60,7 +60,7 @@
 <script setup>
 import { onMounted, onActivated } from 'vue';
 import { useStaffSettings } from '@/composables/useStaffSettings';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import SettingsHero from '@/components/settings/SettingsHero.vue';
 import SettingsEditForm from '@/components/settings/SettingsEditForm.vue';
 import SettingsBanner from '@/components/settings/SettingsBanner.vue';

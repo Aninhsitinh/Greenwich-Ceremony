@@ -214,8 +214,8 @@ import { ref, onMounted, watch } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import { formatDate } from '@/utils/helpers';
-import Loading from '@/components/Loading.vue';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import Loading from '@/components/common/Loading.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const navigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },

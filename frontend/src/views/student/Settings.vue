@@ -54,7 +54,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const authStore = useAuthStore();
 const { t } = useI18n();

@@ -28,7 +28,7 @@
 <script setup>
 import { onMounted, onUnmounted, onActivated } from 'vue';
 import { useStaffDashboard } from '@/composables/useStaffDashboard';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import StaffDashboardHero from '@/components/staff-dashboard/StaffDashboardHero.vue';
 import StaffDashboardStats from '@/components/staff-dashboard/StaffDashboardStats.vue';
 import StaffDashboardCharts from '@/components/staff-dashboard/StaffDashboardCharts.vue';

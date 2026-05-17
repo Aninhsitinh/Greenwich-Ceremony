@@ -159,7 +159,7 @@ import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import socketService from '@/services/socketService';
 import { useAuthStore } from '@/stores/auth';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const { t } = useI18n();
 

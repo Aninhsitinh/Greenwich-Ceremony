@@ -264,10 +264,10 @@
 <script setup>
 import { ref, onMounted, onActivated, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import SystemSettings from '@/components/SystemSettings.vue';
+import SystemSettings from '@/components/common/SystemSettings.vue';
 import api from '@/services/api';
 import { authService } from '@/services/authService';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const navigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },

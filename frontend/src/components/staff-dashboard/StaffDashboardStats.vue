@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-import SkeletonLoader from '@/components/SkeletonLoader.vue';
+import SkeletonLoader from '@/components/common/SkeletonLoader.vue';
 
 defineProps({
   loading: {

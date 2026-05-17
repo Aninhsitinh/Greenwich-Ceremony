@@ -275,9 +275,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
-import Badge from '@/components/Badge.vue';
-import SkeletonLoader from '@/components/SkeletonLoader.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import Badge from '@/components/common/Badge.vue';
+import SkeletonLoader from '@/components/common/SkeletonLoader.vue';
 import api from '@/services/api';
 
 const router = useRouter();

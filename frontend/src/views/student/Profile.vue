@@ -46,7 +46,7 @@
 <script setup>
 import { onMounted } from 'vue';
 import { useStudentProfile } from '@/composables/useStudentProfile';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import ProfileAlerts from '@/components/profile/ProfileAlerts.vue';
 import ProfileHero from '@/components/profile/ProfileHero.vue';
 import ProfileEditForm from '@/components/profile/ProfileEditForm.vue';

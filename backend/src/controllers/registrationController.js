@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Create ceremony registration
 // @route   POST /api/registrations
@@ -156,6 +157,10 @@ export const updateRegistration = async (req, res, next) => {
         const pn2 = parentName2 !== undefined ? parentName2 : registration.parentName2;
         updatedData.guestCount = [pn1, pn2].filter(Boolean).length;
 
+        // Lưu tên phụ huynh cũ để đối soát ghế
+        const oldPn1 = registration.parentName;
+        const oldPn2 = registration.parentName2;
+
         registration = await prisma.registration.update({
             where: { id },
             data: updatedData,
@@ -165,6 +170,70 @@ export const updateRegistration = async (req, res, next) => {
                 }
             }
         });
+
+        // 🌟 Tự động đồng bộ tên phụ huynh vào danh sách ghế ngồi đã được gán bởi Staff
+        if (parentName !== undefined || parentName2 !== undefined) {
+            const activeGuestBookings = await prisma.seatBooking.findMany({
+                where: {
+                    userId: registration.userId,
+                    seatType: 'guest',
+                    status: { not: 'cancelled' }
+                },
+                orderBy: { createdAt: 'asc' }
+            });
+
+            if (activeGuestBookings.length > 0) {
+                for (let i = 0; i < activeGuestBookings.length; i++) {
+                    const booking = activeGuestBookings[i];
+                    let isParent1 = false;
+                    let isParent2 = false;
+
+                    // Khớp dựa trên tên cũ hoặc text mặc định
+                    if (booking.guestName === oldPn1 || booking.guestName === 'Parent 1') {
+                        isParent1 = true;
+                    } else if (booking.guestName === oldPn2 || booking.guestName === 'Parent 2') {
+                        isParent2 = true;
+                    } else {
+                        // Nếu không khớp tên cũ thì khớp theo thứ tự gán
+                        if (i === 0) {
+                            isParent1 = true;
+                        } else if (i === 1) {
+                            isParent2 = true;
+                        }
+                    }
+
+                    if (isParent1 && parentName !== undefined) {
+                        await prisma.seatBooking.update({
+                            where: { id: booking.id },
+                            data: {
+                                guestName: parentName || 'Parent 1',
+                                guestRelation: parentRelation !== undefined ? parentRelation : booking.guestRelation
+                            }
+                        });
+                    } else if (isParent2 && parentName2 !== undefined) {
+                        await prisma.seatBooking.update({
+                            where: { id: booking.id },
+                            data: {
+                                guestName: parentName2 || 'Parent 2',
+                                guestRelation: parentRelation2 !== undefined ? parentRelation2 : booking.guestRelation
+                            }
+                        });
+                    }
+                }
+
+                // Xóa cache ghế ngồi để sơ đồ trực quan được cập nhật ngay lập tức
+                invalidateCache('seats:');
+
+                // Phát tín hiệu Real-time cho các client đang xem sơ đồ ghế ngồi
+                const io = req.app.get('io');
+                if (io) {
+                    io.to('seats-live').emit('seats:updated', {
+                        action: 'student_update_names',
+                        userId: registration.userId
+                    });
+                }
+            }
+        }
 
         // Emit real-time update
         const io = req.app.get('io');

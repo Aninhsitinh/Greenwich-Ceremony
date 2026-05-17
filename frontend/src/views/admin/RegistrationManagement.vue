@@ -250,8 +250,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
-import Badge from '@/components/Badge.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import Badge from '@/components/common/Badge.vue';
 import api from '@/services/api';
 
 const navigation = [

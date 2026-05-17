@@ -302,7 +302,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import api from '@/services/api';
 
 const navigation = [

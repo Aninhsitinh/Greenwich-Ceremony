@@ -137,7 +137,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
-import InteractiveFloorPlan from '@/components/InteractiveFloorPlan.vue';
+import InteractiveFloorPlan from '@/components/common/InteractiveFloorPlan.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();

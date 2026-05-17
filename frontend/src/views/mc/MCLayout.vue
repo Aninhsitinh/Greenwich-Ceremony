@@ -30,8 +30,8 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useI18n } from 'vue-i18n';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
-import InternalChatWidget from '@/components/InternalChatWidget.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import InternalChatWidget from '@/components/common/InternalChatWidget.vue';
 import { io } from 'socket.io-client';
 
 const authStore = useAuthStore();

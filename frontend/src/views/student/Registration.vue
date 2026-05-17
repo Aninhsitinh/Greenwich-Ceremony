@@ -71,7 +71,7 @@
 import { onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useStudentRegistration } from '@/composables/useStudentRegistration';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import EventDetailsCard from '@/components/registration/EventDetailsCard.vue';
 import RegistrationStatusView from '@/components/registration/RegistrationStatusView.vue';
 import RegistrationForm from '@/components/registration/RegistrationForm.vue';

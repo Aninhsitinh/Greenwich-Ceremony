@@ -43,7 +43,7 @@
 <script setup>
 import { onMounted, onUnmounted, onActivated, watch } from 'vue';
 import { useStaffStudents } from '@/composables/useStaffStudents';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import StudentListHero from '@/components/student-list/StudentListHero.vue';
 import StudentStats from '@/components/student-list/StudentStats.vue';
 import StudentFilters from '@/components/student-list/StudentFilters.vue';

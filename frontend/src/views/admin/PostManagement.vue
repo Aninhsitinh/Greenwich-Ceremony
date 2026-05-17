@@ -216,8 +216,8 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
-import ResponsiveLayout from '@/components/ResponsiveLayout.vue';
-import EmptyState from '@/components/EmptyState.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import EmptyState from '@/components/common/EmptyState.vue';
 
 const navigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },

@@ -131,7 +131,7 @@ import { ref, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import { formatCurrency, formatDateTime } from '@/utils/helpers';
-import Loading from '@/components/Loading.vue';
+import Loading from '@/components/common/Loading.vue';
 import { useRouter } from 'vue-router';
 
 const props = defineProps({

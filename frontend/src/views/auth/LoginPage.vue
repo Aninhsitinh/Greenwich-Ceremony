@@ -102,8 +102,8 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import Alert from '@/components/Alert.vue';
-import Loading from '@/components/Loading.vue';
+import Alert from '@/components/common/Alert.vue';
+import Loading from '@/components/common/Loading.vue';
 import { GoogleLogin } from 'vue3-google-login';
 
 const router = useRouter();
