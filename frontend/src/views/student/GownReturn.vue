@@ -28,7 +28,7 @@
         <div class="p-8 text-center bg-white dark:bg-gray-800/50">
           <!-- QR Container -->
           <div v-if="!isReturned" class="inline-block p-4 bg-white rounded-3xl border-2 border-gray-100 dark:border-gray-700 shadow-inner mb-6">
-            <div ref="qrContainer" class="w-64 h-64"></div>
+            <div ref="qrContainer" class="w-64 h-64 bg-white rounded-2xl flex items-center justify-center overflow-hidden"></div>
           </div>
 
           <!-- Return Details -->
