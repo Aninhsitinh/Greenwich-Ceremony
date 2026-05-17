@@ -29,8 +29,8 @@ export function useStudentTicket() {
   const bgOpacity = ref(parseFloat(localStorage.getItem('ticketBgOpacity')) || 1.0);
   const qrShape = ref(localStorage.getItem('ticketQrShape') || 'square');
   const qrPattern = ref(localStorage.getItem('ticketQrPattern') || 'square');
-  const qrColor = ref(localStorage.getItem('ticketQrColor') || (document.documentElement.classList.contains('dark') ? '#ffffff' : '#000000'));
-  const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || (document.documentElement.classList.contains('dark') ? '#000000' : '#ffffff'));
+  const qrColor = ref(localStorage.getItem('ticketQrColor') || '#000000');
+  const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || '#ffffff');
 
   let qrCodeHelper = null;
 
@@ -342,12 +342,12 @@ export function useStudentTicket() {
     fetchMyBookings();
 
     themeObserver = new MutationObserver(() => {
-      const isDark = document.documentElement.classList.contains('dark');
+      // Giữ QR code luôn có độ tương phản tối đa (dots đen trên nền trắng) để quét dễ dàng
       if (!localStorage.getItem('ticketQrColor')) {
-        qrColor.value = isDark ? '#ffffff' : '#000000';
+        qrColor.value = '#000000';
       }
       if (!localStorage.getItem('ticketQrBgColor')) {
-        qrBgColor.value = isDark ? '#000000' : '#ffffff';
+        qrBgColor.value = '#ffffff';
       }
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
