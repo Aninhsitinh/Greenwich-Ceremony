@@ -114,7 +114,7 @@ const initQr = () => {
     type: 'svg',
     data: qrData,
     dotsOptions: {
-      color: "#4338ca",
+      color: "#000000",
       type: "rounded"
     },
     backgroundOptions: {
@@ -122,11 +122,11 @@ const initQr = () => {
     },
     cornersSquareOptions: {
       type: "extra-rounded",
-      color: "#4338ca"
+      color: "#000000"
     },
     cornersDotOptions: {
       type: "dot",
-      color: "#4338ca"
+      color: "#000000"
     }
   });
 

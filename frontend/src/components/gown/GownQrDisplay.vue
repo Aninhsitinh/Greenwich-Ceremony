@@ -5,9 +5,9 @@
       <p class="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-widest">Show this to staff to collect your items</p>
     </div>
     
-    <div class="inline-block p-4 bg-white dark:bg-black rounded-[2.5rem] border-4 border-emerald-500/20 shadow-2xl mb-8 relative">
-       <div class="absolute inset-0 bg-white dark:bg-black rounded-[2.5rem] -z-10"></div>
-      <div ref="qrContainer" class="w-64 h-64 mx-auto flex items-center justify-center overflow-hidden rounded-2xl"></div>
+    <div class="inline-block p-4 bg-white rounded-[2.5rem] border-4 border-emerald-500/20 shadow-2xl mb-8 relative">
+       <div class="absolute inset-0 bg-white rounded-[2.5rem] -z-10"></div>
+      <div ref="qrContainer" class="w-64 h-64 mx-auto flex items-center justify-center overflow-hidden rounded-2xl bg-white"></div>
     </div>
     
     <!-- Deposit Warning Info -->

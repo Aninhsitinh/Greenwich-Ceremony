@@ -66,8 +66,11 @@ export function useStaffQRScanner() {
       if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
 
       const config = {
-        fps: 30,
-        qrbox: { width: 240, height: 240 },
+        fps: 20, // 20 FPS is optimal for low CPU utilization and fast detection
+        qrbox: (width, height) => {
+          const minDim = Math.min(width, height);
+          return { width: minDim * 0.85, height: minDim * 0.85 }; // Scan 85% of viewfinder for huge scan region
+        },
         aspectRatio: 1.0,
         disableFlip: false,
         experimentalFeatures: {
@@ -99,7 +102,7 @@ export function useStaffQRScanner() {
     scanCooldown = true;
 
     flashDetected.value = true;
-    setTimeout(() => { flashDetected.value = false; }, 200);
+    setTimeout(() => { flashDetected.value = false; }, 150);
     playSound('beep');
 
     try { html5QrCode?.pause(); } catch (e) {}
@@ -122,7 +125,7 @@ export function useStaffQRScanner() {
     setTimeout(() => {
       scanCooldown = false;
       try { if (isScanningCamera.value) html5QrCode?.resume(); } catch (e) {}
-    }, 1200);
+    }, 700); // 700ms cooldown makes consecutive scanning extremely snappy!
   };
 
   const switchMode = (mode) => {
@@ -150,33 +153,41 @@ export function useStaffQRScanner() {
       let targetUserId = userId;
       let response;
 
-      try {
-        const parsed = JSON.parse(rawText);
-        if (parsed.type === 'logistics') finalMode = 'logistics';
-        else if (parsed.type === 'gown_return') finalMode = 'return';
-        else if (parsed.type === 'entry' || parsed.ticketNumber) finalMode = 'entry';
-        
-        targetUserId = parsed.userId;
-      } catch (e) {
-        if (rawText.startsWith('GRAD-') || rawText.startsWith('TICKET-') || rawText.startsWith('eyJ')) finalMode = 'entry';
-        else finalMode = 'logistics';
-      }
-
       let parsedData = null;
       try {
         parsedData = JSON.parse(rawText);
+        targetUserId = parsedData.userId || targetUserId;
       } catch (e) {}
+
+      // Smart dynamic routing if mode is Auto
+      if (scanMode.value === 'auto') {
+        if (parsedData) {
+          if (parsedData.type === 'logistics') finalMode = 'logistics';
+          else if (parsedData.type === 'gown_return') finalMode = 'return';
+          else if (parsedData.type === 'entry' || parsedData.ticketNumber) finalMode = 'entry';
+        } else {
+          if (rawText.startsWith('GRAD-') || rawText.startsWith('TICKET-') || rawText.startsWith('eyJ')) {
+            finalMode = 'entry';
+          } else {
+            // Default fallback if we cannot parse
+            finalMode = 'entry';
+          }
+        }
+      }
 
       if (finalMode === 'entry') {
         response = await api.post('/tickets/scan', { ticketNumber: ticketNumber || rawText, userId: targetUserId });
       } else if (finalMode === 'logistics') {
         response = await api.post('/scan/logistics', { 
           userId: targetUserId, 
-          studentId: rawText,
+          studentId: parsedData?.studentId || rawText,
           size: parsedData?.size 
         });
       } else if (finalMode === 'return') {
-        response = await api.post('/scan/return', { userId: targetUserId, studentId: rawText });
+        response = await api.post('/scan/return', { 
+          userId: targetUserId, 
+          studentId: parsedData?.studentId || rawText 
+        });
       }
 
       if (response?.data?.success) {

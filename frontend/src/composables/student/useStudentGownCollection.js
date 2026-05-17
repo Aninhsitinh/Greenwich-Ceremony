@@ -43,7 +43,7 @@ export function useStudentGownCollection() {
       type: 'logistics'
     });
 
-    const themeColor = "#10b981"; // Strictly Emerald for Collection
+    const themeColor = "#000000"; // Solid Black for peak scanner contrast
 
     const qrCode = new QRCodeStyling({
       width: 256,

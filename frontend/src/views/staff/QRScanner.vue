@@ -15,6 +15,38 @@
       <!-- Scan Result Banner -->
       <ScannerBanner :scanResult="scanResult" />
 
+      <!-- Scan Mode Selector -->
+      <div class="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 p-1.5 flex gap-1 shadow-lg">
+        <button 
+          v-for="mode in ['auto', 'entry', 'logistics', 'return']" 
+          :key="mode"
+          @click="scanMode = mode"
+          :class="[
+            'flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center gap-1',
+            scanMode === mode 
+              ? 'bg-white text-gray-900 shadow-md scale-105' 
+              : 'text-white/70 hover:text-white hover:bg-white/5'
+          ]"
+        >
+          <span class="material-symbols-outlined text-lg leading-none">
+            {{ 
+              mode === 'auto' ? 'hdr_auto' : 
+              mode === 'entry' ? 'door_open' : 
+              mode === 'logistics' ? 'inventory_2' : 
+              'assignment_return' 
+            }}
+          </span>
+          <span class="text-[9px] leading-none uppercase tracking-tighter">
+            {{ 
+              mode === 'auto' ? 'Auto' : 
+              mode === 'entry' ? 'Entry' : 
+              mode === 'logistics' ? 'Logistics' : 
+              'Return' 
+            }}
+          </span>
+        </button>
+      </div>
+
       <!-- Scanner Viewport Card -->
       <ScannerViewport
         v-model:manualInput="manualInput"
