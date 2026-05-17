@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import jwt from 'jsonwebtoken';
 
 /**
  * @desc    Xử lý quét mã QR để lấy đồ (Lễ phục + Vòng tay/Giấy mời)
@@ -14,9 +15,33 @@ export const scanLogistics = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'Missing userId or studentId'));
         }
 
+        let resolvedUserId = userId;
+
+        // If the scanned studentId is actually a ticket number or dynamic JWT, resolve it
+        let finalTicketNumber = studentId;
+        if (finalTicketNumber && finalTicketNumber.startsWith('eyJ')) {
+            try {
+                const decoded = jwt.verify(finalTicketNumber, process.env.JWT_SECRET);
+                if (decoded && decoded.ticketNumber) {
+                    finalTicketNumber = decoded.ticketNumber;
+                }
+            } catch (err) {
+                // Ignore JWT decoding error here and treat as raw text
+            }
+        }
+
+        if (finalTicketNumber && (finalTicketNumber.startsWith('GRAD-') || finalTicketNumber.startsWith('TICKET-'))) {
+            const ticket = await prisma.ticket.findUnique({
+                where: { ticketNumber: finalTicketNumber }
+            });
+            if (ticket) {
+                resolvedUserId = ticket.userId;
+            }
+        }
+
         // Build dynamic search criteria to prevent Prisma crash on undefined/null values
         const searchConditions = [];
-        if (userId) searchConditions.push({ id: userId });
+        if (resolvedUserId) searchConditions.push({ id: resolvedUserId });
         if (studentId) searchConditions.push({ studentId: studentId });
 
         // Tìm User
@@ -119,14 +144,38 @@ export const scanLogistics = async (req, res, next) => {
 export const scanReturn = async (req, res, next) => {
     try {
         const { userId, studentId } = req.body;
-
+        
         if (!userId && !studentId) {
             return res.status(400).json(formatResponse(false, 'Missing userId or studentId'));
         }
 
+        let resolvedUserId = userId;
+
+        // If the scanned studentId is actually a ticket number or dynamic JWT, resolve it
+        let finalTicketNumber = studentId;
+        if (finalTicketNumber && finalTicketNumber.startsWith('eyJ')) {
+            try {
+                const decoded = jwt.verify(finalTicketNumber, process.env.JWT_SECRET);
+                if (decoded && decoded.ticketNumber) {
+                    finalTicketNumber = decoded.ticketNumber;
+                }
+            } catch (err) {
+                // Ignore JWT decoding error here and treat as raw text
+            }
+        }
+
+        if (finalTicketNumber && (finalTicketNumber.startsWith('GRAD-') || finalTicketNumber.startsWith('TICKET-'))) {
+            const ticket = await prisma.ticket.findUnique({
+                where: { ticketNumber: finalTicketNumber }
+            });
+            if (ticket) {
+                resolvedUserId = ticket.userId;
+            }
+        }
+
         // Build dynamic search criteria to prevent Prisma crash on undefined/null values
         const searchConditions = [];
-        if (userId) searchConditions.push({ id: userId });
+        if (resolvedUserId) searchConditions.push({ id: resolvedUserId });
         if (studentId) searchConditions.push({ studentId: studentId });
 
         // Tìm User

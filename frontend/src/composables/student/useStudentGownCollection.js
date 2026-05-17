@@ -48,13 +48,14 @@ export function useStudentGownCollection() {
     const qrCode = new QRCodeStyling({
       width: 256,
       height: 256,
+      type: 'svg',
       data: qrData,
       dotsOptions: {
         color: themeColor,
         type: "rounded"
       },
       backgroundOptions: {
-        color: "transparent",
+        color: "#ffffff",
       },
       cornersSquareOptions: {
         type: "extra-rounded",

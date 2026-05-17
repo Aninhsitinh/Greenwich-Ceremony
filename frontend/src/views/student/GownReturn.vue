@@ -111,13 +111,14 @@ const initQr = () => {
   const qrCode = new QRCodeStyling({
     width: 256,
     height: 256,
+    type: 'svg',
     data: qrData,
     dotsOptions: {
       color: "#4338ca",
       type: "rounded"
     },
     backgroundOptions: {
-      color: "transparent",
+      color: "#ffffff",
     },
     cornersSquareOptions: {
       type: "extra-rounded",
