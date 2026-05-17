@@ -144,14 +144,16 @@ const {
   handleBgImageUpload,
   removeBgImage,
   resetQrStyle,
-  initListeners
+  initListeners,
+  fetchTicket,
+  fetchSettings,
+  fetchMyBookings
 } = useStudentTicket();
 
 const ticketVisualComponent = ref(null);
 
 const handleGenerate = () => {
-  const qrContainer = ticketVisualComponent.value?.qrCodeContainer;
-  generateTicket(qrContainer);
+  generateTicket();
 };
 
 const handleDownload = () => {
@@ -162,6 +164,11 @@ const handleDownload = () => {
 let cleanup = null;
 
 onMounted(() => {
+  // Load data immediately on mount to break circular deadlock
+  fetchTicket();
+  fetchSettings();
+  fetchMyBookings();
+
   watch(ticket, (newTicket) => {
     if (newTicket) {
       setTimeout(() => {
@@ -176,8 +183,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (cleanup) cleanup();
-});
-</script>
+});</script>
 
 <style scoped>
 .ticket-premium {

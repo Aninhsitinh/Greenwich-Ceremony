@@ -248,13 +248,12 @@ export function useStudentTicket() {
     }
   };
 
-  const fetchTicket = async (qrCodeContainerElement) => {
+  const fetchTicket = async () => {
     loading.value = true;
     try {
       const cachedTicket = localStorage.getItem('offline_ticket');
       if (!isOnline.value && cachedTicket) {
         ticket.value = JSON.parse(cachedTicket);
-        setTimeout(() => initQrCode(qrCodeContainerElement), 100);
         loading.value = false;
         return;
       }
@@ -265,7 +264,6 @@ export function useStudentTicket() {
         ticket.value = tickets.find(t => t.ticketType === 'student') || tickets[0];
         if (ticket.value) {
           localStorage.setItem('offline_ticket', JSON.stringify(ticket.value));
-          setTimeout(() => initQrCode(qrCodeContainerElement), 100);
         }
       }
     } catch (error) {
@@ -273,19 +271,18 @@ export function useStudentTicket() {
       const cachedTicket = localStorage.getItem('offline_ticket');
       if (cachedTicket) {
         ticket.value = JSON.parse(cachedTicket);
-        setTimeout(() => initQrCode(qrCodeContainerElement), 100);
       }
     } finally {
       loading.value = false;
     }
   };
 
-  const generateTicket = async (qrCodeContainerElement) => {
+  const generateTicket = async () => {
     generating.value = true;
     try {
       const response = await api.post('/tickets/generate');
       if (response.data.success) {
-        await fetchTicket(qrCodeContainerElement);
+        await fetchTicket();
         alert('Ticket generated successfully!');
       }
     } catch (error) {
@@ -327,19 +324,21 @@ export function useStudentTicket() {
     alert('Please contact support to cancel your ticket.');
   };
 
-  const handleOnline = (qrCodeContainerElement) => { isOnline.value = true; fetchTicket(qrCodeContainerElement); };
+  const handleOnline = () => { isOnline.value = true; fetchTicket(); };
   const handleOffline = () => { isOnline.value = false; };
 
   // Sync QR color with theme
   let themeObserver = null;
 
   const initListeners = (qrCodeContainerElement) => {
-    const onlineHandler = () => handleOnline(qrCodeContainerElement);
+    const onlineHandler = () => handleOnline();
     window.addEventListener('online', onlineHandler);
     window.addEventListener('offline', handleOffline);
-    fetchTicket(qrCodeContainerElement);
-    fetchSettings();
-    fetchMyBookings();
+
+    // Render the QR code immediately since we have the element and the ticket data
+    if (qrCodeContainerElement && ticket.value) {
+      initQrCode(qrCodeContainerElement);
+    }
 
     themeObserver = new MutationObserver(() => {
       // Giữ QR code luôn có độ tương phản tối đa (dots đen trên nền trắng) để quét dễ dàng
@@ -410,6 +409,9 @@ export function useStudentTicket() {
     removeBgImage,
     resetQrStyle,
     initListeners,
+    fetchTicket,
+    fetchSettings,
+    fetchMyBookings,
     navigation,
     bottomNavigation
   };
