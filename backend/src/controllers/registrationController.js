@@ -161,6 +161,14 @@ export const updateRegistration = async (req, res, next) => {
         const oldPn1 = registration.parentName;
         const oldPn2 = registration.parentName2;
 
+        console.log('[UpdateRegistration Debug] BEFORE UPDATE:', {
+            id,
+            userId: registration.userId,
+            oldPn1,
+            oldPn2,
+            requestBody: req.body
+        });
+
         registration = await prisma.registration.update({
             where: { id },
             data: updatedData,
@@ -169,6 +177,12 @@ export const updateRegistration = async (req, res, next) => {
                     select: { fullName: true, email: true, studentId: true }
                 }
             }
+        });
+
+        console.log('[UpdateRegistration Debug] AFTER UPDATE:', {
+            newPn1: registration.parentName,
+            newPn2: registration.parentName2,
+            updatedData
         });
 
         // 🌟 Tự động đồng bộ tên phụ huynh vào danh sách ghế ngồi đã được gán bởi Staff
@@ -182,16 +196,18 @@ export const updateRegistration = async (req, res, next) => {
                 orderBy: { createdAt: 'asc' }
             });
 
+            console.log('[UpdateRegistration Debug] Active Guest Bookings found:', activeGuestBookings.length, activeGuestBookings.map(b => ({ id: b.id, seatNumber: b.seatNumber, guestName: b.guestName })));
+
             if (activeGuestBookings.length > 0) {
                 for (let i = 0; i < activeGuestBookings.length; i++) {
                     const booking = activeGuestBookings[i];
                     let isParent1 = false;
                     let isParent2 = false;
 
-                    // Khớp dựa trên tên cũ hoặc text mặc định
-                    if (booking.guestName === oldPn1 || booking.guestName === 'Parent 1') {
+                    // Khớp dựa trên tên cũ, text mặc định, hoặc thứ tự gán nếu không khớp gì cả
+                    if (booking.guestName === oldPn1 || booking.guestName === 'Parent 1' || (oldPn1 && booking.guestName?.toLowerCase().includes(oldPn1.toLowerCase()))) {
                         isParent1 = true;
-                    } else if (booking.guestName === oldPn2 || booking.guestName === 'Parent 2') {
+                    } else if (booking.guestName === oldPn2 || booking.guestName === 'Parent 2' || (oldPn2 && booking.guestName?.toLowerCase().includes(oldPn2.toLowerCase()))) {
                         isParent2 = true;
                     } else {
                         // Nếu không khớp tên cũ thì khớp theo thứ tự gán
@@ -202,22 +218,26 @@ export const updateRegistration = async (req, res, next) => {
                         }
                     }
 
+                    console.log(`[UpdateRegistration Debug] Matching booking ${booking.id} (${booking.seatNumber}, current guestName: "${booking.guestName}"):`, { isParent1, isParent2 });
+
                     if (isParent1 && parentName !== undefined) {
-                        await prisma.seatBooking.update({
+                        const updatedSeat = await prisma.seatBooking.update({
                             where: { id: booking.id },
                             data: {
                                 guestName: parentName || 'Parent 1',
                                 guestRelation: parentRelation !== undefined ? parentRelation : booking.guestRelation
                             }
                         });
+                        console.log(`[UpdateRegistration Debug] Updated Parent 1 seat ${booking.seatNumber} to:`, updatedSeat.guestName);
                     } else if (isParent2 && parentName2 !== undefined) {
-                        await prisma.seatBooking.update({
+                        const updatedSeat = await prisma.seatBooking.update({
                             where: { id: booking.id },
                             data: {
                                 guestName: parentName2 || 'Parent 2',
                                 guestRelation: parentRelation2 !== undefined ? parentRelation2 : booking.guestRelation
                             }
                         });
+                        console.log(`[UpdateRegistration Debug] Updated Parent 2 seat ${booking.seatNumber} to:`, updatedSeat.guestName);
                     }
                 }
 

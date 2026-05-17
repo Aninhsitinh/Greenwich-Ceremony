@@ -11,8 +11,8 @@
         <div class="flex items-start gap-3">
           <span class="material-symbols-outlined text-indigo-500 mt-0.5 flex-shrink-0">group</span>
           <div>
-            <p class="text-sm font-bold text-indigo-800 dark:text-indigo-300">Tối đa 2 Phụ Huynh Đi Kèm</p>
-            <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Mỗi sinh viên được đăng ký tối đa <strong>2 phụ huynh</strong>. Staff sẽ bố trí ghế ngồi cho phụ huynh tại khu vực dành riêng sau khi bạn hoàn tất thanh toán.</p>
+            <p class="text-sm font-bold text-indigo-800 dark:text-indigo-300">Maximum 2 Guests</p>
+            <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">Each student can register up to <strong>2 guests</strong>. Staff will arrange guest seating in designated areas once you complete your payment.</p>
           </div>
         </div>
       </div>
@@ -24,32 +24,32 @@
         <div>
           <label class="block text-sm font-bold text-black dark:text-gray-300 mb-3 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-black flex items-center justify-center">1</span>
-            Phụ Huynh Thứ Nhất
-            <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
+            First Guest
+            <span class="text-xs font-normal text-gray-400">(Optional)</span>
           </label>
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên</label>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Full Name</label>
               <input
                 :value="form.parentName"
                 @input="form.parentName = $event.target.value"
                 type="text"
-                placeholder="VD: Nguyễn Văn A"
+                placeholder="e.g. John Doe"
                 class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all dark:text-white"
               />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Relationship to Student</label>
               <select 
                 :value="form.parentRelation"
                 @change="form.parentRelation = $event.target.value"
                 class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white"
               >
-                <option value="">-- Chọn quan hệ --</option>
-                <option value="parent">Cha / Mẹ</option>
-                <option value="sibling">Anh / Chị / Em</option>
-                <option value="friend">Bạn bè</option>
-                <option value="other">Khác</option>
+                <option value="">-- Select relationship --</option>
+                <option value="parent">Father / Mother</option>
+                <option value="sibling">Sibling</option>
+                <option value="friend">Friend</option>
+                <option value="other">Other</option>
               </select>
             </div>
           </div>
@@ -61,32 +61,32 @@
         <div>
           <label class="block text-sm font-bold text-black dark:text-gray-300 mb-3 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-black flex items-center justify-center">2</span>
-            Phụ Huynh Thứ Hai
-            <span class="text-xs font-normal text-gray-400">(Tuỳ chọn)</span>
+            Second Guest
+            <span class="text-xs font-normal text-gray-400">(Optional)</span>
           </label>
           <div class="space-y-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Họ và tên</label>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Full Name</label>
               <input
                 :value="form.parentName2"
                 @input="form.parentName2 = $event.target.value"
                 type="text"
-                placeholder="VD: Trần Thị B"
+                placeholder="e.g. Jane Doe"
                 class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all dark:text-white"
               />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Quan hệ với sinh viên</label>
+              <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Relationship to Student</label>
               <select 
                 :value="form.parentRelation2"
                 @change="form.parentRelation2 = $event.target.value"
                 class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm outline-none dark:text-white"
               >
-                <option value="">-- Chọn quan hệ --</option>
-                <option value="parent">Cha / Mẹ</option>
-                <option value="sibling">Anh / Chị / Em</option>
-                <option value="friend">Bạn bè</option>
-                <option value="other">Khác</option>
+                <option value="">-- Select relationship --</option>
+                <option value="parent">Father / Mother</option>
+                <option value="sibling">Sibling</option>
+                <option value="friend">Friend</option>
+                <option value="other">Other</option>
               </select>
             </div>
           </div>

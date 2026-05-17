@@ -27,13 +27,13 @@
       <div class="grid md:grid-cols-2 gap-4">
         <!-- Phụ Huynh 1 -->
         <div class="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">
-          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phụ Huynh Đi Kèm</p>
-          <p class="font-bold text-black dark:text-white">{{ registration.parentName || 'Chưa đăng ký' }}</p>
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">First Guest</p>
+          <p class="font-bold text-black dark:text-white">{{ registration.parentName || 'Not registered' }}</p>
           <p v-if="registration.parentRelation" class="text-xs text-gray-500 capitalize mt-0.5">{{ registration.parentRelation }}</p>
         </div>
         <!-- Phụ Huynh 2 (Nếu có) -->
         <div v-if="registration.parentName2" class="p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">
-          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Phụ Huynh Thứ Hai</p>
+          <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Second Guest</p>
           <p class="font-bold text-black dark:text-white">{{ registration.parentName2 }}</p>
           <p v-if="registration.parentRelation2" class="text-xs text-gray-500 capitalize mt-0.5">{{ registration.parentRelation2 }}</p>
         </div>
