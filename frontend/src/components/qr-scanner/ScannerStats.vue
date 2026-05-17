@@ -9,24 +9,72 @@
       </div>
     </div>
 
-    <!-- Single Mode Indicator -->
-    <div class="bg-white/15 backdrop-blur-xl rounded-3xl p-4 border border-white/20 flex items-center justify-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-        <span class="material-symbols-outlined text-white text-xl animate-pulse">auto_awesome</span>
-      </div>
-      <div class="flex-1">
-        <h2 class="text-white font-black text-sm uppercase tracking-wider">Smart Auto-Detect</h2>
-        <p class="text-white/60 text-[10px]">Scanning for Tickets, Gowns, or Logistics...</p>
-      </div>
+    <!-- Horizontal Premium Workstation switcher -->
+    <div class="grid grid-cols-3 gap-2 bg-white/10 backdrop-blur-xl rounded-3xl p-1.5 border border-white/20 shadow-lg">
+      <!-- 1. Entry Desk -->
+      <button 
+        @click="router.push('/staff/entry-scanner')"
+        :class="[
+          'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all duration-300 gap-1.5 border',
+          currentMode === 'entry' 
+            ? 'bg-gradient-to-r from-violet-600 to-indigo-600 border-white/30 text-white shadow-lg scale-105 font-bold' 
+            : 'bg-white/5 border-transparent text-white/60 hover:text-white hover:bg-white/10'
+        ]"
+      >
+        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'entry' ? 'bg-white/20' : 'bg-white/10']">
+          <span class="material-symbols-outlined text-lg">door_open</span>
+        </div>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Entry Gate</span>
+      </button>
+
+      <!-- 2. Logistics Desk -->
+      <button 
+        @click="router.push('/staff/logistics-scanner')"
+        :class="[
+          'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all duration-300 gap-1.5 border',
+          currentMode === 'logistics' 
+            ? 'bg-gradient-to-r from-emerald-500 to-teal-600 border-white/30 text-white shadow-lg scale-105 font-bold' 
+            : 'bg-white/5 border-transparent text-white/60 hover:text-white hover:bg-white/10'
+        ]"
+      >
+        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'logistics' ? 'bg-white/20' : 'bg-white/10']">
+          <span class="material-symbols-outlined text-lg">inventory_2</span>
+        </div>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Collection</span>
+      </button>
+
+      <!-- 3. Return Desk -->
+      <button 
+        @click="router.push('/staff/return-scanner')"
+        :class="[
+          'flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all duration-300 gap-1.5 border',
+          currentMode === 'return' 
+            ? 'bg-gradient-to-r from-fuchsia-500 to-pink-600 border-white/30 text-white shadow-lg scale-105 font-bold' 
+            : 'bg-white/5 border-transparent text-white/60 hover:text-white hover:bg-white/10'
+        ]"
+      >
+        <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'return' ? 'bg-white/20' : 'bg-white/10']">
+          <span class="material-symbols-outlined text-lg">assignment_return</span>
+        </div>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Gown Return</span>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
+
 defineProps({
   stats: {
     type: Array,
     required: true
+  },
+  currentMode: {
+    type: String,
+    default: 'entry'
   }
 });
 </script>

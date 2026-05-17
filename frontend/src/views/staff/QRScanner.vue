@@ -95,7 +95,7 @@
       </div>
 
       <!-- Stats & Detect Indicator -->
-      <ScannerStats :stats="stats" />
+      <ScannerStats :stats="stats" :currentMode="fixedMode" />
 
       <!-- Scan Result Banner -->
       <ScannerBanner :scanResult="scanResult" />
