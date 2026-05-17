@@ -157,8 +157,7 @@ const routes = [
             },
             {
                 path: 'qr-scanner',
-                name: 'StaffQRScanner',
-                component: () => import('@/views/staff/QRScanner.vue'),
+                redirect: '/staff/entry-scanner',
             },
             {
                 path: 'entry-scanner',
