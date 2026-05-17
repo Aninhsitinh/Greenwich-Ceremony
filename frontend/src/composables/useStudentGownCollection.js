@@ -1,0 +1,264 @@
+import { ref, computed, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import api from '@/services/api';
+import QRCodeStyling from 'qr-code-styling';
+
+export function useStudentGownCollection() {
+  const router = useRouter();
+  const authStore = useAuthStore();
+  const { t } = useI18n();
+
+  const gownRequest = ref(null);
+  const selectedSize = ref(null);
+  const scheduledDate = ref('');
+  const notes = ref('');
+  const isSubmitting = ref(false);
+  const showForm = ref(false);
+  const hasTicket = ref(false);
+  const settings = ref(null);
+
+  const isCollected = computed(() => {
+    return gownRequest.value?.status === 'collected' && 
+           gownRequest.value?.invitationCollected && 
+           gownRequest.value?.wristbandCollected;
+  });
+
+  const isSizeLocked = computed(() => {
+    if (!gownRequest.value) return false;
+    // Lock if any item is collected or status is collected
+    return gownRequest.value.status === 'collected' || 
+           gownRequest.value.invitationCollected || 
+           gownRequest.value.wristbandCollected;
+  });
+
+  const initQr = (containerEl) => {
+    if (!containerEl || !gownRequest.value || isCollected.value) return;
+
+    const qrData = JSON.stringify({
+      userId: authStore.user.id,
+      studentId: authStore.user.studentId,
+      size: selectedSize.value, // Send selected size to backend during scan
+      type: 'logistics'
+    });
+
+    const themeColor = "#10b981"; // Strictly Emerald for Collection
+
+    const qrCode = new QRCodeStyling({
+      width: 256,
+      height: 256,
+      data: qrData,
+      dotsOptions: {
+        color: themeColor,
+        type: "rounded"
+      },
+      backgroundOptions: {
+        color: "transparent",
+      },
+      cornersSquareOptions: {
+        type: "extra-rounded",
+        color: themeColor
+      },
+      cornersDotOptions: {
+        type: "dot",
+        color: themeColor
+      }
+    });
+
+    containerEl.innerHTML = '';
+    qrCode.append(containerEl);
+  };
+
+  const gownSizes = [
+    { value: 'XS', label: '150-160cm' },
+    { value: 'S', label: '160-165cm' },
+    { value: 'M', label: '165-170cm' },
+    { value: 'L', label: '170-175cm' },
+    { value: 'XL', label: '175-180cm' },
+    { value: 'XXL', label: '180cm+' }
+  ];
+
+  const canRequestGown = computed(() => {
+    return hasTicket.value;
+  });
+
+  const minDate = computed(() => {
+    if (settings.value?.gownCollectionStartDate) {
+      return new Date(settings.value.gownCollectionStartDate).toISOString().split('T')[0];
+    }
+    return new Date().toISOString().split('T')[0]; // Fallback to today
+  });
+
+  const maxDate = computed(() => {
+    if (settings.value?.gownCollectionEndDate) {
+      return new Date(settings.value.gownCollectionEndDate).toISOString().split('T')[0];
+    }
+    const date = new Date();
+    date.setMonth(date.getMonth() + 2);
+    return date.toISOString().split('T')[0]; // Fallback to 2 months from now
+  });
+
+  const formatDate = (dateStr) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString(t('locale') === 'vi' ? 'vi-VN' : 'en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  };
+
+  const fetchGownRequest = async (containerEl) => {
+    try {
+      const response = await api.get('/gown-collection/my-collection');
+      if (response.data.success && response.data.data.gownCollection) {
+        gownRequest.value = response.data.data.gownCollection;
+        selectedSize.value = gownRequest.value.size;
+        scheduledDate.value = new Date(gownRequest.value.scheduledDate).toISOString().split('T')[0];
+        notes.value = gownRequest.value.notes || '';
+        
+        // Trigger QR generation
+        if (gownRequest.value.status === 'scheduled' && containerEl) {
+          setTimeout(() => initQr(containerEl), 100);
+        }
+      }
+    } catch (error) {
+      console.log('No existing gown request');
+    }
+  };
+
+  const checkTicket = async () => {
+    try {
+      const response = await api.get('/tickets/me');
+      if (response.data.success) {
+        const tickets = response.data.data.tickets || [];
+        hasTicket.value = tickets.length > 0;
+      }
+    } catch (error) {
+      console.log('No tickets found');
+      hasTicket.value = false;
+    }
+  };
+
+  const fetchSettings = async () => {
+    try {
+      const res = await api.get('/settings');
+      if (res.data.success) {
+        settings.value = res.data.data;
+      }
+    } catch (err) {
+      console.error('Error fetching settings:', err);
+    }
+  };
+
+  const handleSizeSelect = async (size, containerEl) => {
+    if (gownRequest.value?.status === 'collected') return; // Lock only if collected
+    selectedSize.value = size;
+    // NO AUTO-SAVE here. Defer to Staff Scan.
+    nextTick(() => {
+      if (containerEl) initQr(containerEl);
+    });
+  };
+
+  const submitRequest = async () => {
+    if (!selectedSize.value) {
+      alert(t('student.select_size_error', 'Please select a size'));
+      return;
+    }
+
+    isSubmitting.value = true;
+
+    try {
+      const requestData = {
+        size: selectedSize.value,
+        scheduledDate: new Date().toISOString(),
+        collectionLocation: settings.value?.gownCollectionLocation || 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
+        depositAmount: 500000,
+        depositPaid: false,
+        notes: 'Quick collection request'
+      };
+
+      let response;
+      if (gownRequest.value) {
+        response = await api.put('/gown-collection', requestData);
+      } else {
+        response = await api.post('/gown-collection', requestData);
+      }
+
+      if (response.data.success) {
+        // alert removed for smoother auto-save
+        await fetchGownRequest();
+        showForm.value = false;
+      }
+    } catch (error) {
+      console.error('Error submitting request:', error);
+      alert(error.response?.data?.message || t('common.error'));
+    } finally {
+      isSubmitting.value = false;
+    }
+  };
+
+  const initListeners = async (containerEl) => {
+    await Promise.all([
+      fetchSettings(),
+      fetchGownRequest(containerEl),
+      checkTicket()
+    ]);
+
+    // Real-time logistics sync
+    if (window._ceremonySocket) {
+      const handleSync = () => {
+        fetchGownRequest(containerEl);
+      };
+      window._ceremonySocket.on('logistics:collected', handleSync);
+
+      return () => {
+        window._ceremonySocket.off('logistics:collected', handleSync);
+      };
+    }
+    return () => {};
+  };
+
+  // Navigation
+  const navigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+    { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
+    { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
+    { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+    { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
+  ]);
+
+  const bottomNavigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
+  ]);
+
+  return {
+    gownRequest,
+    selectedSize,
+    scheduledDate,
+    notes,
+    isSubmitting,
+    showForm,
+    hasTicket,
+    settings,
+    isCollected,
+    isSizeLocked,
+    gownSizes,
+    canRequestGown,
+    minDate,
+    maxDate,
+    formatDate,
+    handleSizeSelect,
+    submitRequest,
+    initQr,
+    initListeners,
+    navigation,
+    bottomNavigation
+  };
+}

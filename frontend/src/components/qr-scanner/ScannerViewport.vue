@@ -1,0 +1,148 @@
+<template>
+  <div class="bg-white/15 backdrop-blur-xl rounded-3xl border border-white/20 shadow-2xl overflow-hidden">
+    <!-- Tab switcher -->
+    <div class="flex border-b border-white/10">
+      <button @click="$emit('switch-mode', 'camera')"
+        :class="['flex-1 py-3.5 text-sm font-bold transition-colors flex items-center justify-center gap-2',
+          activeMode === 'camera' ? 'bg-white/20 text-white border-b-2 border-white' : 'text-white/60 hover:text-white/80']">
+        <span class="material-symbols-outlined text-base">videocam</span> Camera
+      </button>
+      <button @click="$emit('switch-mode', 'manual')"
+        :class="['flex-1 py-3.5 text-sm font-bold transition-colors flex items-center justify-center gap-2',
+          activeMode === 'manual' ? 'bg-white/20 text-white border-b-2 border-white' : 'text-white/60 hover:text-white/80']">
+        <span class="material-symbols-outlined text-base">keyboard</span> Manual
+      </button>
+    </div>
+
+    <!-- CAMERA MODE -->
+    <div v-show="activeMode === 'camera'" class="p-4">
+      <!-- Scanner viewport -->
+      <div class="relative rounded-2xl overflow-hidden bg-black aspect-square mb-4 mx-auto" style="max-width:320px; max-height:320px">
+        <!-- Real camera feed via html5-qrcode -->
+        <div id="qr-reader" class="w-full h-full"></div>
+
+        <!-- Overlay: animated scan line -->
+        <div v-if="isScanningCamera && !cameraError" class="absolute inset-0 pointer-events-none">
+          <!-- Corner marks -->
+          <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-white rounded-tl-lg"></div>
+          <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-white rounded-tr-lg"></div>
+          <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
+          <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white rounded-br-lg"></div>
+          <!-- Scan line -->
+          <div class="absolute left-6 right-6 h-0.5 bg-gradient-to-r from-transparent via-white to-transparent scan-line"></div>
+        </div>
+
+        <!-- Processing flash -->
+        <Transition name="flash">
+          <div v-if="flashDetected" class="absolute inset-0 bg-white/40 pointer-events-none rounded-2xl"></div>
+        </Transition>
+
+        <!-- Error overlay -->
+        <div v-if="cameraError" class="absolute inset-0 flex flex-col items-center justify-center bg-black/70 p-6 text-center">
+          <span class="material-symbols-outlined text-white/50 text-5xl mb-3">videocam_off</span>
+          <p class="text-white text-sm font-semibold">{{ cameraError }}</p>
+          <button @click="$emit('start-camera')" class="mt-4 px-4 py-2 bg-white/20 text-white rounded-xl text-sm font-bold hover:bg-white/30 transition-colors">
+            Retry
+          </button>
+        </div>
+
+        <!-- Idle overlay -->
+        <div v-if="!isScanningCamera && !cameraError" class="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
+          <span class="material-symbols-outlined text-white/50 text-6xl mb-3">qr_code_scanner</span>
+          <p class="text-white/70 text-sm font-semibold">Camera not started</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button v-if="!isScanningCamera" @click="$emit('start-camera')"
+          class="flex-1 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition-colors flex items-center justify-center gap-2 border border-white/20">
+          <span class="material-symbols-outlined text-base">play_arrow</span> Start Camera
+        </button>
+        <button v-else @click="$emit('stop-camera')"
+          class="flex-1 py-3 rounded-xl bg-red-500/30 hover:bg-red-500/40 text-white font-bold transition-colors flex items-center justify-center gap-2 border border-red-400/30">
+          <span class="material-symbols-outlined text-base">stop</span> Stop Camera
+        </button>
+      </div>
+    </div>
+
+    <!-- MANUAL MODE -->
+    <div v-show="activeMode === 'manual'" class="p-4">
+      <form @submit.prevent="$emit('submit')" class="space-y-3">
+        <div>
+          <label class="block text-white/70 text-xs font-bold uppercase tracking-wider mb-2">Student ID or Ticket #</label>
+          <input
+            :value="manualInput"
+            @input="$emit('update:manualInput', $event.target.value.toUpperCase())"
+            ref="ticketInput"
+            type="text"
+            placeholder="Ex: SV12345 or TICKET-..."
+            class="w-full px-4 py-3.5 bg-white/10 border border-white/20 rounded-xl text-white font-mono text-sm placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white/40 transition-all"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" :disabled="scanning || !manualInput.trim()"
+          class="w-full py-3.5 rounded-xl font-black text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg"
+          :class="scanning ? 'bg-white/20 text-white' : 'bg-white text-gray-900 hover:bg-white/90'">
+          <div v-if="scanning" class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+          <template v-else>
+            <span class="material-symbols-outlined">qr_code_scanner</span>
+            Process Action
+          </template>
+        </button>
+      </form>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+defineProps({
+  activeMode: {
+    type: String,
+    required: true
+  },
+  isScanningCamera: {
+    type: Boolean,
+    required: true
+  },
+  cameraError: {
+    type: String,
+    required: true
+  },
+  flashDetected: {
+    type: Boolean,
+    required: true
+  },
+  manualInput: {
+    type: String,
+    required: true
+  },
+  scanning: {
+    type: Boolean,
+    required: true
+  }
+});
+
+defineEmits(['update:manualInput', 'switch-mode', 'start-camera', 'stop-camera', 'submit']);
+
+const ticketInput = ref(null);
+
+defineExpose({
+  ticketInput
+});
+</script>
+
+<style scoped>
+.scan-line {
+  top: 20%;
+  animation: scanMove 2s ease-in-out infinite;
+}
+@keyframes scanMove {
+  0%, 100% { top: 20%; opacity: 0.8; }
+  50% { top: 78%; opacity: 1; }
+}
+
+.flash-enter-active, .flash-leave-active { transition: opacity 0.15s ease; }
+.flash-enter-from, .flash-leave-to { opacity: 0; }
+</style>

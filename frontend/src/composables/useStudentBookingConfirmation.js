@@ -1,0 +1,227 @@
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import api from '@/services/api';
+
+export function useStudentBookingConfirmation() {
+  const router = useRouter();
+  const route = useRoute();
+  const authStore = useAuthStore();
+  const { t } = useI18n();
+
+  const loading = ref(true);
+  const gownCollection = ref(null);
+  const seatBookings = ref([]);
+  const paymentCompleted = ref(false);
+  const paymentPending = ref(false);
+  const transactionId = ref('');
+  const paidAmount = ref(0);
+  const receiptUrl = ref('');
+  const showReceiptLightbox = ref(false);
+  const confettiRef = ref(null);
+
+  // Navigation constants
+  const navigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+    { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
+    { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
+    { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+    { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
+  ]);
+
+  const bottomNavigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
+  ]);
+
+  const loadBookingData = async () => {
+    loading.value = true;
+    try {
+      try {
+        const gownRes = await api.get('/gown-collection/my-collection');
+        if (gownRes.data.success && gownRes.data.data.gownCollection) {
+          gownCollection.value = gownRes.data.data.gownCollection;
+        }
+      } catch (err) {
+        console.log('No gown collection found');
+      }
+
+      try {
+        const seatsRes = await api.get('/seats/my-bookings');
+        if (seatsRes.data.success) {
+          seatBookings.value = seatsRes.data.data.bookings || [];
+        }
+      } catch (err) {
+        console.log('No seat bookings found');
+      }
+
+      // Check for existing payments (pending or completed)
+      try {
+          const paymentRes = await api.get('/payments/my-payments');
+          if (paymentRes.data.success && paymentRes.data.data.payments.length > 0) {
+              const completedPayment = paymentRes.data.data.payments.find(p => p.status === 'completed');
+              const pendingPayment = paymentRes.data.data.payments.find(p => p.status === 'pending');
+              if (completedPayment) {
+                  paymentCompleted.value = true;
+                  paymentPending.value = false;
+                  localStorage.removeItem('current_txn_id');
+                  transactionId.value = completedPayment.transactionId;
+                  paidAmount.value = completedPayment.amount;
+                  receiptUrl.value = completedPayment.receiptUrl;
+              } else if (pendingPayment) {
+                  paymentPending.value = true;
+                  transactionId.value = pendingPayment.transactionId;
+                  paidAmount.value = pendingPayment.amount;
+                  receiptUrl.value = pendingPayment.receiptUrl;
+              }
+          }
+      } catch (err) {
+          console.log('Error checking payment status');
+      }
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  const getSeatPrice = (seat) => {
+    return 0; // Seats are now free
+  };
+
+  const getSeatTypeColor = (seat) => {
+    return 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400';
+  };
+
+  const getSeatTypeIcon = (seat) => {
+    return 'event_seat';
+  };
+
+  const totalAmount = computed(() => {
+    let total = 0;
+    if (gownCollection.value) {
+      total += 500000;
+    }
+    // Seats are free, so we don't add anything here
+    return total;
+  });
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: 'VND'
+    }).format(amount);
+  };
+
+  const navigateToGateway = () => {
+      console.log('Navigating to gateway with amount:', totalAmount.value);
+      
+      if (!transactionId.value) {
+          transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s) { s = 'TXN-' + (authStore.user?.studentId || Date.now().toString().slice(-8)); localStorage.setItem('current_txn_id', s); } return s; })();
+      }
+      
+      router.push({
+          name: 'StudentPaymentGateway',
+          query: {
+              amount: totalAmount.value,
+              transactionId: transactionId.value
+          }
+      });
+  };
+
+  // Polling logic
+  let pollingInterval = null;
+
+  const startPaymentPolling = () => {
+    if (pollingInterval) return; // avoid duplicate intervals
+    pollingInterval = setInterval(async () => {
+      try {
+        const paymentRes = await api.get('/payments/my-payments');
+        if (paymentRes.data.success) {
+          const payments = paymentRes.data.data.payments;
+          const completedPayment = payments.find(p => p.status === 'completed');
+          const pendingPayment = payments.find(p => p.status === 'pending');
+          
+          if (completedPayment) {
+            // Staff approved! Fire confetti + update UI
+            paymentPending.value = false;
+            paymentCompleted.value = true;
+            transactionId.value = completedPayment.transactionId;
+            paidAmount.value = completedPayment.amount;
+            stopPaymentPolling();
+            // 🎉 Confetti!
+            setTimeout(() => confettiRef.value?.fire(), 300);
+          } else if (!pendingPayment) {
+            // Payment was rejected / removed
+            paymentPending.value = false;
+            stopPaymentPolling();
+          }
+        }
+      } catch (err) {
+        console.error('Polling error:', err);
+      }
+    }, 5000); // check every 5 seconds
+  };
+
+  const stopPaymentPolling = () => {
+    if (pollingInterval) {
+      clearInterval(pollingInterval);
+      pollingInterval = null;
+    }
+  };
+
+  const initListeners = async () => {
+    await loadBookingData();
+    
+    // Check for Transaction ID from query (persistence)
+    if (route.query.transactionId) {
+       transactionId.value = route.query.transactionId;
+    } else if (!transactionId.value) {
+       // Initialize new if not present
+       transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s) { s = 'TXN-' + (authStore.user?.studentId || Date.now().toString().slice(-8)); localStorage.setItem('current_txn_id', s); } return s; })();
+    }
+
+    // Check for return from Payment Gateway
+    if (route.query.status === 'success' && route.query.transactionId) {
+       paymentCompleted.value = true;
+       localStorage.removeItem('current_txn_id');
+    } else if (route.query.status === 'pending_review' && route.query.transactionId) {
+       paymentPending.value = true;
+       localStorage.removeItem('current_txn_id');
+    }
+
+    // Auto-polling: if payment is pending, check every 5s for staff approval
+    if (paymentPending.value) {
+      startPaymentPolling();
+    }
+
+    return () => {
+      stopPaymentPolling();
+    };
+  };
+
+  return {
+    loading,
+    gownCollection,
+    seatBookings,
+    paymentCompleted,
+    paymentPending,
+    transactionId,
+    paidAmount,
+    receiptUrl,
+    showReceiptLightbox,
+    confettiRef,
+    totalAmount,
+    formatCurrency,
+    navigateToGateway,
+    getSeatTypeColor,
+    getSeatTypeIcon,
+    initListeners,
+    navigation,
+    bottomNavigation
+  };
+}

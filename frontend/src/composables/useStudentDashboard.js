@@ -1,0 +1,570 @@
+import { ref, computed, onMounted, onActivated, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import api from '@/services/api';
+import socketService from '@/services/socketService';
+
+export function useStudentDashboard() {
+  const router = useRouter();
+  const authStore = useAuthStore();
+  const { t } = useI18n();
+
+  const user = computed(() => authStore.user);
+
+  // States
+  const registrationData = ref(null);
+  const ticketData = ref(null);
+  const seatData = ref(null);
+  const gownCollectionData = ref(null);
+  const paymentData = ref(null);
+  const loading = ref(true);
+  const updatingCollection = ref(false);
+  const isOnline = ref(navigator.onLine);
+
+  // Countdown and Settings States
+  const countdown = ref({ days: 0, hours: 0, mins: 0 });
+  const ceremonyDate = ref(null);
+  const ceremonyLocation = ref(null);
+  const ceremonyMapLink = ref(null);
+  const registrationDeadline = ref(null);
+  const gownCollectionStartDate = ref(null);
+  const gownCollectionEndDate = ref(null);
+  const gownCollectionLocation = ref(null);
+  const gownCollectionMapLink = ref(null);
+  const rehearsalDate = ref(null);
+  const rehearsalLocation = ref(null);
+  const rehearsalMapLink = ref(null);
+
+  const ceremonyYear = computed(() => {
+    if (!ceremonyDate.value) return '2026';
+    return new Date(ceremonyDate.value).getFullYear();
+  });
+
+  const updateCountdown = () => {
+    const targetDate = ceremonyDate.value ? new Date(ceremonyDate.value) : new Date('2026-03-13T09:00:00');
+    const now = new Date();
+    const diff = targetDate - now;
+
+    if (diff > 0) {
+      countdown.value = {
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        mins: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
+      };
+    }
+  };
+
+  const formatDateShort = (date) => {
+    if (!date) return '2026';
+    return new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  };
+
+  const formatCurrency = (amount) => {
+    if (!amount) return '0';
+    return new Intl.NumberFormat('vi-VN').format(amount);
+  };
+
+  const formatDate = (date) => {
+    if (!date) return '';
+    return new Date(date).toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  // Cache helpers
+  const loadDashboardCache = () => {
+    const cachedDashboard = localStorage.getItem('offline_dashboard');
+    if (cachedDashboard) {
+      const cache = JSON.parse(cachedDashboard);
+      ceremonyDate.value = cache.settings?.ceremonyDate;
+      ceremonyLocation.value = cache.settings?.ceremonyLocation;
+      ceremonyMapLink.value = cache.settings?.ceremonyMapLink;
+      registrationDeadline.value = cache.settings?.registrationDeadline;
+      gownCollectionStartDate.value = cache.settings?.gownCollectionStartDate;
+      gownCollectionEndDate.value = cache.settings?.gownCollectionEndDate;
+      gownCollectionLocation.value = cache.settings?.gownCollectionLocation;
+      gownCollectionMapLink.value = cache.settings?.gownCollectionMapLink;
+      rehearsalDate.value = cache.settings?.rehearsalDate;
+      rehearsalLocation.value = cache.settings?.rehearsalLocation;
+      rehearsalMapLink.value = cache.settings?.rehearsalMapLink;
+      registrationData.value = cache.registration;
+      ticketData.value = cache.ticket;
+      seatData.value = cache.seats;
+      gownCollectionData.value = cache.gown;
+      paymentData.value = cache.payments;
+      updateCountdown();
+    }
+  };
+
+  const saveDashboardCache = () => {
+    localStorage.setItem('offline_dashboard', JSON.stringify({
+      settings: {
+        ceremonyDate: ceremonyDate.value,
+        ceremonyLocation: ceremonyLocation.value,
+        ceremonyMapLink: ceremonyMapLink.value,
+        registrationDeadline: registrationDeadline.value,
+        gownCollectionStartDate: gownCollectionStartDate.value,
+        gownCollectionEndDate: gownCollectionEndDate.value,
+        gownCollectionLocation: gownCollectionLocation.value,
+        gownCollectionMapLink: gownCollectionMapLink.value,
+        rehearsalDate: rehearsalDate.value,
+        rehearsalLocation: rehearsalLocation.value,
+        rehearsalMapLink: rehearsalMapLink.value,
+      },
+      registration: registrationData.value,
+      ticket: ticketData.value,
+      seats: seatData.value,
+      gown: gownCollectionData.value,
+      payments: paymentData.value
+    }));
+  };
+
+  // Load journey progress
+  const loadJourneyProgress = async () => {
+    loading.value = true;
+    try {
+      if (!isOnline.value) {
+        loadDashboardCache();
+        loading.value = false;
+        return;
+      }
+
+      // Load settings
+      try {
+        const settingsRes = await api.get('/settings');
+        if (settingsRes.data.success) {
+          ceremonyDate.value = settingsRes.data.data.ceremonyDate;
+          ceremonyLocation.value = settingsRes.data.data.ceremonyLocation;
+          ceremonyMapLink.value = settingsRes.data.data.ceremonyMapLink;
+          registrationDeadline.value = settingsRes.data.data.registrationDeadline;
+          gownCollectionStartDate.value = settingsRes.data.data.gownCollectionStartDate;
+          gownCollectionEndDate.value = settingsRes.data.data.gownCollectionEndDate;
+          gownCollectionLocation.value = settingsRes.data.data.gownCollectionLocation;
+          gownCollectionMapLink.value = settingsRes.data.data.gownCollectionMapLink;
+          rehearsalDate.value = settingsRes.data.data.rehearsalDate;
+          rehearsalLocation.value = settingsRes.data.data.rehearsalLocation;
+          rehearsalMapLink.value = settingsRes.data.data.rehearsalMapLink;
+          updateCountdown();
+        }
+      } catch (err) {
+        console.error('Error loading settings:', err);
+      }
+
+      // Load registration
+      try {
+        const regRes = await api.get('/registrations/me');
+        if (regRes.data.success) {
+          registrationData.value = regRes.data.data.registration;
+        }
+      } catch (err) {
+        if (err.response?.status !== 404) {
+          console.error('Error loading registration:', err);
+        }
+      }
+
+      // Load ticket
+      try {
+        const ticketRes = await api.get('/tickets/me');
+        if (ticketRes.data.success && ticketRes.data.data.tickets.length > 0) {
+          ticketData.value = ticketRes.data.data.tickets[0];
+        }
+      } catch (err) {
+        if (err.response?.status !== 404) {
+          console.error('Error loading ticket:', err);
+        }
+      }
+
+      // Load seats
+      try {
+        const seatsRes = await api.get('/seats/my-bookings');
+        if (seatsRes.data.success) {
+          seatData.value = seatsRes.data.data.bookings || [];
+        }
+      } catch (err) {
+        if (err.response?.status !== 404) {
+          console.error('Error loading seats:', err);
+        }
+      }
+
+      // Load gown collection
+      try {
+        const gownRes = await api.get('/gown-collection/my-collection');
+        if (gownRes.data.success && gownRes.data.data.gownCollection) {
+          gownCollectionData.value = gownRes.data.data.gownCollection;
+        }
+      } catch (err) {
+        if (err.response?.status !== 404) {
+          console.error('Error loading gown collection:', err);
+        }
+      }
+
+      // Load payments
+      try {
+        const paymentRes = await api.get('/payments/my-payments');
+        if (paymentRes.data.success) {
+          paymentData.value = paymentRes.data.data.payments;
+        }
+      } catch (error) {
+        console.error('Error loading payments:', error);
+      }
+
+      saveDashboardCache();
+    } catch (err) {
+      console.error('General loading error', err);
+      loadDashboardCache();
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  const loadDashboardData = loadJourneyProgress; // Alias matching line 642
+
+  const toggleCollection = async (item) => {
+    if (!registrationData.value) return;
+
+    updatingCollection.value = true;
+    try {
+      const payload = {};
+      if (item === 'invitation') {
+        payload.invitationCollected = !registrationData.value.invitationCollected;
+      } else {
+        payload.wristbandCollected = !registrationData.value.wristbandCollected;
+      }
+
+      const response = await api.put('/registrations/me/logistics', payload);
+      if (response.data.success) {
+        registrationData.value = {
+          ...registrationData.value,
+          ...response.data.data.registration
+        };
+      }
+    } catch (err) {
+      console.error('Error updating collection:', err);
+    } finally {
+      updatingCollection.value = false;
+    }
+  };
+
+  const handleOnline = () => { isOnline.value = true; updateCountdown(); loadJourneyProgress(); };
+  const handleOffline = () => { isOnline.value = false; };
+
+  // Navigation Setup
+  const navigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+    { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
+    { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
+    { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+    { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
+  ]);
+
+  const bottomNavigation = computed(() => [
+    { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
+    { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
+    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+    { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
+  ]);
+
+  const isCeremonyEnded = computed(() => {
+    if (!ceremonyDate.value) return false;
+    return new Date() > new Date(ceremonyDate.value);
+  });
+
+  // Checklist Setup
+  const checklist = computed(() => {
+    return [
+      {
+        label: t('journey.registration.label'),
+        description: t('journey.registration.desc'),
+        completed: !!registrationData.value,
+        path: '/student/registration',
+        action: t('journey.registration.action'),
+        icon: 'edit_document',
+        locked: false
+      },
+      {
+        label: t('journey.ticket.label'),
+        description: t('journey.ticket.desc'),
+        completed: !!ticketData.value,
+        path: '/student/ticket',
+        action: t('journey.ticket.action'),
+        icon: 'qr_code_2',
+        locked: !registrationData.value
+      },
+      {
+        label: t('journey.gown.label'),
+        description: t('journey.gown.desc'),
+        completed: !!gownCollectionData.value,
+        path: '/student/gown-collection',
+        action: t('journey.gown.action'),
+        icon: 'checkroom',
+        locked: !ticketData.value
+      },
+      {
+        label: t('journey.payment.label'),
+        description: t('journey.payment.desc'),
+        completed: !!user.value?.journeyPaymentCompleted || (paymentData.value && paymentData.value.some(p => p.status === 'completed' && p.paymentType === 'gown_rental')),
+        path: '/student/booking-confirmation',
+        action: t('journey.payment.action'),
+        icon: 'payments',
+        locked: !gownCollectionData.value
+      },
+      {
+        label: t('journey.seats.label'),
+        description: t('journey.seats.desc'),
+        completed: !!seatData.value && seatData.value.length > 0,
+        path: '/student/seat-booking',
+        action: t('journey.seats.action'),
+        icon: 'event_seat',
+        locked: !user.value?.journeyPaymentCompleted
+      },
+      {
+        label: 'Gown Return',
+        description: 'Return your gown at the collection point after the ceremony',
+        completed: gownCollectionData.value?.status === 'returned',
+        path: '/student/gown-return',
+        action: 'Show Return QR',
+        icon: 'assignment_return',
+        locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected'
+      }
+    ];
+  });
+
+  const completedTasks = computed(() => checklist.value.filter(item => item.completed).length);
+  const progressPercentage = computed(() => Math.round((completedTasks.value / checklist.value.length) * 100));
+
+  // Stats Setup
+  const stats = computed(() => {
+    const isRegistered = registrationData.value && registrationData.value.registrationStatus !== 'cancelled';
+    const gownStatus = gownCollectionData.value?.status ?
+      gownCollectionData.value.status.charAt(0).toUpperCase() + gownCollectionData.value.status.slice(1) :
+      'Pending';
+
+    return [
+      {
+        icon: 'how_to_reg',
+        value: isRegistered ? 'Done' : 'Pending',
+        label: 'Registration',
+        badge: isRegistered ? 'SUCCESS' : '',
+        badgeClass: isRegistered
+          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+        iconBgClass: isRegistered ? 'bg-green-600' : 'bg-amber-500'
+      },
+      {
+        icon: 'confirmation_number',
+        value: ticketData.value ? '1' : '0',
+        label: 'Tickets',
+        iconBgClass: ticketData.value ? 'bg-blue-600' : 'bg-gray-400'
+      },
+      {
+        icon: 'event_seat',
+        value: seatData.value ? seatData.value.length.toString() : '0',
+        label: 'Seats Booked',
+        iconBgClass: seatData.value && seatData.value.length > 0 ? 'bg-purple-600' : 'bg-gray-400'
+      },
+      {
+        icon: 'checkroom',
+        value: gownStatus,
+        label: 'Gown Status',
+        iconBgClass: gownCollectionData.value ? 'bg-indigo-600' : 'bg-amber-500'
+      },
+      {
+        icon: 'schedule',
+        value: countdown.value?.days || 0,
+        label: 'Days Left',
+        badge: 'SOON',
+        badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+        iconBgClass: 'bg-orange-600'
+      }
+    ];
+  });
+
+  // Timeline Helpers
+  const getEventStatus = (startDate, endDate = null) => {
+    if (!startDate) return { status: 'upcoming', badge: 'TBA', class: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' };
+
+    const now = new Date();
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : new Date(start.getTime() + 24 * 60 * 60 * 1000);
+
+    if (now > end) {
+      return { status: 'completed', badge: 'COMPLETED', class: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' };
+    } else if (now >= start && now <= end) {
+      return { status: 'active', badge: 'ACTIVE', class: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' };
+    } else {
+      return { status: 'upcoming', badge: 'UPCOMING', class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' };
+    }
+  };
+
+  const timeline = computed(() => {
+    const gownStatus = getEventStatus(gownCollectionStartDate.value, gownCollectionEndDate.value);
+    const rehearsalStatus = getEventStatus(rehearsalDate.value);
+    const ceremonyStatus = getEventStatus(ceremonyDate.value);
+
+    const now = new Date();
+    const regDeadline = registrationDeadline.value ? new Date(registrationDeadline.value) : null;
+    let regStatusFinal = {
+      status: now > regDeadline ? 'completed' : 'active',
+      badge: now > regDeadline ? 'COMPLETED' : 'OPEN',
+      class: now > regDeadline
+        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+    };
+
+    return [
+      {
+        title: 'Registration Deadline',
+        description: 'Online registration portal closes',
+        date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+        time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+        location: 'Online',
+        icon: 'app_registration',
+        status: regStatusFinal.status,
+        badge: regStatusFinal.badge,
+        badgeClass: regStatusFinal.class
+      },
+      {
+        title: 'Gown Collection Period',
+        description: 'Collect your graduation gown',
+        date: gownCollectionStartDate.value && gownCollectionEndDate.value ?
+          `${new Date(gownCollectionStartDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${new Date(gownCollectionEndDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}` :
+          'TBA',
+        time: gownCollectionStartDate.value && gownCollectionEndDate.value ?
+          `${new Date(gownCollectionStartDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - ${new Date(gownCollectionEndDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}` :
+          'TBA',
+        location: gownCollectionLocation.value || 'TBA',
+        mapLink: gownCollectionMapLink.value,
+        icon: 'checkroom',
+        status: gownStatus.status,
+        badge: gownStatus.badge,
+        badgeClass: gownStatus.class
+      },
+      {
+        title: 'Rehearsal Day',
+        description: 'Mandatory rehearsal for all graduates',
+        date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+        time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+        location: rehearsalLocation.value || 'TBA',
+        mapLink: rehearsalMapLink.value,
+        icon: 'groups',
+        status: rehearsalStatus.status,
+        badge: rehearsalStatus.badge,
+        badgeClass: rehearsalStatus.class
+      },
+      {
+        title: 'Graduation Ceremony',
+        description: 'The big day! Arrive 30 minutes early',
+        date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
+        time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
+        location: ceremonyLocation.value || 'TBA',
+        mapLink: ceremonyMapLink.value,
+        icon: 'school',
+        status: ceremonyStatus.status,
+        badge: ceremonyStatus.badge,
+        badgeClass: ceremonyStatus.class
+      }
+    ];
+  });
+
+  // Socket & Listeners Lifecycle
+  onMounted(() => {
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    updateCountdown();
+    const intervalId = setInterval(updateCountdown, 60000);
+
+    if (authStore.user) {
+      socketService.emit('ceremony:join', {
+        role: authStore.user.role,
+        name: authStore.user.fullName
+      });
+
+      socketService.on('student:registration_updated', (data) => {
+        registrationData.value = data;
+        saveDashboardCache();
+      });
+
+      socketService.on('student:status_updated', ({ status }) => {
+        if (registrationData.value) {
+          registrationData.value.registrationStatus = status;
+          saveDashboardCache();
+        }
+      });
+
+      socketService.on('payment:updated', () => {
+        loadDashboardData();
+      });
+
+      socketService.on('refund:processed', () => {
+        loadDashboardData();
+      });
+
+      socketService.on('student:logistics_updated', (data) => {
+        gownCollectionData.value = data;
+        saveDashboardCache();
+      });
+
+      socketService.on('logistics:collected', () => {
+        loadDashboardData();
+      });
+
+      socketService.on('settings:updated', () => {
+        loadJourneyProgress();
+      });
+    }
+
+    onUnmounted(() => {
+      clearInterval(intervalId);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      const socket = window._ceremonySocket;
+      if (socket) {
+        socket.off('student:registration_updated');
+        socket.off('student:status_updated');
+        socket.off('payment:updated');
+        socket.off('refund:processed');
+        socket.off('student:logistics_updated');
+        socket.off('logistics:collected');
+        socket.off('settings:updated');
+      }
+    });
+  });
+
+  onActivated(() => {
+    loadJourneyProgress();
+  });
+
+  return {
+    user,
+    registrationData,
+    ticketData,
+    seatData,
+    gownCollectionData,
+    paymentData,
+    loading,
+    updatingCollection,
+    isOnline,
+    countdown,
+    ceremonyDate,
+    ceremonyYear,
+    navigation,
+    bottomNavigation,
+    checklist,
+    completedTasks,
+    progressPercentage,
+    stats,
+    timeline,
+    loadJourneyProgress,
+    toggleCollection,
+    formatCurrency,
+    formatDateShort
+  };
+}

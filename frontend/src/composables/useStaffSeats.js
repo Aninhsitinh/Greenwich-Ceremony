@@ -1,0 +1,312 @@
+import { ref, computed } from 'vue';
+import api from '@/services/api';
+import { io } from 'socket.io-client';
+
+export function useStaffSeats() {
+  const bookedSeats = ref([]);
+  const totalCapacity = ref(872);
+  const isLoading = ref(false);
+  const zoom = ref(0.75);
+  const selectedSeat = ref(null);
+  const notification = ref(null);
+  const isConnected = ref(false);
+
+  // Assign Seats Modal
+  const showAssignModal = ref(false);
+  const assignSearch = ref('');
+  const assignTarget = ref(null);
+  const assigningSeats = ref(false);
+  const assignForm = ref({ studentSeat: '', parent1Seat: '', parent2Seat: '' });
+  const allStudents = ref([]);
+
+  const filteredStudents = computed(() => {
+    if (!assignSearch.value.trim()) return [];
+    const q = assignSearch.value.toLowerCase();
+    return allStudents.value.filter(s =>
+      s.fullName?.toLowerCase().includes(q) ||
+      s.studentId?.toLowerCase().includes(q) ||
+      s.major?.toLowerCase().includes(q)
+    );
+  });
+
+  const openAssignModal = async () => {
+    showAssignModal.value = true;
+    assignSearch.value = '';
+    assignTarget.value = null;
+    assignForm.value = { studentSeat: '', parent1Seat: '', parent2Seat: '' };
+    // Load student list
+    try {
+      const res = await api.get('/staff/students?limit=1000');
+      if (res.data.success) {
+        allStudents.value = res.data.data.students || [];
+      }
+    } catch (_) {
+      // Fallback: use booked seats if API fails
+      const seen = new Set();
+      allStudents.value = bookedSeats.value
+        .filter(b => b.seatType === 'student' && b.user)
+        .map(b => ({
+          id: b.user.id || b.userId,
+          fullName: b.occupant,
+          studentId: b.studentId,
+          major: b.major,
+          isPaid: b.isPaid
+        }))
+        .filter(s => {
+          if (seen.has(s.id)) return false;
+          seen.add(s.id);
+          return true;
+        });
+    }
+  };
+
+  const closeAssignModal = () => { showAssignModal.value = false; };
+
+  const selectAssignStudent = async (student) => {
+    assignSearch.value = '';
+    // Load full info
+    try {
+      const res = await api.get(`/seats/student-info/${student.id}`);
+      if (res.data.success) {
+        assignTarget.value = res.data.data;
+        // Pre-fill existing seats
+        assignForm.value.studentSeat = res.data.data.studentSeat?.seatNumber || '';
+        assignForm.value.parent1Seat = res.data.data.parentSeats?.[0]?.seatNumber || '';
+        assignForm.value.parent2Seat = res.data.data.parentSeats?.[1]?.seatNumber || '';
+      }
+    } catch (_) {
+      assignTarget.value = { ...student };
+    }
+  };
+
+  const submitAssign = async () => {
+    if (!assignTarget.value) return;
+    assigningSeats.value = true;
+    try {
+      const payload = {
+        userId: assignTarget.value.id,
+        ...(assignForm.value.studentSeat ? { studentSeatNumber: assignForm.value.studentSeat.trim() } : {}),
+        ...(assignForm.value.parent1Seat ? { parentSeat1Number: assignForm.value.parent1Seat.trim() } : {}),
+        ...(assignForm.value.parent2Seat ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
+      };
+      await api.post('/seats/staff-assign', payload);
+      showNotification('success', `✓ Seats assigned successfully for ${assignTarget.value.fullName}`);
+      closeAssignModal();
+      await refreshData();
+    } catch (err) {
+      showNotification('error', err.response?.data?.message || 'Assignment failed.');
+    } finally {
+      assigningSeats.value = false;
+    }
+  };
+
+  // Drag-to-pan (map scrolling)
+  const scrollContainer = ref(null);
+  const isPanning = ref(false);
+  const panStart = ref({ x: 0, y: 0, sl: 0, st: 0 });
+
+  const startDrag = (e) => {
+    if (e.target.closest('[draggable="true"]')) return;
+    isPanning.value = true;
+    panStart.value = { x: e.clientX, y: e.clientY, sl: scrollContainer.value.scrollLeft, st: scrollContainer.value.scrollTop };
+  };
+  const stopDrag = () => { isPanning.value = false; };
+  const doDrag = (e) => {
+    if (!isPanning.value) return;
+    e.preventDefault();
+    scrollContainer.value.scrollLeft = panStart.value.sl - (e.clientX - panStart.value.x);
+    scrollContainer.value.scrollTop = panStart.value.st - (e.clientY - panStart.value.y);
+  };
+
+  // Drag-and-Drop (seat reassignment)
+  const draggingBooking = ref(null); // { bookingId, sourceSeatId }
+  const dragOverSeatId = ref(null);
+
+  const onDragStart = (seat, e) => {
+    if (!seat.booking) return;
+    draggingBooking.value = { bookingId: seat.booking.id, sourceSeatId: seat.id };
+    e.dataTransfer.effectAllowed = 'move';
+  };
+  const onDragEnd = () => { dragOverSeatId.value = null; };
+  const onDragOver = (seat, e) => {
+    if (!draggingBooking.value) return;
+    dragOverSeatId.value = seat.id;
+    e.dataTransfer.dropEffect = 'move';
+  };
+  const onDragLeave = (seat) => {
+    if (dragOverSeatId.value === seat.id) dragOverSeatId.value = null;
+  };
+
+  const onDrop = async (targetSeat, e) => {
+    e.preventDefault();
+    dragOverSeatId.value = null;
+    if (!draggingBooking.value || draggingBooking.value.sourceSeatId === targetSeat.id) {
+      draggingBooking.value = null;
+      return;
+    }
+
+    const { bookingId, sourceSeatId } = draggingBooking.value;
+    draggingBooking.value = null;
+
+    // Validate: parent seat → only drag to parent zone and vice versa
+    const sourceBooking = bookedSeats.value.find(b => b.seatNumber === sourceSeatId);
+    if (!sourceBooking) return;
+
+    const targetIsParent = isParentSeatId(targetSeat.id);
+    if (sourceBooking.seatType === 'student' && targetIsParent) {
+      showNotification('error', 'Cannot move student seat to parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
+      return;
+    }
+    if (sourceBooking.seatType === 'guest' && !targetIsParent) {
+      showNotification('error', 'Parent seat must remain in parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
+      return;
+    }
+
+    try {
+      await api.patch(`/seats/${bookingId}/drag-move`, { targetSeatNumber: targetSeat.id });
+      showNotification('success', `Moved ${sourceSeatId} → ${targetSeat.id}`);
+      await refreshData();
+    } catch (err) {
+      showNotification('error', err.response?.data?.message || 'Move failed.');
+    }
+  };
+
+  // Constants: parent sections = L1,L2,R1,R2; student = CL,CR
+  const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
+  const isParentSeatId = (seatId) => PARENT_SECTIONS.has(seatId.split('-')[0].toUpperCase());
+  const studentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'student').length);
+  const parentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'guest').length);
+  const availableCount = computed(() => totalCapacity.value - bookedSeats.value.length);
+
+  // Hall sections
+  const hallSections = computed(() => {
+    const makeSection = (prefix, rows, cols, label) => {
+      const rowLabels = 'ABCDEFGHIJKLMNOPQRST'.split('').slice(0, rows);
+      return {
+        label,
+        rows: rowLabels.map(r => ({
+          label: r,
+          seats: Array.from({ length: cols }, (_, c) => {
+            const id = `${prefix}${r}${c + 1}`;
+            const booking = bookedSeats.value.find(b => b.seatNumber === id) || null;
+            const isParentZone = isParentSeatId(id);
+            return { id, booking, isParentZone, row: r, col: c + 1 };
+          })
+        }))
+      };
+    };
+    return [
+      makeSection('L1-', 10, 14, 'L-Outer'),
+      makeSection('L2-', 10, 14, 'L-Inner'),
+      makeSection('CL-', 12, 13, 'C-Left'),
+      makeSection('CR-', 12, 13, 'C-Right'),
+      makeSection('R1-', 10, 14, 'R-Inner'),
+      makeSection('R2-', 10, 14, 'R-Outer'),
+    ];
+  });
+
+  // Seat styling
+  const getSeatClass = (seat) => {
+    const base = 'w-[14px] h-[14px] rounded-[2px] transition-all duration-100 flex-shrink-0 border ';
+    if (seat.id === dragOverSeatId.value) return base + 'bg-amber-300 border-amber-400 scale-125 z-10';
+    if (seat.isParentZone) {
+      if (seat.booking) return base + 'bg-purple-500 border-purple-600 cursor-grab';
+      return base + 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 cursor-default';
+    }
+    if (seat.booking?.seatType === 'student') return base + 'bg-indigo-500 border-indigo-600 cursor-grab';
+    if (!seat.booking) return base + 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-500 cursor-default hover:bg-emerald-50';
+    return base + 'bg-gray-400 dark:bg-gray-500 border-gray-400 dark:border-gray-500 cursor-default';
+  };
+
+  const getSeatTitle = (seat) => {
+    if (!seat.booking) return seat.isParentZone ? `${seat.id} — Parent zone (empty)` : `${seat.id} — Available`;
+    return `${seat.id} — ${seat.booking.occupant} (${seat.booking.seatType})`;
+  };
+
+  const openSeatModal = (seat) => { selectedSeat.value = seat; };
+  const closeModal = () => { selectedSeat.value = null; };
+
+  const showNotification = (type, message) => {
+    notification.value = { type, message };
+    setTimeout(() => { notification.value = null; }, 4000);
+  };
+
+  const refreshData = async () => {
+    isLoading.value = true;
+    try {
+      const res = await api.get('/seats');
+      if (res.data.success) {
+        bookedSeats.value = res.data.data.bookedSeats || [];
+        totalCapacity.value = res.data.data.totalCapacity || 872;
+      }
+    } catch (e) { console.error(e); } finally { isLoading.value = false; }
+  };
+
+  // Socket.io Realtime
+  let socket = null;
+  const initSocket = () => {
+    const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
+    socket = io(BACKEND, { transports: ['websocket', 'polling'] });
+    socket.on('connect', () => {
+      isConnected.value = true;
+      socket.emit('seats:join');
+    });
+    socket.on('disconnect', () => { isConnected.value = false; });
+    socket.on('seats:updated', async (data) => {
+      await refreshData();
+      showNotification('success', `Seats updated: ${data.action || 'change'}`);
+    });
+  };
+
+  const initListeners = () => {
+    refreshData();
+    initSocket();
+
+    return () => {
+      if (socket) {
+        socket.emit('seats:leave');
+        socket.disconnect();
+      }
+    };
+  };
+
+  return {
+    bookedSeats,
+    totalCapacity,
+    isLoading,
+    zoom,
+    selectedSeat,
+    notification,
+    isConnected,
+    showAssignModal,
+    assignSearch,
+    assignTarget,
+    assigningSeats,
+    assignForm,
+    filteredStudents,
+    openAssignModal,
+    closeAssignModal,
+    selectAssignStudent,
+    submitAssign,
+    scrollContainer,
+    isPanning,
+    startDrag,
+    stopDrag,
+    doDrag,
+    onDragStart,
+    onDragEnd,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+    studentCount,
+    parentCount,
+    availableCount,
+    hallSections,
+    getSeatClass,
+    getSeatTitle,
+    openSeatModal,
+    closeModal,
+    refreshData,
+    initListeners
+  };
+}
