@@ -56,7 +56,7 @@
               <p class="text-xs font-bold text-purple-500 uppercase tracking-wider mb-2">Parent / Guest</p>
               <p class="font-black text-gray-900 dark:text-white text-lg">{{ selectedSeat.booking.parentName || selectedSeat.booking.occupant }}</p>
               <p v-if="selectedSeat.booking.parentRelation" class="text-sm text-gray-500 capitalize">{{ selectedSeat.booking.parentRelation }}</p>
-              <p class="text-xs text-gray-400 mt-1">Student: {{ selectedSeat.booking.user?.fullName || 'N/A' }}</p>
+              <p class="text-xs text-gray-400 mt-1">Student: {{ selectedSeat.booking.studentName || selectedSeat.booking.user?.fullName || 'N/A' }}</p>
             </div>
             <p class="text-xs text-gray-400 text-center">💡 Drag this seat to reassign the parent's position</p>
           </div>

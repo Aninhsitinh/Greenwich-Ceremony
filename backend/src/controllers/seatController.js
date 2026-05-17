@@ -148,43 +148,90 @@ export const getAvailableSeats = async (req, res, next) => {
                 }
             });
 
-            const transformedBookedSeats = booked.map(seat => {
+            // Group guest bookings by userId for stable ordering
+            const guestBookingsByUser = {};
+            booked.forEach(b => {
+                if (b.seatType === 'guest') {
+                    if (!guestBookingsByUser[b.userId]) {
+                        guestBookingsByUser[b.userId] = [];
+                    }
+                    guestBookingsByUser[b.userId].push(b);
+                }
+            });
+            // Sort guest bookings for each user to have stable order (by createdAt asc, then id asc)
+            Object.keys(guestBookingsByUser).forEach(uId => {
+                guestBookingsByUser[uId].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt) || a.id.localeCompare(b.id));
+            });
+
+            const transformedBookedSeats = [];
+
+            for (const seat of booked) {
                 let label = 'Occupied';
                 const reg = seat.user?.registrations?.[0];
+
+                let resolvedGuestName = seat.guestName;
+                let resolvedGuestRelation = seat.guestRelation;
+
+                if (seat.seatType === 'guest' && seat.user) {
+                    const userGuests = guestBookingsByUser[seat.userId] || [];
+                    const guestIndex = userGuests.findIndex(b => b.id === seat.id);
+                    if (guestIndex === 0) {
+                        resolvedGuestName = reg?.parentName || seat.guestName || 'Parent 1';
+                        resolvedGuestRelation = reg?.parentRelation || seat.guestRelation || 'parent';
+                    } else if (guestIndex === 1) {
+                        resolvedGuestName = reg?.parentName2 || seat.guestName || 'Parent 2';
+                        resolvedGuestRelation = reg?.parentRelation2 || seat.guestRelation || 'parent';
+                    }
+
+                    // Self-healing database: If guestName in DB is different from resolved, update in DB
+                    if (seat.guestName !== resolvedGuestName || seat.guestRelation !== resolvedGuestRelation) {
+                        prisma.seatBooking.update({
+                            where: { id: seat.id },
+                            data: { guestName: resolvedGuestName, guestRelation: resolvedGuestRelation }
+                        }).catch(e => console.error(`[Seat Booking Self-Healing] Failed to update guest seat ${seat.seatNumber}:`, e));
+                    }
+                }
+
                 if (seat.user) {
                     if (req.user.role !== 'student') {
                         if (seat.seatType === 'guest') {
-                            label = seat.guestName || `Parent of ${seat.user.fullName}`;
+                            label = resolvedGuestName || `Parent of ${seat.user.fullName}`;
                         } else {
                             label = seat.user.fullName;
                         }
                     } else {
-                        label = seat.user.journeyPaymentCompleted
-                            ? seat.user.fullName
-                            : (seat.user.studentId || 'Registered');
+                        if (seat.userId === req.user.id && seat.seatType === 'guest') {
+                            label = resolvedGuestName;
+                        } else {
+                            label = seat.user.journeyPaymentCompleted
+                                ? seat.user.fullName
+                                : (seat.user.studentId || 'Registered');
+                        }
                     }
                 }
-                return {
+
+                transformedBookedSeats.push({
                     id: seat.id,
                     seatNumber: seat.seatNumber,
                     seatType: seat.seatType,
-                    guestName: seat.guestName,
+                    guestName: resolvedGuestName,
                     occupant: label,
                     studentId: seat.user?.studentId,
+                    studentName: seat.user?.fullName || null,
                     isPaid: seat.user?.journeyPaymentCompleted || false,
                     isParentZone: isParentZone(seat.seatNumber),
-                    ...((req.user.role !== 'student') ? {
+                    parentName: seat.seatType === 'guest' ? resolvedGuestName : (reg?.parentName || null),
+                    parentRelation: seat.seatType === 'guest' ? resolvedGuestRelation : (reg?.parentRelation || null),
+                    parentName2: seat.seatType === 'guest' ? null : (reg?.parentName2 || null),
+                    parentRelation2: seat.seatType === 'guest' ? null : (reg?.parentRelation2 || null),
+                    ...(req.user.role !== 'student' ? {
                         user: seat.user,
                         major: seat.user?.major,
-                        guestRelation: seat.guestRelation,
+                        guestRelation: resolvedGuestRelation,
                         guestPhone: seat.guestPhone,
-                        parentName: seat.seatType === 'guest' ? seat.guestName : (reg?.parentName || null),
-                        parentRelation: seat.seatType === 'guest' ? seat.guestRelation : (reg?.parentRelation || null),
-                        parentName2: seat.seatType === 'guest' ? null : (reg?.parentName2 || null),
-                        parentRelation2: seat.seatType === 'guest' ? null : (reg?.parentRelation2 || null),
                     } : {})
-                };
-            });
+                });
+            }
 
             const settings = await prisma.systemSettings.findFirst();
             const capacity = settings ? settings.venueCapacity : 872;
@@ -227,11 +274,53 @@ export const getMyBookings = async (req, res, next) => {
             },
             include: {
                 user: { select: { fullName: true, email: true, studentId: true } }
-            }
+            },
+            orderBy: { createdAt: 'asc' }
         });
 
+        // Fetch registration to get parent details
+        const reg = await prisma.registration.findFirst({
+            where: { userId: req.user.id },
+            orderBy: { createdAt: 'desc' }
+        });
+
+        const guestBookings = bookings.filter(b => b.seatType === 'guest');
+
+        const resolvedBookings = [];
+        for (const b of bookings) {
+            if (b.seatType === 'guest') {
+                const idx = guestBookings.findIndex(gb => gb.id === b.id);
+                let resolvedGuestName = b.guestName;
+                let resolvedGuestRelation = b.guestRelation;
+
+                if (idx === 0) {
+                    resolvedGuestName = reg?.parentName || b.guestName || 'Parent 1';
+                    resolvedGuestRelation = reg?.parentRelation || b.guestRelation || 'parent';
+                } else if (idx === 1) {
+                    resolvedGuestName = reg?.parentName2 || b.guestName || 'Parent 2';
+                    resolvedGuestRelation = reg?.parentRelation2 || b.guestRelation || 'parent';
+                }
+
+                // Self-healing database: If guestName in DB is different from resolved, update in DB
+                if (b.guestName !== resolvedGuestName || b.guestRelation !== resolvedGuestRelation) {
+                    prisma.seatBooking.update({
+                        where: { id: b.id },
+                        data: { guestName: resolvedGuestName, guestRelation: resolvedGuestRelation }
+                    }).catch(e => console.error(`[My Seat Booking Self-Healing] Failed to update guest seat ${b.seatNumber}:`, e));
+                }
+
+                resolvedBookings.push({
+                    ...b,
+                    guestName: resolvedGuestName,
+                    guestRelation: resolvedGuestRelation
+                });
+            } else {
+                resolvedBookings.push(b);
+            }
+        }
+
         res.status(200).json(
-            formatResponse(true, 'Bookings retrieved successfully', { bookings })
+            formatResponse(true, 'Bookings retrieved successfully', { bookings: resolvedBookings })
         );
     } catch (error) {
         next(error);
