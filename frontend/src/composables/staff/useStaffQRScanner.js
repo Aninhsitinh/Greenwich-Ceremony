@@ -4,7 +4,7 @@ import api from '@/services/api';
 import { Html5Qrcode } from 'html5-qrcode';
 import { io } from 'socket.io-client';
 
-export function useStaffQRScanner(fixedMode = 'auto') {
+export function useStaffQRScanner(fixedMode = 'entry') {
   const authStore = useAuthStore();
   const user = computed(() => authStore.user);
 
@@ -159,21 +159,7 @@ export function useStaffQRScanner(fixedMode = 'auto') {
         targetUserId = parsedData.userId || targetUserId;
       } catch (e) {}
 
-      // Smart dynamic routing if mode is Auto
-      if (scanMode.value === 'auto') {
-        if (parsedData) {
-          if (parsedData.type === 'logistics') finalMode = 'logistics';
-          else if (parsedData.type === 'gown_return') finalMode = 'return';
-          else if (parsedData.type === 'entry' || parsedData.ticketNumber) finalMode = 'entry';
-        } else {
-          if (rawText.startsWith('GRAD-') || rawText.startsWith('TICKET-') || rawText.startsWith('eyJ')) {
-            finalMode = 'entry';
-          } else {
-            // Default fallback if we cannot parse
-            finalMode = 'entry';
-          }
-        }
-      }
+
 
       if (finalMode === 'entry') {
         response = await api.post('/tickets/scan', { ticketNumber: ticketNumber || rawText, userId: targetUserId });

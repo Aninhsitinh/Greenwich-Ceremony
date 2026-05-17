@@ -27,8 +27,8 @@
                 <span class="material-symbols-outlined text-3xl">door_open</span>
               </div>
               <div class="text-left">
-                <h3 class="text-lg font-black text-white uppercase tracking-tight">1. CỔNG SOÁT VÉ</h3>
-                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Soát vé sinh viên vào hội trường chính</p>
+                <h3 class="text-lg font-black text-white uppercase tracking-tight">1. ENTRY SCANNER</h3>
+                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Verify student tickets at the entrance gate</p>
               </div>
             </div>
             <span class="material-symbols-outlined text-white/50 group-hover:text-white group-hover:translate-x-1 transition-all">arrow_forward_ios</span>
@@ -47,8 +47,8 @@
                 <span class="material-symbols-outlined text-3xl">inventory_2</span>
               </div>
               <div class="text-left">
-                <h3 class="text-lg font-black text-white uppercase tracking-tight">2. PHÁT LỄ PHỤC</h3>
-                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Bàn bàn giao lễ phục, vòng tay & thiệp mời</p>
+                <h3 class="text-lg font-black text-white uppercase tracking-tight">2. LOGISTICS COLLECTION</h3>
+                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Handover graduation gowns, wristbands & invitations</p>
               </div>
             </div>
             <span class="material-symbols-outlined text-white/50 group-hover:text-white group-hover:translate-x-1 transition-all">arrow_forward_ios</span>
@@ -67,8 +67,8 @@
                 <span class="material-symbols-outlined text-3xl">assignment_return</span>
               </div>
               <div class="text-left">
-                <h3 class="text-lg font-black text-white uppercase tracking-tight">3. TRẢ LỄ PHỤC</h3>
-                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Tiếp nhận trả lại lễ phục tốt nghiệp</p>
+                <h3 class="text-lg font-black text-white uppercase tracking-tight">3. GOWN RETURN</h3>
+                <p class="text-white/80 text-[11px] font-semibold leading-tight mt-1">Accept and verify returned graduation gowns</p>
               </div>
             </div>
             <span class="material-symbols-outlined text-white/50 group-hover:text-white group-hover:translate-x-1 transition-all">arrow_forward_ios</span>
@@ -87,7 +87,7 @@
           class="px-4 py-2 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 text-white hover:bg-white/20 transition-all flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
         >
           <span class="material-symbols-outlined text-sm leading-none">arrow_back</span>
-          Quay lại Quầy
+          Back to Hub
         </button>
         <span class="px-3 py-1 bg-white/20 rounded-full text-[10px] font-black text-white uppercase tracking-widest border border-white/10">
           {{ modeTitle }}
@@ -138,19 +138,20 @@ const fixedMode = computed(() => {
   if (route.path.includes('entry-scanner')) return 'entry';
   if (route.path.includes('logistics-scanner')) return 'logistics';
   if (route.path.includes('return-scanner')) return 'return';
-  return 'auto'; // Fallback to hub selector
+  return 'hub'; // Hub page indicator
 });
 
-const isHub = computed(() => fixedMode.value === 'auto');
+const isHub = computed(() => fixedMode.value === 'hub');
 
 // Get the descriptive title for each mode
 const modeTitle = computed(() => {
-  if (fixedMode.value === 'entry') return 'Soát Vé Cổng';
-  if (fixedMode.value === 'logistics') return 'Phát Lễ Phục';
-  if (fixedMode.value === 'return') return 'Trả Lễ Phục';
-  return 'Quét Mã Staff';
+  if (fixedMode.value === 'entry') return 'Entry Gate';
+  if (fixedMode.value === 'logistics') return 'Gown Collection';
+  if (fixedMode.value === 'return') return 'Gown Return';
+  return 'Staff Scanner';
 });
 
+// Enforce strict parameter when initializing
 const {
   manualInput,
   scanning,
@@ -171,7 +172,7 @@ const {
   switchMode,
   handleManualSubmit,
   initListeners
-} = useStaffQRScanner(fixedMode.value);
+} = useStaffQRScanner(isHub.value ? 'entry' : fixedMode.value);
 
 let cleanup = null;
 

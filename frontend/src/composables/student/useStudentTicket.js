@@ -353,6 +353,13 @@ export function useStudentTicket() {
   const handleOnline = () => { isOnline.value = true; fetchTicket(); fetchDynamicToken(); };
   const handleOffline = () => { isOnline.value = false; dynamicToken.value = null; };
 
+  // Watch dynamic token and update the QR image actively
+  watch(dynamicToken, (newToken) => {
+    if (newToken && qrCodeHelper) {
+      updateQrCode();
+    }
+  });
+
   // Sync QR color with theme
   let themeObserver = null;
   let tokenPollInterval = null;
