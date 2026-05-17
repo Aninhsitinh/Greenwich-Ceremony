@@ -14,13 +14,15 @@ export const scanLogistics = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'Missing userId or studentId'));
         }
 
+        // Build dynamic search criteria to prevent Prisma crash on undefined/null values
+        const searchConditions = [];
+        if (userId) searchConditions.push({ id: userId });
+        if (studentId) searchConditions.push({ studentId: studentId });
+
         // Tìm User
         const user = await prisma.user.findFirst({
             where: {
-                OR: [
-                    { id: userId },
-                    { studentId: studentId }
-                ]
+                OR: searchConditions
             }
         });
 
@@ -122,13 +124,15 @@ export const scanReturn = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'Missing userId or studentId'));
         }
 
+        // Build dynamic search criteria to prevent Prisma crash on undefined/null values
+        const searchConditions = [];
+        if (userId) searchConditions.push({ id: userId });
+        if (studentId) searchConditions.push({ studentId: studentId });
+
         // Tìm User
         const user = await prisma.user.findFirst({
             where: {
-                OR: [
-                    { id: userId },
-                    { studentId: studentId }
-                ]
+                OR: searchConditions
             }
         });
 
