@@ -51,18 +51,9 @@ export default defineConfig({
         ]
       },
       workbox: {
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api/, /^\/socket.io/],
         runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/student/'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'student-routes-cache',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 7 // 1 week
-              }
-            }
-          },
           {
             urlPattern: ({ request }) => request.destination === 'image',
             handler: 'StaleWhileRevalidate',
