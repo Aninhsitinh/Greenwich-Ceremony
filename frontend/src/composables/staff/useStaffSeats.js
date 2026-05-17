@@ -178,6 +178,18 @@ export function useStaffSeats() {
   const parentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'guest').length);
   const availableCount = computed(() => totalCapacity.value - bookedSeats.value.length);
 
+  // O(1) Dictionary Lookup Map for Booked Seats
+  const bookedSeatsMap = computed(() => {
+    const map = {};
+    for (let i = 0; i < bookedSeats.value.length; i++) {
+      const b = bookedSeats.value[i];
+      if (b && b.seatNumber) {
+        map[b.seatNumber] = b;
+      }
+    }
+    return map;
+  });
+
   // Hall sections
   const hallSections = computed(() => {
     const makeSection = (prefix, rows, cols, label) => {
@@ -188,9 +200,25 @@ export function useStaffSeats() {
           label: r,
           seats: Array.from({ length: cols }, (_, c) => {
             const id = `${prefix}${r}${c + 1}`;
-            const booking = bookedSeats.value.find(b => b.seatNumber === id) || null;
+            // Use O(1) direct dictionary lookup
+            const booking = bookedSeatsMap.value[id] || null;
             const isParentZone = isParentSeatId(id);
-            return { id, booking, isParentZone, row: r, col: c + 1 };
+            
+            // Pre-calculate base CSS classes for this seat to bypass dynamic rendering overhead in template loop
+            const baseClass = 'w-[14px] h-[14px] rounded-[2px] transition-all duration-100 flex-shrink-0 border ';
+            let computedClass = baseClass;
+            if (isParentZone) {
+              if (booking) computedClass += 'bg-purple-500 border-purple-600 cursor-grab';
+              else computedClass += 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 cursor-default';
+            } else if (booking?.seatType === 'student') {
+              computedClass += 'bg-indigo-500 border-indigo-600 cursor-grab';
+            } else if (!booking) {
+              computedClass += 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-500 cursor-default hover:bg-emerald-50';
+            } else {
+              computedClass += 'bg-gray-400 dark:bg-gray-500 border-gray-400 dark:border-gray-500 cursor-default';
+            }
+
+            return { id, booking, isParentZone, row: r, col: c + 1, baseClass, class: computedClass };
           })
         }))
       };
@@ -205,17 +233,12 @@ export function useStaffSeats() {
     ];
   });
 
-  // Seat styling
+  // Seat styling (fallback for active drag-over seat or local state transitions)
   const getSeatClass = (seat) => {
-    const base = 'w-[14px] h-[14px] rounded-[2px] transition-all duration-100 flex-shrink-0 border ';
-    if (seat.id === dragOverSeatId.value) return base + 'bg-amber-300 border-amber-400 scale-125 z-10';
-    if (seat.isParentZone) {
-      if (seat.booking) return base + 'bg-purple-500 border-purple-600 cursor-grab';
-      return base + 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 cursor-default';
+    if (seat.id === dragOverSeatId.value) {
+      return seat.baseClass + 'bg-amber-300 border-amber-400 scale-125 z-10';
     }
-    if (seat.booking?.seatType === 'student') return base + 'bg-indigo-500 border-indigo-600 cursor-grab';
-    if (!seat.booking) return base + 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-500 cursor-default hover:bg-emerald-50';
-    return base + 'bg-gray-400 dark:bg-gray-500 border-gray-400 dark:border-gray-500 cursor-default';
+    return seat.class;
   };
 
   const getSeatTitle = (seat) => {

@@ -21,6 +21,7 @@ export function useStudentTicket() {
   const settings = ref(null);
   const myBookings = ref([]);
   const isOnline = ref(navigator.onLine);
+  const dynamicToken = ref(null);
 
   // QR Customization State
   const customQrImage = ref(localStorage.getItem('ticketCustomQrImage') || null);
@@ -104,7 +105,8 @@ export function useStudentTicket() {
   const initQrCode = (qrCodeContainerElement) => {
     if (!ticket.value || !qrCodeContainerElement) return;
 
-    const qrData = JSON.stringify({
+    // Use dynamic token if online, otherwise fallback to static JSON structure
+    const qrData = dynamicToken.value || JSON.stringify({
       ticketNumber: ticket.value.ticketNumber,
       userId: user.value.id,
       type: 'student'
@@ -144,7 +146,15 @@ export function useStudentTicket() {
 
   const updateQrCode = () => {
     if (!qrCodeHelper) return;
+    
+    const qrData = dynamicToken.value || JSON.stringify({
+      ticketNumber: ticket.value.ticketNumber,
+      userId: user.value.id,
+      type: 'student'
+    });
+
     qrCodeHelper.update({
+      data: qrData,
       image: customQrImage.value,
       dotsOptions: {
         color: qrColor.value,
@@ -165,7 +175,7 @@ export function useStudentTicket() {
   };
 
   // Watchers
-  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor], () => {
+  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, dynamicToken], () => {
     updateQrCode();
     
     if (customQrImage.value) localStorage.setItem('ticketCustomQrImage', customQrImage.value);
@@ -324,21 +334,43 @@ export function useStudentTicket() {
     alert('Please contact support to cancel your ticket.');
   };
 
-  const handleOnline = () => { isOnline.value = true; fetchTicket(); };
-  const handleOffline = () => { isOnline.value = false; };
+  const fetchDynamicToken = async () => {
+    if (!isOnline.value) {
+      dynamicToken.value = null;
+      return;
+    }
+    try {
+      const response = await api.get('/tickets/my-dynamic-token');
+      if (response.data.success && response.data.data.token) {
+        dynamicToken.value = response.data.data.token;
+      }
+    } catch (error) {
+      console.error('Error fetching dynamic token:', error);
+      dynamicToken.value = null;
+    }
+  };
+
+  const handleOnline = () => { isOnline.value = true; fetchTicket(); fetchDynamicToken(); };
+  const handleOffline = () => { isOnline.value = false; dynamicToken.value = null; };
 
   // Sync QR color with theme
   let themeObserver = null;
+  let tokenPollInterval = null;
 
   const initListeners = (qrCodeContainerElement) => {
     const onlineHandler = () => handleOnline();
     window.addEventListener('online', onlineHandler);
     window.addEventListener('offline', handleOffline);
 
-    // Render the QR code immediately since we have the element and the ticket data
-    if (qrCodeContainerElement && ticket.value) {
-      initQrCode(qrCodeContainerElement);
-    }
+    // Initial fetch of dynamic token and render
+    fetchDynamicToken().finally(() => {
+      if (qrCodeContainerElement && ticket.value) {
+        initQrCode(qrCodeContainerElement);
+      }
+    });
+
+    // Start 30-second token polling interval
+    tokenPollInterval = setInterval(fetchDynamicToken, 30000);
 
     themeObserver = new MutationObserver(() => {
       // Giữ QR code luôn có độ tương phản tối đa (dots đen trên nền trắng) để quét dễ dàng
@@ -355,6 +387,10 @@ export function useStudentTicket() {
       window.removeEventListener('online', onlineHandler);
       window.removeEventListener('offline', handleOffline);
       if (themeObserver) themeObserver.disconnect();
+      if (tokenPollInterval) {
+        clearInterval(tokenPollInterval);
+        tokenPollInterval = null;
+      }
     };
   };
 
@@ -387,6 +423,7 @@ export function useStudentTicket() {
     settings,
     myBookings,
     isOnline,
+    dynamicToken,
     customQrImage,
     customBgImage,
     bgScale,

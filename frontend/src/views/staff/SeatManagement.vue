@@ -26,10 +26,10 @@
         <SeatLegend />
 
         <!-- Scroll area -->
-        <div ref="scrollContainer" class="overflow-auto custom-scrollbar" style="max-height: 75vh;"
+        <div ref="scrollContainer" class="overflow-auto custom-scrollbar" style="max-height: 75vh; will-change: scroll-position; transform: translate3d(0, 0, 0); backface-visibility: hidden;"
           @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag"
           :class="{ 'cursor-grab': !isPanning, 'cursor-grabbing select-none': isPanning }">
-          <div :style="{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: 'transform 0.2s ease' }" class="py-8">
+          <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8">
 
             <!-- Stage -->
             <div class="flex justify-center gap-16 pt-6 pb-3 px-6">

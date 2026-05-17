@@ -7,6 +7,7 @@ import {
     scanTicket,
     getAllTickets,
     getTicketStats,
+    getMyDynamicToken,
 } from '../controllers/ticketController.js';
 import { protect } from '../middleware/auth.js';
 import { authorize } from '../middleware/roleCheck.js';
@@ -22,6 +23,7 @@ const scanTicketValidation = [
 // Routes
 router.post('/generate', protect, authorize('student'), generateTicket);
 router.get('/me', protect, getMyTickets);
+router.get('/my-dynamic-token', protect, authorize('student'), getMyDynamicToken);
 router.get('/stats', protect, authorize('admin', 'staff'), getTicketStats);
 router.get('/:ticketNumber', protect, authorize('staff', 'admin'), getTicketByNumber);
 router.post('/scan', protect, authorize('staff', 'admin'), scanTicketValidation, validate, scanTicket);

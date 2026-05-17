@@ -3,6 +3,7 @@ import { formatResponse } from '../utils/helpers.js';
 import { generateQRCode, generateTicketNumber } from '../utils/generateQR.js';
 import { updateJourneyStatus } from '../utils/journeyHelpers.js';
 import { logAuditAction } from '../utils/auditLogger.js';
+import jwt from 'jsonwebtoken';
 
 // @desc    Generate ticket for registered user
 // @route   POST /api/tickets/generate
@@ -154,7 +155,26 @@ export const getTicketByNumber = async (req, res, next) => {
 // @access  Private (Staff)
 export const scanTicket = async (req, res, next) => {
     try {
-        const { ticketNumber } = req.body;
+        let { ticketNumber } = req.body;
+
+        // If ticketNumber is a Dynamic JWT Token (starts with standard JWT header eyJ)
+        if (ticketNumber && ticketNumber.startsWith('eyJ')) {
+            try {
+                const decoded = jwt.verify(ticketNumber, process.env.JWT_SECRET);
+                if (decoded && decoded.ticketNumber) {
+                    ticketNumber = decoded.ticketNumber;
+                }
+            } catch (err) {
+                if (err.name === 'TokenExpiredError') {
+                    return res.status(400).json(
+                        formatResponse(false, 'Ticket QR code expired. Please present a live, rotating QR code.')
+                    );
+                }
+                return res.status(400).json(
+                    formatResponse(false, 'Invalid dynamic ticket token. Please reload the ticket page.')
+                );
+            }
+        }
 
         const ticket = await prisma.ticket.findUnique({
             where: { ticketNumber },
@@ -383,6 +403,43 @@ export const getTicketStats = async (req, res, next) => {
                     guest: guestTickets,
                 },
             })
+        );
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Get rotating dynamic token for QR code
+// @route   GET /api/tickets/my-dynamic-token
+// @access  Private (Student)
+export const getMyDynamicToken = async (req, res, next) => {
+    try {
+        const ticket = await prisma.ticket.findFirst({
+            where: {
+                userId: req.user.id,
+                ticketType: 'student'
+            }
+        });
+
+        if (!ticket) {
+            return res.status(404).json(
+                formatResponse(false, 'No active student ticket found. Please generate your ticket first.')
+            );
+        }
+
+        // Generate dynamic token signed with process.env.JWT_SECRET
+        const token = jwt.sign(
+            { 
+                ticketNumber: ticket.ticketNumber,
+                userId: req.user.id,
+                type: 'student'
+            },
+            process.env.JWT_SECRET || 'secret',
+            { expiresIn: '40s' } // 40 seconds expiration
+        );
+
+        res.status(200).json(
+            formatResponse(true, 'Dynamic token generated successfully', { token })
         );
     } catch (error) {
         next(error);

@@ -158,7 +158,7 @@ export function useStaffQRScanner() {
         
         targetUserId = parsed.userId;
       } catch (e) {
-        if (rawText.startsWith('TICKET-')) finalMode = 'entry';
+        if (rawText.startsWith('TICKET-') || rawText.startsWith('eyJ')) finalMode = 'entry';
         else finalMode = 'logistics';
       }
 
