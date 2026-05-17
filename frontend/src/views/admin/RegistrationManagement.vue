@@ -62,7 +62,7 @@
         </div>
 
         <!-- Bulk Actions Bar -->
-        <div v-if="selectedIds.length > 0" class="px-6 py-3 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800 flex items-center justify-between flex-shrink-0 animate-fade-in">
+        <div v-if="selectedIds.length > 0" class="px-6 py-3 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800 flex items-center justify-between flex-shrink-0 animate-fade-in animate-slide-down">
           <div class="flex items-center gap-3">
             <span class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-md">{{ selectedIds.length }}</span>
             <span class="text-sm font-medium text-blue-900 dark:text-blue-300">registrations selected</span>
@@ -106,6 +106,7 @@
           </div>
 
           <div
+            v-else
             v-for="reg in filteredRegistrations"
             :key="reg.id"
             :class="[
@@ -145,96 +146,13 @@
 
       <!-- ═══ RIGHT PANEL: Registration Detail ═══ -->
       <transition name="panel-slide">
-        <div v-if="selectedReg" class="flex flex-col w-full lg:flex-1 h-full overflow-hidden bg-white dark:bg-gray-900">
-
-          <!-- Panel Header -->
-          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 flex-shrink-0">
-            <button @click="selectedReg = null" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors">
-              <span class="material-symbols-outlined">arrow_back</span>
-            </button>
-            <h2 class="font-bold text-gray-900 dark:text-white text-lg flex-1">Registration Detail</h2>
-            <button @click="selectedReg = null" class="hidden lg:flex p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors">
-              <span class="material-symbols-outlined">close</span>
-            </button>
-          </div>
-
-          <!-- Panel Content -->
-          <div class="flex-1 overflow-y-auto p-6 space-y-5">
-
-            <!-- Student Profile -->
-            <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-2xl p-5 text-white shadow-navy">
-              <div class="flex items-center gap-4 mb-3">
-                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-white font-black text-xl">
-                  {{ selectedReg.user?.fullName?.charAt(0) || 'S' }}
-                </div>
-                <div>
-                  <h3 class="text-lg font-black">{{ selectedReg.user?.fullName }}</h3>
-                  <p class="text-white/70 text-sm">{{ selectedReg.user?.studentId }}</p>
-                  <p class="text-white/70 text-xs">{{ selectedReg.user?.email }}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 mt-1">
-                <span :class="[
-                  'text-xs font-bold px-3 py-1.5 rounded-full',
-                  selectedReg.registrationStatus === 'confirmed' ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40' :
-                  selectedReg.registrationStatus === 'cancelled' ? 'bg-red-500/20 text-red-200 ring-1 ring-red-400/40' :
-                  'bg-amber-500/20 text-amber-200 ring-1 ring-amber-400/40'
-                ]">
-                  {{ selectedReg.registrationStatus?.toUpperCase() }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Registration Details -->
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Major</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedReg.user?.major || 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Gown Size</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedReg.gownSize || 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Guest Count</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedReg.guestCount ?? 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Registered On</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ formatDate(selectedReg.createdAt) }}</p>
-              </div>
-            </div>
-
-            <!-- Special requirements -->
-            <div v-if="selectedReg.specialRequirements" class="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-200 dark:border-amber-800">
-              <p class="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wide mb-1">Special Requirements</p>
-              <p class="text-sm text-amber-800 dark:text-amber-300">{{ selectedReg.specialRequirements }}</p>
-            </div>
-
-            <!-- Action Buttons -->
-            <div v-if="selectedReg.registrationStatus === 'pending'" class="grid grid-cols-2 gap-3">
-              <button
-                @click="approveRegistration(selectedReg)"
-                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors shadow-md"
-              >
-                <span class="material-symbols-outlined text-lg">check_circle</span>
-                Approve
-              </button>
-              <button
-                @click="rejectRegistration(selectedReg)"
-                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#C8102E] text-white font-bold text-sm hover:bg-red-700 transition-colors shadow-md"
-              >
-                <span class="material-symbols-outlined text-lg">cancel</span>
-                Reject
-              </button>
-            </div>
-
-            <div v-else class="py-3 px-4 rounded-xl text-center text-sm font-semibold"
-              :class="selectedReg.registrationStatus === 'confirmed' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' : 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400'">
-              Registration is {{ selectedReg.registrationStatus }}
-            </div>
-          </div>
-        </div>
+        <RegistrationDetailPanel
+          v-if="selectedReg"
+          :reg="selectedReg"
+          @close="selectedReg = null"
+          @approve="approveRegistration"
+          @reject="rejectRegistration"
+        />
       </transition>
 
       <!-- Empty right panel hint -->
@@ -249,10 +167,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { useAdminRegistrations } from '@/composables/admin/useAdminRegistrations';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
-import Badge from '@/components/common/Badge.vue';
-import api from '@/services/api';
+import RegistrationDetailPanel from '@/components/admin/RegistrationDetailPanel.vue';
 
 const navigation = [
   { path: '/admin', icon: 'dashboard', label: 'Dashboard' },
@@ -272,156 +189,31 @@ const bottomNavigation = [
   { path: '/admin/settings', icon: 'settings', label: 'Settings' }
 ];
 
-const registrations = ref([]);
-const searchQuery = ref('');
-const filterStatus = ref('');
-const sortBy = ref('date');
-const loading = ref(false);
-const selectedReg = ref(null);
-const selectedIds = ref([]);
-
-const filteredRegistrations = computed(() => {
-  let result = registrations.value;
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase();
-    result = result.filter(r =>
-      r.user?.fullName?.toLowerCase().includes(query) ||
-      r.user?.studentId?.toLowerCase().includes(query) ||
-      r.user?.email?.toLowerCase().includes(query)
-    );
-  }
-  if (filterStatus.value) {
-    result = result.filter(r => r.registrationStatus === filterStatus.value);
-  }
-  result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  return result;
-});
-
-const approvedCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'confirmed').length);
-const pendingCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'pending').length);
-const rejectedCount = computed(() => registrations.value.filter(r => r.registrationStatus === 'cancelled').length);
-
 const formatDate = (date) => {
   if (!date) return 'N/A';
   return new Date(date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
-const selectReg = (reg) => {
-  selectedReg.value = selectedReg.value?.id === reg.id ? null : reg;
-};
-
-const fetchRegistrations = async () => {
-  try {
-    loading.value = true;
-    const response = await api.get('/registrations');
-    registrations.value = response.data.data?.registrations || [];
-  } catch (error) {
-    console.error('Error fetching registrations:', error);
-    registrations.value = [];
-  } finally {
-    loading.value = false;
-  }
-};
-
-const approveRegistration = async (registration) => {
-  try {
-    await api.patch(`/registrations/${registration.id}/status`, { status: 'confirmed' });
-    registration.registrationStatus = 'confirmed';
-    if (selectedReg.value?.id === registration.id) selectedReg.value = { ...registration };
-  } catch (error) {
-    console.error('Error approving registration:', error);
-    alert('Failed to approve: ' + (error.response?.data?.message || error.message));
-  }
-};
-
-const rejectRegistration = async (registration) => {
-  if (!confirm('Are you sure you want to cancel this registration?')) return;
-  try {
-    await api.delete(`/registrations/${registration.id}`);
-    registration.registrationStatus = 'cancelled';
-    if (selectedReg.value?.id === registration.id) selectedReg.value = { ...registration };
-    selectedIds.value = selectedIds.value.filter(id => id !== registration.id);
-  } catch (error) {
-    console.error('Error cancelling registration:', error);
-    alert('Failed to cancel: ' + (error.response?.data?.message || error.message));
-  }
-};
-
-const isAllSelected = computed(() => {
-  return filteredRegistrations.value.length > 0 && selectedIds.value.length === filteredRegistrations.value.length;
-});
-
-const toggleSelectAll = () => {
-  if (isAllSelected.value) {
-    selectedIds.value = [];
-  } else {
-    selectedIds.value = filteredRegistrations.value.map(r => r.id);
-  }
-};
-
-const bulkApprove = async () => {
-  const selectedPending = registrations.value.filter(r => selectedIds.value.includes(r.id) && r.registrationStatus === 'pending');
-  if (selectedPending.length === 0) {
-    alert('No pending registrations selected to approve.');
-    return;
-  }
-  
-  if (!confirm(`Are you sure you want to approve ${selectedPending.length} registrations?`)) return;
-  
-  loading.value = true;
-  const results = await Promise.allSettled(
-    selectedPending.map(reg => api.patch(`/registrations/${reg.id}/status`, { status: 'confirmed' }))
-  );
-  
-  const successCount = results.filter(r => r.status === 'fulfilled').length;
-  alert(`Approved ${successCount} out of ${selectedPending.length} registrations.`);
-  
-  selectedIds.value = [];
-  await fetchRegistrations();
-};
-
-const bulkEmail = () => {
-  const selectedRegs = registrations.value.filter(r => selectedIds.value.includes(r.id));
-  const emails = selectedRegs.map(r => r.user?.email).filter(Boolean);
-  if (emails.length === 0) {
-    alert('No emails found for selected students.');
-    return;
-  }
-  const mailtoLink = `mailto:?bcc=${emails.join(',')}&subject=Registration Update from Greenwich Ceremony`;
-  window.location.href = mailtoLink;
-};
-
-const bulkExport = () => {
-  const selectedRegs = registrations.value.filter(r => selectedIds.value.includes(r.id));
-  if (selectedRegs.length === 0) return;
-  
-  const headers = ['Student ID', 'Full Name', 'Email', 'Major', 'Gown Size', 'Guest Count', 'Status', 'Registered At'];
-  const csvContent = [
-    headers.join(','),
-    ...selectedRegs.map(r => [
-      `"${r.user?.studentId || ''}"`,
-      `"${r.user?.fullName || ''}"`,
-      `"${r.user?.email || ''}"`,
-      `"${r.user?.major || ''}"`,
-      `"${r.gownSize || ''}"`,
-      `"${r.guestCount || 0}"`,
-      `"${r.registrationStatus || ''}"`,
-      `"${new Date(r.createdAt).toISOString()}"`
-    ].join(','))
-  ].join('\n');
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', 'registrations_export.csv');
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-
-onMounted(() => { fetchRegistrations(); });
+const {
+  registrations,
+  searchQuery,
+  filterStatus,
+  loading,
+  selectedReg,
+  selectedIds,
+  filteredRegistrations,
+  approvedCount,
+  pendingCount,
+  rejectedCount,
+  selectReg,
+  approveRegistration,
+  rejectRegistration,
+  isAllSelected,
+  toggleSelectAll,
+  bulkApprove,
+  bulkEmail,
+  bulkExport
+} = useAdminRegistrations();
 </script>
 
 <style scoped>

@@ -118,7 +118,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue';
-import { useStudentTicket } from '@/composables/useStudentTicket';
+import { useStudentTicket } from '@/composables/student/useStudentTicket';
 import NoTicketState from '@/components/ticket/NoTicketState.vue';
 import TicketVisual from '@/components/ticket/TicketVisual.vue';
 import DesignStudio from '@/components/ticket/DesignStudio.vue';

@@ -75,7 +75,7 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
 import { getFileUrl } from '@/services/api';
-import { useStaffFinance } from '@/composables/useStaffFinance';
+import { useStaffFinance } from '@/composables/staff/useStaffFinance';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import ConfettiEffect from '@/components/common/ConfettiEffect.vue';
 import FinanceHero from '@/components/finance/FinanceHero.vue';

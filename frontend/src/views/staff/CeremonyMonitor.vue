@@ -71,7 +71,7 @@
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
-import { useStaffCeremonyMonitor } from '@/composables/useStaffCeremonyMonitor';
+import { useStaffCeremonyMonitor } from '@/composables/staff/useStaffCeremonyMonitor';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import MonitorHeader from '@/components/ceremony-monitor/MonitorHeader.vue';
 import MonitorStagePanel from '@/components/ceremony-monitor/MonitorStagePanel.vue';

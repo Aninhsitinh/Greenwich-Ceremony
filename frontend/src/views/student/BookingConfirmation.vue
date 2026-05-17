@@ -70,7 +70,7 @@
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
 import { getFileUrl } from '@/services/api';
-import { useStudentBookingConfirmation } from '@/composables/useStudentBookingConfirmation';
+import { useStudentBookingConfirmation } from '@/composables/student/useStudentBookingConfirmation';
 import JourneyTimeline from '@/components/common/JourneyTimeline.vue';
 import ConfettiEffect from '@/components/common/ConfettiEffect.vue';
 import OrderSummary from '@/components/booking/OrderSummary.vue';

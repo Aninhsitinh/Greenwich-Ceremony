@@ -57,7 +57,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref, watch } from 'vue';
-import { useStaffSupportChat } from '@/composables/useStaffSupportChat';
+import { useStaffSupportChat } from '@/composables/staff/useStaffSupportChat';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import ChatSidebar from '@/components/support-chat/ChatSidebar.vue';
 import ChatHeader from '@/components/support-chat/ChatHeader.vue';

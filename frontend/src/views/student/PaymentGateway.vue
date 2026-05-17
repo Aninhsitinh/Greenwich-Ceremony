@@ -57,7 +57,7 @@
 </template>
 
 <script setup>
-import { useStudentPaymentGateway } from '@/composables/useStudentPaymentGateway';
+import { useStudentPaymentGateway } from '@/composables/student/useStudentPaymentGateway';
 import PaymentGatewayLeftPanel from '@/components/payment-gateway/PaymentGatewayLeftPanel.vue';
 import PaymentGatewaySuccess from '@/components/payment-gateway/PaymentGatewaySuccess.vue';
 import PaymentGatewayQrStep from '@/components/payment-gateway/PaymentGatewayQrStep.vue';

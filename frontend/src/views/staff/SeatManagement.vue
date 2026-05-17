@@ -90,7 +90,7 @@
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
-import { useStaffSeats } from '@/composables/useStaffSeats';
+import { useStaffSeats } from '@/composables/staff/useStaffSeats';
 import SeatHeader from '@/components/seat/SeatHeader.vue';
 import SeatStats from '@/components/seat/SeatStats.vue';
 import SeatLegend from '@/components/seat/SeatLegend.vue';

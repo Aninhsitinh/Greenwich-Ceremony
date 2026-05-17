@@ -48,7 +48,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
-import { useStudentGownCollection } from '@/composables/useStudentGownCollection';
+import { useStudentGownCollection } from '@/composables/student/useStudentGownCollection';
 import SizeSelector from '@/components/gown/SizeSelector.vue';
 import GownQrDisplay from '@/components/gown/GownQrDisplay.vue';
 import LogisticsTracker from '@/components/gown/LogisticsTracker.vue';

@@ -37,7 +37,7 @@
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
-import { useStaffQRScanner } from '@/composables/useStaffQRScanner';
+import { useStaffQRScanner } from '@/composables/staff/useStaffQRScanner';
 import ScannerHeader from '@/components/qr-scanner/ScannerHeader.vue';
 import ScannerStats from '@/components/qr-scanner/ScannerStats.vue';
 import ScannerBanner from '@/components/qr-scanner/ScannerBanner.vue';

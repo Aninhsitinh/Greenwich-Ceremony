@@ -56,7 +56,7 @@
 
 <script setup>
 import { onMounted } from 'vue';
-import { useStudentDashboard } from '@/composables/useStudentDashboard';
+import { useStudentDashboard } from '@/composables/student/useStudentDashboard';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import Celebration from '@/components/common/Celebration.vue';
 import DashboardHero from '@/components/dashboard/DashboardHero.vue';

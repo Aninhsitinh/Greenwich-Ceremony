@@ -163,102 +163,13 @@
 
       <!-- ═══════════════ RIGHT PANEL: Student Detail ═══════════════ -->
       <transition name="panel-slide">
-        <div v-if="selectedStudent" class="flex flex-col w-full lg:flex-1 h-full overflow-hidden bg-white dark:bg-gray-900">
-          
-          <!-- Panel Header -->
-          <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 flex-shrink-0">
-            <button 
-              @click="selectedStudent = null"
-              class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors"
-            >
-              <span class="material-symbols-outlined">arrow_back</span>
-            </button>
-            <h2 class="font-bold text-gray-900 dark:text-white text-lg flex-1">Student Detail</h2>
-            <button 
-              @click="selectedStudent = null"
-              class="hidden lg:flex p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors"
-            >
-              <span class="material-symbols-outlined">close</span>
-            </button>
-          </div>
-
-          <!-- Panel Content -->
-          <div class="flex-1 overflow-y-auto p-6 space-y-5">
-
-            <!-- Profile Card -->
-            <div class="bg-gradient-to-br from-[#003087] to-[#0052CC] rounded-2xl p-6 text-white shadow-navy">
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-white font-black text-2xl">
-                  {{ selectedStudent.fullName?.charAt(0) || '?' }}
-                </div>
-                <div>
-                  <h3 class="text-xl font-black">{{ selectedStudent.fullName }}</h3>
-                  <p class="text-white/70 text-sm">{{ selectedStudent.studentId }}</p>
-                  <p class="text-white/70 text-sm">{{ selectedStudent.email }}</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Info Grid -->
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Major</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.major || 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Class Of</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.classOf || 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Phone</p>
-                <p class="font-bold text-gray-900 dark:text-white text-sm">{{ selectedStudent.phone || 'N/A' }}</p>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-4">
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-1 uppercase tracking-wide font-semibold">Account Status</p>
-                <Badge :variant="selectedStudent.status === 'active' ? 'success' : 'default'">
-                  {{ selectedStudent.status || 'N/A' }}
-                </Badge>
-              </div>
-            </div>
-
-            <!-- Registration Status -->
-            <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 space-y-3">
-              <h4 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">how_to_reg</span>
-                Registration Info
-              </h4>
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-gray-600 dark:text-gray-400">Registration Status</span>
-                <span :class="[
-                  'text-xs font-bold px-3 py-1 rounded-full',
-                  selectedStudent.journeyRegistrationCompleted 
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                    : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                ]">
-                  {{ selectedStudent.journeyRegistrationCompleted ? '✓ Registered' : 'Not Registered' }}
-                </span>
-              </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex flex-col gap-2 pt-2">
-              <button
-                @click="editStudent(selectedStudent)"
-                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#003087] text-white font-bold text-sm hover:bg-[#0052CC] transition-colors shadow-navy"
-              >
-                <span class="material-symbols-outlined text-lg">edit</span>
-                Edit Student
-              </button>
-              <button
-                @click="deleteStudent(selectedStudent)"
-                class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-bold text-sm hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors border border-red-200 dark:border-red-800"
-              >
-                <span class="material-symbols-outlined text-lg">delete</span>
-                Delete Student
-              </button>
-            </div>
-          </div>
-        </div>
+        <StudentDetailPanel
+          v-if="selectedStudent"
+          :student="selectedStudent"
+          @close="selectedStudent = null"
+          @edit="editStudent"
+          @delete="deleteStudent"
+        />
       </transition>
 
       <!-- Empty right panel hint (desktop) -->
@@ -273,14 +184,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { useAdminStudents } from '@/composables/admin/useAdminStudents';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import Badge from '@/components/common/Badge.vue';
-import SkeletonLoader from '@/components/common/SkeletonLoader.vue';
-import api from '@/services/api';
-
-const router = useRouter();
+import StudentDetailPanel from '@/components/admin/StudentDetailPanel.vue';
 
 const navigation = [
   { path: '/admin', icon: 'dashboard', label: 'Dashboard' },
@@ -300,123 +207,26 @@ const bottomNavigation = [
   { path: '/admin/settings', icon: 'settings', label: 'Settings' }
 ];
 
-const students = ref([]);
-const searchQuery = ref('');
-const filterMajor = ref('');
-const filterStatus = ref('');
-const showAddModal = ref(false);
-const loading = ref(false);
-const selectedStudent = ref(null);
-const selectedIds = ref([]);
-
-const filteredStudents = computed(() => {
-  let result = students.value;
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase();
-    result = result.filter(s =>
-      s.fullName?.toLowerCase().includes(query) ||
-      s.studentId?.toLowerCase().includes(query) ||
-      s.email?.toLowerCase().includes(query)
-    );
-  }
-  if (filterStatus.value) {
-    result = result.filter(s => s.status === filterStatus.value);
-  }
-  return result;
-});
-
-const activeStudents = computed(() => students.value.filter(s => s.status === 'active').length);
-const registeredStudents = computed(() => students.value.filter(s => s.journeyRegistrationCompleted).length);
-const pendingStudents = computed(() => students.value.filter(s => !s.journeyRegistrationCompleted).length);
-
-const selectStudent = (student) => {
-  selectedStudent.value = selectedStudent.value?.id === student.id ? null : student;
-};
-
-const fetchStudents = async () => {
-  try {
-    loading.value = true;
-    const response = await api.get('/admin/users', { params: { role: 'student', limit: 100 } });
-    students.value = response.data.data?.users || [];
-  } catch (error) {
-    console.error('Error fetching students:', error);
-    students.value = [];
-  } finally {
-    loading.value = false;
-  }
-};
-
-const editStudent = (student) => {
-  router.push(`/admin/students/${student.id}/edit`);
-};
-
-const deleteStudent = async (student) => {
-  if (confirm(`Are you sure you want to delete ${student.fullName}?`)) {
-    try {
-      await api.delete(`/users/${student.id}`);
-      students.value = students.value.filter(s => s.id !== student.id);
-      selectedStudent.value = null;
-      selectedIds.value = selectedIds.value.filter(id => id !== student.id);
-    } catch (error) {
-      console.error('Error deleting student:', error);
-      alert('Failed to delete student');
-    }
-  }
-};
-
-const isAllSelected = computed(() => {
-  return filteredStudents.value.length > 0 && selectedIds.value.length === filteredStudents.value.length;
-});
-
-const toggleSelectAll = () => {
-  if (isAllSelected.value) {
-    selectedIds.value = [];
-  } else {
-    selectedIds.value = filteredStudents.value.map(s => s.id);
-  }
-};
-
-const bulkEmail = () => {
-  const selectedStudents = students.value.filter(s => selectedIds.value.includes(s.id));
-  const emails = selectedStudents.map(s => s.email).filter(Boolean);
-  if (emails.length === 0) {
-    alert('No emails found for selected students.');
-    return;
-  }
-  const mailtoLink = `mailto:?bcc=${emails.join(',')}&subject=Notice from Greenwich Ceremony Admin`;
-  window.location.href = mailtoLink;
-};
-
-const bulkExport = () => {
-  const selectedStudents = students.value.filter(s => selectedIds.value.includes(s.id));
-  if (selectedStudents.length === 0) return;
-  
-  const headers = ['Student ID', 'Full Name', 'Email', 'Major', 'Class Of', 'Status', 'Registered'];
-  const csvContent = [
-    headers.join(','),
-    ...selectedStudents.map(s => [
-      `"${s.studentId || ''}"`,
-      `"${s.fullName || ''}"`,
-      `"${s.email || ''}"`,
-      `"${s.major || ''}"`,
-      `"${s.classOf || ''}"`,
-      `"${s.status || ''}"`,
-      `"${s.journeyRegistrationCompleted ? 'Yes' : 'No'}"`
-    ].join(','))
-  ].join('\n');
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.setAttribute('href', url);
-  link.setAttribute('download', 'students_export.csv');
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-
-onMounted(() => { fetchStudents(); });
+const {
+  students,
+  searchQuery,
+  filterStatus,
+  showAddModal,
+  loading,
+  selectedStudent,
+  selectedIds,
+  filteredStudents,
+  activeStudents,
+  registeredStudents,
+  pendingStudents,
+  selectStudent,
+  editStudent,
+  deleteStudent,
+  isAllSelected,
+  toggleSelectAll,
+  bulkEmail,
+  bulkExport
+} = useAdminStudents();
 </script>
 
 <style scoped>
