@@ -153,7 +153,11 @@ export const getAvailableSeats = async (req, res, next) => {
                 const reg = seat.user?.registrations?.[0];
                 if (seat.user) {
                     if (req.user.role !== 'student') {
-                        label = seat.user.fullName;
+                        if (seat.seatType === 'guest') {
+                            label = seat.guestName || `Parent of ${seat.user.fullName}`;
+                        } else {
+                            label = seat.user.fullName;
+                        }
                     } else {
                         label = seat.user.journeyPaymentCompleted
                             ? seat.user.fullName
@@ -174,10 +178,10 @@ export const getAvailableSeats = async (req, res, next) => {
                         major: seat.user?.major,
                         guestRelation: seat.guestRelation,
                         guestPhone: seat.guestPhone,
-                        parentName: reg?.parentName || seat.guestName,
-                        parentRelation: reg?.parentRelation || seat.guestRelation,
-                        parentName2: reg?.parentName2 || null,
-                        parentRelation2: reg?.parentRelation2 || null,
+                        parentName: seat.seatType === 'guest' ? seat.guestName : (reg?.parentName || null),
+                        parentRelation: seat.seatType === 'guest' ? seat.guestRelation : (reg?.parentRelation || null),
+                        parentName2: seat.seatType === 'guest' ? null : (reg?.parentName2 || null),
+                        parentRelation2: seat.seatType === 'guest' ? null : (reg?.parentRelation2 || null),
                     } : {})
                 };
             });
