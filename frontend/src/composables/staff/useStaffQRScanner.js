@@ -4,7 +4,7 @@ import api from '@/services/api';
 import { Html5Qrcode } from 'html5-qrcode';
 import { io } from 'socket.io-client';
 
-export function useStaffQRScanner() {
+export function useStaffQRScanner(fixedMode = 'auto') {
   const authStore = useAuthStore();
   const user = computed(() => authStore.user);
 
@@ -22,7 +22,7 @@ export function useStaffQRScanner() {
   let scanCooldown = false; // Prevents double-scan
 
   // ── Scan Mode ──
-  const scanMode = ref('auto');
+  const scanMode = ref(fixedMode);
 
   // ── Stats ──
   const actionCount = ref(0);

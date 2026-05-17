@@ -161,6 +161,21 @@ const routes = [
                 component: () => import('@/views/staff/QRScanner.vue'),
             },
             {
+                path: 'entry-scanner',
+                name: 'StaffEntryScanner',
+                component: () => import('@/views/staff/QRScanner.vue'),
+            },
+            {
+                path: 'logistics-scanner',
+                name: 'StaffLogisticsScanner',
+                component: () => import('@/views/staff/QRScanner.vue'),
+            },
+            {
+                path: 'return-scanner',
+                name: 'StaffReturnScanner',
+                component: () => import('@/views/staff/QRScanner.vue'),
+            },
+            {
                 path: 'gown-collection',
                 name: 'StaffGownCollection',
                 component: () => import('@/views/staff/GownCollection.vue'),
