@@ -5,7 +5,7 @@ const routes = [
     {
         path: '/',
         name: 'Landing',
-        component: () => import('@/views/LandingPage.vue'),
+        component: () => import('@/views/public/LandingPage.vue'),
     },
     {
         path: '/login',
@@ -15,7 +15,7 @@ const routes = [
     {
         path: '/posts/:id',
         name: 'PostDetail',
-        component: () => import('@/views/PostDetail.vue'),
+        component: () => import('@/views/public/PostDetail.vue'),
     },
     {
         path: '/forgot-password',
@@ -26,22 +26,22 @@ const routes = [
     {
         path: '/about',
         name: 'About',
-        component: () => import('@/views/About.vue'),
+        component: () => import('@/views/public/About.vue'),
     },
     {
         path: '/programs',
         name: 'Programs',
-        component: () => import('@/views/Programs.vue'),
+        component: () => import('@/views/public/Programs.vue'),
     },
     {
         path: '/contact',
         name: 'Contact',
-        component: () => import('@/views/Contact.vue'),
+        component: () => import('@/views/public/Contact.vue'),
     },
     {
         path: '/faq',
         name: 'FAQ',
-        component: () => import('@/views/FAQ.vue'),
+        component: () => import('@/views/public/FAQ.vue'),
     },
     // Public RSVP page (no auth required)
     {
@@ -307,12 +307,12 @@ const routes = [
     {
         path: '/terms',
         name: 'TermsAndConditions',
-        component: () => import('@/views/TermsAndConditions.vue'),
+        component: () => import('@/views/public/TermsAndConditions.vue'),
     },
     {
         path: '/privacy',
         name: 'PrivacyPolicy',
-        component: () => import('@/views/PrivacyPolicy.vue'),
+        component: () => import('@/views/public/PrivacyPolicy.vue'),
     },
     // Public Live Screen
     {
@@ -325,7 +325,7 @@ const routes = [
     {
         path: '/:pathMatch(.*)*',
         name: 'NotFound',
-        component: () => import('@/views/NotFound.vue'),
+        component: () => import('@/views/public/NotFound.vue'),
     },
 ];
 
