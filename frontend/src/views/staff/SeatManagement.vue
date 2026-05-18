@@ -32,13 +32,13 @@
           <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8">
 
             <!-- Stage -->
-            <div class="flex justify-center gap-16 pt-6 pb-3 px-6">
+            <div class="flex justify-start xl:justify-center gap-16 pt-6 pb-3 px-6 min-w-max">
               <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
               <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
             </div>
 
             <!-- Sections -->
-            <div class="flex items-start justify-center gap-1 px-4 pb-4 pt-2">
+            <div class="flex items-start justify-start xl:justify-center gap-1 px-4 pb-4 pt-2 min-w-max">
               <template v-for="section in hallSections" :key="section.label">
                 <div class="flex flex-col items-center">
                   <div class="flex flex-col gap-[2px]">
