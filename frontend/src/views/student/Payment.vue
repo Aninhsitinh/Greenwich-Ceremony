@@ -93,7 +93,7 @@ const loadPaymentHistory = async () => {
       payments.value = response.data.data.payments || [];
     }
   } catch (error) {
-    console.log('No payment history');
+    // No payment history available
   } finally {
     loading.value = false;
   }

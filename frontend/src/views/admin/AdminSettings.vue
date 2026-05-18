@@ -169,7 +169,7 @@
 
 <script setup>
 import { useAdminSettings } from '@/composables/admin/useAdminSettings';
-import SystemSettings from '@/components/common/SystemSettings.vue';
+import SystemSettings from '@/components/admin/SystemSettings.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import PasswordChangeModal from '@/components/admin/PasswordChangeModal.vue';
 

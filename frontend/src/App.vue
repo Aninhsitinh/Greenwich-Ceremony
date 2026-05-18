@@ -5,6 +5,7 @@
         <component :is="Component" />
       </transition>
     </RouterView>
+    <ConfirmDialog />
   </div>
 </template>
 
@@ -14,6 +15,7 @@ import { useAuthStore } from '@/stores/auth';
 import { RouterView } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import socketService from '@/services/socketService';
+import ConfirmDialog from '@/components/common/ConfirmDialog.vue';
 
 const authStore = useAuthStore();
 const toast = useToast();
@@ -29,21 +31,21 @@ const setupSocketListeners = () => {
   // Payment notifications
   socketService.on('payment:updated', (payment) => {
     if (payment.status === 'completed') {
-      toast.success(`Thanh toán ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(payment.amount)} đã được duyệt!`);
+      toast.success(`Payment of ${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'VND' }).format(payment.amount)} has been approved!`);
     } else if (payment.status === 'failed') {
-      toast.error('Giao dịch thanh toán của bạn không thành công.');
+      toast.error('Your payment transaction was unsuccessful.');
     }
   });
 
   // Registration/Gown notifications
   socketService.on('student:status_updated', ({ status }) => {
-    const statusMsg = status === 'confirmed' ? 'đã được xác nhận' : 'đã chuyển sang trạng thái chờ';
-    toast.info(`Trạng thái đăng ký của bạn ${statusMsg}.`);
+    const statusMsg = status === 'confirmed' ? 'has been confirmed' : 'is now pending';
+    toast.info(`Your registration ${statusMsg}.`);
   });
 
   socketService.on('student:logistics_updated', (data) => {
     if (data.invitationCollected || data.wristbandCollected) {
-      toast.success('Xác nhận: Bạn đã nhận đủ vật phẩm (Lễ phục/Vòng tay).');
+      toast.success('Confirmed: You have collected all items (Gown/Wristband).');
     }
   });
 
@@ -56,7 +58,7 @@ const setupSocketListeners = () => {
 
   // Ticket Scanned
   socketService.on('ticket:scanned', (data) => {
-    toast.success('Vé của bạn đã được quét thành công. Chào mừng bạn đến buổi lễ!');
+    toast.success('Your ticket has been scanned successfully. Welcome to the ceremony!');
   });
 };
 

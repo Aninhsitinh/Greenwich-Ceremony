@@ -2,12 +2,14 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import api from '@/services/api';
 
 export function useStudentRegistration() {
   const router = useRouter();
   const authStore = useAuthStore();
   const { t } = useI18n();
+  const { confirm } = useConfirmDialog();
 
   const registration = ref(null);
   const settings = ref(null);
@@ -134,8 +136,14 @@ export function useStudentRegistration() {
     loadRegistration();
   };
 
-  const confirmCancel = () => {
-    if (confirm('Are you sure you want to cancel your registration? This action cannot be undone.')) {
+  const confirmCancel = async () => {
+    const confirmed = await confirm({
+      title: 'Cancel Registration?',
+      message: 'Are you sure you want to cancel your registration? This action cannot be undone.',
+      confirmLabel: 'Yes, Cancel',
+      variant: 'danger'
+    });
+    if (confirmed) {
       cancelRegistration();
     }
   };

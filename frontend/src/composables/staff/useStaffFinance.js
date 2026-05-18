@@ -2,10 +2,12 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useStaffFinance() {
   const { t } = useI18n();
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const refundData = ref([]);
   const loading = ref(true);
@@ -140,7 +142,13 @@ export function useStaffFinance() {
   };
 
   const rejectPayment = async (payment) => {
-    if (!confirm('Are you sure you want to reject this payment?')) return;
+    const confirmed = await confirm({
+      title: 'Reject Payment?',
+      message: 'Are you sure you want to reject this payment? The student will be notified.',
+      confirmLabel: 'Reject',
+      variant: 'danger'
+    });
+    if (!confirmed) return;
     
     approvingPaymentId.value = payment.id;
     try {

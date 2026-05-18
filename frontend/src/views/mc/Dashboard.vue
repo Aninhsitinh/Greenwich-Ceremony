@@ -307,7 +307,7 @@ onMounted(async () => {
     if (socket) {
       clearInterval(waitForSocket);
       socket.on('ceremony:ticket_scanned', (data) => {
-        console.log('[MC/Dashboard] Received ceremony:ticket_scanned via Socket:', data);
+        // Ticket scanned event received via Socket
         
         // 3. Highlight Late Arrivals
         const isCeremonyStarted = (overviewData.value.ceremony?.onStage + overviewData.value.ceremony?.completed) > 0;

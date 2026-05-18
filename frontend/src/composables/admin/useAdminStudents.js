@@ -2,10 +2,12 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useAdminStudents() {
   const router = useRouter();
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const students = ref([]);
   const searchQuery = ref('');
@@ -58,7 +60,13 @@ export function useAdminStudents() {
   };
 
   const deleteStudent = async (student) => {
-    if (confirm(`Are you sure you want to delete ${student.fullName}?`)) {
+    const confirmed = await confirm({
+      title: 'Delete Student?',
+      message: `Are you sure you want to delete ${student.fullName}? This action cannot be undone.`,
+      confirmLabel: 'Delete',
+      variant: 'danger'
+    });
+    if (confirmed) {
       try {
         await api.delete(`/users/${student.id}`);
         students.value = students.value.filter(s => s.id !== student.id);

@@ -223,174 +223,26 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import api from '@/services/api';
+import { onMounted, onUnmounted } from 'vue';
 import draggable from 'vuedraggable';
+import { useCeremonyControl } from '@/composables/mc/useCeremonyControl';
 
-const queue = ref([]);
-const filterMajor = ref('');
-const toast = ref('');
-let toastTimeout = null;
-let socket = null;
-
-// Re-indexes list elements and returns consecutive queueNumber orders
-const waitingList = computed({
-  get: () => {
-    return queue.value
-      .filter(q => q.status === 'waiting')
-      .sort((a, b) => a.queueNumber - b.queueNumber);
-  },
-  set: (val) => {
-    // Correct consecutive queue numbering based on visual drag indices
-    const updatedVal = val.map((item, index) => ({
-      ...item,
-      queueNumber: index + 1
-    }));
-    const otherStatus = queue.value.filter(q => q.status !== 'waiting');
-    queue.value = [...otherStatus, ...updatedVal];
-  }
-});
-
-const readyList = computed({
-  get: () => queue.value.filter(q => q.status === 'ready').sort((a, b) => a.queueNumber - b.queueNumber),
-  set: (val) => {
-    const updatedVal = val.map((item, index) => ({
-      ...item,
-      queueNumber: index + 1
-    }));
-    const otherStatus = queue.value.filter(q => q.status !== 'ready');
-    queue.value = [...otherStatus, ...updatedVal];
-  }
-});
-
-const holdingList = computed({
-  get: () => queue.value.filter(q => q.status === 'holding').sort((a, b) => a.queueNumber - b.queueNumber),
-  set: (val) => {
-    const updatedVal = val.map((item, index) => ({
-      ...item,
-      queueNumber: index + 1
-    }));
-    const otherStatus = queue.value.filter(q => q.status !== 'holding');
-    queue.value = [...otherStatus, ...updatedVal];
-  }
-});
-
-const onQueueReorder = async (evt) => {
-  try {
-    // Correctly sort and re-index elements dynamically to be sent to the backend
-    const allOrdered = [
-      ...waitingList.value,
-      ...readyList.value,
-      ...holdingList.value
-    ];
-    
-    // Save updated index to items so snap-back is avoided reactively
-    allOrdered.forEach((item, index) => {
-      item.queueNumber = index + 1;
-    });
-
-    const orderedIds = allOrdered.map(q => q.id);
-    await api.patch('/mc/queue/reorder', { orderedIds });
-    showToast('Queue reordered automatically');
-  } catch (error) {
-    showToast('Failed to save queue order');
-    fetchQueue(); // restore state on error
-  }
-};
-
-const sortQueueBySeat = async () => {
-  try {
-    const res = await api.post('/mc/queue/sort');
-    if (res.data.success) {
-      showToast('Queue sorted by seat successfully');
-      await fetchQueue();
-    }
-  } catch (e) {
-    showToast('Failed to sort queue');
-  }
-};
-
-
-const onStageStudent = computed(() => queue.value.find(q => q.status === 'on_stage'));
-const completedList = computed(() => queue.value.filter(q => q.status === 'completed').slice(0, 20));
-const majors = computed(() => [...new Set(queue.value.map(q => q.major).filter(Boolean))]);
-
-const fetchQueue = async () => {
-  try {
-    const params = {};
-    if (filterMajor.value) params.major = filterMajor.value;
-    const res = await api.get('/mc/queue', { params });
-    if (res.data.success) queue.value = res.data.data.queue;
-  } catch (e) { /* silent */ }
-};
-
-const updateStatus = async (item, newStatus) => {
-  try {
-    await api.patch(`/mc/queue/${item.id}/status`, { status: newStatus });
-    const idx = queue.value.findIndex(q => q.id === item.id);
-    if (idx !== -1) {
-      queue.value[idx] = { ...queue.value[idx], status: newStatus,
-        callTime: newStatus === 'on_stage' ? new Date() : queue.value[idx].callTime,
-        completedTime: newStatus === 'completed' ? new Date() : queue.value[idx].completedTime
-      };
-    }
-    showToast(`${item.user?.fullName} → ${statusLabel(newStatus)}`);
-  } catch (e) {
-    showToast('Error updating status');
-  }
-};
-
-const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Completed', holding: 'Holding' }[s] || s);
-const formatTime = (ts) => { if (!ts) return '–'; return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
-const showToast = (msg) => { toast.value = msg; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => { toast.value = ''; }, 3000); };
+const {
+  queue, filterMajor, toastMsg: toast,
+  waitingList, readyList, holdingList,
+  onStageStudent, completedList, majors,
+  fetchQueue, updateStatus, onQueueReorder, sortQueueBySeat,
+  statusLabel, formatTime,
+  initSocket, cleanupSocket
+} = useCeremonyControl();
 
 onMounted(async () => {
   await fetchQueue();
-  const waitForSocket = setInterval(() => {
-    socket = window._ceremonySocket;
-    if (socket) {
-      clearInterval(waitForSocket);
-      socket.on('ceremony:student_updated', (data) => {
-        console.log('[MC/Control] Received ceremony:student_updated via Socket:', data);
-        const idx = queue.value.findIndex(q => q.id === data.queueId);
-        if (idx !== -1) {
-          // Merge new status and timestamps, AND patch the user profile deeply if it exists
-          queue.value[idx] = { 
-            ...queue.value[idx], 
-            status: data.status, 
-            callTime: data.callTime, 
-            completedTime: data.completedTime,
-            user: {
-              ...queue.value[idx].user,
-              profilePhoto: data.profilePhoto, // Ensure profilePhoto is propagated
-            }
-          };
-        }
-        showToast(`🔄 ${data.studentName} → ${statusLabel(data.status)} (by ${data.updatedBy})`);
-      });
-      socket.on('ceremony:ticket_scanned', (data) => { 
-        console.log('[MC/Control] Received ceremony:ticket_scanned via Socket:', data);
-        fetchQueue(); 
-      });
-      socket.on('ceremony:queue_updated', (data) => { 
-        console.log('[MC/Control] Received ceremony:queue_updated via Socket:', data);
-        fetchQueue(); 
-      });
-      socket.on('ceremony:queue_reordered', (data) => {
-        console.log('[MC/Control] Received ceremony:queue_reordered via Socket:', data);
-        fetchQueue();
-      });
-    }
-  }, 300);
+  initSocket();
 });
 
 onUnmounted(() => {
-  clearTimeout(toastTimeout);
-  if (socket) {
-    socket.off('ceremony:student_updated');
-    socket.off('ceremony:ticket_scanned');
-    socket.off('ceremony:queue_updated');
-  }
+  cleanupSocket();
 });
 </script>
 <style scoped>

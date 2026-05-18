@@ -1,9 +1,11 @@
 import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useAdminRegistrations() {
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const registrations = ref([]);
   const searchQuery = ref('');
@@ -64,7 +66,13 @@ export function useAdminRegistrations() {
   };
 
   const rejectRegistration = async (registration) => {
-    if (!confirm('Are you sure you want to cancel this registration?')) return;
+    const confirmed = await confirm({
+      title: 'Cancel Registration?',
+      message: 'Are you sure you want to cancel this registration?',
+      confirmLabel: 'Cancel It',
+      variant: 'danger'
+    });
+    if (!confirmed) return;
     try {
       await api.delete(`/registrations/${registration.id}`);
       registration.registrationStatus = 'cancelled';
@@ -96,7 +104,13 @@ export function useAdminRegistrations() {
       return;
     }
     
-    if (!confirm(`Are you sure you want to approve ${selectedPending.length} registrations?`)) return;
+    const confirmed = await confirm({
+      title: 'Bulk Approve?',
+      message: `Are you sure you want to approve ${selectedPending.length} registrations?`,
+      confirmLabel: 'Approve All',
+      variant: 'info'
+    });
+    if (!confirmed) return;
     
     try {
       loading.value = true;

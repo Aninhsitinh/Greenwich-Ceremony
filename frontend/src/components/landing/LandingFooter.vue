@@ -1,0 +1,70 @@
+<template>
+  <footer class="bg-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-6 pt-16 pb-10">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+        <!-- Brand -->
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-9 h-9 object-contain rounded-lg" />
+            <span class="font-bold text-white">Greenwich Vietnam</span>
+          </div>
+          <p class="text-sm text-gray-400 leading-relaxed mb-6">20 Cộng Hòa, Phường Bảy Hiền, TP Hồ Chí Minh</p>
+          <div class="flex gap-3">
+            <a v-for="s in socials" :key="s.href" :href="s.href" target="_blank" rel="noopener"
+              class="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#003087] flex items-center justify-center transition-all duration-200 hover:scale-110">
+              <img :src="s.img" :alt="s.alt" class="w-4 h-4 object-contain" />
+            </a>
+          </div>
+        </div>
+        <!-- Quick Links -->
+        <div>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Quick Links</h4>
+          <ul class="space-y-2.5">
+            <li v-for="l in navLinks" :key="l.to">
+              <router-link :to="l.to" class="text-sm text-gray-400 hover:text-white transition-colors">{{ l.label }}</router-link>
+            </li>
+          </ul>
+        </div>
+        <!-- Support -->
+        <div>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Support</h4>
+          <ul class="space-y-2.5">
+            <li><router-link to="/faq" class="text-sm text-gray-400 hover:text-white transition-colors">FAQ</router-link></li>
+            <li><router-link to="/privacy" class="text-sm text-gray-400 hover:text-white transition-colors">Privacy Policy</router-link></li>
+            <li><router-link to="/terms" class="text-sm text-gray-400 hover:text-white transition-colors">Terms of Service</router-link></li>
+          </ul>
+        </div>
+        <!-- Map -->
+        <div>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Location</h4>
+          <div class="rounded-2xl overflow-hidden border border-white/10 h-40">
+            <iframe src="https://maps.google.com/maps?q=%C4%90%E1%BA%A1i%20H%E1%BB%8Dc%20Greenwich%20Vi%E1%BB%87t%20Nam%2020%20Cong%20Hoa&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-3">
+        <p class="text-sm text-gray-500">© 2026 FPT Greenwich Vietnam. All rights reserved.</p>
+        <p class="text-xs text-gray-600">Made with ❤️ for Class of 2026</p>
+      </div>
+    </div>
+  </footer>
+</template>
+
+<script setup>
+import fbImg from '@/assets/images/facebook.png';
+import ytImg from '@/assets/images/youtube.png';
+import ttImg from '@/assets/images/tik-tok.png';
+import igImg from '@/assets/images/instagram.png';
+
+defineProps({
+  navLinks: { type: Array, required: true }
+});
+
+const socials = [
+  { href: 'https://www.facebook.com/GreenwichVietnam/', img: fbImg, alt: 'Facebook' },
+  { href: 'https://www.youtube.com/channel/UCGreenwichVN', img: ytImg, alt: 'YouTube' },
+  { href: 'https://www.tiktok.com/@greenwichvietnam', img: ttImg, alt: 'TikTok' },
+  { href: 'https://www.instagram.com/universityofgreenwichvn/', img: igImg, alt: 'Instagram' },
+];
+</script>

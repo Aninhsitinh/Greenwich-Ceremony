@@ -242,42 +242,7 @@
         </div>
 
         <!-- System Maintenance -->
-        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-sm">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary">build</span>
-            System Maintenance
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button class="flex items-center justify-center gap-3 px-6 py-4 bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-800 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors">
-              <span class="material-symbols-outlined text-blue-600 text-2xl">backup</span>
-              <div class="text-left">
-                <p class="font-semibold text-blue-900 dark:text-blue-400">Backup Database</p>
-                <p class="text-xs text-blue-700 dark:text-blue-500">Create system backup</p>
-              </div>
-            </button>
-            <button class="flex items-center justify-center gap-3 px-6 py-4 bg-green-50 dark:bg-green-900/20 border-2 border-green-200 dark:border-green-800 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors">
-              <span class="material-symbols-outlined text-green-600 text-2xl">cloud_upload</span>
-              <div class="text-left">
-                <p class="font-semibold text-green-900 dark:text-green-400">Export Data</p>
-                <p class="text-xs text-green-700 dark:text-green-500">Download all data</p>
-              </div>
-            </button>
-            <button class="flex items-center justify-center gap-3 px-6 py-4 bg-orange-50 dark:bg-orange-900/20 border-2 border-orange-200 dark:border-orange-800 rounded-xl hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors">
-              <span class="material-symbols-outlined text-orange-600 text-2xl">delete_sweep</span>
-              <div class="text-left">
-                <p class="font-semibold text-orange-900 dark:text-orange-400">Clear Cache</p>
-                <p class="text-xs text-orange-700 dark:text-orange-500">Clear system cache</p>
-              </div>
-            </button>
-            <button class="flex items-center justify-center gap-3 px-6 py-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-xl hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors">
-              <span class="material-symbols-outlined text-red-600 text-2xl">restart_alt</span>
-              <div class="text-left">
-                <p class="font-semibold text-red-900 dark:text-red-400">Reset System</p>
-                <p class="text-xs text-red-700 dark:text-red-500">Factory reset</p>
-              </div>
-            </button>
-          </div>
-        </div>
+        <SystemMaintenancePanel />
 
         <!-- Save Button -->
         <div class="flex gap-4">
@@ -303,6 +268,7 @@
 <script setup>
 import { useSystemSettings } from '@/composables/admin/useSystemSettings';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import SystemMaintenancePanel from '@/components/admin/SystemMaintenancePanel.vue';
 
 const navigation = [
   { path: '/admin', icon: 'dashboard', label: 'Dashboard' },

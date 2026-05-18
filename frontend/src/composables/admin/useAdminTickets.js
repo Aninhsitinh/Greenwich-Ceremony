@@ -1,9 +1,11 @@
 import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useAdminTickets() {
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const tickets = ref([]);
   const searchQuery = ref('');
@@ -69,7 +71,13 @@ export function useAdminTickets() {
   };
 
   const invalidateTicket = async (ticket) => {
-    if (confirm(`Are you sure you want to invalidate ticket ${ticket.ticketNumber}?`)) {
+    const confirmed = await confirm({
+      title: 'Invalidate Ticket?',
+      message: `Are you sure you want to invalidate ticket ${ticket.ticketNumber}?`,
+      confirmLabel: 'Invalidate',
+      variant: 'danger'
+    });
+    if (confirmed) {
       try {
         await api.patch(`/tickets/${ticket.id}`, { isValid: false });
         ticket.isValid = false;

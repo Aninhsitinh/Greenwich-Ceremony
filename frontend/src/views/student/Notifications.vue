@@ -228,7 +228,7 @@ onMounted(async () => {
       notifications.value = response.data.data.notifications;
     }
   } catch (error) {
-    console.log('Using demo notifications');
+    // Using demo notifications as fallback
   }
 });
 </script>

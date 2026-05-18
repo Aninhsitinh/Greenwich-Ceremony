@@ -108,12 +108,12 @@ onMounted(() => {
   socket = io(backendUrl, { transports: ['websocket', 'polling'] });
 
   socket.on('connect', () => {
-    console.log('[LiveScreen] Connected to ceremony server');
+
     socket.emit('ceremony:join', { role: 'display', name: 'Public Screen' });
   });
 
   socket.on('ceremony:student_updated', (data) => {
-    console.log('[LiveScreen] Student updated:', data);
+
     if (data.status === 'on_stage') {
       currentStudent.value = data;
     } else if (data.status === 'completed' || data.status === 'waiting' || data.status === 'ready') {

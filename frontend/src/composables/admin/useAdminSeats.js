@@ -1,9 +1,11 @@
 import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useAdminSeats() {
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const seatBookings = ref([]);
   const loading = ref(true);
@@ -85,7 +87,13 @@ export function useAdminSeats() {
   };
 
   const unassignSeat = async (assignment) => {
-    if (confirm(`Unassign seat ${assignment.seatNumber}?`)) {
+    const confirmed = await confirm({
+      title: 'Unassign Seat?',
+      message: `Unassign seat ${assignment.seatNumber}? The student will lose their reservation.`,
+      confirmLabel: 'Unassign',
+      variant: 'warning'
+    });
+    if (confirmed) {
       try {
         await api.delete(`/seats/${assignment.id}`);
         toast.success('Seat unassigned successfully');

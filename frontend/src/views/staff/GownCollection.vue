@@ -216,146 +216,18 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onActivated } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useToast } from 'vue-toastification';
-import api from '@/services/api';
+import { onMounted, onActivated } from 'vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import { useStaffGownCollection } from '@/composables/staff/useStaffGownCollection';
 
-const { t } = useI18n();
-const toast = useToast();
-const navigation = [
-  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
-  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
-  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
-  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
-  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
-  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
-  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
-  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
-];
-const bottomNavigation = navigation.slice(0, 5);
-const loading = ref(true);
-const gownCollections = ref([]);
-const statistics = ref(null);
-const showStatusModal = ref(false);
-const selectedGownCollection = ref(null);
-
-// Status options
-const statusOptions = [
-  { value: 'pending', label: 'Pending', icon: 'schedule', class: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
-  { value: 'scheduled', label: 'Scheduled', icon: 'event', class: 'bg-blue-100 text-blue-700 hover:bg-blue-200' },
-  { value: 'collected', label: 'Collected', icon: 'check_circle', class: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' },
-  { value: 'returned', label: 'Returned', icon: 'keyboard_return', class: 'bg-purple-100 text-purple-700 hover:bg-purple-200' }
-];
-
-// Computed
-const statCards = computed(() => [
-  {
-    icon: 'inventory_2',
-    value: statistics.value?.total || 0,
-    label: 'Total Gowns',
-    bg: 'bg-violet-100 dark:bg-violet-900/20',
-    color: 'text-violet-600',
-    gradient: 'bg-gradient-to-br from-violet-500 to-purple-500'
-  },
-  {
-    icon: 'check_circle',
-    value: statistics.value?.collected || 0,
-    label: 'Collected',
-    bg: 'bg-emerald-100 dark:bg-emerald-900/20',
-    color: 'text-emerald-600',
-    gradient: 'bg-gradient-to-br from-emerald-500 to-teal-500'
-  },
-  {
-    icon: 'pending',
-    value: statistics.value?.pending || 0,
-    label: 'Pending',
-    bg: 'bg-orange-100 dark:bg-orange-900/20',
-    color: 'text-orange-600',
-    gradient: 'bg-gradient-to-br from-orange-500 to-amber-500'
-  },
-  {
-    icon: 'event',
-    value: statistics.value?.scheduled || 0,
-    label: 'Scheduled',
-    bg: 'bg-blue-100 dark:bg-blue-900/20',
-    color: 'text-blue-600',
-    gradient: 'bg-gradient-to-br from-blue-500 to-cyan-500'
-  },
-  {
-    icon: 'percent',
-    value: `${statistics.value?.collectionRate || 0}%`,
-    label: 'Collection Rate',
-    bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/20',
-    color: 'text-fuchsia-600',
-    gradient: 'bg-gradient-to-br from-fuchsia-500 to-pink-500'
-  }
-]);
-
-// Methods
-const loadGownCollectionData = async () => {
-  loading.value = true;
-  try {
-    const response = await api.get('/staff/gown-collection');
-    if (response.data.success) {
-      gownCollections.value = response.data.data.gownCollections;
-      statistics.value = response.data.data.statistics;
-    }
-  } catch (error) {
-    console.error('Error loading gown collection data:', error);
-  } finally {
-    loading.value = false;
-  }
-};
-
-const getInitials = (name) => {
-  if (!name) return '?';
-  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-};
-
-const getStatusClass = (status) => {
-  const classes = {
-    pending: 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300',
-    scheduled: 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300',
-    collected: 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300',
-    returned: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-  };
-  return classes[status] || classes.pending;
-};
-
-const getStatusLabel = (status) => {
-  const labels = {
-    pending: '⏳ Pending',
-    scheduled: '📅 Scheduled',
-    collected: '✅ Collected',
-    returned: '🔄 Returned'
-  };
-  return labels[status] || status;
-};
-
-const changeStatus = (gownCollection) => {
-  selectedGownCollection.value = gownCollection;
-  showStatusModal.value = true;
-};
-
-const updateStatus = async (newStatus) => {
-  try {
-    const response = await api.patch(`/staff/gown-collection/${selectedGownCollection.value.id}`, {
-      status: newStatus
-    });
-
-    if (response.data.success) {
-      showStatusModal.value = false;
-      await loadGownCollectionData();
-    }
-  } catch (error) {
-    console.error('Error updating gown status:', error);
-    toast.error('Failed to update status. Please try again.');
-  }
-};
+const {
+  navigation, bottomNavigation,
+  loading, gownCollections, statistics,
+  showStatusModal, selectedGownCollection,
+  statusOptions, statCards,
+  loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
+  changeStatus, updateStatus
+} = useStaffGownCollection();
 
 onMounted(() => {
   loadGownCollectionData();

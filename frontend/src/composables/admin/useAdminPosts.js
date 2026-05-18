@@ -1,9 +1,11 @@
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useAdminPosts() {
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const posts = ref([]);
   const loading = ref(true);
@@ -106,7 +108,13 @@ export function useAdminPosts() {
   };
 
   const deletePost = async (id) => {
-    if (!confirm('Are you sure you want to delete this post?')) return;
+    const confirmed = await confirm({
+      title: 'Delete Post?',
+      message: 'Are you sure you want to delete this post? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      variant: 'danger'
+    });
+    if (!confirmed) return;
     
     try {
       await api.delete(`/posts/${id}`);

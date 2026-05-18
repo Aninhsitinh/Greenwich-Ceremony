@@ -1,9 +1,11 @@
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { useConfirmDialog } from '@/composables/useConfirmDialog';
 
 export function useSystemSettings() {
   const toast = useToast();
+  const { confirm } = useConfirmDialog();
 
   const loading = ref(true);
   const saving = ref(false);
@@ -115,8 +117,14 @@ export function useSystemSettings() {
     }
   };
 
-  const resetSettings = () => {
-    if (confirm('Reload settings from server?')) {
+  const resetSettings = async () => {
+    const confirmed = await confirm({
+      title: 'Reload Settings?',
+      message: 'This will discard unsaved changes and reload from server.',
+      confirmLabel: 'Reload',
+      variant: 'warning'
+    });
+    if (confirmed) {
       loadSettings();
     }
   };
