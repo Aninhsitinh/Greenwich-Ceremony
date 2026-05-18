@@ -13,9 +13,12 @@ class SocketService {
         }
 
         let url = import.meta.env.VITE_SOCKET_URL || '/';
-        if (import.meta.env.DEV && (url === '/' || url.includes('localhost'))) {
-            // In dev, if using proxy, we should use the same origin as the app
-            url = window.location.origin;
+        if (url === '/') {
+            if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                url = 'https://greenwich-ceremony.onrender.com';
+            } else {
+                url = window.location.origin;
+            }
         }
 
         this.socket = io(url, {
