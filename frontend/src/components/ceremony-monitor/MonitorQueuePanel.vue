@@ -148,7 +148,7 @@ const activeList = computed({
   set: (newVal) => {
     const updatedVal = newVal.map(s => {
       if (s.status === 'holding') {
-        return { ...s, status: 'waiting' };
+        return { ...s, status: 'ready' };
       }
       return s;
     });
@@ -185,7 +185,7 @@ const onActiveListChange = async (evt) => {
   if (evt.added) {
     const student = evt.added.element;
     try {
-      await api.patch(`/mc/queue/${student.id}/status`, { status: 'waiting' });
+      await api.patch(`/mc/queue/${student.id}/status`, { status: 'ready' });
       emit('reorder');
     } catch (e) {
       console.error(e);
