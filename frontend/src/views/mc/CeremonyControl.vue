@@ -74,7 +74,7 @@
     </div>
 
     <!-- 4-Column Queue Board with Holding Room -->
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
       <!-- Ready Column -->
       <div class="bg-white dark:bg-gray-800/80 border border-orange-300/50 dark:border-orange-500/20 rounded-xl flex flex-col shadow-sm shadow-orange-500/5">

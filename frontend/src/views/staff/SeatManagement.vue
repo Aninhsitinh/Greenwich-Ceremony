@@ -29,37 +29,40 @@
         <div ref="scrollContainer" class="overflow-auto custom-scrollbar" style="max-height: 75vh; will-change: scroll-position; transform: translate3d(0, 0, 0); backface-visibility: hidden;"
           @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag"
           :class="{ 'cursor-grab': !isPanning, 'cursor-grabbing select-none': isPanning }">
-          <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8">
+          <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8 text-center block">
+            <div class="inline-block min-w-max text-center">
 
-            <!-- Stage -->
-            <div class="flex justify-start xl:justify-center gap-16 pt-6 pb-3 px-6 min-w-max">
-              <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
-              <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
-            </div>
+              <!-- Stage -->
+              <div class="flex justify-center gap-16 pt-6 pb-3 px-6">
+                <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
+                <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
+              </div>
 
-            <!-- Sections -->
-            <div class="flex items-start justify-start xl:justify-center gap-1 px-4 pb-4 pt-2 min-w-max">
-              <template v-for="section in hallSections" :key="section.label">
-                <div class="flex flex-col items-center">
-                  <div class="flex flex-col gap-[2px]">
-                    <div v-for="row in section.rows" :key="row.label" class="flex gap-[2px]">
-                      <div
-                        v-for="seat in row.seats" :key="seat.id"
-                        :class="getSeatClass(seat)"
-                        :draggable="seat.booking !== null"
-                        @dragstart="onDragStart(seat, $event)"
-                        @dragend="onDragEnd"
-                        @dragover.prevent="onDragOver(seat, $event)"
-                        @dragleave="onDragLeave(seat)"
-                        @drop="onDrop(seat, $event)"
-                        @click="openSeatModal(seat)"
-                        :title="getSeatTitle(seat)"
-                      ></div>
+              <!-- Sections -->
+              <div class="flex items-start justify-center gap-1 px-4 pb-4 pt-2">
+                <template v-for="section in hallSections" :key="section.label">
+                  <div class="flex flex-col items-center">
+                    <div class="flex flex-col gap-[2px]">
+                      <div v-for="row in section.rows" :key="row.label" class="flex gap-[2px]">
+                        <div
+                          v-for="seat in row.seats" :key="seat.id"
+                          :class="getSeatClass(seat)"
+                          :draggable="seat.booking !== null"
+                          @dragstart="onDragStart(seat, $event)"
+                          @dragend="onDragEnd"
+                          @dragover.prevent="onDragOver(seat, $event)"
+                          @dragleave="onDragLeave(seat)"
+                          @drop="onDrop(seat, $event)"
+                          @click="openSeatModal(seat)"
+                          :title="getSeatTitle(seat)"
+                        ></div>
+                      </div>
                     </div>
+                    <span class="text-[10px] font-black text-gray-400 mt-2 uppercase tracking-tighter">{{ section.label }}</span>
                   </div>
-                  <span class="text-[10px] font-black text-gray-400 mt-2 uppercase tracking-tighter">{{ section.label }}</span>
-                </div>
-              </template>
+                </template>
+              </div>
+
             </div>
           </div>
         </div>
