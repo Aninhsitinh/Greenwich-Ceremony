@@ -8,7 +8,8 @@ import {
     updateStudentCeremonyStatus,
     addToProcessionQueue,
     autoPopulateQueue,
-    reorderProcessionQueue
+    reorderProcessionQueue,
+    sortProcessionQueue
 } from '../controllers/mcController.js';
 
 const router = express.Router();
@@ -32,6 +33,7 @@ router.get('/checked-in', getCheckedInStudents);
 router.get('/queue', getProcessionQueue);
 router.post('/queue', addToProcessionQueue);
 router.post('/queue/auto-populate', autoPopulateQueue);
+router.post('/queue/sort', sortProcessionQueue);
 router.patch('/queue/reorder', reorderProcessionQueue);
 router.patch('/queue/:id/status', updateStudentCeremonyStatus);
 

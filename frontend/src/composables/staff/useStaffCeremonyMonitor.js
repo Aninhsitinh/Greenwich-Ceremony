@@ -38,13 +38,14 @@ export function useStaffCeremonyMonitor() {
     return new Date(ts).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
 
-  const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Done' }[s] || s);
-  const statusDot = (s) => ({ waiting: 'bg-gray-400', ready: 'bg-yellow-400', on_stage: 'bg-red-500', completed: 'bg-green-500' }[s] || 'bg-gray-400');
+  const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Done', holding: 'Holding' }[s] || s);
+  const statusDot = (s) => ({ waiting: 'bg-gray-400', ready: 'bg-yellow-400', on_stage: 'bg-red-500', completed: 'bg-green-500', holding: 'bg-purple-500' }[s] || 'bg-gray-400');
   const statusBadge = (s) => ({
     waiting: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400',
     ready: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',
     on_stage: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
-    completed: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+    completed: 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400',
+    holding: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400'
   }[s] || 'bg-gray-100 text-gray-600');
 
   // Initial Fetch Queue
@@ -68,7 +69,7 @@ export function useStaffCeremonyMonitor() {
         }
         
         waitingList.value = queue
-          .filter(q => q.status === 'waiting' || q.status === 'ready')
+          .filter(q => q.status === 'waiting' || q.status === 'ready' || q.status === 'holding')
           .map(q => ({
             id: q.id,
             studentName: q.user.fullName,
@@ -91,12 +92,19 @@ export function useStaffCeremonyMonitor() {
 
   const displayedWaitingList = computed({
     get: () => {
-      if (!filterMajor.value) return waitingList.value;
-      return waitingList.value.filter(s => s.major === filterMajor.value);
+      const sorted = [...waitingList.value].sort((a, b) => a.queueNumber - b.queueNumber);
+      if (!filterMajor.value) return sorted;
+      return sorted.filter(s => s.major === filterMajor.value);
     },
     set: (newVal) => {
+      // Re-index all active procession queue numbers to prevent visual snapback
+      const updatedVal = newVal.map((item, index) => ({
+        ...item,
+        queueNumber: index + 1
+      }));
+
       if (!filterMajor.value) {
-        waitingList.value = newVal;
+        waitingList.value = updatedVal;
         return;
       }
       
@@ -109,9 +117,14 @@ export function useStaffCeremonyMonitor() {
 
       const updatedList = [...waitingList.value];
       for (let i = 0; i < originalFilteredIndices.length; i++) {
-        updatedList[originalFilteredIndices[i]] = newVal[i];
+        updatedList[originalFilteredIndices[i]] = updatedVal[i];
       }
       
+      // Re-sort the whole queue array consecutively so visual matches db
+      updatedList.sort((a, b) => a.queueNumber - b.queueNumber).forEach((item, idx) => {
+        item.queueNumber = idx + 1;
+      });
+
       waitingList.value = updatedList;
     }
   });
@@ -175,7 +188,7 @@ export function useStaffCeremonyMonitor() {
         onStageInfo.value = null;
       }
 
-      if (data.status === 'waiting' || data.status === 'ready') {
+      if (data.status === 'waiting' || data.status === 'ready' || data.status === 'holding') {
         const existingIdx = waitingList.value.findIndex(item => item.id === data.queueId);
         if (existingIdx !== -1) {
           waitingList.value[existingIdx].status = data.status;

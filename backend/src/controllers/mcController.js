@@ -166,6 +166,7 @@ export const getCeremonyOverview = async (req, res, next) => {
         const completed = await prisma.processionQueue.count({ where: { status: 'completed' } });
         const waiting = await prisma.processionQueue.count({ where: { status: 'waiting' } });
         const ready = await prisma.processionQueue.count({ where: { status: 'ready' } });
+        const holding = await prisma.processionQueue.count({ where: { status: 'holding' } });
         const totalQueued = await prisma.processionQueue.count();
 
         res.status(200).json(
@@ -180,6 +181,7 @@ export const getCeremonyOverview = async (req, res, next) => {
                     totalQueued,
                     waiting,
                     ready,
+                    holding,
                     onStage,
                     completed,
                     progressRate: totalQueued > 0 ? Math.round((completed / totalQueued) * 100) : 0
@@ -247,7 +249,7 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
         const { id } = req.params;
         const { status } = req.body;
 
-        const validStatuses = ['waiting', 'ready', 'on_stage', 'completed'];
+        const validStatuses = ['waiting', 'ready', 'on_stage', 'completed', 'holding'];
         if (!validStatuses.includes(status)) {
             return res.status(400).json(formatResponse(false, `Invalid status. Must be one of: ${validStatuses.join(', ')}`));
         }
@@ -406,6 +408,25 @@ export const reorderProcessionQueue = async (req, res, next) => {
 };
 
 
+// Helper to parse seat for robust row-by-row and seat-by-seat sorting
+const parseSeatForSorting = (seatNumber) => {
+    if (!seatNumber) return { row: 'ZZZ', number: 9999 };
+    
+    const cleanSeat = seatNumber.includes('-') 
+        ? seatNumber.split('-').pop().trim() 
+        : seatNumber.trim();
+        
+    const match = cleanSeat.match(/^([A-Za-z]+)(\d+)$/);
+    if (match) {
+        return {
+            row: match[1].toUpperCase(),
+            number: parseInt(match[2], 10)
+        };
+    }
+    
+    return { row: cleanSeat.toUpperCase(), number: 0 };
+};
+
 // @desc    Auto-populate procession queue from checked-in students
 // @route   POST /api/mc/queue/auto-populate
 // @access  Private (MC, Staff, Admin)
@@ -430,10 +451,28 @@ export const autoPopulateQueue = async (req, res, next) => {
             return res.status(200).json(formatResponse(true, 'All checked-in students are already in queue', { added: 0 }));
         }
 
+        // Retrieve seat bookings to sort accurately by Row & Seat
+        const userIds = notInQueue.map(t => t.user.id);
+        const seatBookings = await prisma.seatBooking.findMany({
+            where: { userId: { in: userIds }, status: { not: 'cancelled' }, seatType: 'student' }
+        });
+        const userSeatMap = {};
+        seatBookings.forEach(b => { userSeatMap[b.userId] = b.seatNumber; });
+
+        notInQueue.sort((a, b) => {
+            const seatAStr = userSeatMap[a.user.id] || '';
+            const seatBStr = userSeatMap[b.user.id] || '';
+            const seatA = parseSeatForSorting(seatAStr);
+            const seatB = parseSeatForSorting(seatBStr);
+            if (seatA.row !== seatB.row) {
+                if (seatA.row.length !== seatB.row.length) return seatA.row.length - seatB.row.length;
+                return seatA.row.localeCompare(seatB.row);
+            }
+            return seatA.number - seatB.number;
+        });
+
         const lastEntry = await prisma.processionQueue.findFirst({ orderBy: { queueNumber: 'desc' } });
         let nextNumber = (lastEntry?.queueNumber || 0) + 1;
-
-        notInQueue.sort((a, b) => (a.user.major || '').localeCompare(b.user.major || ''));
 
         const created = await prisma.$transaction(
             notInQueue.map(t =>
@@ -454,6 +493,82 @@ export const autoPopulateQueue = async (req, res, next) => {
         }
 
         res.status(201).json(formatResponse(true, `${created.length} students added to procession queue`, { added: created.length }));
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Sort entire active procession queue by row and seat number
+// @route   POST /api/mc/queue/sort
+// @access  Private (MC, Staff, Admin)
+export const sortProcessionQueue = async (req, res, next) => {
+    try {
+        // Fetch all active queue entries (status waiting, ready, or holding)
+        const activeEntries = await prisma.processionQueue.findMany({
+            where: {
+                status: { in: ['waiting', 'ready', 'holding'] }
+            },
+            include: {
+                user: {
+                    select: {
+                        seatBookings: {
+                            where: { status: { not: 'cancelled' }, seatType: 'student' },
+                            select: { seatNumber: true }
+                        }
+                    }
+                }
+            }
+        });
+
+        if (activeEntries.length === 0) {
+            return res.status(200).json(formatResponse(true, 'No active queue entries to sort', { sortedCount: 0 }));
+        }
+
+        // Sort by seat booking
+        activeEntries.sort((a, b) => {
+            const seatAStr = a.user?.seatBookings?.[0]?.seatNumber || '';
+            const seatBStr = b.user?.seatBookings?.[0]?.seatNumber || '';
+            
+            const seatA = parseSeatForSorting(seatAStr);
+            const seatB = parseSeatForSorting(seatBStr);
+            
+            if (seatA.row !== seatB.row) {
+                if (seatA.row.length !== seatB.row.length) {
+                    return seatA.row.length - seatB.row.length;
+                }
+                return seatA.row.localeCompare(seatB.row);
+            }
+            
+            return seatA.number - seatB.number;
+        });
+
+        // Run sequential updates inside a transaction to set consecutive queueNumbers
+        const updates = activeEntries.map((entry, index) => {
+            return prisma.processionQueue.update({
+                where: { id: entry.id },
+                data: { queueNumber: index + 1 }
+            });
+        });
+
+        await prisma.$transaction(updates);
+
+        // Fetch sorted list to return and broadcast
+        const sortedList = await prisma.processionQueue.findMany({
+            where: {
+                status: { in: ['waiting', 'ready', 'holding'] }
+            },
+            select: { id: true, queueNumber: true, status: true },
+            orderBy: [{ queueNumber: 'asc' }]
+        });
+
+        const io = req.app.get('io');
+        if (io) {
+            io.to('ceremony').emit('ceremony:queue_reordered', {
+                items: sortedList
+            });
+        }
+
+        res.status(200).json(formatResponse(true, 'Queue sorted by row and seat successfully', { sortedCount: activeEntries.length }));
     } catch (error) {
         next(error);
     }

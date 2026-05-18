@@ -6,12 +6,17 @@
         <h2 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-orange-500">Ceremony Control</h2>
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Real-time bidirectional sync with Staff</p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 flex-wrap">
         <select v-model="filterMajor" @change="fetchQueue"
           class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
           <option value="">All Majors</option>
           <option v-for="m in majors" :key="m" :value="m">{{ m }}</option>
         </select>
+        <button @click="sortQueueBySeat"
+          class="px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-[0_0_10px_rgba(37,99,235,0.2)]">
+          <span class="material-symbols-outlined text-xs">sort_by_alpha</span>
+          Sort Seats
+        </button>
         <button @click="fetchQueue"
           class="px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-white text-sm rounded-lg transition-colors">
           <span class="material-symbols-outlined text-sm">refresh</span>
@@ -68,8 +73,8 @@
       </div>
     </div>
 
-    <!-- 3-Column Queue Board -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- 4-Column Queue Board with Holding Room -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
 
       <!-- Ready Column -->
       <div class="bg-white dark:bg-gray-800/80 border border-orange-300/50 dark:border-orange-500/20 rounded-xl flex flex-col shadow-sm shadow-orange-500/5">
@@ -82,7 +87,7 @@
           <draggable 
             v-else
             v-model="readyList" 
-            group="ready" 
+            group="queueGroup" 
             item-key="id" 
             @end="onQueueReorder"
             ghost-class="opacity-50"
@@ -95,10 +100,17 @@
                   <span class="text-gray-900 dark:text-white text-sm font-semibold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
-                <button @click="updateStatus(item, 'on_stage')" :disabled="!!onStageStudent"
-                  class="w-full py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(249,115,22,0.3)]">
-                  <span class="material-symbols-outlined text-sm">mic</span> Call to Stage
-                </button>
+                <div class="flex gap-2">
+                  <button @click="updateStatus(item, 'on_stage')" :disabled="!!onStageStudent"
+                    class="flex-1 py-1.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1 shadow-[0_0_15px_rgba(249,115,22,0.2)]">
+                    <span class="material-symbols-outlined text-xs">mic</span> Call
+                  </button>
+                  <button @click="updateStatus(item, 'holding')"
+                    class="px-2.5 py-1.5 bg-purple-100 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400 hover:bg-purple-200 hover:text-purple-700 rounded-lg transition-colors flex items-center justify-center"
+                    title="Hold student (Late/Break)">
+                    <span class="material-symbols-outlined text-sm">pause_circle</span>
+                  </button>
+                </div>
               </div>
             </template>
           </draggable>
@@ -116,7 +128,7 @@
           <draggable 
             v-else
             v-model="waitingList" 
-            group="waiting" 
+            group="queueGroup" 
             item-key="id" 
             @end="onQueueReorder"
             ghost-class="opacity-50"
@@ -129,9 +141,50 @@
                   <span class="text-gray-900 dark:text-white text-sm font-semibold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
-                <button @click="updateStatus(item, 'ready')"
-                  class="w-full py-1.5 bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
-                  <span class="material-symbols-outlined text-xs">notifications_active</span> Mark Ready
+                <div class="flex gap-2">
+                  <button @click="updateStatus(item, 'ready')"
+                    class="flex-1 py-1.5 bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined text-xs">notifications_active</span> Mark Ready
+                  </button>
+                  <button @click="updateStatus(item, 'holding')"
+                    class="px-2.5 py-1.5 bg-purple-100 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400 hover:bg-purple-200 hover:text-purple-700 rounded-lg transition-colors flex items-center justify-center"
+                    title="Hold student (Late/Break)">
+                    <span class="material-symbols-outlined text-xs">pause_circle</span>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </draggable>
+        </div>
+      </div>
+
+      <!-- Holding Column -->
+      <div class="bg-white dark:bg-gray-800/80 border border-purple-300/50 dark:border-purple-500/20 rounded-xl flex flex-col shadow-sm shadow-purple-500/5">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-purple-100/50 dark:border-purple-500/10 bg-gradient-to-r from-purple-50/50 to-transparent dark:from-purple-500/5 dark:to-transparent">
+          <span class="w-2.5 h-2.5 bg-purple-500 rounded-full shadow-[0_0_6px_rgba(168,85,247,0.6)]"></span>
+          <span class="text-gray-900 dark:text-white text-sm font-semibold">Holding Room ({{ holdingList.length }})</span>
+        </div>
+        <div class="flex-1 overflow-y-auto max-h-96 divide-y divide-gray-100 dark:divide-gray-700/50">
+          <div v-if="holdingList.length === 0" class="text-center text-gray-400 text-xs py-8">Holding room is empty</div>
+          <draggable 
+            v-else
+            v-model="holdingList" 
+            group="queueGroup" 
+            item-key="id" 
+            @end="onQueueReorder"
+            ghost-class="opacity-50"
+          >
+            <template #item="{ element: item }">
+              <div class="p-3 cursor-move hover:bg-purple-50/50 dark:hover:bg-purple-500/5 transition-colors">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm">drag_indicator</span>
+                  <span class="text-purple-500 dark:text-purple-400 text-xs font-bold">#{{ item.queueNumber }}</span>
+                  <span class="text-gray-900 dark:text-white text-sm font-semibold flex-1 truncate">{{ item.user?.fullName }}</span>
+                </div>
+                <p class="text-gray-500 text-xs mb-2 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
+                <button @click="updateStatus(item, 'waiting')"
+                  class="w-full py-1.5 bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold rounded-lg transition-colors flex items-center justify-center gap-1">
+                  <span class="material-symbols-outlined text-xs">play_arrow</span> Return to Queue
                 </button>
               </div>
             </template>
@@ -180,7 +233,7 @@ const toast = ref('');
 let toastTimeout = null;
 let socket = null;
 
-// We need the lists to be settable by draggable, so we use computed with get/set
+// Re-indexes list elements and returns consecutive queueNumber orders
 const waitingList = computed({
   get: () => {
     return queue.value
@@ -188,41 +241,75 @@ const waitingList = computed({
       .sort((a, b) => a.queueNumber - b.queueNumber);
   },
   set: (val) => {
-    // Draggable updates the array, we sync back to 'queue'
+    // Correct consecutive queue numbering based on visual drag indices
+    const updatedVal = val.map((item, index) => ({
+      ...item,
+      queueNumber: index + 1
+    }));
     const otherStatus = queue.value.filter(q => q.status !== 'waiting');
-    queue.value = [...otherStatus, ...val];
+    queue.value = [...otherStatus, ...updatedVal];
   }
 });
 
 const readyList = computed({
   get: () => queue.value.filter(q => q.status === 'ready').sort((a, b) => a.queueNumber - b.queueNumber),
   set: (val) => {
+    const updatedVal = val.map((item, index) => ({
+      ...item,
+      queueNumber: index + 1
+    }));
     const otherStatus = queue.value.filter(q => q.status !== 'ready');
-    queue.value = [...otherStatus, ...val];
+    queue.value = [...otherStatus, ...updatedVal];
+  }
+});
+
+const holdingList = computed({
+  get: () => queue.value.filter(q => q.status === 'holding').sort((a, b) => a.queueNumber - b.queueNumber),
+  set: (val) => {
+    const updatedVal = val.map((item, index) => ({
+      ...item,
+      queueNumber: index + 1
+    }));
+    const otherStatus = queue.value.filter(q => q.status !== 'holding');
+    queue.value = [...otherStatus, ...updatedVal];
   }
 });
 
 const onQueueReorder = async (evt) => {
   try {
-    // Determine which list was manipulated based on item status or context
-    // The visual queue lists are already updated by vuedraggable's `v-model`
-    // We can bundle both into a single order array and send to backend
-    // Or just send ALL ordered items so the backend resets queueNumbers accurately
-    
-    // Sort all active people (waiting + ready) visually to be submitted to backend
+    // Correctly sort and re-index elements dynamically to be sent to the backend
     const allOrdered = [
       ...waitingList.value,
-      ...readyList.value
+      ...readyList.value,
+      ...holdingList.value
     ];
     
+    // Save updated index to items so snap-back is avoided reactively
+    allOrdered.forEach((item, index) => {
+      item.queueNumber = index + 1;
+    });
+
     const orderedIds = allOrdered.map(q => q.id);
     await api.patch('/mc/queue/reorder', { orderedIds });
     showToast('Queue reordered automatically');
   } catch (error) {
-    showToast('Failed to save queue order limit');
+    showToast('Failed to save queue order');
     fetchQueue(); // restore state on error
   }
 };
+
+const sortQueueBySeat = async () => {
+  try {
+    const res = await api.post('/mc/queue/sort');
+    if (res.data.success) {
+      showToast('Queue sorted by seat successfully');
+      await fetchQueue();
+    }
+  } catch (e) {
+    showToast('Failed to sort queue');
+  }
+};
+
 
 const onStageStudent = computed(() => queue.value.find(q => q.status === 'on_stage'));
 const completedList = computed(() => queue.value.filter(q => q.status === 'completed').slice(0, 20));
@@ -253,7 +340,7 @@ const updateStatus = async (item, newStatus) => {
   }
 };
 
-const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Completed' }[s] || s);
+const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Completed', holding: 'Holding' }[s] || s);
 const formatTime = (ts) => { if (!ts) return '–'; return new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
 const showToast = (msg) => { toast.value = msg; clearTimeout(toastTimeout); toastTimeout = setTimeout(() => { toast.value = ''; }, 3000); };
 
