@@ -218,10 +218,12 @@
 <script setup>
 import { ref, computed, onMounted, onActivated } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const { t } = useI18n();
+const toast = useToast();
 const navigation = [
   { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
@@ -351,7 +353,7 @@ const updateStatus = async (newStatus) => {
     }
   } catch (error) {
     console.error('Error updating gown status:', error);
-    alert('Failed to update status. Please try again.');
+    toast.error('Failed to update status. Please try again.');
   }
 };
 

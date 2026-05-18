@@ -251,10 +251,12 @@
 <script setup>
 import { ref, onMounted, onActivated, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 import { authService } from '@/services/authService';
 
 const authStore = useAuthStore();
+const toast = useToast();
 
 // State
 const loading = ref(true);
@@ -341,7 +343,7 @@ const saveProfile = async () => {
     }
   } catch (error) {
     console.error('Error updating profile:', error);
-    alert('Failed to update profile. Please try again.');
+    toast.error('Failed to update profile. Please try again.');
   } finally {
     saving.value = false;
   }
@@ -353,12 +355,12 @@ const handlePhotoUpload = async (event) => {
   if (!file) return;
 
   if (!file.type.startsWith('image/')) {
-    alert('Please select an image file');
+    toast.warning('Please select an image file');
     return;
   }
 
   if (file.size > 5 * 1024 * 1024) {
-    alert('Image size must be less than 5MB');
+    toast.warning('Image size must be less than 5MB');
     return;
   }
 
@@ -381,7 +383,7 @@ const handlePhotoUpload = async (event) => {
         }
       } catch (error) {
         console.error('Error uploading photo:', error);
-        alert('Failed to upload photo');
+        toast.error('Failed to upload photo');
       } finally {
         uploadingPhoto.value = false;
       }

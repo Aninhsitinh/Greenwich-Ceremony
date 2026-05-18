@@ -1,12 +1,14 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 import { authService } from '@/services/authService';
 
 export function useStaffSettings() {
   const authStore = useAuthStore();
   const { t } = useI18n();
+  const toast = useToast();
 
   const navigation = computed(() => [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
@@ -109,7 +111,7 @@ export function useStaffSettings() {
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      alert('Failed to update profile. Please try again.');
+      toast.error('Failed to update profile. Please try again.');
     } finally {
       saving.value = false;
     }
@@ -121,12 +123,12 @@ export function useStaffSettings() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file');
+      toast.warning('Please select an image file');
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert('Image size must be less than 5MB');
+      toast.warning('Image size must be less than 5MB');
       return;
     }
 
@@ -149,7 +151,7 @@ export function useStaffSettings() {
           }
         } catch (error) {
           console.error('Error uploading photo:', error);
-          alert('Failed to upload photo');
+          toast.error('Failed to upload photo');
         } finally {
           uploadingPhoto.value = false;
         }

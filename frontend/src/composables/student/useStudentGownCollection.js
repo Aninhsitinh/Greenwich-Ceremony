@@ -2,6 +2,7 @@ import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 import QRCodeStyling from 'qr-code-styling';
 
@@ -9,6 +10,7 @@ export function useStudentGownCollection() {
   const router = useRouter();
   const authStore = useAuthStore();
   const { t } = useI18n();
+  const toast = useToast();
 
   const gownRequest = ref(null);
   const selectedSize = ref(null);
@@ -163,7 +165,7 @@ export function useStudentGownCollection() {
 
   const submitRequest = async () => {
     if (!selectedSize.value) {
-      alert(t('student.select_size_error', 'Please select a size'));
+      toast.warning(t('student.select_size_error', 'Please select a size'));
       return;
     }
 
@@ -193,7 +195,7 @@ export function useStudentGownCollection() {
       }
     } catch (error) {
       console.error('Error submitting request:', error);
-      alert(error.response?.data?.message || t('common.error'));
+      toast.error(error.response?.data?.message || t('common.error'));
     } finally {
       isSubmitting.value = false;
     }

@@ -2,6 +2,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useI18n } from 'vue-i18n';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 import QRCodeStyling from 'qr-code-styling';
 
@@ -9,6 +10,7 @@ export function useStudentTicket() {
   const router = useRouter();
   const authStore = useAuthStore();
   const { t } = useI18n();
+  const toast = useToast();
 
   const user = computed(() => authStore.user);
 
@@ -293,11 +295,11 @@ export function useStudentTicket() {
       const response = await api.post('/tickets/generate');
       if (response.data.success) {
         await fetchTicket();
-        alert('Ticket generated successfully!');
+        toast.success('Ticket generated successfully!');
       }
     } catch (error) {
       console.error('Error generating ticket:', error);
-      alert(error.response?.data?.message || 'Failed to generate ticket');
+      toast.error(error.response?.data?.message || 'Failed to generate ticket');
     } finally {
       generating.value = false;
     }
@@ -323,15 +325,15 @@ export function useStudentTicket() {
       link.click();
     } catch (error) {
       console.error('Download failed:', error);
-      alert('Failed to download ticket. Please try taking a screenshot.');
+      toast.error('Failed to download ticket. Please try taking a screenshot.');
     } finally {
       isDownloading.value = false;
     }
   };
 
   const deleteTicket = async () => {
-    if (!ticket.value || !confirm('Are you sure you want to cancel this ticket? This action cannot be undone.')) return;
-    alert('Please contact support to cancel your ticket.');
+    if (!ticket.value) return;
+    toast.info('Please contact support to cancel your ticket.');
   };
 
   const fetchDynamicToken = async () => {

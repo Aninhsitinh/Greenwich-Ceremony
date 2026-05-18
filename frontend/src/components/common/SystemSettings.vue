@@ -206,7 +206,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
+
+const toast = useToast();
 
 const loading = ref(true);
 const saving = ref(false);
@@ -276,7 +279,7 @@ const saveSettings = async () => {
     }
   } catch (error) {
     console.error('Error saving settings:', error);
-    alert('Failed to save settings');
+    toast.error('Failed to save settings');
   } finally {
     saving.value = false;
   }

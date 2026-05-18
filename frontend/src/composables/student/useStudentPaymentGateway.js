@@ -1,12 +1,14 @@
 import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 
 export function useStudentPaymentGateway() {
   const route = useRoute();
   const router = useRouter();
   const authStore = useAuthStore();
+  const toast = useToast();
 
   const currentStep = ref(1);
   const isSuccess = ref(false);
@@ -106,7 +108,7 @@ export function useStudentPaymentGateway() {
 
     } catch (error) {
       console.error('Payment submission error:', error);
-      alert('Failed to submit payment. Please try again.');
+      toast.error('Failed to submit payment. Please try again.');
     } finally {
       isUploading.value = false;
     }
