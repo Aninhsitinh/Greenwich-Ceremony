@@ -2,7 +2,7 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
-import { useConfirmDialog } from '@/composables/useConfirmDialog';
+import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 
 export function useStaffFinance() {
   const { t } = useI18n();

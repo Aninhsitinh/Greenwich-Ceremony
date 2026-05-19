@@ -2,7 +2,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
-import { useConfirmDialog } from '@/composables/useConfirmDialog';
+import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 import api from '@/services/api';
 
 export function useStudentRegistration() {

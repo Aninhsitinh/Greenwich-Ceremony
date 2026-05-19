@@ -1,7 +1,7 @@
 import { ref, onMounted } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
-import { useConfirmDialog } from '@/composables/useConfirmDialog';
+import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 
 export function useSystemSettings() {
   const toast = useToast();

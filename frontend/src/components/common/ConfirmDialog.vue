@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { useConfirmDialog } from '@/composables/useConfirmDialog';
+import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 
 const { isVisible, title, message, confirmLabel, cancelLabel, variant, handleConfirm, handleCancel } = useConfirmDialog();
 </script>
