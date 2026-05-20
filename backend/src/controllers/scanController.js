@@ -1,6 +1,7 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
 import jwt from 'jsonwebtoken';
+import { invalidateCache } from '../utils/cache.js';
 
 /**
  * @desc    Xử lý quét mã QR để lấy đồ (Lễ phục + Vòng tay/Giấy mời)
@@ -119,6 +120,9 @@ export const scanLogistics = async (req, res, next) => {
             });
         }
 
+        // Invalidate dashboard statistics cache
+        await invalidateCache('staff:dashboard_stats');
+
         res.status(200).json(formatResponse(true, 'Logistics (Gown & Wristband) updated successfully', {
             student: {
                 fullName: user.fullName,
@@ -209,6 +213,9 @@ export const scanReturn = async (req, res, next) => {
                 returnDate: new Date()
             }
         });
+
+        // Invalidate dashboard statistics cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(200).json(formatResponse(true, 'Gown returned successfully. Process complete.', {
             student: {

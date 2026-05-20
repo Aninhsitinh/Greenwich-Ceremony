@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import xlsx from 'xlsx';
 import bcrypt from 'bcryptjs';
+import { invalidateCache } from '../utils/cache.js';
 
 const prisma = new PrismaClient();
 
@@ -256,6 +257,10 @@ export const importStudents = async (req, res, next) => {
         }
 
         results.success = finalValidRows.length;
+
+        // Invalidate dashboard and ceremony stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json({
             success: true,
@@ -517,6 +522,10 @@ export const importPayments = async (req, res, next) => {
         }
 
         results.success = finalValidRows.length;
+
+        // Invalidate dashboard and ceremony stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json({
             success: true,

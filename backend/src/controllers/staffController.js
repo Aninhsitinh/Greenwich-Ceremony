@@ -2,111 +2,112 @@ import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
 import { logAuditAction } from '../utils/auditLogger.js';
 import ExcelJS from 'exceljs';
+import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
 // @desc    Get dashboard statistics for staff
 // @route   GET /api/staff/statistics
 // @access  Private (Staff, Admin)
 export const getDashboardStatistics = async (req, res, next) => {
     try {
-        // Total students
-        const totalStudents = await prisma.user.count({ where: { role: 'student' } });
+        const statsData = await withCache('staff:dashboard_stats', async () => {
+            // Total students
+            const totalStudents = await prisma.user.count({ where: { role: 'student' } });
 
-        // Registration statistics
-        const totalRegistrations = await prisma.registration.count();
-        const confirmedRegistrations = await prisma.registration.count({
-            where: {
-                registrationStatus: { in: ['pending', 'confirmed'] }
-            }
-        });
-        const registrationRate = totalStudents > 0
-            ? Math.round((totalRegistrations / totalStudents) * 100)
-            : 0;
-
-        // Ticket statistics
-        const totalTickets = await prisma.ticket.count();
-        const ticketGenerationRate = totalStudents > 0
-            ? Math.round((totalTickets / totalStudents) * 100)
-            : 0;
-
-        // Seat statistics
-        const totalSeatsBooked = await prisma.seatBooking.count({
-            where: { status: { not: 'cancelled' } }
-        });
-        const totalCapacity = 500; // Update based on venue capacity
-
-        const availableSeats = totalCapacity - totalSeatsBooked;
-        const occupancyRate = Math.round((totalSeatsBooked / totalCapacity) * 100);
-
-        // Gown collection stats from GownCollection table
-        const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected' } });
-        const gownCollectionRate = totalRegistrations > 0
-            ? Math.round((gownsCollected / totalRegistrations) * 100)
-            : 0;
-
-        // Recent registrations (last 7 days)
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        const recentRegistrations = await prisma.registration.count({
-            where: { createdAt: { gte: sevenDaysAgo } }
-        });
-
-        // Gown size distribution from GownCollection table
-        const gownSizeGroup = await prisma.gownCollection.groupBy({
-            by: ['size'],
-            _count: { size: true }
-        });
-
-        const gownSizeDistribution = gownSizeGroup.map(g => ({
-            size: g.size || 'Unknown',
-            count: g._count.size
-        }));
-
-        // Attendance confirmation rate
-        const attendanceConfirmed = await prisma.registration.count({
-            where: { attendanceConfirmed: true }
-        });
-        const confirmationRate = totalRegistrations > 0
-            ? Math.round((attendanceConfirmed / totalRegistrations) * 100)
-            : 0;
-
-        // Majors Distribution
-        const majorGroup = await prisma.user.groupBy({
-            by: ['major'],
-            where: { role: 'student' },
-            _count: { id: true }
-        });
-        const majorsDistribution = majorGroup.map(m => ({
-            major: m.major || 'Unknown',
-            count: m._count.id
-        })).sort((a, b) => b.count - a.count);
-
-        // Registration Timeline (last 7 days)
-        const registrationTimeline = [];
-        for (let i = 6; i >= 0; i--) {
-            const date = new Date();
-            date.setDate(date.getDate() - i);
-            date.setHours(0, 0, 0, 0);
-            
-            const nextDate = new Date(date);
-            nextDate.setDate(nextDate.getDate() + 1);
-
-            const count = await prisma.registration.count({
+            // Registration statistics
+            const totalRegistrations = await prisma.registration.count();
+            const confirmedRegistrations = await prisma.registration.count({
                 where: {
-                    createdAt: {
-                        gte: date,
-                        lt: nextDate
-                    }
+                    registrationStatus: { in: ['pending', 'confirmed'] }
                 }
             });
+            const registrationRate = totalStudents > 0
+                ? Math.round((totalRegistrations / totalStudents) * 100)
+                : 0;
 
-            registrationTimeline.push({
-                date: date.toISOString().split('T')[0], // YYYY-MM-DD
-                count
+            // Ticket statistics
+            const totalTickets = await prisma.ticket.count();
+            const ticketGenerationRate = totalStudents > 0
+                ? Math.round((totalTickets / totalStudents) * 100)
+                : 0;
+
+            // Seat statistics
+            const totalSeatsBooked = await prisma.seatBooking.count({
+                where: { status: { not: 'cancelled' } }
             });
-        }
+            const totalCapacity = 500; // Update based on venue capacity
 
-        res.status(200).json(
-            formatResponse(true, 'Statistics retrieved successfully', {
+            const availableSeats = totalCapacity - totalSeatsBooked;
+            const occupancyRate = Math.round((totalSeatsBooked / totalCapacity) * 100);
+
+            // Gown collection stats from GownCollection table
+            const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected' } });
+            const gownCollectionRate = totalRegistrations > 0
+                ? Math.round((gownsCollected / totalRegistrations) * 100)
+                : 0;
+
+            // Recent registrations (last 7 days)
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            const recentRegistrations = await prisma.registration.count({
+                where: { createdAt: { gte: sevenDaysAgo } }
+            });
+
+            // Gown size distribution from GownCollection table
+            const gownSizeGroup = await prisma.gownCollection.groupBy({
+                by: ['size'],
+                _count: { size: true }
+            });
+
+            const gownSizeDistribution = gownSizeGroup.map(g => ({
+                size: g.size || 'Unknown',
+                count: g._count.size
+            }));
+
+            // Attendance confirmation rate
+            const attendanceConfirmed = await prisma.registration.count({
+                where: { attendanceConfirmed: true }
+            });
+            const confirmationRate = totalRegistrations > 0
+                ? Math.round((attendanceConfirmed / totalRegistrations) * 100)
+                : 0;
+
+            // Majors Distribution
+            const majorGroup = await prisma.user.groupBy({
+                by: ['major'],
+                where: { role: 'student' },
+                _count: { id: true }
+            });
+            const majorsDistribution = majorGroup.map(m => ({
+                major: m.major || 'Unknown',
+                count: m._count.id
+            })).sort((a, b) => b.count - a.count);
+
+            // Registration Timeline (last 7 days)
+            const registrationTimeline = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                date.setHours(0, 0, 0, 0);
+                
+                const nextDate = new Date(date);
+                nextDate.setDate(nextDate.getDate() + 1);
+
+                const count = await prisma.registration.count({
+                    where: {
+                        createdAt: {
+                            gte: date,
+                            lt: nextDate
+                        }
+                    }
+                });
+
+                registrationTimeline.push({
+                    date: date.toISOString().split('T')[0], // YYYY-MM-DD
+                    count
+                });
+            }
+
+            return {
                 overview: {
                     totalStudents,
                     totalRegistrations,
@@ -135,7 +136,11 @@ export const getDashboardStatistics = async (req, res, next) => {
                     majorsDistribution,
                     registrationTimeline
                 }
-            })
+            };
+        }, TTL.STATS);
+
+        res.status(200).json(
+            formatResponse(true, 'Statistics retrieved successfully', statsData)
         );
     } catch (error) {
         next(error);
@@ -416,6 +421,9 @@ export const updateGownStatus = async (req, res, next) => {
             ipAddress: req.ip
         });
 
+        // Invalidate dashboard statistics cache
+        await invalidateCache('staff:dashboard_stats');
+
         res.status(200).json(
             formatResponse(true, 'Gown collection status updated successfully', {
                 gownCollection
@@ -680,6 +688,9 @@ export const toggleStudentStatus = async (req, res, next) => {
             targetModel: 'User',
             ipAddress: req.ip
         });
+
+        // Invalidate dashboard statistics cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(200).json(
             formatResponse(true, `Student status updated to ${status}`, {

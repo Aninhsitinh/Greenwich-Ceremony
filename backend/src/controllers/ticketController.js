@@ -4,6 +4,7 @@ import { generateQRCode, generateTicketNumber } from '../utils/generateQR.js';
 import { updateJourneyStatus } from '../utils/journeyHelpers.js';
 import { logAuditAction } from '../utils/auditLogger.js';
 import jwt from 'jsonwebtoken';
+import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Generate ticket for registered user
 // @route   POST /api/tickets/generate
@@ -370,6 +371,10 @@ export const scanTicket = async (req, res, next) => {
             // Emit socket event to the student's personal room for notification
             io.to(ticket.userId.toString()).emit('new_notification', notification);
         }
+
+        // Invalidate dashboard and ceremony statistics cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(
             formatResponse(true, 'Ticket scanned successfully', { ticket: ticketObj })

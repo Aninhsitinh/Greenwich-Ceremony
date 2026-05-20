@@ -351,6 +351,8 @@ export const cancelBooking = async (req, res, next) => {
         });
 
         invalidateCache('seats:');
+        invalidateCache('staff:dashboard_stats');
+        invalidateCache('mc:ceremony_overview');
         res.status(200).json(formatResponse(true, 'Booking cancelled successfully'));
     } catch (error) {
         if (error.code === 'P2025') {
@@ -518,6 +520,8 @@ export const staffAssignSeats = async (req, res, next) => {
         }
         
         invalidateCache('seats:');
+        invalidateCache('staff:dashboard_stats');
+        invalidateCache('mc:ceremony_overview');
 
         const io = req.app.get('io');
         if (io) {
@@ -601,6 +605,8 @@ export const dragMoveSeat = async (req, res, next) => {
         }
 
         invalidateCache('seats:');
+        invalidateCache('staff:dashboard_stats');
+        invalidateCache('mc:ceremony_overview');
 
         const io = req.app.get('io');
         if (io) {
@@ -657,6 +663,8 @@ export const adminUpdateSeat = async (req, res, next) => {
         });
 
         invalidateCache('seats:');
+        invalidateCache('staff:dashboard_stats');
+        invalidateCache('mc:ceremony_overview');
 
         const io = req.app.get('io');
         if (io) {

@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
 // @desc    Get student attendance list (all students + check-in + seat info)
 // @route   GET /api/mc/students
@@ -158,19 +159,19 @@ export const getProcessionQueue = async (req, res, next) => {
 // @access  Private (MC, Staff, Admin)
 export const getCeremonyOverview = async (req, res, next) => {
     try {
-        const totalStudents = await prisma.user.count({ where: { role: 'student' } });
-        const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student' } });
-        const seated = await prisma.seatBooking.count({ where: { status: 'confirmed' } });
+        const statsData = await withCache('mc:ceremony_overview', async () => {
+            const totalStudents = await prisma.user.count({ where: { role: 'student' } });
+            const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student' } });
+            const seated = await prisma.seatBooking.count({ where: { status: 'confirmed' } });
 
-        const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage' } });
-        const completed = await prisma.processionQueue.count({ where: { status: 'completed' } });
-        const waiting = await prisma.processionQueue.count({ where: { status: 'waiting' } });
-        const ready = await prisma.processionQueue.count({ where: { status: 'ready' } });
-        const holding = await prisma.processionQueue.count({ where: { status: 'holding' } });
-        const totalQueued = await prisma.processionQueue.count();
+            const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage' } });
+            const completed = await prisma.processionQueue.count({ where: { status: 'completed' } });
+            const waiting = await prisma.processionQueue.count({ where: { status: 'waiting' } });
+            const ready = await prisma.processionQueue.count({ where: { status: 'ready' } });
+            const holding = await prisma.processionQueue.count({ where: { status: 'holding' } });
+            const totalQueued = await prisma.processionQueue.count();
 
-        res.status(200).json(
-            formatResponse(true, 'Ceremony overview retrieved', {
+            return {
                 students: {
                     total: totalStudents,
                     checkedIn,
@@ -186,7 +187,11 @@ export const getCeremonyOverview = async (req, res, next) => {
                     completed,
                     progressRate: totalQueued > 0 ? Math.round((completed / totalQueued) * 100) : 0
                 }
-            })
+            };
+        }, 10); // Cache for 10 seconds for real-time responsiveness
+
+        res.status(200).json(
+            formatResponse(true, 'Ceremony overview retrieved', statsData)
         );
     } catch (error) {
         next(error);
@@ -313,6 +318,9 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
             });
         }
 
+        // Invalidate MC ceremony overview cache
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(200).json(
             formatResponse(true, `Student status updated to ${status}`, { queueEntry })
         );
@@ -359,6 +367,9 @@ export const addToProcessionQueue = async (req, res, next) => {
             });
         }
 
+        // Invalidate MC ceremony overview cache
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(201).json(formatResponse(true, 'Student added to procession queue', { entry }));
     } catch (error) {
         next(error);
@@ -400,6 +411,9 @@ export const reorderProcessionQueue = async (req, res, next) => {
                 items: updatedQueue
             });
         }
+
+        // Invalidate MC ceremony overview cache
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(formatResponse(true, 'Queue reordered successfully', { updatedCount: orderedIds.length }));
     } catch (error) {
@@ -492,6 +506,9 @@ export const autoPopulateQueue = async (req, res, next) => {
             io.to('ceremony').emit('ceremony:queue_updated', { total: created.length, message: `${created.length} students added to queue` });
         }
 
+        // Invalidate MC ceremony overview cache
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(201).json(formatResponse(true, `${created.length} students added to procession queue`, { added: created.length }));
     } catch (error) {
         next(error);
@@ -567,6 +584,9 @@ export const sortProcessionQueue = async (req, res, next) => {
                 items: sortedList
             });
         }
+
+        // Invalidate MC ceremony overview cache
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(formatResponse(true, 'Queue sorted by row and seat successfully', { sortedCount: activeEntries.length }));
     } catch (error) {
