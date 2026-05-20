@@ -1,17 +1,19 @@
 <template>
   <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+    <!-- Top Header of Checklist -->
     <div class="flex items-center justify-between mb-8">
       <div class="space-y-1">
-        <h2 class="text-2xl font-black text-black dark:text-white flex items-center gap-3">
+        <h2 class="text-2xl font-black text-slate-800 dark:text-white flex items-center gap-3">
           {{ $t('journey.title') }}
         </h2>
-        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('journey.subtitle') }}</p>
+        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-1">{{ $t('journey.subtitle') }}</p>
       </div>
-      <div class="px-4 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 shadow-sm">
-        <span class="text-sm font-black text-blue-600 dark:text-blue-400">{{ completedTasks }} / {{ totalTasks }}</span>
+      <div class="px-4 py-2 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 dark:border-indigo-500/30 shadow-sm">
+        <span class="text-sm font-black text-indigo-600 dark:text-indigo-400 font-mono">{{ completedTasks }} / {{ totalTasks }} Completed</span>
       </div>
     </div>
 
+    <!-- Steps Layout -->
     <div class="grid grid-cols-1 gap-4">
       <template v-if="loading">
          <div v-for="i in 5" :key="i" class="p-5 rounded-3xl border border-gray-100 dark:border-gray-800 flex items-center gap-5">
@@ -27,58 +29,66 @@
           v-for="(item, index) in checklist"
           :key="item.label"
           @click="!item.locked && $router.push(item.path)"
-          class="group p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden"
+          class="group p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4"
           :class="[
             item.locked 
-              ? 'bg-white dark:bg-black border-gray-50 dark:border-white/5 opacity-60 cursor-not-allowed' 
+              ? 'bg-gray-50/50 dark:bg-slate-900/20 border-gray-100 dark:border-white/5 opacity-50 cursor-not-allowed' 
               : item.completed
-                ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-100/50 dark:border-emerald-800/20 hover:border-emerald-300 cursor-pointer shadow-sm hover:shadow-glow'
-                : 'bg-white dark:bg-black border-gray-100 dark:border-white/10 hover:border-blue-500/50 hover:shadow-premium hover:-translate-y-1 cursor-pointer'
+                ? 'bg-emerald-500/[0.03] dark:bg-emerald-500/[0.02] border-emerald-500/20 dark:border-emerald-500/10 hover:border-emerald-500/40 cursor-pointer shadow-sm hover:shadow-[0_0_15px_rgba(16,185,129,0.1)]'
+                : 'bg-white dark:bg-slate-900/40 border-gray-200/60 dark:border-white/5 hover:border-indigo-500/50 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer'
           ]"
         >
-          <div class="flex items-center gap-5 relative z-10">
+          <div class="flex items-center gap-5 relative z-10 flex-1 min-w-0">
             <!-- Step Number -->
-            <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-inner" 
-              :class="item.completed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs font-mono shadow-inner shrink-0" 
+              :class="item.completed ? 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-400 dark:bg-slate-800 dark:text-slate-500'">
               {{ (index + 1).toString().padStart(2, '0') }}
             </div>
             
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-lg" :class="{
-              'bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-glow': !item.locked && !item.completed,
-              'bg-emerald-500 text-white shadow-emerald-500/20': item.completed,
-              'bg-gray-200 text-gray-400 dark:bg-gray-800': item.locked
+            <!-- Step Icon Box -->
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-md shrink-0" :class="{
+              'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-[0_4px_12px_rgba(99,102,241,0.25)]': !item.locked && !item.completed,
+              'bg-emerald-500 text-white shadow-[0_4px_12px_rgba(16,185,129,0.25)]': item.completed,
+              'bg-gray-200 text-gray-400 dark:bg-slate-800 dark:text-slate-600': item.locked
             }">
               <span v-if="item.locked" class="material-symbols-outlined text-xl">lock</span>
               <span v-else-if="item.completed" class="material-symbols-outlined text-xl italic font-black">done_all</span>
               <span v-else class="material-symbols-outlined text-xl">{{ item.icon }}</span>
             </div>
 
+            <!-- Text Content -->
             <div class="flex-1 min-w-0">
               <p class="font-black text-lg tracking-tight mb-0.5" :class="{
-                'text-black dark:text-white': !item.locked,
-                'text-gray-400 dark:text-gray-700': item.locked,
+                'text-slate-800 dark:text-white': !item.locked && !item.completed,
+                'text-gray-400 dark:text-gray-600': item.locked,
                 'text-emerald-600 dark:text-emerald-400': item.completed
               }">
                 {{ item.label }}
               </p>
-              <p class="text-xs text-gray-500 dark:text-gray-500 font-medium tracking-tight">{{ item.description }}</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400 font-medium tracking-tight truncate">{{ item.description }}</p>
             </div>
+          </div>
 
-            <!-- Action / Status Badge -->
+          <!-- Action / Status Badge -->
+          <div class="flex items-center justify-end shrink-0 relative z-10 pl-15 md:pl-0">
             <button
               v-if="!item.completed && !item.locked"
-              class="px-5 py-2.5 rounded-xl bg-black hover:bg-gray-900 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-black text-xs font-black transition-all shadow-lg active:scale-95"
+              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-slate-900 text-xs font-black transition-all shadow-md active:scale-95 btn-ripple"
               @click.stop="$router.push(item.path)"
             >
               {{ item.action }}
             </button>
+            
             <div v-else-if="item.completed" class="flex flex-col items-center">
               <div class="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-500 mb-1">
-                <span class="material-symbols-outlined text-sm">verified</span>
+                <span class="material-symbols-outlined text-sm font-bold">verified</span>
               </div>
               <span class="text-[8px] font-black uppercase text-emerald-500/80 tracking-widest">{{ $t('common.success_badge') }}</span>
             </div>
-            <div v-else class="text-[10px] font-black text-gray-300 dark:text-gray-700 uppercase tracking-widest">{{ $t('common.locked') }}</div>
+            
+            <div v-else class="text-[10px] font-black text-gray-300 dark:text-slate-700 uppercase tracking-widest flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">lock</span> Locked
+            </div>
           </div>
         </div>
       </template>
@@ -108,3 +118,27 @@ defineProps({
   }
 });
 </script>
+
+<style scoped>
+/* Material Click Ripple Effect */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s ease-out, height 0.4s ease-out;
+}
+.btn-ripple:active::after {
+  width: 250px;
+  height: 250px;
+}
+</style>

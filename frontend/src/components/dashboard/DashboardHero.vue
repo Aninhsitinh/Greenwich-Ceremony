@@ -1,79 +1,88 @@
 <template>
-  <div class="glass-card relative overflow-hidden group border-none">
-    <!-- Animated Background Mesh -->
-    <div class="absolute inset-0 bg-gradient-to-br from-blue-900/40 via-purple-900/40 to-pink-900/40 animate-mesh opacity-40"></div>
-    <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] dark:mix-blend-overlay"></div>
+  <div class="relative overflow-hidden rounded-[2.5rem] bg-slate-950 border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+    <!-- Animated Background Mesh (Prestigious Dark Deep Blue & Purple) -->
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-950 animate-mesh opacity-95 -z-20"></div>
+    <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay -z-10"></div>
     
+    <!-- Decorative Glowing Orbs -->
+    <div class="absolute top-[-30%] right-[-10%] w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-[-30%] left-[-10%] w-96 h-96 bg-amber-500/5 rounded-full blur-[100px] pointer-events-none"></div>
+
     <div class="relative z-10 p-8 flex items-start justify-between flex-wrap gap-8">
       <div class="flex-1 space-y-6">
-        <!-- Header Group -->
+        <!-- Header Logo Group -->
         <div class="flex items-center gap-5">
-          <div class="w-14 h-14 p-2 bg-white rounded-2xl shadow-premium">
+          <div class="w-14 h-14 p-2.5 bg-white rounded-2xl shadow-2xl transition-transform hover:scale-105 duration-300">
             <img 
               src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
               alt="Greenwich" 
               class="w-full h-full object-contain"
             />
           </div>
-          <div class="h-10 w-px bg-white/20"></div>
-          <div class="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-sm flex items-center gap-2 shadow-glow">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="text-[10px] font-black text-emerald-500 uppercase tracking-[0.1em]">{{ $t('student.active_registration') }}</span>
+          <div class="h-8 w-px bg-white/15"></div>
+          <div class="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-sm flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[10px] font-black text-emerald-300 uppercase tracking-[0.15em]">{{ $t('student.active_registration') }}</span>
           </div>
         </div>
         
+        <!-- Welcome Messages -->
         <div class="space-y-2">
-          <h1 class="text-4xl md:text-5xl font-black text-black dark:text-white tracking-tight">
-            {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">{{ user?.fullName || 'Student' }}</span>!
+          <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+            {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-amber-100 to-amber-400 drop-shadow-[0_2px_10px_rgba(245,158,11,0.2)]">{{ user?.fullName || 'Student' }}</span>!
           </h1>
-          <p class="text-gray-600 dark:text-gray-400 text-xl font-medium">{{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}</p>
+          <p class="text-slate-400 text-lg md:text-xl font-medium tracking-wide">
+            {{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}
+          </p>
         </div>
         
-        <!-- Progress Tracker -->
-        <div class="max-w-md glass p-5 rounded-2xl border-white/50 dark:border-white/5 shadow-premium">
+        <!-- Progress Tracker (Glass Capsule) -->
+        <div class="max-w-md bg-slate-900/50 border border-white/5 p-5 rounded-2xl shadow-xl backdrop-blur-md">
           <div class="flex justify-between items-center mb-3">
-            <span class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">{{ $t('student.journey_progress') }}</span>
-            <span class="px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold">
+            <span class="text-xs font-black uppercase tracking-widest text-slate-400">{{ $t('student.journey_progress') }}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-500/15 font-mono">
               {{ completedTasks }}/{{ totalTasks }} Steps
             </span>
           </div>
-          <div class="h-3 rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden relative">
+          <div class="h-3 rounded-full bg-slate-950 overflow-hidden relative border border-slate-900">
             <div 
-              class="h-full bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500 shadow-glow transition-all duration-1000 ease-out"
+              class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-1000 ease-out"
               :style="{ width: progressPercentage + '%' }"
             ></div>
           </div>
           <div class="flex items-center justify-between mt-3">
-             <p class="text-xs font-bold text-black dark:text-white">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
-             <span class="text-[10px] text-gray-400 font-medium uppercase tracking-tighter italic">Almost there!</span>
+             <p class="text-xs font-black text-amber-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
+             <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tighter italic">Road to graduation stage!</span>
           </div>
         </div>
       </div>
       
-      <!-- Countdown (Premium Style) -->
-      <div class="glass p-8 rounded-3xl border-white/60 dark:border-white/5 text-center min-w-[240px] shadow-glow transform hover:scale-105 transition-transform duration-500">
-        <p class="text-[10px] uppercase tracking-[0.3em] mb-6 font-black text-blue-600 dark:text-blue-400">{{ $t('student.ceremony_in') }}</p>
+      <!-- Countdown (Gilded Premium Widget) -->
+      <div class="bg-slate-900/60 border border-amber-500/20 text-center p-8 rounded-3xl min-w-[240px] shadow-[0_15px_35px_rgba(0,0,0,0.4)] hover:scale-[1.03] transition-all duration-500 backdrop-blur-md">
+        <p class="text-[10px] uppercase tracking-[0.25em] mb-6 font-black text-amber-400/80 drop-shadow-[0_0_5px_rgba(245,158,11,0.15)]">{{ $t('student.ceremony_in') }}</p>
+        
         <div class="grid grid-cols-3 gap-4 mb-6">
           <div class="space-y-1">
-            <div class="text-3xl font-black text-black dark:text-white">{{ countdown.days }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.days') }}</p>
+            <div class="text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.days }}</div>
+            <p class="text-[8px] uppercase tracking-widest text-slate-500 font-black">{{ $t('student.days') }}</p>
           </div>
           <div class="space-y-1">
-            <div class="text-3xl font-black text-black dark:text-white">{{ countdown.hours }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.hours') }}</p>
+            <div class="text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.hours }}</div>
+            <p class="text-[8px] uppercase tracking-widest text-slate-500 font-black">{{ $t('student.hours') }}</p>
           </div>
           <div class="space-y-1">
-            <div class="text-3xl font-black text-black dark:text-white">{{ countdown.mins }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-gray-400 font-black">{{ $t('student.mins') }}</p>
+            <div class="text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.mins }}</div>
+            <p class="text-[8px] uppercase tracking-widest text-slate-500 font-black">{{ $t('student.mins') }}</p>
           </div>
         </div>
-        <div class="pt-5 border-t border-gray-100 dark:border-white/10 flex items-center justify-center gap-3">
-            <div class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-              <span class="material-symbols-outlined text-blue-600 text-lg">calendar_month</span>
-            </div>
-            <span class="text-sm font-black text-black dark:text-white tracking-widest">
-              {{ ceremonyDate ? new Date(ceremonyDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) : 'MAR 13' }}
-            </span>
+        
+        <div class="pt-5 border-t border-slate-800 flex items-center justify-center gap-3">
+          <div class="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+            <span class="material-symbols-outlined text-lg">calendar_month</span>
+          </div>
+          <span class="text-sm font-black text-slate-200 tracking-wider">
+            {{ ceremonyDate ? new Date(ceremonyDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) : 'MAR 13' }}
+          </span>
         </div>
       </div>
     </div>
@@ -112,3 +121,13 @@ defineProps({
   }
 });
 </script>
+
+<style scoped>
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+</style>
