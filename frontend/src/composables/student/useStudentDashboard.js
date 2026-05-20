@@ -126,10 +126,17 @@ export function useStudentDashboard() {
 
   // Load journey progress
   const loadJourneyProgress = async () => {
-    loading.value = true;
+    // Nạp cache trước để hiển thị giao diện và progress bar lập tức (Stale-While-Revalidate)
+    loadDashboardCache();
+    
+    if (registrationData.value || ticketData.value || ceremonyDate.value) {
+      loading.value = false;
+    } else {
+      loading.value = true;
+    }
+
     try {
       if (!isOnline.value) {
-        loadDashboardCache();
         loading.value = false;
         return;
       }

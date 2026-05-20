@@ -116,10 +116,23 @@ export function useStudentGownCollection() {
   };
 
   const fetchGownRequest = async (containerEl) => {
+    // Nạp cache trước
+    const cachedGown = localStorage.getItem('offline_gown_collection');
+    if (cachedGown) {
+      gownRequest.value = JSON.parse(cachedGown);
+      selectedSize.value = gownRequest.value.size;
+      scheduledDate.value = new Date(gownRequest.value.scheduledDate).toISOString().split('T')[0];
+      notes.value = gownRequest.value.notes || '';
+      if (gownRequest.value.status === 'scheduled' && containerEl) {
+        setTimeout(() => initQr(containerEl), 100);
+      }
+    }
+
     try {
       const response = await api.get('/gown-collection/my-collection');
       if (response.data.success && response.data.data.gownCollection) {
         gownRequest.value = response.data.data.gownCollection;
+        localStorage.setItem('offline_gown_collection', JSON.stringify(gownRequest.value));
         selectedSize.value = gownRequest.value.size;
         scheduledDate.value = new Date(gownRequest.value.scheduledDate).toISOString().split('T')[0];
         notes.value = gownRequest.value.notes || '';
@@ -135,6 +148,12 @@ export function useStudentGownCollection() {
   };
 
   const checkTicket = async () => {
+    // Nạp cache trước từ offline_ticket có sẵn
+    const cachedTicket = localStorage.getItem('offline_ticket');
+    if (cachedTicket) {
+      hasTicket.value = true;
+    }
+
     try {
       const response = await api.get('/tickets/me');
       if (response.data.success) {
@@ -148,13 +167,22 @@ export function useStudentGownCollection() {
   };
 
   const fetchSettings = async () => {
-    try {
-      const res = await api.get('/settings');
-      if (res.data.success) {
-        settings.value = res.data.data;
+    // Nạp cache trước từ settings trong offline_dashboard
+    const cachedDashboard = localStorage.getItem('offline_dashboard');
+    if (cachedDashboard) {
+      const cache = JSON.parse(cachedDashboard);
+      if (cache.settings) {
+        settings.value = cache.settings;
       }
-    } catch (err) {
-      console.error('Error fetching settings:', err);
+    }
+
+    try {
+      const response = await api.get('/settings');
+      if (response.data.success) {
+        settings.value = response.data.data;
+      }
+    } catch (error) {
+      console.error('Error fetching settings:', error);
     }
   };
 

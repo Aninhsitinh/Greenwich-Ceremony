@@ -261,11 +261,16 @@ export function useStudentTicket() {
   };
 
   const fetchTicket = async () => {
-    loading.value = true;
+    const cachedTicket = localStorage.getItem('offline_ticket');
+    if (cachedTicket) {
+      ticket.value = JSON.parse(cachedTicket);
+      loading.value = false;
+    } else {
+      loading.value = true;
+    }
+
     try {
-      const cachedTicket = localStorage.getItem('offline_ticket');
-      if (!isOnline.value && cachedTicket) {
-        ticket.value = JSON.parse(cachedTicket);
+      if (!isOnline.value) {
         loading.value = false;
         return;
       }
@@ -280,9 +285,9 @@ export function useStudentTicket() {
       }
     } catch (error) {
       console.log('No ticket found or offline error:', error);
-      const cachedTicket = localStorage.getItem('offline_ticket');
-      if (cachedTicket) {
-        ticket.value = JSON.parse(cachedTicket);
+      const cached = localStorage.getItem('offline_ticket');
+      if (cached) {
+        ticket.value = JSON.parse(cached);
       }
     } finally {
       loading.value = false;

@@ -192,7 +192,29 @@ const relationLabel = (rel) => {
 };
 
 const fetchData = async () => {
-  loading.value = true;
+  // Nạp cache trước từ offline_dashboard để hiển thị sơ đồ ghế ngồi lập tức
+  const cachedDashboard = localStorage.getItem('offline_dashboard');
+  if (cachedDashboard) {
+    const cache = JSON.parse(cachedDashboard);
+    if (cache.seats) {
+      myBookings.value = cache.seats || [];
+    }
+    if (cache.registration) {
+      registration.value = cache.registration;
+    }
+  }
+
+  if (authStore.user) {
+    isPaid.value = authStore.user.journeyPaymentCompleted || false;
+  }
+
+  // Tắt loading nếu có dữ liệu cache giúp hiển thị sơ đồ ghế ngay lập tức
+  if (myBookings.value.length > 0 || registration.value) {
+    loading.value = false;
+  } else {
+    loading.value = true;
+  }
+
   try {
     const [bookingRes, regRes, userRes] = await Promise.all([
       api.get('/seats/my-bookings'),
@@ -202,12 +224,16 @@ const fetchData = async () => {
 
     if (bookingRes.data.success) {
       myBookings.value = bookingRes.data.data.bookings || [];
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.seats = myBookings.value;
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
     }
 
     if (userRes?.data?.success) {
       const userData = userRes.data.data.user || userRes.data.data;
       isPaid.value = userData.journeyPaymentCompleted || false;
-      // Sync authStore if needed
       if (authStore.user) {
         authStore.user.journeyPaymentCompleted = isPaid.value;
       }
@@ -215,6 +241,11 @@ const fetchData = async () => {
 
     if (regRes?.data?.success) {
       registration.value = regRes.data.data.registration;
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.registration = registration.value;
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
     }
   } catch (error) {
     console.error('Error fetching seating data:', error);

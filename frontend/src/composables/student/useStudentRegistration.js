@@ -46,20 +46,22 @@ export function useStudentRegistration() {
   };
 
   const loadRegistration = async () => {
+    // Nạp cache trước để hiển thị biểu mẫu và trạng thái đăng ký lập tức
+    const cachedReg = localStorage.getItem('offline_registration');
+    if (cachedReg) {
+      registration.value = JSON.parse(cachedReg);
+      form.value = {
+        specialNeeds: registration.value.specialNeeds || '',
+        parentName: registration.value.parentName || '',
+        parentRelation: registration.value.parentRelation || '',
+        parentName2: registration.value.parentName2 || '',
+        parentRelation2: registration.value.parentRelation2 || '',
+        confirmed: true
+      };
+    }
+
     try {
-      const cachedReg = localStorage.getItem('offline_registration');
-      if (!isOnline.value && cachedReg) {
-        registration.value = JSON.parse(cachedReg);
-        form.value = {
-          specialNeeds: registration.value.specialNeeds || '',
-          parentName: registration.value.parentName || '',
-          parentRelation: registration.value.parentRelation || '',
-          parentName2: registration.value.parentName2 || '',
-          parentRelation2: registration.value.parentRelation2 || '',
-          confirmed: true
-        };
-        return;
-      }
+      if (!isOnline.value) return;
 
       const response = await api.get('/registrations/me');
       if (response.data.success && response.data.data && response.data.data.registration) {
@@ -77,12 +79,13 @@ export function useStudentRegistration() {
     } catch (err) {
       if (err.response?.status === 404) {
         registration.value = null;
+        localStorage.removeItem('offline_registration');
       } else {
         console.error('Error loading registration:', err);
         error.value = 'Failed to load registration data';
-        const cachedReg = localStorage.getItem('offline_registration');
-        if (cachedReg) {
-           registration.value = JSON.parse(cachedReg);
+        const cached = localStorage.getItem('offline_registration');
+        if (cached) {
+           registration.value = JSON.parse(cached);
         }
       }
     }
