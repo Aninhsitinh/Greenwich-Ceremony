@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStaffQRScanner } from '@/composables/staff/useStaffQRScanner';
 import ScannerHeader from '@/components/qr-scanner/ScannerHeader.vue';
@@ -94,6 +94,10 @@ const {
   handleManualSubmit,
   initListeners
 } = useStaffQRScanner(fixedMode.value);
+
+watch(fixedMode, (newMode) => {
+  scanMode.value = newMode;
+}, { immediate: true });
 
 let cleanup = null;
 
