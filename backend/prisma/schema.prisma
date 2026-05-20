@@ -62,6 +62,8 @@ model User {
   logisticsConfirmedBy GownCollection[] @relation("LogisticsConfirmedBy")
   auditLogs           AuditLog[]
   guestInvitations    GuestInvitation[]
+
+  @@index([fullName, studentId, major])
 }
 
 model Announcement {
@@ -228,10 +230,10 @@ model ProcessionQueue {
   completedTime DateTime?
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
-
   @@index([queueNumber])
   @@index([status])
   @@index([major])
+  @@index([status, queueNumber])
 }
 
 model Registration {
@@ -292,10 +294,10 @@ model SeatBooking {
   bookingDate    DateTime          @default(now())
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-
   @@index([userId])
   @@index([seatNumber])
   @@index([status])
+  @@index([userId, seatType, status])
 }
 
 model SystemSettings {
@@ -332,9 +334,9 @@ model Ticket {
   seatNumber   String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
-
   @@index([userId])
   @@index([isScanned])
+  @@index([userId, ticketType])
 }
 
 

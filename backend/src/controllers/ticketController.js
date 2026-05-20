@@ -290,11 +290,17 @@ export const scanTicket = async (req, res, next) => {
         if (ticket.ticketType === 'student') {
             const existingQueue = await prisma.processionQueue.findFirst({ where: { userId: ticket.userId } });
             if (!existingQueue) {
-                // Add student to procession queue
+                // Find current maximum queue number
+                const lastEntry = await prisma.processionQueue.findFirst({
+                    orderBy: { queueNumber: 'desc' }
+                });
+                const nextNumber = (lastEntry?.queueNumber || 0) + 1;
+
+                // Add student to procession queue at the end
                 const newQueue = await prisma.processionQueue.create({
                     data: {
                         userId: ticket.userId,
-                        queueNumber: 9999, // Temp placeholder, will be sorted immediately below
+                        queueNumber: nextNumber,
                         major: ticket.user.major || 'Unknown',
                         status: 'waiting'
                     }
@@ -302,52 +308,6 @@ export const scanTicket = async (req, res, next) => {
                 autoAddedToQueue = true;
                 queueStatus = 'waiting';
                 queueId = newQueue.id;
-
-                // Dynamic Automatic Row & Seat Sorting
-                const activeEntries = await prisma.processionQueue.findMany({
-                    where: { status: { in: ['waiting', 'ready', 'holding'] } },
-                    include: {
-                        user: {
-                            select: {
-                                seatBookings: {
-                                    where: { status: { not: 'cancelled' }, seatType: 'student' },
-                                    select: { seatNumber: true }
-                                }
-                            }
-                        }
-                    }
-                });
-
-                const parseSeatForSorting = (seatNumber) => {
-                    if (!seatNumber) return { row: 'ZZZ', number: 9999 };
-                    const cleanSeat = seatNumber.includes('-') 
-                        ? seatNumber.split('-').pop().trim() 
-                        : seatNumber.trim();
-                    const match = cleanSeat.match(/^([A-Za-z]+)(\d+)$/);
-                    if (match) return { row: match[1].toUpperCase(), number: parseInt(match[2], 10) };
-                    return { row: cleanSeat.toUpperCase(), number: 0 };
-                };
-
-                activeEntries.sort((a, b) => {
-                    const seatAStr = a.user?.seatBookings?.[0]?.seatNumber || '';
-                    const seatBStr = b.user?.seatBookings?.[0]?.seatNumber || '';
-                    const seatA = parseSeatForSorting(seatAStr);
-                    const seatB = parseSeatForSorting(seatBStr);
-                    
-                    if (seatA.row !== seatB.row) {
-                        if (seatA.row.length !== seatB.row.length) return seatA.row.length - seatB.row.length;
-                        return seatA.row.localeCompare(seatB.row);
-                    }
-                    return seatA.number - seatB.number;
-                });
-
-                const updates = activeEntries.map((entry, index) => {
-                    return prisma.processionQueue.update({
-                        where: { id: entry.id },
-                        data: { queueNumber: index + 1 }
-                    });
-                });
-                await prisma.$transaction(updates);
             } else {
                 queueStatus = existingQueue.status;
                 queueId = existingQueue.id;

@@ -115,43 +115,59 @@ export const bulkProcessRefunds = async (req, res, next) => {
     try {
         const { registrationIds } = req.body;
 
-        const results = [];
-        for (const id of registrationIds) {
-            // Find registration and its refundable amount
-            const reg = await prisma.registration.findUnique({
-                where: { id },
-                include: {
-                    user: {
-                        include: {
-                            payments: {
-                                where: { paymentType: 'gown_rental', status: 'completed' }
-                            },
-                            gownCollections: {
-                                orderBy: { createdAt: 'desc' },
-                                take: 1
-                            }
+        if (!Array.isArray(registrationIds) || registrationIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: 'registrationIds array is required'
+            });
+        }
+
+        // Fetch all registrations and nested records in 1 query
+        const registrations = await prisma.registration.findMany({
+            where: { id: { in: registrationIds } },
+            include: {
+                user: {
+                    include: {
+                        payments: {
+                            where: { paymentType: 'gown_rental', status: 'completed' }
+                        },
+                        gownCollections: {
+                            orderBy: { createdAt: 'desc' },
+                            take: 1
                         }
                     }
                 }
-            });
+            }
+        });
 
-            if (reg && !reg.isDepositRefunded) {
+        const updates = [];
+        const results = [];
+
+        for (const reg of registrations) {
+            if (!reg.isDepositRefunded) {
                 const gownPayment = reg.user.payments.find(p => p.status === 'completed');
                 const gownCollection = reg.user.gownCollections[0];
                 const depositLimit = gownCollection ? gownCollection.depositAmount : 500000;
                 
                 const refundAmount = gownPayment ? Math.min(gownPayment.amount, depositLimit) : 0;
 
-                const updated = await prisma.registration.update({
-                    where: { id },
-                    data: {
-                        isDepositRefunded: true,
-                        refundAmount: refundAmount,
-                        refundDate: new Date()
-                    }
-                });
-                results.push(updated);
+                updates.push(
+                    prisma.registration.update({
+                        where: { id: reg.id },
+                        data: {
+                            isDepositRefunded: true,
+                            refundAmount: refundAmount,
+                            refundDate: new Date()
+                        }
+                    })
+                );
             }
+        }
+
+        // Execute all updates in a single transaction
+        if (updates.length > 0) {
+            const updatedRegistrations = await prisma.$transaction(updates);
+            results.push(...updatedRegistrations);
         }
 
         // Emit real-time update for bulk

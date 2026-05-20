@@ -13,19 +13,14 @@ const connectDB = async () => {
       console.log(`🔍 [DB] Verifying and applying index optimizations...`);
       
       // 1. Partial Unique Index on SeatBooking to prevent duplicate active seats (race conditions)
+      // (Keep as raw SQL because Prisma doesn't natively support partial unique indexes with WHERE clauses easily)
       await prisma.$executeRawUnsafe(`
         CREATE UNIQUE INDEX IF NOT EXISTS unique_active_seat 
         ON "SeatBooking" ("seatNumber") 
         WHERE status != 'cancelled';
       `);
-      
-      // 2. Index on User for fast searching (Staff search student/MC analytics)
-      await prisma.$executeRawUnsafe(`
-        CREATE INDEX IF NOT EXISTS idx_user_search_fields 
-        ON "User" ("fullName", "studentId", "major");
-      `);
 
-      console.log(`⚡ [DB] Performance indexes applied successfully.`);
+      console.log(`⚡ [DB] Seat booking unique constraint verified.`);
     } catch (dbError) {
       console.warn(`⚠️ [DB] Warning: Could not create performance indexes: ${dbError.message}`);
     }

@@ -183,13 +183,6 @@ export const getAvailableSeats = async (req, res, next) => {
                         resolvedGuestRelation = reg?.parentRelation2 || seat.guestRelation || 'parent';
                     }
 
-                    // Self-healing database: If guestName in DB is different from resolved, update in DB
-                    if (seat.guestName !== resolvedGuestName || seat.guestRelation !== resolvedGuestRelation) {
-                        prisma.seatBooking.update({
-                            where: { id: seat.id },
-                            data: { guestName: resolvedGuestName, guestRelation: resolvedGuestRelation }
-                        }).catch(e => console.error(`[Seat Booking Self-Healing] Failed to update guest seat ${seat.seatNumber}:`, e));
-                    }
                 }
 
                 if (seat.user) {
@@ -301,13 +294,6 @@ export const getMyBookings = async (req, res, next) => {
                     resolvedGuestRelation = reg?.parentRelation2 || b.guestRelation || 'parent';
                 }
 
-                // Self-healing database: If guestName in DB is different from resolved, update in DB
-                if (b.guestName !== resolvedGuestName || b.guestRelation !== resolvedGuestRelation) {
-                    prisma.seatBooking.update({
-                        where: { id: b.id },
-                        data: { guestName: resolvedGuestName, guestRelation: resolvedGuestRelation }
-                    }).catch(e => console.error(`[My Seat Booking Self-Healing] Failed to update guest seat ${b.seatNumber}:`, e));
-                }
 
                 resolvedBookings.push({
                     ...b,
