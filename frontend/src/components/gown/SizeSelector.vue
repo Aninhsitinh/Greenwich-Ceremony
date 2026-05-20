@@ -52,12 +52,12 @@
             <div v-for="(detail, sizeKey) in sizeDetails" :key="sizeKey" 
               class="p-3 rounded-xl border transition-all duration-300"
               :class="selectedSize === sizeKey 
-                ? 'bg-amber-500/10 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.1)] scale-105' 
-                : 'bg-white/40 dark:bg-slate-900/10 border-slate-200/50 dark:border-white/5 opacity-70'"
+                ? 'bg-amber-500/15 border-amber-550/40 shadow-[0_0_10px_rgba(245,158,11,0.15)] scale-105' 
+                : 'bg-white/60 dark:bg-slate-900/20 border-slate-200/60 dark:border-white/5'"
             >
-              <p class="text-sm font-black text-slate-700 dark:text-slate-200 mb-1">Size {{ sizeKey }}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">📏 {{ detail.height }}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">⚖️ {{ detail.weight }}</p>
+              <p class="text-sm font-black text-slate-800 dark:text-slate-200 mb-1">Size {{ sizeKey }}</p>
+              <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">📏 {{ detail.height }}</p>
+              <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">⚖️ {{ detail.weight }}</p>
             </div>
           </div>
         </div>
@@ -94,14 +94,14 @@
           <template v-if="selectedSize && sizeDetails[selectedSize]">
             <p class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">Gown Specification (Size {{ selectedSize }})</p>
             <div class="flex justify-center gap-3 mt-1.5 flex-wrap">
-              <span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-black rounded-lg">
+              <span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-750 dark:text-indigo-400 text-xs font-black rounded-lg">
                 Height: {{ sizeDetails[selectedSize].height }}
               </span>
-              <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-black rounded-lg">
+              <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-black rounded-lg">
                 Weight: {{ sizeDetails[selectedSize].weight }}
               </span>
             </div>
-            <div class="flex justify-center gap-3 text-[10px] font-mono text-slate-400/80">
+            <div class="flex justify-center gap-3 text-[10px] font-mono text-slate-500 dark:text-slate-400">
               <span>Length: {{ sizeDetails[selectedSize].length }}</span>
               <span>•</span>
               <span>Chest: {{ sizeDetails[selectedSize].chest }}</span>
