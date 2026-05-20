@@ -79,9 +79,9 @@ let cleanup = null;
 
 onMounted(async () => {
   // Since qrDisplayComponent might load dynamically, we retrieve containerEl inside a watcher or mount hook
-  watch([gownRequest, showForm, qrDisplayComponent], () => {
+  watch([selectedSize, showForm, qrDisplayComponent], () => {
     const containerEl = qrDisplayComponent.value?.qrContainer;
-    if (gownRequest.value && !showForm.value && containerEl) {
+    if (selectedSize.value && !showForm.value && containerEl) {
       nextTick(() => {
         initQr(containerEl);
       });

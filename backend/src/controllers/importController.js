@@ -61,7 +61,7 @@ export const importStudents = async (req, res, next) => {
                 const major = getVal(row, 'Major')?.toString().trim();
                 const classOfRaw = getVal(row, 'Class Of');
                 const classOf = parseInt(classOfRaw);
-                const email = getVal(row, 'Email')?.toString().trim();
+                const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
 
                 if (!studentId || !fullName || !major || isNaN(classOf) || !email) {
                     const missing = [];
@@ -191,7 +191,7 @@ export const importPayments = async (req, res, next) => {
                 const major = getVal(row, 'Major')?.toString().trim();
                 const classOfRaw = getVal(row, 'Class Of');
                 const classOf = parseInt(classOfRaw);
-                const email = getVal(row, 'Email')?.toString().trim();
+                const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
                 const transactionId = getVal(row, 'Transaction ID')?.toString().trim();
                 const amountRaw = getVal(row, 'Payment Amount');
                 const amount = parseInt(amountRaw);

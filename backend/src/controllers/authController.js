@@ -121,9 +121,17 @@ export const login = async (req, res, next) => {
             );
         }
 
-        // Find user
+        // Find user (case-insensitive lookup for whitelist robust matching)
         console.log(`[Login] Attempting login for email: ${email}`);
-        const user = await prisma.user.findUnique({ where: { email } });
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await prisma.user.findFirst({
+            where: {
+                email: {
+                    equals: normalizedEmail,
+                    mode: 'insensitive'
+                }
+            }
+        });
 
         if (!user) {
             console.log(`[Login] User not found: ${email}`);
@@ -212,9 +220,14 @@ export const googleLogin = async (req, res, next) => {
 
         console.log(`[Google Login] Verified Google user: ${googleUser.email}`);
 
-        // Find user by email in the whitelist (database)
-        let user = await prisma.user.findUnique({
-            where: { email: googleUser.email }
+        // Find user by email in the whitelist (database) - Case-insensitive match for Google oauth flow
+        let user = await prisma.user.findFirst({
+            where: {
+                email: {
+                    equals: googleUser.email,
+                    mode: 'insensitive'
+                }
+            }
         });
 
         if (!user) {
@@ -358,7 +371,15 @@ export const forgotPassword = async (req, res, next) => {
     try {
         const { email } = req.body;
 
-        const user = await prisma.user.findUnique({ where: { email } });
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await prisma.user.findFirst({
+            where: {
+                email: {
+                    equals: normalizedEmail,
+                    mode: 'insensitive'
+                }
+            }
+        });
 
         if (!user) {
             return res.status(404).json(

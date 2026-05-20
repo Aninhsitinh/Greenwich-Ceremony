@@ -36,7 +36,11 @@ export function useStudentGownCollection() {
   });
 
   const initQr = (containerEl) => {
-    if (!containerEl || !gownRequest.value || isCollected.value) return;
+    if (!containerEl || isCollected.value) return;
+    if (!authStore.user) {
+      console.warn('[initQr] User is not logged in, cannot generate QR code.');
+      return;
+    }
 
     const qrData = JSON.stringify({
       userId: authStore.user.id,
