@@ -9,6 +9,21 @@ export const createPayment = async (req, res, next) => {
     try {
         const { amount, paymentType, paymentMethod, transactionId, status, items, notes, receiptUrl } = req.body;
 
+        // Ràng buộc quy trình: Sinh viên chỉ được thanh toán thành công 1 lần cho mỗi loại dịch vụ
+        const existingCompletedPayment = await prisma.payment.findFirst({
+            where: {
+                userId: req.user.id,
+                paymentType,
+                status: 'completed'
+            }
+        });
+
+        if (existingCompletedPayment) {
+            return res.status(400).json(
+                formatResponse(false, 'Bạn đã hoàn tất thanh toán cho dịch vụ này rồi.')
+            );
+        }
+
         const payment = await prisma.payment.create({
             data: {
                 userId: req.user.id,
@@ -18,7 +33,6 @@ export const createPayment = async (req, res, next) => {
                 transactionId,
                 status: status || 'pending',
                 receiptUrl: receiptUrl || null,
-                // Prisma Json type needs to be a valid JSON object or array. Wait, in schema it's `Json?`.
                 items: items || [],
                 notes,
             }
