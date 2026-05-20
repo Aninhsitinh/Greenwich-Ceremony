@@ -1,7 +1,7 @@
 import { ref, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
-import { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { io } from 'socket.io-client';
 
 export function useStaffQRScanner(fixedMode = 'entry') {
@@ -66,13 +66,14 @@ export function useStaffQRScanner(fixedMode = 'entry') {
       if (!html5QrCode) html5QrCode = new Html5Qrcode('qr-reader');
 
       const config = {
-        fps: 20, // 20 FPS is optimal for low CPU utilization and fast detection
+        fps: 30, // 30 FPS for ultra-responsive and fluid scanning
         qrbox: (width, height) => {
           const minDim = Math.min(width, height);
-          return { width: minDim * 0.85, height: minDim * 0.85 }; // Scan 85% of viewfinder for huge scan region
+          return { width: minDim * 0.9, height: minDim * 0.9 }; // Scan 90% of viewfinder
         },
         aspectRatio: 1.0,
         disableFlip: false,
+        formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ], // Only scan QR codes to reduce CPU load & speed up decode time
         experimentalFeatures: {
           useBarCodeDetectorIfSupported: true
         }
@@ -105,8 +106,6 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     setTimeout(() => { flashDetected.value = false; }, 150);
     playSound('beep');
 
-    try { html5QrCode?.pause(); } catch (e) {}
-
     let userId = null;
     let ticketId = null;
     let rawText = decodedText;
@@ -124,8 +123,7 @@ export function useStaffQRScanner(fixedMode = 'entry') {
 
     setTimeout(() => {
       scanCooldown = false;
-      try { if (isScanningCamera.value) html5QrCode?.resume(); } catch (e) {}
-    }, 700); // 700ms cooldown makes consecutive scanning extremely snappy!
+    }, 1500); // 1.5s cooldown gives visual feedback time and avoids double-triggering without freezing video
   };
 
   const switchMode = (mode) => {
