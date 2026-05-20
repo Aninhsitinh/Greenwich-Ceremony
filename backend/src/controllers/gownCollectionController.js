@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Create gown collection for student
 // @route   POST /api/gown-collection
@@ -66,6 +67,9 @@ export const createGownCollection = async (req, res, next) => {
                 collectionDate: colDate
             });
         }
+
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(201).json(
             formatResponse(true, 'Gown collection recorded successfully', {
@@ -171,6 +175,9 @@ export const updateGownSize = async (req, res, next) => {
             });
         }
 
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
+
         res.status(200).json(
             formatResponse(true, 'Gown collection updated successfully', {
                 gownCollection: updatedGownCollection
@@ -209,6 +216,9 @@ export const updateGownCollection = async (req, res, next) => {
                 status: gownCollection.status
             });
         }
+
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(200).json(
             formatResponse(true, 'Gown collection updated successfully', {
