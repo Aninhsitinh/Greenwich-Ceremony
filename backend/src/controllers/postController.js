@@ -1,19 +1,22 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { withCache, invalidateCache } from '../utils/cache.js';
 
 // @desc    Get all posts
 // @route   GET /api/posts
 // @access  Public
 export const getPosts = async (req, res, next) => {
     try {
-        const posts = await prisma.post.findMany({
-            orderBy: { createdAt: 'desc' },
-            include: {
-                author: {
-                    select: { fullName: true }
+        const posts = await withCache('posts:all', async () => {
+            return await prisma.post.findMany({
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    author: {
+                        select: { fullName: true }
+                    }
                 }
-            }
-        });
+            });
+        }, 900); // Cache for 15 minutes since announcements change rarely
 
         res.status(200).json(
             formatResponse(true, 'Posts retrieved successfully', { posts })
@@ -28,14 +31,16 @@ export const getPosts = async (req, res, next) => {
 // @access  Public
 export const getPost = async (req, res, next) => {
     try {
-        const post = await prisma.post.findUnique({
-            where: { id: req.params.id },
-            include: {
-                author: {
-                    select: { fullName: true }
+        const post = await withCache(`posts:single:${req.params.id}`, async () => {
+            return await prisma.post.findUnique({
+                where: { id: req.params.id },
+                include: {
+                    author: {
+                        select: { fullName: true }
+                    }
                 }
-            }
-        });
+            });
+        }, 900);
 
         if (!post) {
             return res.status(404).json(
@@ -70,6 +75,9 @@ export const createPost = async (req, res, next) => {
                 authorId: req.user.id
             }
         });
+
+        // Invalidate posts cache
+        await invalidateCache('posts:');
 
         res.status(201).json(
             formatResponse(true, 'Post created successfully', { post })
@@ -109,6 +117,9 @@ export const updatePost = async (req, res, next) => {
             }
         });
 
+        // Invalidate posts cache
+        await invalidateCache('posts:');
+
         res.status(200).json(
             formatResponse(true, 'Post updated successfully', { post: updatedPost })
         );
@@ -138,6 +149,9 @@ export const deletePost = async (req, res, next) => {
         await prisma.post.delete({
             where: { id: req.params.id }
         });
+
+        // Invalidate posts cache
+        await invalidateCache('posts:');
 
         res.status(200).json(
             formatResponse(true, 'Post deleted successfully')

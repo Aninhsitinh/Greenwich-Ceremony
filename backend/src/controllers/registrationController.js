@@ -65,6 +65,10 @@ export const createRegistration = async (req, res, next) => {
             });
         }
 
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(201).json(
             formatResponse(true, 'Registration created successfully', { registration })
         );
@@ -268,6 +272,10 @@ export const updateRegistration = async (req, res, next) => {
             io.to(registration.userId).emit('student:registration_updated', registration);
         }
 
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(200).json(
             formatResponse(true, 'Registration updated successfully', { registration })
         );
@@ -361,6 +369,10 @@ export const cancelRegistration = async (req, res, next) => {
                 io.to(registration.userId).emit('student:registration_cancelled');
             }
         });
+
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(
             formatResponse(true, 'Registration and all associated records cancelled successfully')
@@ -515,6 +527,10 @@ export const toggleRegistrationStatus = async (req, res, next) => {
             io.to(updatedRegistration.userId).emit('student:status_updated', { status: updatedRegistration.registrationStatus });
         }
 
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(200).json(
             formatResponse(true, `Registration status updated to ${status}`, { registration: updatedRegistration })
         );
@@ -555,6 +571,10 @@ export const confirmRegistration = async (req, res, next) => {
                 }
             }
         });
+
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(
             formatResponse(true, 'Registration confirmed successfully', { registration: updatedRegistration })
@@ -648,6 +668,10 @@ export const updateLogisticsStatus = async (req, res, next) => {
             io.to(registration.userId).emit('student:logistics_updated', updatedRegistration);
         }
 
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
+
         res.status(200).json(
             formatResponse(true, 'Logistics status updated successfully', { registration: updatedRegistration })
         );
@@ -736,6 +760,10 @@ export const confirmSelfCollection = async (req, res, next) => {
             });
             io.to(userId).emit('student:logistics_updated', updatedRegistration);
         }
+
+        // Invalidate stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(
             formatResponse(true, 'Collection status updated successfully', { registration: updatedRegistration })

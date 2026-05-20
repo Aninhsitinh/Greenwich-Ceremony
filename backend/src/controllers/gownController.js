@@ -1,5 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
+import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Request gown collection
 // @route   POST /api/gown/request
@@ -59,6 +60,9 @@ export const requestGownCollection = async (req, res, next) => {
             }
         });
 
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
+
         res.status(201).json(
             formatResponse(true, 'Gown collection request created successfully', { gownCollection })
         );
@@ -114,6 +118,9 @@ export const markAsCollected = async (req, res, next) => {
             data: { journeyGownCollected: true }
         });
 
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
+
         res.status(200).json(
             formatResponse(true, 'Gown marked as collected successfully', { gownCollection: updatedGownCollection })
         );
@@ -147,6 +154,9 @@ export const markAsReturned = async (req, res, next) => {
                 returnDate: new Date()
             }
         });
+
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(200).json(
             formatResponse(true, 'Gown marked as returned successfully', { gownCollection: updatedGownCollection })
@@ -236,6 +246,9 @@ export const updateGownRequest = async (req, res, next) => {
             where: { id: gownCollection.id },
             data: updatedData
         });
+
+        // Invalidate staff dashboard cache
+        await invalidateCache('staff:dashboard_stats');
 
         res.status(200).json(
             formatResponse(true, 'Gown collection request updated successfully', { gownCollection: updatedGownCollection })

@@ -1,6 +1,7 @@
 import prisma from '../prisma.js';
 import { formatResponse, generateOTP } from '../utils/helpers.js';
 import { sendPaymentOTP } from '../utils/emailService.js';
+import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Create a new payment
 // @route   POST /api/payments
@@ -37,6 +38,10 @@ export const createPayment = async (req, res, next) => {
                 notes,
             }
         });
+
+        // Invalidate dashboard/mc overview stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(201).json(
             formatResponse(true, 'Payment created successfully', { payment })
@@ -186,6 +191,10 @@ export const updatePaymentStatus = async (req, res, next) => {
                 data: { journeyPaymentCompleted: true }
             });
         }
+
+        // Invalidate dashboard/mc overview stats cache
+        await invalidateCache('staff:dashboard_stats');
+        await invalidateCache('mc:ceremony_overview');
 
         res.status(200).json(
             formatResponse(true, 'Payment status updated successfully', { payment: updatedPayment })
