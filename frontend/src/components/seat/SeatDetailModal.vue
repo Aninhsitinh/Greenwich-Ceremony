@@ -22,12 +22,22 @@
         <!-- Content -->
         <div class="px-6 py-5">
           <!-- Available seat -->
-          <div v-if="!selectedSeat.booking" class="text-center py-8">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-3">
+          <div v-if="!selectedSeat.booking" class="text-center py-6">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center mx-auto mb-3">
               <span class="material-symbols-outlined text-emerald-500 text-3xl">event_seat</span>
             </div>
             <p class="font-bold text-gray-700 dark:text-gray-300">This seat is available</p>
-            <p v-if="selectedSeat.isParentZone" class="text-sm text-gray-500 mt-1">Parent zone — drag a parent booking here</p>
+            <p class="text-xs text-gray-500 mt-1 mb-6">
+              {{ selectedSeat.isParentZone ? 'Parent zone — drag a booking here or assign manually' : 'Student zone — click assign to seat a student' }}
+            </p>
+            
+            <button 
+              @click="$emit('assign', selectedSeat)"
+              class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-2 mx-auto"
+            >
+              <span class="material-symbols-outlined text-sm">person_add</span>
+              Assign Student Here
+            </button>
           </div>
 
           <!-- Occupied seat: Student -->
@@ -78,7 +88,7 @@ defineProps({
   }
 });
 
-defineEmits(['close']);
+defineEmits(['close', 'assign']);
 </script>
 
 <style scoped>

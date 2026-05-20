@@ -2,6 +2,12 @@ import { ref, computed } from 'vue';
 import api from '@/services/api';
 import { io } from 'socket.io-client';
 
+const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
+const isParentSeatId = (seatId) => {
+  if (!seatId || !seatId.includes('-')) return false;
+  return PARENT_SECTIONS.has(seatId.split('-')[0].toUpperCase());
+};
+
 export function useStaffSeats() {
   const bookedSeats = ref([]);
   const totalCapacity = ref(872);
@@ -29,11 +35,19 @@ export function useStaffSeats() {
     );
   });
 
-  const openAssignModal = async () => {
+  const openAssignModal = async (prefilledSeat = null) => {
     showAssignModal.value = true;
     assignSearch.value = '';
     assignTarget.value = null;
     assignForm.value = { studentSeat: '', parent1Seat: '', parent2Seat: '' };
+    
+    if (prefilledSeat) {
+      if (isParentSeatId(prefilledSeat)) {
+        assignForm.value.parent1Seat = prefilledSeat;
+      } else {
+        assignForm.value.studentSeat = prefilledSeat;
+      }
+    }
     // Load student list
     try {
       const res = await api.get('/staff/students?limit=1000');
@@ -172,8 +186,6 @@ export function useStaffSeats() {
   };
 
   // Constants: parent sections = L1,L2,R1,R2; student = CL,CR
-  const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
-  const isParentSeatId = (seatId) => PARENT_SECTIONS.has(seatId.split('-')[0].toUpperCase());
   const studentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'student').length);
   const parentCount = computed(() => bookedSeats.value.filter(b => b.seatType === 'guest').length);
   const availableCount = computed(() => totalCapacity.value - bookedSeats.value.length);

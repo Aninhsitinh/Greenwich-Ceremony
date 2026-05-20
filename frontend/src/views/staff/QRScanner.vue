@@ -5,6 +5,9 @@
       :dotColor="dotColor"
       :paletteNames="paletteNames"
       :bgIndex="bgIndex"
+      :syncStatus="syncStatus"
+      :offlineScansCount="offlineScans.length"
+      @sync-offline="syncOfflineScans"
     />
 
     <!-- Dedicated Workstation Scanner View -->
@@ -34,10 +37,18 @@
         :cameraError="cameraError"
         :flashDetected="flashDetected"
         :scanning="scanning"
+        :torchSupported="torchSupported"
+        :isTorchOn="isTorchOn"
+        :zoomSupported="zoomSupported"
+        :zoomMin="zoomMin"
+        :zoomMax="zoomMax"
+        :zoomValue="zoomValue"
         @switch-mode="switchMode"
         @start-camera="startCamera"
         @stop-camera="stopCamera"
         @submit="handleManualSubmit"
+        @toggle-torch="toggleTorch"
+        @set-zoom="setZoom"
       />
 
       <!-- Last Action Info -->
@@ -92,7 +103,22 @@ const {
   stopCamera,
   switchMode,
   handleManualSubmit,
-  initListeners
+  initListeners,
+  
+  // Torch/Zoom
+  torchSupported,
+  isTorchOn,
+  toggleTorch,
+  zoomSupported,
+  zoomMin,
+  zoomMax,
+  zoomValue,
+  setZoom,
+
+  // Offline Mode
+  offlineScans,
+  syncStatus,
+  syncOfflineScans
 } = useStaffQRScanner(fixedMode.value);
 
 watch(fixedMode, (newMode) => {

@@ -3,10 +3,12 @@ import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { io } from 'socket.io-client';
+import { useToast } from 'vue-toastification';
 
 export function useStaffQRScanner(fixedMode = 'entry') {
   const authStore = useAuthStore();
   const user = computed(() => authStore.user);
+  const toast = useToast();
 
   // ── State ──
   const manualInput = ref('');
@@ -20,6 +22,18 @@ export function useStaffQRScanner(fixedMode = 'entry') {
   const flashDetected = ref(false);
   let html5QrCode = null;
   let scanCooldown = false; // Prevents double-scan
+
+  // ── Camera capabilities (Flash / Zoom) ──
+  const torchSupported = ref(false);
+  const isTorchOn = ref(false);
+  const zoomSupported = ref(false);
+  const zoomMin = ref(1);
+  const zoomMax = ref(1);
+  const zoomValue = ref(1);
+
+  // ── Offline Mode State ──
+  const offlineScans = ref([]);
+  const syncStatus = ref(navigator.onLine ? 'online' : 'offline');
 
   // ── Scan Mode ──
   const scanMode = ref(fixedMode);
@@ -85,6 +99,36 @@ export function useStaffQRScanner(fixedMode = 'entry') {
         onScanSuccess,
         () => {}
       );
+
+      // Read camera track capabilities after initialization
+      setTimeout(() => {
+        try {
+          const track = html5QrCode.getRunningTrack();
+          if (track) {
+            const capabilities = track.getCapabilities();
+            
+            // Check torch (flashlight) capability
+            if ('torch' in capabilities) {
+              torchSupported.value = true;
+              isTorchOn.value = false;
+            } else {
+              torchSupported.value = false;
+            }
+
+            // Check zoom capability
+            if ('zoom' in capabilities) {
+              zoomSupported.value = true;
+              zoomMin.value = capabilities.zoom.min || 1;
+              zoomMax.value = capabilities.zoom.max || 10;
+              zoomValue.value = capabilities.zoom.min || 1;
+            } else {
+              zoomSupported.value = false;
+            }
+          }
+        } catch (e) {
+          console.warn('Failed to get camera capabilities:', e);
+        }
+      }, 600);
     } catch (err) {
       cameraError.value = 'Camera access denied. Allow camera permission or use manual input.';
       isScanningCamera.value = false;
@@ -96,6 +140,36 @@ export function useStaffQRScanner(fixedMode = 'entry') {
       try { await html5QrCode.stop(); } catch (e) {}
     }
     isScanningCamera.value = false;
+    torchSupported.value = false;
+    isTorchOn.value = false;
+    zoomSupported.value = false;
+  };
+
+  const toggleTorch = async () => {
+    if (!html5QrCode || !torchSupported.value) return;
+    try {
+      const nextState = !isTorchOn.value;
+      await html5QrCode.applyVideoConstraints({
+        advanced: [{ torch: nextState }]
+      });
+      isTorchOn.value = nextState;
+    } catch (e) {
+      console.error('Failed to toggle torch:', e);
+      toast.error('Flashlight could not be toggled on this device');
+    }
+  };
+
+  const setZoom = async (val) => {
+    if (!html5QrCode || !zoomSupported.value) return;
+    try {
+      const parsedVal = parseFloat(val);
+      await html5QrCode.applyVideoConstraints({
+        advanced: [{ zoom: parsedVal }]
+      });
+      zoomValue.value = parsedVal;
+    } catch (e) {
+      console.error('Failed to set zoom:', e);
+    }
   };
 
   const onScanSuccess = async (decodedText) => {
@@ -146,19 +220,17 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     scanning.value = true;
     scanResult.value = null;
 
-    try {
-      let finalMode = scanMode.value;
-      let targetUserId = userId;
-      let response;
+    let finalMode = scanMode.value;
+    let targetUserId = userId;
+    let parsedData = null;
 
-      let parsedData = null;
+    try {
       try {
         parsedData = JSON.parse(rawText);
         targetUserId = parsedData.userId || targetUserId;
       } catch (e) {}
 
-
-
+      let response;
       if (finalMode === 'entry') {
         response = await api.post('/tickets/scan', { ticketNumber: ticketNumber || rawText, userId: targetUserId });
       } else if (finalMode === 'logistics') {
@@ -201,11 +273,50 @@ export function useStaffQRScanner(fixedMode = 'entry') {
         }
       }
     } catch (err) {
-      const errData = err.response?.data;
-      scanResult.value = { success: false, message: errData?.message || 'Action failed' };
-      totalError.value++;
-      actionCount.value++;
-      playSound('error');
+      // Check if it is a network failure (no connection or timeout)
+      const isNetworkError = !navigator.onLine || 
+                             err.message === 'Network Error' || 
+                             err.code === 'ERR_NETWORK' || 
+                             err.code === 'ECONNABORTED' ||
+                             err.response === undefined;
+
+      if (isNetworkError) {
+        // Save scan in local storage queue
+        const scanPayload = {
+          id: `off-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          userId: targetUserId,
+          ticketNumber: ticketNumber,
+          rawText: rawText,
+          mode: finalMode,
+          scannedAt: new Date().toISOString(),
+          studentId: parsedData?.studentId || rawText
+        };
+
+        offlineScans.value.push(scanPayload);
+        localStorage.setItem('offline_scans_queue', JSON.stringify(offlineScans.value));
+
+        scanResult.value = { 
+          success: true, 
+          message: 'Saved offline (Sync pending...)' 
+        };
+
+        lastActionData.value = {
+          studentId: parsedData?.studentId || rawText,
+          fullName: 'Offline Record',
+          status: 'Pending Sync'
+        };
+
+        totalSuccess.value++;
+        actionCount.value++;
+        playSound('success');
+        toast.warning('Saved to offline cache! (No internet connection)');
+      } else {
+        const errData = err.response?.data;
+        scanResult.value = { success: false, message: errData?.message || 'Action failed' };
+        totalError.value++;
+        actionCount.value++;
+        playSound('error');
+      }
     } finally {
       scanning.value = false;
       setTimeout(() => {
@@ -258,10 +369,111 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     });
   };
 
+  // ── Offline Loading and Syncing ──
+  const loadOfflineScans = () => {
+    try {
+      const stored = localStorage.getItem('offline_scans_queue');
+      if (stored) {
+        offlineScans.value = JSON.parse(stored);
+      }
+    } catch (e) {
+      console.error('Failed to load offline scans:', e);
+    }
+  };
+
+  const syncOfflineScans = async () => {
+    if (offlineScans.value.length === 0 || syncStatus.value === 'syncing') return;
+
+    if (!navigator.onLine) {
+      toast.warning('Device is still offline. Synchronization paused.');
+      return;
+    }
+
+    syncStatus.value = 'syncing';
+    const totalToSync = offlineScans.value.length;
+    toast.info(`Synchronizing ${totalToSync} offline scans...`);
+
+    const queue = [...offlineScans.value];
+    const failedScans = [];
+
+    for (const scan of queue) {
+      try {
+        let response;
+        if (scan.mode === 'entry') {
+          response = await api.post('/tickets/scan', { 
+            ticketNumber: scan.ticketNumber || scan.rawText, 
+            userId: scan.userId 
+          });
+        } else if (scan.mode === 'logistics') {
+          response = await api.post('/scan/logistics', { 
+            userId: scan.userId, 
+            studentId: scan.studentId || scan.rawText 
+          });
+        } else if (scan.mode === 'return') {
+          response = await api.post('/scan/return', { 
+            userId: scan.userId, 
+            studentId: scan.studentId || scan.rawText 
+          });
+        }
+
+        if (response?.data?.success || response?.status === 200) {
+          // Success, do nothing (keep removed from queue)
+        } else {
+          failedScans.push(scan);
+        }
+      } catch (err) {
+        console.error('Sync error:', err);
+        const isNetError = !navigator.onLine || 
+                           err.message === 'Network Error' || 
+                           err.code === 'ERR_NETWORK' ||
+                           err.response === undefined;
+
+        if (isNetError) {
+          // Network dropped mid-sync, push remaining scans back
+          failedScans.push(...queue.slice(queue.indexOf(scan)));
+          break;
+        } else {
+          // Validation error (already scanned, invalid, etc.) - report but skip to avoid blockage
+          toast.error(`Sync warning: ${err.response?.data?.message || 'Invalid scan record'}`);
+        }
+      }
+    }
+
+    offlineScans.value = failedScans;
+    localStorage.setItem('offline_scans_queue', JSON.stringify(failedScans));
+    syncStatus.value = navigator.onLine ? 'online' : 'offline';
+
+    if (failedScans.length === 0) {
+      toast.success(`Successfully synchronized all ${totalToSync} scans!`);
+    } else {
+      toast.warning(`${failedScans.length} scans failed to sync. Check network.`);
+    }
+  };
+
+  const handleOnline = () => {
+    syncStatus.value = 'online';
+    syncOfflineScans();
+  };
+
+  const handleOffline = () => {
+    syncStatus.value = 'offline';
+  };
+
   const initListeners = () => {
     initSocket();
     startColorCycle();
     setTimeout(() => startCamera(), 300);
+
+    // Offline handlers
+    loadOfflineScans();
+    syncStatus.value = navigator.onLine ? 'online' : 'offline';
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    // Initial sync check
+    if (navigator.onLine && offlineScans.value.length > 0) {
+      setTimeout(() => syncOfflineScans(), 1000);
+    }
 
     return () => {
       stopCamera();
@@ -269,6 +481,8 @@ export function useStaffQRScanner(fixedMode = 'entry') {
       if (ceremonySocket) ceremonySocket.disconnect();
       if (colorTimer) clearInterval(colorTimer);
       window._ceremonySocket = null;
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   };
 
@@ -292,6 +506,21 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     stopCamera,
     switchMode,
     handleManualSubmit,
-    initListeners
+    initListeners,
+    
+    // Zoom and Torch controls
+    torchSupported,
+    isTorchOn,
+    toggleTorch,
+    zoomSupported,
+    zoomMin,
+    zoomMax,
+    zoomValue,
+    setZoom,
+
+    // Offline state & methods
+    offlineScans,
+    syncStatus,
+    syncOfflineScans
   };
 }

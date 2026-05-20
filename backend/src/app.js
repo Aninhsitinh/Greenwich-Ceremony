@@ -8,6 +8,8 @@ import { Server } from 'socket.io';
 import { createServer } from 'http';
 import connectDB from './config/database.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { createAdapter } from '@socket.io/redis-adapter';
+import Redis from 'ioredis';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -73,6 +75,34 @@ const io = new Server(httpServer, {
     },
     connectTimeout: 10000,           // 10s to complete handshake
 });
+
+// Configure Redis adapter for horizontal scaling (if REDIS_URL exists)
+const redisUrl = process.env.REDIS_URL;
+if (redisUrl) {
+    try {
+        console.log(`[Socket.io] Configuring Redis Adapter...`);
+        const pubClient = new Redis(redisUrl, {
+            maxRetriesPerRequest: null,
+            connectTimeout: 10000,
+        });
+        const subClient = pubClient.duplicate();
+
+        pubClient.on('error', (err) => {
+            console.error('⚠️ [Socket.io-Redis-Pub] Connection error:', err.message);
+        });
+
+        subClient.on('error', (err) => {
+            console.error('⚠️ [Socket.io-Redis-Sub] Connection error:', err.message);
+        });
+
+        io.adapter(createAdapter(pubClient, subClient));
+        console.log(`✅ [Socket.io] Redis Adapter configured successfully!`);
+    } catch (err) {
+        console.error(`⚠️ [Socket.io] Failed to initialize Redis Adapter:`, err.message);
+    }
+} else {
+    console.log(`ℹ️ [Socket.io] REDIS_URL not configured. Using default In-Memory Adapter.`);
+}
 
 // Connect to database
 connectDB();

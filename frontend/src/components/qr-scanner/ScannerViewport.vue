@@ -37,6 +37,38 @@
           <div v-if="flashDetected" class="absolute inset-0 bg-white/40 pointer-events-none rounded-2xl"></div>
         </Transition>
 
+        <!-- Floating Flashlight button -->
+        <button 
+          v-if="isScanningCamera && !cameraError && torchSupported" 
+          @click="$emit('toggle-torch')" 
+          type="button"
+          class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-black/60 backdrop-blur border border-white/20 text-white hover:bg-black/80 transition-all active:scale-95 flex items-center justify-center shadow-lg"
+          title="Toggle Flashlight"
+        >
+          <span class="material-symbols-outlined text-lg leading-none">
+            {{ isTorchOn ? 'flash_on' : 'flash_off' }}
+          </span>
+        </button>
+
+        <!-- Floating Zoom controller -->
+        <div 
+          v-if="isScanningCamera && !cameraError && zoomSupported" 
+          class="absolute bottom-4 left-4 right-4 z-10 bg-black/60 backdrop-blur border border-white/10 rounded-xl px-3 py-1.5 flex items-center gap-2"
+        >
+          <span class="material-symbols-outlined text-white/70 text-xs select-none">zoom_out</span>
+          <input 
+            type="range" 
+            :min="zoomMin" 
+            :max="zoomMax" 
+            step="0.1" 
+            :value="zoomValue" 
+            @input="$emit('set-zoom', $event.target.value)"
+            class="flex-1 accent-white h-0.5 bg-white/20 rounded-lg appearance-none cursor-pointer"
+          />
+          <span class="material-symbols-outlined text-white/70 text-xs select-none">zoom_in</span>
+          <span class="text-white text-[9px] font-black w-6 text-right select-none font-lexend">{{ parseFloat(zoomValue).toFixed(1) }}x</span>
+        </div>
+
         <!-- Error overlay -->
         <div v-if="cameraError" class="absolute inset-0 flex flex-col items-center justify-center bg-black/70 p-6 text-center">
           <span class="material-symbols-outlined text-white/50 text-5xl mb-3">videocam_off</span>
@@ -121,10 +153,46 @@ defineProps({
   scanning: {
     type: Boolean,
     required: true
+  },
+  
+  // Torch (Flashlight)
+  torchSupported: {
+    type: Boolean,
+    default: false
+  },
+  isTorchOn: {
+    type: Boolean,
+    default: false
+  },
+
+  // Zoom
+  zoomSupported: {
+    type: Boolean,
+    default: false
+  },
+  zoomMin: {
+    type: Number,
+    default: 1
+  },
+  zoomMax: {
+    type: Number,
+    default: 10
+  },
+  zoomValue: {
+    type: Number,
+    default: 1
   }
 });
 
-defineEmits(['update:manualInput', 'switch-mode', 'start-camera', 'stop-camera', 'submit']);
+defineEmits([
+  'update:manualInput', 
+  'switch-mode', 
+  'start-camera', 
+  'stop-camera', 
+  'submit',
+  'toggle-torch',
+  'set-zoom'
+]);
 
 const ticketInput = ref(null);
 

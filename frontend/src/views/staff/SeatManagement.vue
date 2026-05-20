@@ -87,6 +87,7 @@
     <SeatDetailModal
       :selectedSeat="selectedSeat"
       @close="closeModal"
+      @assign="(seat) => { closeModal(); openAssignModal(seat.id); }"
     />
   </div>
 </template>
