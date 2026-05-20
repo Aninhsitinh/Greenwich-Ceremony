@@ -1,35 +1,51 @@
 <template>
   <div class="h-screen w-screen bg-slate-950 overflow-hidden relative flex flex-col items-center justify-center font-sans text-white">
     
-    <!-- Dynamic Ambient Background -->
+    <!-- Gold Confetti Canvas (60FPS Light-weight Animation) -->
+    <canvas ref="confettiCanvas" class="absolute inset-0 z-10 pointer-events-none opacity-80"></canvas>
+
+    <!-- Royal Gold Border -->
+    <div class="absolute inset-6 border-[3px] border-double border-amber-500/30 rounded-3xl pointer-events-none z-30 shadow-[inset_0_0_20px_rgba(245,158,11,0.05)]">
+      <div class="absolute inset-[-1.5px] border border-amber-500/15 rounded-3xl"></div>
+      
+      <!-- Corners decoration -->
+      <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-amber-400 rounded-tl-lg"></div>
+      <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-amber-400 rounded-tr-lg"></div>
+      <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-amber-400 rounded-bl-lg"></div>
+      <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-amber-400 rounded-br-lg"></div>
+      
+      <!-- Moving light sweep effect -->
+      <div class="absolute top-0 left-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-amber-300 to-transparent animate-light-sweep-horizontal"></div>
+      <div class="absolute bottom-0 right-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-amber-300 to-transparent animate-light-sweep-horizontal-reverse"></div>
+    </div>
+
+    <!-- Dynamic Ambient Background Orbs -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <!-- Blue Orb -->
-      <div class="absolute top-[-10%] left-[-10%] w-[800px] h-[800px] bg-blue-600/20 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow"></div>
-      <!-- Orange Orb -->
-      <div class="absolute bottom-[-10%] right-[-10%] w-[800px] h-[800px] bg-orange-500/20 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" style="animation-delay: 3s;"></div>
+      <div class="absolute top-[-20%] left-[-20%] w-[1000px] h-[1000px] bg-indigo-600/15 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow"></div>
+      <div class="absolute bottom-[-20%] right-[-20%] w-[1000px] h-[1000px] bg-amber-500/10 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow" style="animation-delay: 4s;"></div>
     </div>
 
     <!-- Header Logo -->
-    <div class="absolute top-12 left-0 right-0 flex justify-center z-20">
+    <div class="absolute top-16 left-0 right-0 flex justify-center z-20">
       <div class="flex flex-col items-center">
-        <h1 class="text-3xl font-light tracking-[0.4em] text-orange-400 uppercase drop-shadow-lg">Greenwich</h1>
-        <h2 class="text-xl font-thin tracking-[0.3em] text-blue-200 uppercase mt-2">Graduation Ceremony</h2>
+        <h1 class="text-3xl font-extralight tracking-[0.5em] text-amber-400 uppercase drop-shadow-[0_2px_10px_rgba(245,158,11,0.3)]">Greenwich</h1>
+        <h2 class="text-lg font-light tracking-[0.4em] text-blue-200/70 uppercase mt-2">Graduation Ceremony</h2>
       </div>
     </div>
 
     <!-- Content Area -->
-    <div class="z-10 w-full max-w-6xl px-8 flex items-center justify-center min-h-[600px]">
+    <div class="z-20 w-full max-w-6xl px-8 flex items-center justify-center min-h-[600px]">
       
       <Transition name="stage-transition" mode="out-in">
         <!-- Student Info Card -->
         <div v-if="currentStudent" :key="currentStudent.queueId" class="w-full flex flex-col items-center text-center">
           
           <!-- Profile Photo with Glowing Ring -->
-          <div class="mb-12 relative group">
-            <!-- Glowing background effect -->
-            <div class="absolute -inset-2 bg-gradient-to-r from-blue-500 to-orange-500 rounded-full blur-md opacity-80 animate-spin-slow"></div>
+          <div class="mb-12 relative">
+            <!-- Glowing gradient background ring -->
+            <div class="absolute -inset-3 bg-gradient-to-tr from-indigo-500 via-amber-400 to-orange-500 rounded-full blur-lg opacity-85 animate-spin-slow"></div>
             
-            <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full p-2 bg-slate-900 shadow-2xl ring-2 ring-slate-800">
+            <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full p-2.5 bg-slate-900 shadow-[0_0_50px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
               <img 
                 :src="getProfilePicture(currentStudent.profilePhoto, currentStudent.studentName || currentStudent.fullName)" 
                 @error="handleImageError"
@@ -39,20 +55,21 @@
             </div>
           </div>
 
-          <!-- Student Details -->
-          <h2 class="text-6xl md:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-100 to-white mb-8 tracking-tight drop-shadow-2xl uppercase leading-tight">
+          <!-- Student Name (Cinematic Text Gradient & Reveal) -->
+          <h2 class="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-100 to-amber-400 mb-8 tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] uppercase leading-tight cinematic-text">
             {{ currentStudent.studentName || currentStudent.fullName }}
           </h2>
           
+          <!-- Class & Major Badge Capsule -->
           <div class="flex flex-col md:flex-row items-center justify-center gap-6 mt-4">
-            <div class="px-8 py-3 rounded-full border border-blue-500/40 bg-blue-500/10 backdrop-blur-md shadow-[0_0_15px_rgba(59,130,246,0.2)]">
-              <span class="text-blue-300 text-2xl md:text-4xl font-light tracking-widest">
+            <div class="px-8 py-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-950/40 backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.15)]">
+              <span class="text-indigo-200 text-2xl md:text-3xl font-mono tracking-widest">
                 {{ currentStudent.studentId }}
               </span>
             </div>
-            <div class="hidden md:block w-3 h-3 rounded-full bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.9)]"></div>
-            <div class="px-8 py-3 rounded-full border border-orange-500/40 bg-orange-500/10 backdrop-blur-md shadow-[0_0_15px_rgba(249,115,22,0.2)]">
-              <span class="text-orange-400 text-2xl md:text-4xl font-medium tracking-wide">
+            <div class="hidden md:block w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.9)] animate-pulse"></div>
+            <div class="px-8 py-3.5 rounded-2xl border border-amber-500/30 bg-amber-950/30 backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.1)]">
+              <span class="text-amber-300 text-2xl md:text-3xl font-medium tracking-wide">
                 {{ currentStudent.major }}
               </span>
             </div>
@@ -62,18 +79,34 @@
         
         <!-- Idle State -->
         <div v-else key="idle" class="flex flex-col items-center justify-center text-center">
-          <div class="relative mb-8">
-            <div class="absolute -inset-6 bg-blue-500/20 blur-2xl rounded-full"></div>
-            <div class="material-symbols-outlined text-8xl text-blue-300 drop-shadow-[0_0_25px_rgba(59,130,246,0.6)]">school</div>
+          <div class="relative mb-10">
+            <!-- Giant pulsing background glow -->
+            <div class="absolute -inset-10 bg-indigo-500/15 blur-3xl rounded-full animate-pulse-slow"></div>
+            <div class="material-symbols-outlined text-9xl text-amber-400 drop-shadow-[0_0_35px_rgba(245,158,11,0.5)]">school</div>
           </div>
-          <p class="text-3xl md:text-4xl tracking-[0.4em] font-light text-blue-100 uppercase animate-pulse">Welcome to the Ceremony</p>
+          <p class="text-3xl md:text-4xl tracking-[0.5em] font-light text-blue-100/90 uppercase animate-pulse">Welcome to the Ceremony</p>
         </div>
       </Transition>
 
     </div>
     
+    <!-- Next-up Ticker at bottom -->
+    <div class="absolute bottom-12 left-0 right-0 z-20 bg-slate-950/65 backdrop-blur-md py-3 border-y border-amber-500/20 overflow-hidden select-none">
+      <div class="whitespace-nowrap inline-block animate-marquee text-amber-300/80 font-mono tracking-[0.15em] text-xs uppercase">
+        <span class="mx-8">🎓 Greenwich Graduation Ceremony Class of 2026</span>
+        <span class="mx-8">•</span>
+        <span class="mx-8">Celebrating Academic Excellence and Student Journeys</span>
+        <span class="mx-8">•</span>
+        <span v-if="liveTickerMsg" class="mx-8 text-white font-bold bg-amber-500/20 px-3 py-1 rounded border border-amber-400/30 animate-pulse">✨ Presenting: {{ liveTickerMsg }} ✨</span>
+        <span v-else class="mx-8">Honoring the Graduates of Greenwich Vietnam</span>
+        <span class="mx-8">•</span>
+        <span class="mx-8">Greenwich Graduation Ceremony Class of 2026</span>
+        <span class="mx-8">•</span>
+      </div>
+    </div>
+
     <!-- Footer Decorative Line -->
-    <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-orange-500 to-blue-600"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-indigo-700 via-amber-500 to-indigo-700"></div>
   </div>
 </template>
 
@@ -82,7 +115,10 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { io } from 'socket.io-client';
 
 const currentStudent = ref(null);
+const liveTickerMsg = ref('');
+const confettiCanvas = ref(null);
 let socket = null;
+let animationFrameId = null;
 
 const createAvatarUrl = (name) => {
   const n = name || 'Student';
@@ -92,12 +128,86 @@ const createAvatarUrl = (name) => {
 const getProfilePicture = (photo, name) => {
   if (!photo) return createAvatarUrl(name);
   if (photo.startsWith('http') || photo.startsWith('data:')) return photo;
-  // Fallback for file paths
   return photo.startsWith('/') ? photo : `/${photo}`;
 };
 
 const handleImageError = (e) => {
   e.target.src = createAvatarUrl(currentStudent.value?.studentName || currentStudent.value?.fullName);
+};
+
+// Canvas Gold Confetti Particle Loop
+const initConfetti = () => {
+  const canvas = confettiCanvas.value;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+  
+  const resizeHandler = () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  };
+  window.addEventListener('resize', resizeHandler);
+
+  const particleCount = 45;
+  const particles = [];
+
+  const colors = [
+    { front: '#ffd700', back: '#d4af37' }, // Shiny Gold
+    { front: '#f0e68c', back: '#b8860b' }, // Dark Gold
+    { front: '#ffffff', back: '#e0e0e0' }, // Silver
+    { front: '#fff8dc', back: '#cd853f' }  // Bronze-ish Gold
+  ];
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height - height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * particleCount,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      tilt: Math.random() * 10 - 5,
+      tiltAngleIncremental: Math.random() * 0.04 + 0.015,
+      tiltAngle: Math.random() * Math.PI,
+      speed: Math.random() * 1.2 + 0.8
+    });
+  }
+
+  const draw = () => {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.tiltAngle += p.tiltAngleIncremental;
+      p.y += p.speed;
+      p.x += Math.sin(p.tiltAngle) * 0.3;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+
+      // Wrap particles back to top
+      if (p.y > height) {
+        p.x = Math.random() * width;
+        p.y = -20;
+        p.tilt = Math.random() * 10 - 5;
+        p.speed = Math.random() * 1.2 + 0.8;
+      }
+
+      ctx.beginPath();
+      ctx.lineWidth = p.r / 2;
+      ctx.strokeStyle = p.tilt > 0 ? p.color.front : p.color.back;
+      ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+      ctx.stroke();
+    }
+
+    animationFrameId = requestAnimationFrame(draw);
+  };
+
+  draw();
+
+  onUnmounted(() => {
+    window.removeEventListener('resize', resizeHandler);
+  });
 };
 
 onMounted(() => {
@@ -108,33 +218,39 @@ onMounted(() => {
   socket = io(backendUrl, { transports: ['websocket', 'polling'] });
 
   socket.on('connect', () => {
-
     socket.emit('ceremony:join', { role: 'display', name: 'Public Screen' });
   });
 
   socket.on('ceremony:student_updated', (data) => {
-
     if (data.status === 'on_stage') {
       currentStudent.value = data;
+      liveTickerMsg.value = `${data.studentName} (${data.studentId}) - ${data.major}`;
     } else if (data.status === 'completed' || data.status === 'waiting' || data.status === 'ready') {
       if (currentStudent.value && currentStudent.value.queueId === data.queueId) {
         currentStudent.value = null;
+        liveTickerMsg.value = '';
       } else if (!currentStudent.value && data.status === 'completed') {
         currentStudent.value = null;
+        liveTickerMsg.value = '';
       }
     }
   });
+
+  initConfetti();
 });
 
 onUnmounted(() => {
   if (socket) {
     socket.disconnect();
   }
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId);
+  }
 });
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
 
 .font-sans {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -142,8 +258,8 @@ onUnmounted(() => {
 
 /* Custom Animations */
 @keyframes pulse-slow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(1.05); }
 }
 .animate-pulse-slow {
   animation: pulse-slow 8s ease-in-out infinite;
@@ -154,24 +270,69 @@ onUnmounted(() => {
   to { transform: rotate(360deg); }
 }
 .animate-spin-slow {
-  animation: spin-slow 10s linear infinite;
+  animation: spin-slow 20s linear infinite;
+}
+
+/* Gold border running lights */
+@keyframes light-sweep {
+  0% { transform: translateX(-100%); }
+  50%, 100% { transform: translateX(100vw); }
+}
+.animate-light-sweep-horizontal {
+  animation: light-sweep 6s linear infinite;
+}
+
+@keyframes light-sweep-reverse {
+  0% { transform: translateX(100%); }
+  50%, 100% { transform: translateX(-100vw); }
+}
+.animate-light-sweep-horizontal-reverse {
+  animation: light-sweep-reverse 6s linear infinite;
+  animation-delay: 3s;
+}
+
+/* Marquee Scrolling Ticker */
+@keyframes marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.animate-marquee {
+  animation: marquee 25s linear infinite;
+  display: inline-block;
 }
 
 /* Stage Transition (Cinematic Fade & Scale) */
 .stage-transition-enter-active,
 .stage-transition-leave-active {
-  transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: all 1.2s cubic-bezier(0.25, 1, 0.3, 1);
 }
 
 .stage-transition-enter-from {
   opacity: 0;
-  transform: scale(0.9) translateY(40px);
-  filter: blur(12px);
+  transform: scale(0.92) translateY(50px);
+  filter: blur(15px);
 }
 
 .stage-transition-leave-to {
   opacity: 0;
-  transform: scale(1.1) translateY(-40px);
-  filter: blur(12px);
+  transform: scale(1.08) translateY(-50px);
+  filter: blur(15px);
+}
+
+/* Cinematic text drop-in reveal */
+.cinematic-text {
+  animation: cinematic-reveal 1.5s cubic-bezier(0.25, 1, 0.25, 1);
+}
+@keyframes cinematic-reveal {
+  0% {
+    letter-spacing: 0.2em;
+    filter: blur(8px);
+    opacity: 0;
+  }
+  100% {
+    letter-spacing: normal;
+    filter: blur(0);
+    opacity: 1;
+  }
 }
 </style>

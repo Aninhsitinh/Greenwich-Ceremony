@@ -1,5 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
+    <!-- Celebrate Canvas (Confetti burst) -->
+    <canvas ref="celebrateCanvas" class="fixed inset-0 z-50 pointer-events-none w-screen h-screen"></canvas>
+
     <!-- Sticky Top Navigation -->
     <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
       <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
@@ -151,6 +154,8 @@ const {
 } = useStudentTicket();
 
 const ticketVisualComponent = ref(null);
+const celebrateCanvas = ref(null);
+let celebrateId = null;
 
 const handleGenerate = () => {
   generateTicket();
@@ -161,15 +166,98 @@ const handleDownload = () => {
   downloadTicket(ticketCardEl);
 };
 
+// Canvas confetti burst function
+const triggerCelebrate = () => {
+  const canvas = celebrateCanvas.value;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  const resizeHandler = () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  };
+  window.addEventListener('resize', resizeHandler);
+
+  const particles = [];
+  const colors = ['#f43f5e', '#ec4899', '#d946ef', '#a855f7', '#6366f1', '#3b82f6', '#10b981', '#f59e0b'];
+
+  const createConfetti = (x, y, angle, color) => {
+    const velocity = Math.random() * 12 + 10;
+    const rad = angle * (Math.PI / 180);
+    return {
+      x,
+      y,
+      vx: Math.cos(rad) * velocity + (Math.random() * 4 - 2),
+      vy: Math.sin(rad) * velocity - (Math.random() * 6 + 4),
+      size: Math.random() * 6 + 5,
+      color,
+      rotation: Math.random() * 360,
+      rotationSpeed: Math.random() * 8 - 4,
+      opacity: 1
+    };
+  };
+
+  // Launch 100 particles (50 from bottom-left, 50 from bottom-right)
+  for (let i = 0; i < 50; i++) {
+    particles.push(createConfetti(0, height - 20, Math.random() * 45 - 60, colors[i % colors.length]));
+    particles.push(createConfetti(width, height - 20, Math.random() * 45 - 120, colors[i % colors.length]));
+  }
+
+  const loop = () => {
+    ctx.clearRect(0, 0, width, height);
+    
+    let active = false;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (p.opacity <= 0) continue;
+      
+      active = true;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35; // gravity
+      p.vx *= 0.98; // resistance
+      p.rotation += p.rotationSpeed;
+      p.opacity -= 0.012;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      
+      if (i % 2 === 0) {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    if (active) {
+      celebrateId = requestAnimationFrame(loop);
+    }
+  };
+
+  loop();
+
+  onUnmounted(() => {
+    window.removeEventListener('resize', resizeHandler);
+  });
+};
+
 let cleanup = null;
 
 onMounted(() => {
-  // Load data immediately on mount to break circular deadlock
   fetchTicket();
   fetchSettings();
   fetchMyBookings();
 
-  watch(ticket, (newTicket) => {
+  watch(ticket, (newTicket, oldTicket) => {
     if (newTicket) {
       setTimeout(() => {
         const qrContainer = ticketVisualComponent.value?.qrCodeContainer;
@@ -177,13 +265,22 @@ onMounted(() => {
           cleanup = initListeners(qrContainer);
         }
       }, 150);
+
+      // Trigger celebrate animation if ticket was generated or loaded newly
+      if (!oldTicket) {
+        setTimeout(() => {
+          triggerCelebrate();
+        }, 300);
+      }
     }
   }, { immediate: true });
 });
 
 onUnmounted(() => {
   if (cleanup) cleanup();
-});</script>
+  if (celebrateId) cancelAnimationFrame(celebrateId);
+});
+</script>
 
 <style scoped>
 .ticket-premium {
