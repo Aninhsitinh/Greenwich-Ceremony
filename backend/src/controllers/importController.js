@@ -53,104 +53,209 @@ export const importStudents = async (req, res, next) => {
             errors: []
         };
 
-        for (const row of data) {
-            try {
-                // Flexible header matching
-                const studentId = getVal(row, 'Student ID')?.toString().trim();
-                const fullName = getVal(row, 'Name')?.toString().trim();
-                const major = getVal(row, 'Major')?.toString().trim();
-                const classOfRaw = getVal(row, 'Class Of');
-                const classOf = parseInt(classOfRaw);
-                const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
+        // Extract and validate all rows first, grouping valid ones
+        const validRows = [];
+        for (let i = 0; i < data.length; i++) {
+            const row = data[i];
+            const studentId = getVal(row, 'Student ID')?.toString().trim();
+            const fullName = getVal(row, 'Name')?.toString().trim();
+            const major = getVal(row, 'Major')?.toString().trim();
+            const classOfRaw = getVal(row, 'Class Of');
+            const classOf = parseInt(classOfRaw);
+            const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
 
-                if (!studentId || !fullName || !major || isNaN(classOf) || !email) {
-                    const missing = [];
-                    if (!studentId) missing.push('Student ID');
-                    if (!fullName) missing.push('Name');
-                    if (!major) missing.push('Major');
-                    if (isNaN(classOf)) missing.push('Class Of');
-                    if (!email) missing.push('Email');
+            if (!studentId || !fullName || !major || isNaN(classOf) || !email) {
+                const missing = [];
+                if (!studentId) missing.push('Student ID');
+                if (!fullName) missing.push('Name');
+                if (!major) missing.push('Major');
+                if (isNaN(classOf)) missing.push('Class Of');
+                if (!email) missing.push('Email');
 
+                results.failed++;
+                results.errors.push(`Row ${i + 2} missing or invalid columns (${missing.join(', ')}): ${JSON.stringify(row)}`);
+                continue;
+            }
+
+            validRows.push({ studentId, fullName, major, classOf, email, originalRowIndex: i + 2 });
+        }
+
+        if (validRows.length === 0) {
+            return res.status(200).json({
+                success: true,
+                message: `Import completed: 0 succeeded, ${results.failed} failed.`,
+                results
+            });
+        }
+
+        // Pre-load all users with these studentIds or emails in 1 query
+        const studentIds = validRows.map(r => r.studentId);
+        const emails = validRows.map(r => r.email);
+
+        const existingUsers = await prisma.user.findMany({
+            where: {
+                OR: [
+                    { studentId: { in: studentIds } },
+                    { email: { in: emails } }
+                ]
+            }
+        });
+
+        // Create quick lookup maps
+        const userByStudentIdMap = new Map();
+        const userByEmailMap = new Map();
+        for (const u of existingUsers) {
+            if (u.studentId) userByStudentIdMap.set(u.studentId, u);
+            userByEmailMap.set(u.email, u);
+        }
+
+        // Separate into create list and update list
+        const usersToCreate = [];
+        const usersToUpdate = [];
+        const finalValidRows = [];
+
+        // To avoid processing duplicate studentIds or emails within the same Excel sheet:
+        const seenStudentIds = new Set();
+        const seenEmails = new Set();
+
+        for (const row of validRows) {
+            const { studentId, fullName, major, classOf, email, originalRowIndex } = row;
+
+            // Check if duplicate within this excel
+            if (seenStudentIds.has(studentId)) {
+                results.failed++;
+                results.errors.push(`Row ${originalRowIndex}: Duplicate Student ID ${studentId} in the upload file.`);
+                continue;
+            }
+            if (seenEmails.has(email)) {
+                results.failed++;
+                results.errors.push(`Row ${originalRowIndex}: Duplicate Email ${email} in the upload file.`);
+                continue;
+            }
+            seenStudentIds.add(studentId);
+            seenEmails.add(email);
+
+            const userByStudentId = userByStudentIdMap.get(studentId);
+            const userByEmail = userByEmailMap.get(email);
+
+            if (!userByStudentId) {
+                // If user doesn't exist by studentId, check if the email is already used by another studentId
+                if (userByEmail) {
                     results.failed++;
-                    results.errors.push(`Row missing or invalid columns (${missing.join(', ')}): ${JSON.stringify(row)}`);
+                    results.errors.push(`Row ${originalRowIndex}: Email ${email} is already used by student ${userByEmail.studentId}`);
                     continue;
                 }
 
-                // 1. Find or create user
-                let user = await prisma.user.findUnique({ where: { studentId } });
-
-                const userData = {
+                // Prepare new user
+                usersToCreate.push({
                     studentId,
                     fullName,
                     email,
                     major,
                     classOf,
+                    role: 'student',
+                    authProvider: 'google',
                     journeyRegistrationCompleted: true
-                };
-
-                if (!user) {
-                    // Check if email already exists for another user
-                    const existingEmail = await prisma.user.findUnique({ where: { email } });
-                    if (existingEmail) {
-                        results.failed++;
-                        results.errors.push(`Email ${email} is already used by student ${existingEmail.studentId}`);
-                        continue;
-                    }
-
-                    // No password needed - students login via Google OAuth
-                    user = await prisma.user.create({
-                        data: {
-                            ...userData,
-                            role: 'student',
-                            authProvider: 'google'
-                        }
-                    });
-                } else {
-                    // Update user
-                    try {
-                        user = await prisma.user.update({
-                            where: { id: user.id },
-                            data: userData
-                        });
-                    } catch (err) {
-                        if (err.code === 'P2002') {
-                            results.failed++;
-                            results.errors.push(`Could not update student ${studentId}: Email ${email} is already taken by another account.`);
-                            continue;
-                        }
-                        throw err;
-                    }
+                });
+                finalValidRows.push(row);
+            } else {
+                // User exists by studentId. Make sure the email is either theirs or not used by another user
+                if (userByEmail && userByEmail.studentId !== studentId) {
+                    results.failed++;
+                    results.errors.push(`Row ${originalRowIndex}: Could not update student ${studentId}: Email ${email} is already taken by another account.`);
+                    continue;
                 }
 
-                // 2. Create or update registration
-                const existingReg = await prisma.registration.findFirst({
-                    where: { userId: user.id }
-                });
-
-                const cDate = existingReg?.ceremonyDate || new Date();
-
-                await prisma.registration.upsert({
-                    where: { userId_ceremonyDate: { userId: user.id, ceremonyDate: cDate } },
-                    update: {
-                        registrationStatus: 'confirmed',
-                        attendanceConfirmed: true
-                    },
-                    create: {
-                        userId: user.id,
-                        ceremonyDate: cDate,
-                        registrationStatus: 'confirmed',
-                        attendanceConfirmed: true,
-                        guestCount: 1
+                // Prepare update
+                usersToUpdate.push({
+                    id: userByStudentId.id,
+                    data: {
+                        studentId,
+                        fullName,
+                        email,
+                        major,
+                        classOf,
+                        journeyRegistrationCompleted: true
                     }
                 });
-
-                results.success++;
-            } catch (error) {
-                console.error('Error importing student row:', error);
-                results.failed++;
-                results.errors.push(`Error on row: ${error.message}`);
+                finalValidRows.push(row);
             }
         }
+
+        // Execute bulk inserts if any
+        if (usersToCreate.length > 0) {
+            await prisma.user.createMany({
+                data: usersToCreate,
+                skipDuplicates: true
+            });
+        }
+
+        // Execute batch updates in chunks/transactions to be highly performant but safe
+        if (usersToUpdate.length > 0) {
+            await prisma.$transaction(
+                usersToUpdate.map(u => prisma.user.update({
+                    where: { id: u.id },
+                    data: u.data
+                }))
+            );
+        }
+
+        // Fetch all relevant users again to get all their IDs (including newly created ones)
+        const activeStudentIds = finalValidRows.map(r => r.studentId);
+        const allRelevantUsers = await prisma.user.findMany({
+            where: { studentId: { in: activeStudentIds } }
+        });
+        const usersMap = new Map(allRelevantUsers.map(u => [u.studentId, u]));
+
+        // Fetch all existing registrations for these users to determine if they need create or update
+        const userIds = allRelevantUsers.map(u => u.id);
+        const existingRegs = await prisma.registration.findMany({
+            where: { userId: { in: userIds } }
+        });
+        const regsByUserIdMap = new Map(existingRegs.map(r => [r.userId, r]));
+
+        const regsToCreate = [];
+        const userIdsToUpdateReg = [];
+
+        for (const row of finalValidRows) {
+            const user = usersMap.get(row.studentId);
+            if (!user) continue;
+
+            const existingReg = regsByUserIdMap.get(user.id);
+            const cDate = existingReg?.ceremonyDate || new Date();
+
+            if (!existingReg) {
+                regsToCreate.push({
+                    userId: user.id,
+                    ceremonyDate: cDate,
+                    registrationStatus: 'confirmed',
+                    attendanceConfirmed: true,
+                    guestCount: 1
+                });
+            } else {
+                userIdsToUpdateReg.push(user.id);
+            }
+        }
+
+        // Bulk create new registrations
+        if (regsToCreate.length > 0) {
+            await prisma.registration.createMany({
+                data: regsToCreate
+            });
+        }
+
+        // Bulk update existing registrations in 1 single statement!
+        if (userIdsToUpdateReg.length > 0) {
+            await prisma.registration.updateMany({
+                where: { userId: { in: userIdsToUpdateReg } },
+                data: {
+                    registrationStatus: 'confirmed',
+                    attendanceConfirmed: true
+                }
+            });
+        }
+
+        results.success = finalValidRows.length;
 
         res.status(200).json({
             success: true,
@@ -162,10 +267,6 @@ export const importStudents = async (req, res, next) => {
     }
 };
 
-/**
- * Import Deposit Payments from Excel
- * Expected columns: Student ID, Name, Major, Class Of, Email, Transaction ID, Payment Amount
- */
 export const importPayments = async (req, res, next) => {
     try {
         if (!req.file) {
@@ -177,135 +278,245 @@ export const importPayments = async (req, res, next) => {
         const sheet = workbook.Sheets[sheetName];
         const data = xlsx.utils.sheet_to_json(sheet);
 
+        if (data.length === 0) {
+            return res.status(400).json({ success: false, message: 'The uploaded file is empty or has no data rows.' });
+        }
+
         const results = {
             success: 0,
             failed: 0,
             errors: []
         };
 
-        for (const row of data) {
-            try {
-                // 1. Extract and validate all fields
-                const studentId = getVal(row, 'Student ID')?.toString().trim();
-                const fullName = getVal(row, 'Name')?.toString().trim();
-                const major = getVal(row, 'Major')?.toString().trim();
-                const classOfRaw = getVal(row, 'Class Of');
-                const classOf = parseInt(classOfRaw);
-                const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
-                const transactionId = getVal(row, 'Transaction ID')?.toString().trim();
-                const amountRaw = getVal(row, 'Payment Amount');
-                const amount = parseInt(amountRaw);
+        const validRows = [];
+        for (let i = 0; i < data.length; i++) {
+            const row = data[i];
+            const studentId = getVal(row, 'Student ID')?.toString().trim();
+            const fullName = getVal(row, 'Name')?.toString().trim();
+            const major = getVal(row, 'Major')?.toString().trim();
+            const classOfRaw = getVal(row, 'Class Of');
+            const classOf = parseInt(classOfRaw);
+            const email = getVal(row, 'Email')?.toString().trim().toLowerCase();
+            const transactionId = getVal(row, 'Transaction ID')?.toString().trim();
+            const amountRaw = getVal(row, 'Payment Amount');
+            const amount = parseInt(amountRaw);
 
-                if (!studentId || !fullName || !major || isNaN(classOf) || !email || !transactionId || isNaN(amount)) {
-                    const missing = [];
-                    if (!studentId) missing.push('Student ID');
-                    if (!fullName) missing.push('Name');
-                    if (!major) missing.push('Major');
-                    if (isNaN(classOf)) missing.push('Class Of');
-                    if (!email) missing.push('Email');
-                    if (!transactionId) missing.push('Transaction ID');
-                    if (isNaN(amount)) missing.push('Payment Amount');
+            if (!studentId || !fullName || !major || isNaN(classOf) || !email || !transactionId || isNaN(amount)) {
+                const missing = [];
+                if (!studentId) missing.push('Student ID');
+                if (!fullName) missing.push('Name');
+                if (!major) missing.push('Major');
+                if (isNaN(classOf)) missing.push('Class Of');
+                if (!email) missing.push('Email');
+                if (!transactionId) missing.push('Transaction ID');
+                if (isNaN(amount)) missing.push('Payment Amount');
 
+                results.failed++;
+                results.errors.push(`Row ${i + 2} missing or invalid columns (${missing.join(', ')}): ${JSON.stringify(row)}`);
+                continue;
+            }
+
+            validRows.push({ studentId, fullName, major, classOf, email, transactionId, amount, originalRowIndex: i + 2 });
+        }
+
+        if (validRows.length === 0) {
+            return res.status(200).json({
+                success: true,
+                message: `Import completed: 0 succeeded, ${results.failed} failed.`,
+                results
+            });
+        }
+
+        const studentIds = validRows.map(r => r.studentId);
+        const emails = validRows.map(r => r.email);
+
+        // Pre-load all users with these studentIds or emails
+        const existingUsers = await prisma.user.findMany({
+            where: {
+                OR: [
+                    { studentId: { in: studentIds } },
+                    { email: { in: emails } }
+                ]
+            }
+        });
+
+        const userByStudentIdMap = new Map();
+        const userByEmailMap = new Map();
+        for (const u of existingUsers) {
+            if (u.studentId) userByStudentIdMap.set(u.studentId, u);
+            userByEmailMap.set(u.email, u);
+        }
+
+        const usersToCreate = [];
+        const usersToUpdate = [];
+        const finalValidRows = [];
+
+        const seenStudentIds = new Set();
+        const seenEmails = new Set();
+
+        for (const row of validRows) {
+            const { studentId, fullName, major, classOf, email, originalRowIndex } = row;
+
+            if (seenStudentIds.has(studentId)) {
+                results.failed++;
+                results.errors.push(`Row ${originalRowIndex}: Duplicate Student ID ${studentId} in the upload file.`);
+                continue;
+            }
+            if (seenEmails.has(email)) {
+                results.failed++;
+                results.errors.push(`Row ${originalRowIndex}: Duplicate Email ${email} in the upload file.`);
+                continue;
+            }
+            seenStudentIds.add(studentId);
+            seenEmails.add(email);
+
+            const userByStudentId = userByStudentIdMap.get(studentId);
+            const userByEmail = userByEmailMap.get(email);
+
+            if (!userByStudentId) {
+                if (userByEmail) {
                     results.failed++;
-                    results.errors.push(`Row missing or invalid columns (${missing.join(', ')}): ${JSON.stringify(row)}`);
+                    results.errors.push(`Row ${originalRowIndex}: Email ${email} is already used by student ${userByEmail.studentId}`);
                     continue;
                 }
 
-                // 2. Find or create/update User
-                let user = await prisma.user.findUnique({ where: { studentId } });
-
-                const userData = {
+                usersToCreate.push({
                     studentId,
                     fullName,
                     email,
                     major,
                     classOf,
-                    journeyRegistrationCompleted: true
-                };
-
-                if (!user) {
-                    // Check if email already exists for another user
-                    const existingEmail = await prisma.user.findUnique({ where: { email } });
-                    if (existingEmail) {
-                        results.failed++;
-                        results.errors.push(`Email ${email} is already used by student ${existingEmail.studentId}`);
-                        continue;
-                    }
-
-                    // No password needed - students login via Google OAuth
-                    user = await prisma.user.create({
-                        data: {
-                            ...userData,
-                            role: 'student',
-                            authProvider: 'google'
-                        }
-                    });
-                } else {
-                    // Update user info from the payment Excel
-                    try {
-                        user = await prisma.user.update({
-                            where: { id: user.id },
-                            data: userData
-                        });
-                    } catch (err) {
-                        if (err.code === 'P2002') {
-                            results.failed++;
-                            results.errors.push(`Could not update student ${studentId}: Email ${email} is already taken.`);
-                            continue;
-                        }
-                        throw err;
-                    }
+                    role: 'student',
+                    authProvider: 'google',
+                    journeyRegistrationCompleted: true,
+                    journeyPaymentCompleted: true
+                });
+                finalValidRows.push(row);
+            } else {
+                if (userByEmail && userByEmail.studentId !== studentId) {
+                    results.failed++;
+                    results.errors.push(`Row ${originalRowIndex}: Could not update student ${studentId}: Email ${email} is already taken by another account.`);
+                    continue;
                 }
 
-                // 3. Ensure a confirmed registration exists for this user
-                const existingReg = await prisma.registration.findFirst({
-                    where: { userId: user.id }
-                });
-
-                const cDate = existingReg?.ceremonyDate || new Date();
-
-                await prisma.registration.upsert({
-                    where: { userId_ceremonyDate: { userId: user.id, ceremonyDate: cDate } },
-                    update: {
-                        registrationStatus: 'confirmed',
-                        attendanceConfirmed: true
-                    },
-                    create: {
-                        userId: user.id,
-                        ceremonyDate: cDate,
-                        registrationStatus: 'confirmed',
-                        attendanceConfirmed: true,
-                        guestCount: 1
-                    }
-                });
-
-                // 4. Create payment record
-                await prisma.payment.create({
+                usersToUpdate.push({
+                    id: userByStudentId.id,
                     data: {
-                        userId: user.id,
-                        amount,
-                        transactionId,
-                        status: 'completed',
-                        paymentMethod: 'bank_transfer',
-                        paymentType: 'graduation_package',
-                        notes: 'Deposit payment imported from Excel',
-                        items: { description: 'Graduation Deposit' }
+                        studentId,
+                        fullName,
+                        email,
+                        major,
+                        classOf,
+                        journeyRegistrationCompleted: true,
+                        journeyPaymentCompleted: true
                     }
                 });
-
-                // 5. Update user journey status
-                await prisma.user.update({
-                    where: { id: user.id },
-                    data: { journeyPaymentCompleted: true }
-                });
-
-                results.success++;
-            } catch (error) {
-                console.error('Error importing payment row:', error);
-                results.failed++;
-                results.errors.push(`Error on row: ${error.message}`);
+                finalValidRows.push(row);
             }
         }
+
+        // Bulk insert new users
+        if (usersToCreate.length > 0) {
+            await prisma.user.createMany({
+                data: usersToCreate,
+                skipDuplicates: true
+            });
+        }
+
+        // Bulk update existing users
+        if (usersToUpdate.length > 0) {
+            await prisma.$transaction(
+                usersToUpdate.map(u => prisma.user.update({
+                    where: { id: u.id },
+                    data: u.data
+                }))
+            );
+        }
+
+        // Get all relevant users with IDs
+        const activeStudentIds = finalValidRows.map(r => r.studentId);
+        const allRelevantUsers = await prisma.user.findMany({
+            where: { studentId: { in: activeStudentIds } }
+        });
+        const usersMap = new Map(allRelevantUsers.map(u => [u.studentId, u]));
+
+        // Pre-load registrations
+        const userIds = allRelevantUsers.map(u => u.id);
+        const existingRegs = await prisma.registration.findMany({
+            where: { userId: { in: userIds } }
+        });
+        const regsByUserIdMap = new Map(existingRegs.map(r => [r.userId, r]));
+
+        const regsToCreate = [];
+        const userIdsToUpdateReg = [];
+        const paymentsToCreate = [];
+
+        for (const row of finalValidRows) {
+            const user = usersMap.get(row.studentId);
+            if (!user) continue;
+
+            const existingReg = regsByUserIdMap.get(user.id);
+            const cDate = existingReg?.ceremonyDate || new Date();
+
+            if (!existingReg) {
+                regsToCreate.push({
+                    userId: user.id,
+                    ceremonyDate: cDate,
+                    registrationStatus: 'confirmed',
+                    attendanceConfirmed: true,
+                    guestCount: 1
+                });
+            } else {
+                userIdsToUpdateReg.push(user.id);
+            }
+
+            paymentsToCreate.push({
+                userId: user.id,
+                amount: row.amount,
+                transactionId: row.transactionId,
+                status: 'completed',
+                paymentMethod: 'bank_transfer',
+                paymentType: 'graduation_package',
+                notes: 'Deposit payment imported from Excel',
+                items: { description: 'Graduation Deposit' }
+            });
+        }
+
+        // Bulk create new registrations
+        if (regsToCreate.length > 0) {
+            await prisma.registration.createMany({
+                data: regsToCreate
+            });
+        }
+
+        // Bulk update existing registrations
+        if (userIdsToUpdateReg.length > 0) {
+            await prisma.registration.updateMany({
+                where: { userId: { in: userIdsToUpdateReg } },
+                data: {
+                    registrationStatus: 'confirmed',
+                    attendanceConfirmed: true
+                }
+            });
+        }
+
+        // Bulk create payment records
+        if (paymentsToCreate.length > 0) {
+            await prisma.payment.createMany({
+                data: paymentsToCreate
+            });
+        }
+
+        // Bulk update journeyPaymentCompleted for existing users (new users already had it set to true in usersToCreate)
+        const existingUserIds = usersToUpdate.map(u => u.id);
+        if (existingUserIds.length > 0) {
+            await prisma.user.updateMany({
+                where: { id: { in: existingUserIds } },
+                data: { journeyPaymentCompleted: true }
+            });
+        }
+
+        results.success = finalValidRows.length;
 
         res.status(200).json({
             success: true,
