@@ -203,9 +203,15 @@ const loadPage = (page) => {
   }
 };
 
-watch([searchQuery, filterAction], () => {
+import { useDebounceFn } from '@vueuse/core';
+
+const debouncedLoadLogs = useDebounceFn(() => {
   loadLogs(1);
-}, { debounce: 500 });
+}, 500);
+
+watch([searchQuery, filterAction], () => {
+  debouncedLoadLogs();
+});
 
 onMounted(() => {
   loadLogs();

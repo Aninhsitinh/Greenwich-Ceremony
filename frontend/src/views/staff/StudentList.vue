@@ -72,11 +72,17 @@ const {
   initListeners
 } = useStaffStudents();
 
+import { useDebounceFn } from '@vueuse/core';
+
 let cleanup = null;
 
-watch([searchQuery, filterMajor, filterStatus], () => {
+const debouncedLoadStudents = useDebounceFn(() => {
   loadStudents(1);
-}, { debounce: 500 });
+}, 500);
+
+watch([searchQuery, filterMajor, filterStatus], () => {
+  debouncedLoadStudents();
+});
 
 onMounted(() => {
   cleanup = initListeners();
