@@ -20,7 +20,7 @@ export const createPayment = async (req, res, next) => {
 
         if (existingCompletedPayment) {
             return res.status(400).json(
-                formatResponse(false, 'Bạn đã hoàn tất thanh toán cho dịch vụ này rồi.')
+                formatResponse(false, 'You have already completed the payment for this service.')
             );
         }
 
