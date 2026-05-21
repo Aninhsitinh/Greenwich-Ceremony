@@ -1,26 +1,61 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4">Registration Timeline (Last 7 Days)</h2>
+    <!-- Timeline Chart Container -->
+    <div class="relative overflow-hidden rounded-3xl border border-slate-200/60 dark:border-white/5 bg-white dark:bg-slate-900/40 backdrop-blur-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+      
+      <div class="flex items-center justify-between mb-6">
+        <div class="space-y-1">
+          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Operational Telemetry</p>
+          <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-500 text-xl">timeline</span>
+            Registration Timeline (Last 7 Days)
+          </h2>
+        </div>
+      </div>
+      
       <div class="h-64 flex items-center justify-center relative">
-         <template v-if="loading"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></template>
-         <Line v-else-if="timelineChartData" :data="timelineChartData" :options="{ responsive: true, maintainAspectRatio: false }" />
-         <p v-else class="text-gray-500 text-sm">No data available</p>
+         <template v-if="loading">
+           <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+         </template>
+         <Line v-else-if="timelineChartData" :data="timelineChartData" :options="chartOptions" />
+         <div v-else class="text-center py-10 space-y-2">
+            <span class="material-symbols-outlined text-4xl text-slate-350 dark:text-slate-650">query_stats</span>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">No timeline data available</p>
+         </div>
       </div>
     </div>
     
-    <div class="glass-card p-6 border-transparent bg-white dark:bg-black shadow-sm">
-      <h2 class="text-lg font-bold text-black dark:text-white mb-4">Registrations by Major</h2>
+    <!-- Majors Chart Container -->
+    <div class="relative overflow-hidden rounded-3xl border border-slate-200/60 dark:border-white/5 bg-white dark:bg-slate-900/40 backdrop-blur-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+      
+      <div class="flex items-center justify-between mb-6">
+        <div class="space-y-1">
+          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Demographics Distribution</p>
+          <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-teal-500 text-xl">pie_chart</span>
+            Registrations by Major
+          </h2>
+        </div>
+      </div>
+      
       <div class="h-64 flex items-center justify-center relative">
-         <template v-if="loading"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></template>
-         <Doughnut v-else-if="majorsChartData" :data="majorsChartData" :options="{ responsive: true, maintainAspectRatio: false }" />
-         <p v-else class="text-gray-500 text-sm">No data available</p>
+         <template v-if="loading">
+           <div class="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+         </template>
+         <Doughnut v-else-if="majorsChartData" :data="majorsChartData" :options="chartOptions" />
+         <div v-else class="text-center py-10 space-y-2">
+            <span class="material-symbols-outlined text-4xl text-slate-350 dark:text-slate-650">pie_chart_off</span>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">No distribution data available</p>
+         </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { Doughnut, Line } from 'vue-chartjs';
 import {
   Chart as ChartJS,
@@ -59,4 +94,47 @@ defineProps({
     default: null
   }
 });
+
+const chartOptions = computed(() => {
+  const isDark = document.documentElement.classList.contains('dark');
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+  const textColor = isDark ? '#94a3b8' : '#64748b';
+
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: textColor,
+          font: {
+            family: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            size: 10,
+            weight: 'bold'
+          }
+        }
+      },
+      tooltip: {
+        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+        titleColor: isDark ? '#ffffff' : '#0f172a',
+        bodyColor: isDark ? '#94a3b8' : '#475569',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 12
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: gridColor },
+        ticks: { color: textColor, font: { size: 9, weight: 'bold' } }
+      },
+      y: {
+        grid: { color: gridColor },
+        ticks: { color: textColor, font: { size: 9, weight: 'bold' } }
+      }
+    }
+  };
+});
 </script>
+
