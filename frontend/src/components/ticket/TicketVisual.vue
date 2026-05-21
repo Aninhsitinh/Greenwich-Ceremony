@@ -15,6 +15,55 @@
     <!-- Holographic Sheen Overlay (Dynamic Light Reflection) -->
     <div class="absolute inset-0 z-20 pointer-events-none transition-opacity duration-300" :style="sheenStyle"></div>
 
+    <!-- Sparkling Glitter Dust Layer -->
+    <div class="absolute inset-0 z-21 pointer-events-none mix-blend-color-dodge bg-sparkles animate-glitter" :style="glitterStyle"></div>
+
+    <!-- Gold Baroque Corner Ornaments -->
+    <div v-if="borderStyle === 'gold-baroque'" class="absolute inset-0 pointer-events-none z-30 baroque-border m-4 rounded-[2.1rem]">
+      <!-- Top Left -->
+      <svg class="absolute top-2 left-2 w-16 h-16 text-amber-500" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="baroqueGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fffbeb" />
+            <stop offset="20%" stop-color="#fde68a" />
+            <stop offset="40%" stop-color="#fbbf24" />
+            <stop offset="60%" stop-color="#d97706" />
+            <stop offset="80%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#92400e" />
+          </linearGradient>
+        </defs>
+        <path d="M 10 10 Q 40 10 40 40 Q 30 25 10 20 Q 25 30 20 50 Q 15 35 10 30" stroke="url(#baroqueGold)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 10 10 L 10 40 C 15 30 25 25 30 10 Z" fill="url(#baroqueGold)" opacity="0.15"/>
+        <path d="M 15 15 C 25 15 35 25 35 35" stroke="url(#baroqueGold)" stroke-width="1" stroke-dasharray="2,2"/>
+        <circle cx="40" cy="40" r="3" fill="url(#baroqueGold)" />
+        <circle cx="20" cy="50" r="2.5" fill="url(#baroqueGold)" />
+      </svg>
+      <!-- Top Right -->
+      <svg class="absolute top-2 right-2 w-16 h-16 text-amber-500 transform rotate-90" viewBox="0 0 100 100" fill="none">
+        <path d="M 10 10 Q 40 10 40 40 Q 30 25 10 20 Q 25 30 20 50 Q 15 35 10 30" stroke="url(#baroqueGold)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 10 10 L 10 40 C 15 30 25 25 30 10 Z" fill="url(#baroqueGold)" opacity="0.15"/>
+        <path d="M 15 15 C 25 15 35 25 35 35" stroke="url(#baroqueGold)" stroke-width="1" stroke-dasharray="2,2"/>
+        <circle cx="40" cy="40" r="3" fill="url(#baroqueGold)" />
+        <circle cx="20" cy="50" r="2.5" fill="url(#baroqueGold)" />
+      </svg>
+      <!-- Bottom Left -->
+      <svg class="absolute bottom-2 left-2 w-16 h-16 text-amber-500 transform -rotate-90" viewBox="0 0 100 100" fill="none">
+        <path d="M 10 10 Q 40 10 40 40 Q 30 25 10 20 Q 25 30 20 50 Q 15 35 10 30" stroke="url(#baroqueGold)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 10 10 L 10 40 C 15 30 25 25 30 10 Z" fill="url(#baroqueGold)" opacity="0.15"/>
+        <path d="M 15 15 C 25 15 35 25 35 35" stroke="url(#baroqueGold)" stroke-width="1" stroke-dasharray="2,2"/>
+        <circle cx="40" cy="40" r="3" fill="url(#baroqueGold)" />
+        <circle cx="20" cy="50" r="2.5" fill="url(#baroqueGold)" />
+      </svg>
+      <!-- Bottom Right -->
+      <svg class="absolute bottom-2 right-2 w-16 h-16 text-amber-500 transform rotate-180" viewBox="0 0 100 100" fill="none">
+        <path d="M 10 10 Q 40 10 40 40 Q 30 25 10 20 Q 25 30 20 50 Q 15 35 10 30" stroke="url(#baroqueGold)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M 10 10 L 10 40 C 15 30 25 25 30 10 Z" fill="url(#baroqueGold)" opacity="0.15"/>
+        <path d="M 15 15 C 25 15 35 25 35 35" stroke="url(#baroqueGold)" stroke-width="1" stroke-dasharray="2,2"/>
+        <circle cx="40" cy="40" r="3" fill="url(#baroqueGold)" />
+        <circle cx="20" cy="50" r="2.5" fill="url(#baroqueGold)" />
+      </svg>
+    </div>
+
     <!-- Animated Glows -->
     <div class="absolute -top-32 -left-32 w-80 h-80 bg-indigo-500/10 dark:bg-indigo-600/30 rounded-full blur-[120px] animate-pulse"></div>
     <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-purple-500/10 dark:bg-purple-600/30 rounded-full blur-[120px] animate-pulse" style="animation-delay: 1.5s"></div>
@@ -32,8 +81,12 @@
             <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 dark:from-white dark:via-indigo-200 dark:to-white tracking-tighter italic drop-shadow-sm dark:drop-shadow-lg">GREENWICH</h2>
             <p class="text-indigo-600/60 dark:text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">Graduation Ceremony {{ ceremonyYear }}</p>
           </div>
-          <div class="w-20 h-20 bg-white p-3 rounded-[2rem] shadow-xl dark:shadow-2xl rotate-3 group-hover:rotate-0 transition-all duration-500 transform hover:scale-110 border border-gray-100 dark:border-white/10">
-            <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-full h-full object-contain" />
+          <!-- 3D Gilded Royal Badge -->
+          <div class="royal-badge-3d w-24 h-24 select-none shrink-0 flex items-center justify-center relative">
+            <div class="badge-body">
+              <div class="badge-specular-glow" :style="badgeGlowStyle"></div>
+              <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="badge-logo" />
+            </div>
           </div>
         </div>
 
@@ -145,6 +198,10 @@ defineProps({
   seatList: {
     type: String,
     required: true
+  },
+  borderStyle: {
+    type: String,
+    default: 'none'
   }
 });
 
@@ -200,12 +257,53 @@ const cardStyle = computed(() => {
 
 const sheenStyle = computed(() => {
   if (!isHovered.value) {
-    return { opacity: 0, transition: 'opacity 0.5s ease-out' };
+    return { opacity: 0, transition: 'opacity 0.6s ease-out' };
   }
+  const angle1 = (sheenX.value + sheenY.value) * 1.8;
+  const angle2 = (sheenX.value - sheenY.value) * 1.8 + 180;
   return {
-    opacity: 0.35,
-    background: `radial-gradient(circle at ${sheenX.value}% ${sheenY.value}%, rgba(255,255,255,0.45) 0%, transparent 50%), linear-gradient(135deg, rgba(255,0,128,0.12) 0%, rgba(0,255,255,0.12) 40%, rgba(255,255,0,0.12) 80%)`,
+    opacity: 0.65,
+    background: `
+      radial-gradient(circle at ${sheenX.value}% ${sheenY.value}%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.15) 20%, transparent 50%),
+      linear-gradient(${angle1}deg, rgba(255, 0, 128, 0.25) 0%, rgba(0, 255, 255, 0.2) 20%, rgba(255, 255, 0, 0.2) 40%, rgba(0, 255, 128, 0.25) 60%, rgba(128, 0, 255, 0.2) 80%, rgba(255, 0, 128, 0.25) 100%),
+      linear-gradient(${angle2}deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(0, 0, 0, 0.15) 100%)
+    `,
     mixBlendMode: 'color-dodge',
+    filter: 'contrast(1.3) saturate(1.65)'
+  };
+});
+
+const glitterStyle = computed(() => {
+  if (!isHovered.value) {
+    return {
+      opacity: 0.45,
+      transform: 'scale(1)',
+      transition: 'all 0.6s ease'
+    };
+  }
+  const dx = (sheenX.value - 50) * 0.12;
+  const dy = (sheenY.value - 50) * 0.12;
+  return {
+    opacity: 0.8,
+    transform: `translate(${dx}px, ${dy}px) scale(1.05)`,
+    transition: 'transform 0.1s ease-out, opacity 0.3s ease'
+  };
+});
+
+const badgeGlowStyle = computed(() => {
+  if (!isHovered.value) {
+    return {
+      transform: 'translate3d(-50%, -50%, 20px) rotate(-45deg)',
+      opacity: 0.2,
+      transition: 'all 0.6s ease'
+    };
+  }
+  const tx = ((sheenX.value - 50) * 1.5) - 50;
+  const ty = ((sheenY.value - 50) * 1.5) - 50;
+  return {
+    transform: `translate3d(${tx}%, ${ty}%, 20px) rotate(-45deg)`,
+    opacity: 0.9,
+    transition: 'transform 0.1s ease-out, opacity 0.2s ease'
   };
 });
 
@@ -245,5 +343,109 @@ defineExpose({
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* Baroque Border Styling */
+.baroque-border {
+  border: 6px double transparent;
+  background-image: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0)), 
+                    linear-gradient(135deg, #fffbeb 0%, #fde68a 25%, #fbbf24 50%, #d97706 75%, #92400e 100%);
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.25));
+  transition: all 0.5s ease;
+}
+.ticket-premium:hover .baroque-border {
+  filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.45));
+}
+
+/* 3D Gilded Royal Badge Styles */
+.royal-badge-3d {
+  perspective: 500px;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.ticket-premium:hover .royal-badge-3d {
+  transform: scale(1.1) rotate(6deg) translateZ(30px);
+}
+.badge-body {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #dfaf37 0deg,
+    #b38728 60deg,
+    #f9e49f 120deg,
+    #dfaf37 180deg,
+    #b38728 240deg,
+    #f9e49f 300deg,
+    #dfaf37 360deg
+  );
+  border: 4px double #f9e49f;
+  box-shadow: 
+    0 12px 28px rgba(0, 0, 0, 0.35),
+    inset 0 0 15px rgba(0, 0, 0, 0.2),
+    0 0 0 2px #b38728;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+.badge-body::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+.badge-logo {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4)) brightness(1.1);
+  transform: translateZ(15px);
+}
+.badge-specular-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent 60%
+  );
+  z-index: 25;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Sparkling Glitter Background */
+.bg-sparkles {
+  background-image: 
+    radial-gradient(1.2px 1.2px at 15% 25%, #ffffff, transparent),
+    radial-gradient(1px 1px at 35% 45%, #ffffff, transparent),
+    radial-gradient(1.8px 1.8px at 55% 65%, #ffd700, transparent),
+    radial-gradient(1.2px 1.2px at 75% 85%, #ffffff, transparent),
+    radial-gradient(2px 2px at 85% 15%, #ffd700, transparent),
+    radial-gradient(1.2px 1.2px at 25% 75%, #ffffff, transparent),
+    radial-gradient(1.8px 1.8px at 65% 35%, #ffd700, transparent);
+  background-size: 240px 240px;
+}
+@keyframes glitter {
+  0% { background-position: 0% 0%; opacity: 0.3; }
+  50% { background-position: 120px 60px; opacity: 0.6; }
+  100% { background-position: 240px 240px; opacity: 0.3; }
+}
+.animate-glitter {
+  animation: glitter 12s linear infinite;
 }
 </style>

@@ -38,7 +38,6 @@
 
       <!-- Ticket Display -->
       <div v-else class="space-y-8">
-        <!-- Ticket Visual Component -->
         <TicketVisual
           ref="ticketVisualComponent"
           :ticket="ticket"
@@ -47,6 +46,7 @@
           :formattedDate="formattedDate"
           :formattedTime="formattedTime"
           :seatList="seatList"
+          :borderStyle="borderStyle"
         />
 
         <!-- 🌿 Digital Invitation Shortcut -->
@@ -96,6 +96,7 @@
           v-model:showStudio="showStudio"
           v-model:qrPattern="qrPattern"
           v-model:qrColor="qrColor"
+          v-model:borderStyle="borderStyle"
           :customBgImage="customBgImage"
           @removeBgImage="removeBgImage"
           @resetQrStyle="resetQrStyle"
@@ -137,6 +138,7 @@ const {
   customBgImage,
   qrPattern,
   qrColor,
+  borderStyle,
   ceremonyYear,
   formattedDate,
   formattedTime,

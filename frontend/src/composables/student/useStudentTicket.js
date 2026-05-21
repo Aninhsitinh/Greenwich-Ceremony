@@ -34,6 +34,7 @@ export function useStudentTicket() {
   const qrPattern = ref(localStorage.getItem('ticketQrPattern') || 'square');
   const qrColor = ref(localStorage.getItem('ticketQrColor') || '#000000');
   const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || '#ffffff');
+  const borderStyle = ref(localStorage.getItem('ticketBorderStyle') || 'none');
 
   let qrCodeHelper = null;
 
@@ -176,8 +177,7 @@ export function useStudentTicket() {
     });
   };
 
-  // Watchers
-  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, dynamicToken], () => {
+  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, dynamicToken, borderStyle], () => {
     updateQrCode();
     
     if (customQrImage.value) localStorage.setItem('ticketCustomQrImage', customQrImage.value);
@@ -189,6 +189,7 @@ export function useStudentTicket() {
     localStorage.setItem('ticketQrPattern', qrPattern.value);
     localStorage.setItem('ticketQrColor', qrColor.value);
     localStorage.setItem('ticketQrBgColor', qrBgColor.value);
+    localStorage.setItem('ticketBorderStyle', borderStyle.value);
   });
 
   const handleQrImageUpload = (event) => {
@@ -236,6 +237,7 @@ export function useStudentTicket() {
     qrBgColor.value = '#ffffff';
     customQrImage.value = null;
     customBgImage.value = null;
+    borderStyle.value = 'none';
   };
 
   const fetchSettings = async () => {
@@ -446,6 +448,7 @@ export function useStudentTicket() {
     qrPattern,
     qrColor,
     qrBgColor,
+    borderStyle,
     ceremonyYear,
     formattedDate,
     formattedTime,

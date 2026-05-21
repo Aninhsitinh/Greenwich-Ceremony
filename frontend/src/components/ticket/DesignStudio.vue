@@ -10,7 +10,7 @@
      </button>
      
      <div v-show="showStudio" class="p-6 pt-0 border-t border-gray-100 dark:border-gray-700 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
            <!-- Step 1: Background Art -->
            <div class="space-y-4">
                <div class="flex items-center justify-between">
@@ -50,6 +50,21 @@
                </div>
                <button @click="$emit('resetQrStyle')" class="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-indigo-500 transition-colors w-full text-center">Reset Design</button>
            </div>
+
+           <!-- Step 3: Royal Border -->
+           <div class="space-y-4">
+               <h4 class="text-xs font-black uppercase tracking-widest text-gray-400">3. Royal Border</h4>
+               <div class="grid grid-cols-1 gap-3">
+                  <select 
+                    :value="borderStyle" 
+                    @change="$emit('update:borderStyle', $event.target.value)"
+                    class="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-xs font-bold"
+                  >
+                     <option value="none">Standard Border</option>
+                     <option value="gold-baroque">Gold Baroque Ornament</option>
+                  </select>
+               </div>
+           </div>
         </div>
      </div>
   </div>
@@ -74,6 +89,10 @@ defineProps({
   qrColor: {
     type: String,
     required: true
+  },
+  borderStyle: {
+    type: String,
+    default: 'none'
   }
 });
 
@@ -81,6 +100,7 @@ defineEmits([
   'update:showStudio',
   'update:qrPattern',
   'update:qrColor',
+  'update:borderStyle',
   'removeBgImage',
   'resetQrStyle',
   'bgImageUpload'

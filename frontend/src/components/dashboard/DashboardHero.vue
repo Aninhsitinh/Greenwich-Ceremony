@@ -4,6 +4,21 @@
     <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-950 animate-mesh opacity-95 -z-20"></div>
     <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay -z-10"></div>
     
+    <!-- Cosmic Constellation Watermark in Background -->
+    <div class="absolute top-10 right-20 w-60 h-60 text-indigo-500/10 pointer-events-none -z-15">
+      <svg viewBox="0 0 100 100" class="w-full h-full stroke-current fill-none stroke-[0.4]" stroke-dasharray="2,3">
+        <circle cx="10" cy="40" r="1.5" class="fill-current"/>
+        <circle cx="30" cy="20" r="1.5" class="fill-current"/>
+        <circle cx="50" cy="50" r="1.5" class="fill-current"/>
+        <circle cx="70" cy="25" r="1.5" class="fill-current"/>
+        <circle cx="90" cy="60" r="1.5" class="fill-current"/>
+        <line x1="10" y1="40" x2="30" y2="20"/>
+        <line x1="30" y1="20" x2="50" y2="50"/>
+        <line x1="50" y1="50" x2="70" y2="25"/>
+        <line x1="70" y1="25" x2="90" y2="60"/>
+      </svg>
+    </div>
+    
     <!-- Decorative Glowing Orbs -->
     <div class="absolute top-[-30%] right-[-10%] w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none"></div>
     <div class="absolute bottom-[-30%] left-[-10%] w-96 h-96 bg-amber-500/5 rounded-full blur-[100px] pointer-events-none"></div>
@@ -46,9 +61,13 @@
           </div>
           <div class="h-3 rounded-full bg-slate-950 overflow-hidden relative border border-slate-900">
             <div 
-              class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.5)] transition-all duration-1000 ease-out"
+              class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)] transition-all duration-1000 ease-out relative"
               :style="{ width: progressPercentage + '%' }"
-            ></div>
+            >
+              <!-- Glowing star indicator at the leading edge -->
+              <div v-if="progressPercentage > 0" class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full filter blur-[2px] opacity-80 animate-pulse"></div>
+              <div v-if="progressPercentage > 0" class="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-amber-200 rounded-full animate-ping"></div>
+            </div>
           </div>
           <div class="flex items-center justify-between mt-3">
              <p class="text-xs font-black text-amber-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
