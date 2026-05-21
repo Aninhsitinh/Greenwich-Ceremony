@@ -9,6 +9,7 @@ export function useStaffStudents() {
 
   const navigation = computed(() => [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+    { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
     { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
@@ -16,7 +17,8 @@ export function useStaffStudents() {
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
-    { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') }
+    { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+    { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
   ]);
 
   const bottomNavigation = computed(() => [

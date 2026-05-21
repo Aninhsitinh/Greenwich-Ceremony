@@ -11,20 +11,25 @@ export function useStaffAnalytics() {
 
   const navigation = computed(() => [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
-    { path: '/staff/analytics', icon: 'analytics', label: 'Analytics' },
+    { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/finance', icon: 'payments', label: 'Finance' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
-    { path: '/staff/monitor', icon: 'monitor_heart', label: 'Monitor' },
-    { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') }
+    { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
+    { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+    { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
   ]);
 
   const bottomNavigation = computed(() => [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
-    { path: '/staff/analytics', icon: 'analytics', label: 'Analytics' },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' }
+    { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
   const quickStats = computed(() => {

@@ -11,6 +11,7 @@ export function useStaffDashboard() {
 
   const navigation = computed(() => [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+    { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
     { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },

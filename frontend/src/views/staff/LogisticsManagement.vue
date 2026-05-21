@@ -165,6 +165,7 @@ const { t } = useI18n();
 
 const navigation = [
   { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+  { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
   { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
   { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
@@ -175,7 +176,14 @@ const navigation = [
   { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
   { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
 ];
-const bottomNavigation = navigation.slice(0, 5);
+const bottomNavigation = [
+  { path: '/staff', icon: 'home', label: t('staff.nav_home') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
+];
 
 const toast = useToast();
 const authStore = useAuthStore();

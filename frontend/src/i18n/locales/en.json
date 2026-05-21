@@ -254,7 +254,8 @@
         "nav_seat": "Seat Management",
         "nav_monitor": "Ceremony Monitor",
         "nav_chat": "Support Chat",
-        "nav_settings": "Settings"
+        "nav_settings": "Settings",
+        "nav_analytics": "Analytics"
     },
     "admin": {
         "dashboard": "Admin Dashboard",

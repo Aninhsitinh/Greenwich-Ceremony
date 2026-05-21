@@ -254,7 +254,8 @@
         "nav_seat": "Quản lý ghế",
         "nav_monitor": "Theo dõi lễ",
         "nav_chat": "Chat hỗ trợ",
-        "nav_settings": "Cài đặt"
+        "nav_settings": "Cài đặt",
+        "nav_analytics": "Phân tích số liệu"
     },
     "admin": {
         "dashboard": "Bảng quản trị",
