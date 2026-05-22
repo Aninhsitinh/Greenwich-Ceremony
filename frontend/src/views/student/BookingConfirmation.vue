@@ -15,7 +15,7 @@
         :paymentApproved="paymentCompleted"
         :hasTicket="false"
         :isCheckedIn="false"
-        class="sticky top-14 z-30 shadow-sm"
+        class="shadow-sm"
       />
 
       <!-- Confetti Effect -->
