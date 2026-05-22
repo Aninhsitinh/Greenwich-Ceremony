@@ -125,6 +125,13 @@ export function useStaffSupportChat() {
     }
   };
 
+  const clearSelection = () => {
+    if (selectedStudent.value) {
+      socketService.leaveRoom(selectedStudent.value.id);
+    }
+    selectedStudent.value = null;
+  };
+
   const sendMessage = () => {
     if (!newMessage.value.trim() || !selectedStudent.value) return;
 
@@ -255,6 +262,7 @@ export function useStaffSupportChat() {
     filteredConversations,
     formatTime,
     selectConversation,
+    clearSelection,
     sendMessage,
     handleTyping,
     initListeners

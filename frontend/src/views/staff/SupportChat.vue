@@ -4,53 +4,163 @@
     :bottom-navigation="bottomNavigation"
     :page-title="$t('staff.support_chat')"
   >
-    <div class="min-h-screen bg-transparent pb-10">
-      <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
-        <div class="h-[calc(100vh-theme(spacing.32)-env(safe-area-inset-bottom))] flex bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-          
-          <!-- Sidebar: Conversation List -->
-          <ChatSidebar
-            v-model:searchQuery="searchQuery"
-            :loadingConversations="loadingConversations"
-            :filteredConversations="filteredConversations"
-            :selectedStudent="selectedStudent"
-            :formatTime="formatTime"
-            @select="selectConversation"
-          />
+    <!--
+      Mobile: two-panel approach
+        panel 0 = conversation list  (shown when !selectedStudent on mobile)
+        panel 1 = chat window        (shown when  selectedStudent on mobile)
+      Desktop: both panels side-by-side always
+    -->
+    <div class="flex h-[calc(100dvh-var(--header-h,3.5rem)-env(safe-area-inset-bottom)-4.5rem)] lg:h-[calc(100vh-3.5rem)] bg-white dark:bg-gray-800/80 lg:rounded-2xl lg:mx-6 lg:mb-6 lg:shadow-sm lg:border lg:border-gray-200 lg:dark:border-gray-700 overflow-hidden">
 
-          <!-- Main Chat Area -->
-          <div class="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
-            <template v-if="selectedStudent">
-              <!-- Chat Header -->
-              <ChatHeader
-                :selectedStudent="selectedStudent"
-                :isStudentOnline="isStudentOnline"
-              />
+      <!-- ── PANEL 1: Conversation List ──────────────────────────── -->
+      <div
+        :class="[
+          'flex flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300',
+          // Mobile: full width when no chat open, hidden when chat open
+          'w-full lg:w-80 xl:w-96',
+          selectedStudent ? 'hidden lg:flex' : 'flex'
+        ]"
+      >
+        <!-- Header -->
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">Active Chats</h2>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+            <input
+              type="text"
+              :value="searchQuery"
+              @input="$emit('update:searchQuery', $event.target.value)"
+              placeholder="Search students..."
+              class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white placeholder-gray-400"
+            />
+          </div>
+        </div>
 
-              <!-- Messages List -->
-              <ChatMessages
-                ref="chatMessagesRef"
-                :messages="messages"
-                :loadingMessages="loadingMessages"
-                :selectedStudent="selectedStudent"
-                :isTyping="isTyping"
-                :formatTime="formatTime"
-              />
-
-              <!-- Input Area -->
-              <ChatInput
-                v-model:newMessage="newMessage"
-                @submit="sendMessage"
-                @typing="handleTyping"
-              />
-            </template>
-
-            <!-- Idle Empty State -->
-            <ChatEmptyState v-else />
+        <!-- List -->
+        <div class="flex-1 overflow-y-auto">
+          <div v-if="loadingConversations" class="flex justify-center p-10">
+            <div class="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
           </div>
 
+          <div v-else-if="filteredConversations.length === 0" class="flex flex-col items-center justify-center p-10 text-center text-gray-400">
+            <span class="material-symbols-outlined text-5xl mb-3 opacity-40">forum</span>
+            <p class="text-sm font-medium">No conversations yet</p>
+          </div>
+
+          <div v-else>
+            <button
+              v-for="conv in filteredConversations"
+              :key="conv.student.id"
+              @click="handleSelectConversation(conv)"
+              :class="[
+                'w-full text-left p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4',
+                selectedStudent?.id === conv.student.id
+                  ? 'bg-blue-50 dark:bg-blue-900/20 border-l-primary'
+                  : 'border-l-transparent'
+              ]"
+            >
+              <div class="flex items-start gap-3">
+                <!-- Avatar -->
+                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
+                  <img
+                    v-if="conv.student.profilePhoto"
+                    :src="conv.student.profilePhoto"
+                    :alt="conv.student.fullName"
+                    class="w-full h-full rounded-full object-cover"
+                  />
+                  <span v-else>{{ conv.student.fullName?.charAt(0).toUpperCase() }}</span>
+                </div>
+
+                <!-- Info -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between items-center mb-0.5">
+                    <h3 class="font-semibold text-gray-900 dark:text-white text-sm truncate pr-2">{{ conv.student.fullName }}</h3>
+                    <span class="text-[11px] text-gray-400 whitespace-nowrap">{{ formatTime(conv.lastMessage.createdAt) }}</span>
+                  </div>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{{ conv.student.studentId }}</p>
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs text-gray-400 dark:text-gray-500 truncate">
+                      <span v-if="conv.lastMessage.senderRole !== 'student'" class="font-semibold mr-0.5">You:</span>
+                      {{ conv.lastMessage.message }}
+                    </p>
+                    <div v-if="!conv.lastMessage.isRead && conv.lastMessage.senderRole === 'student'" class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
+
+      <!-- ── PANEL 2: Chat Window ─────────────────────────────────── -->
+      <div
+        :class="[
+          'flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 min-w-0',
+          // Mobile: full width when chat open, hidden when showing list
+          selectedStudent ? 'flex' : 'hidden lg:flex'
+        ]"
+      >
+        <template v-if="selectedStudent">
+          <!-- Mobile back button + chat header -->
+          <div class="flex items-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm z-10 flex-shrink-0">
+            <!-- Back button (mobile only) -->
+            <button
+              @click="clearSelection"
+              class="lg:hidden flex items-center justify-center w-10 h-10 ml-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+              aria-label="Back to conversations"
+            >
+              <span class="material-symbols-outlined text-xl">arrow_back</span>
+            </button>
+
+            <!-- Student info -->
+            <div class="flex items-center gap-3 px-3 py-3 flex-1 min-w-0">
+              <div class="relative flex-shrink-0">
+                <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
+                  <img
+                    v-if="selectedStudent.profilePhoto"
+                    :src="selectedStudent.profilePhoto"
+                    :alt="selectedStudent.fullName"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else>{{ selectedStudent.fullName?.charAt(0).toUpperCase() }}</span>
+                </div>
+                <div
+                  class="absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white dark:border-gray-800 rounded-full"
+                  :class="isStudentOnline ? 'bg-green-500' : 'bg-gray-400'"
+                ></div>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ selectedStudent.fullName }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <span :class="isStudentOnline ? 'text-green-500 font-medium' : ''">{{ isStudentOnline ? 'Online' : 'Offline' }}</span>
+                  • {{ selectedStudent.studentId }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <ChatMessages
+            ref="chatMessagesRef"
+            :messages="messages"
+            :loadingMessages="loadingMessages"
+            :selectedStudent="selectedStudent"
+            :isTyping="isTyping"
+            :formatTime="formatTime"
+          />
+
+          <!-- Input -->
+          <ChatInput
+            v-model:newMessage="newMessage"
+            @submit="sendMessage"
+            @typing="handleTyping"
+          />
+        </template>
+
+        <!-- Empty state (desktop only, when no chat selected) -->
+        <ChatEmptyState class="hidden lg:flex" />
+      </div>
+
     </div>
   </ResponsiveLayout>
 </template>
@@ -59,8 +169,6 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useStaffSupportChat } from '@/composables/staff/useStaffSupportChat';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
-import ChatSidebar from '@/components/support-chat/ChatSidebar.vue';
-import ChatHeader from '@/components/support-chat/ChatHeader.vue';
 import ChatMessages from '@/components/support-chat/ChatMessages.vue';
 import ChatInput from '@/components/support-chat/ChatInput.vue';
 import ChatEmptyState from '@/components/support-chat/ChatEmptyState.vue';
@@ -80,6 +188,7 @@ const {
   filteredConversations,
   formatTime,
   selectConversation,
+  clearSelection,
   sendMessage,
   handleTyping,
   initListeners
@@ -93,6 +202,11 @@ watch(chatMessagesRef, (newRef) => {
     messagesContainer.value = newRef.messagesContainer;
   }
 });
+
+// On mobile, select conversation → switch to chat panel
+const handleSelectConversation = (conv) => {
+  selectConversation(conv);
+};
 
 let cleanupSocket = null;
 
