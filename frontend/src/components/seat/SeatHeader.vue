@@ -1,7 +1,7 @@
 <template>
   <div class="sticky top-0 z-40 bg-white/90 dark:bg-gray-900/90 backdrop-blur-2xl border-b border-gray-100 dark:border-gray-800 px-4 md:px-6 py-3 flex items-center justify-between shadow-sm">
     <div class="flex items-center gap-4">
-      <h1 class="text-xl font-black text-gray-900 dark:text-white flex items-center gap-2">
+      <h1 class="hidden sm:flex text-xl font-black text-gray-900 dark:text-white items-center gap-2">
         <span class="material-symbols-outlined text-indigo-600">event_seat</span>
         Seat Management
       </h1>

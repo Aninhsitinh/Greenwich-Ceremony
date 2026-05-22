@@ -1,105 +1,138 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
-    <!-- Header -->
-    <SeatHeader
-      :isConnected="isConnected"
-      v-model:zoom="zoom"
-      :isLoading="isLoading"
-      @open-assign="openAssignModal"
-      @refresh="refreshData"
-    />
-
-    <div class="w-full px-4 md:px-6 py-6 space-y-6">
-
-      <!-- Stats -->
-      <SeatStats
-        :totalCapacity="totalCapacity"
-        :availableCount="availableCount"
-        :studentCount="studentCount"
-        :parentCount="parentCount"
-        :notification="notification"
+  <ResponsiveLayout
+    :navigation="navigation"
+    :bottom-navigation="bottomNavigation"
+    :page-title="$t('staff.nav_seat')"
+  >
+    <div class="min-h-screen bg-transparent pb-10">
+      <!-- Header -->
+      <SeatHeader
+        :isConnected="isConnected"
+        v-model:zoom="zoom"
+        :isLoading="isLoading"
+        @open-assign="openAssignModal"
+        @refresh="refreshData"
       />
 
-      <!-- Seat Map -->
-      <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg overflow-hidden">
-        <!-- Legend -->
-        <SeatLegend />
+      <div class="w-full px-4 md:px-6 py-6 space-y-6">
 
-        <!-- Scroll area -->
-        <div ref="scrollContainer" class="overflow-auto custom-scrollbar" style="max-height: 75vh; will-change: scroll-position; transform: translate3d(0, 0, 0); backface-visibility: hidden;"
-          @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag"
-          :class="{ 'cursor-grab': !isPanning, 'cursor-grabbing select-none': isPanning }">
-          <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8 text-center block">
-            <div class="inline-block min-w-max text-center">
+        <!-- Stats -->
+        <SeatStats
+          :totalCapacity="totalCapacity"
+          :availableCount="availableCount"
+          :studentCount="studentCount"
+          :parentCount="parentCount"
+          :notification="notification"
+        />
 
-              <!-- Stage -->
-              <div class="flex justify-center gap-16 pt-6 pb-3 px-6">
-                <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
-                <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
-              </div>
+        <!-- Seat Map -->
+        <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg overflow-hidden">
+          <!-- Legend -->
+          <SeatLegend />
 
-              <!-- Sections -->
-              <div class="flex items-start justify-center gap-1 px-4 pb-4 pt-2">
-                <template v-for="section in hallSections" :key="section.label">
-                  <div class="flex flex-col items-center">
-                    <div class="flex flex-col gap-[2px]">
-                      <div v-for="row in section.rows" :key="row.label" class="flex gap-[2px]">
-                        <div
-                          v-for="seat in row.seats" :key="seat.id"
-                          :class="getSeatClass(seat)"
-                          :draggable="seat.booking !== null"
-                          @dragstart="onDragStart(seat, $event)"
-                          @dragend="onDragEnd"
-                          @dragover.prevent="onDragOver(seat, $event)"
-                          @dragleave="onDragLeave(seat)"
-                          @drop="onDrop(seat, $event)"
-                          @click="openSeatModal(seat)"
-                          :title="getSeatTitle(seat)"
-                        ></div>
+          <!-- Scroll area -->
+          <div ref="scrollContainer" class="overflow-auto custom-scrollbar" style="max-height: 75vh; will-change: scroll-position; transform: translate3d(0, 0, 0); backface-visibility: hidden;"
+            @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag"
+            :class="{ 'cursor-grab': !isPanning, 'cursor-grabbing select-none': isPanning }">
+            <div :style="{ transform: `scale(${zoom}) translate3d(0, 0, 0)`, transformOrigin: 'top center', transition: 'transform 0.2s ease', willChange: 'transform', backfaceVisibility: 'hidden' }" class="py-8 text-center block">
+              <div class="inline-block min-w-max text-center">
+
+                <!-- Stage -->
+                <div class="flex justify-center gap-16 pt-6 pb-3 px-6">
+                  <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
+                  <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">Stage</div>
+                </div>
+
+                <!-- Sections -->
+                <div class="flex items-start justify-center gap-1 px-4 pb-4 pt-2">
+                  <template v-for="section in hallSections" :key="section.label">
+                    <div class="flex flex-col items-center">
+                      <div class="flex flex-col gap-[2px]">
+                        <div v-for="row in section.rows" :key="row.label" class="flex gap-[2px]">
+                          <div
+                            v-for="seat in row.seats" :key="seat.id"
+                            :class="getSeatClass(seat)"
+                            :draggable="seat.booking !== null"
+                            @dragstart="onDragStart(seat, $event)"
+                            @dragend="onDragEnd"
+                            @dragover.prevent="onDragOver(seat, $event)"
+                            @dragleave="onDragLeave(seat)"
+                            @drop="onDrop(seat, $event)"
+                            @click="openSeatModal(seat)"
+                            :title="getSeatTitle(seat)"
+                          ></div>
+                        </div>
                       </div>
+                      <span class="text-[10px] font-black text-gray-400 mt-2 uppercase tracking-tighter">{{ section.label }}</span>
                     </div>
-                    <span class="text-[10px] font-black text-gray-400 mt-2 uppercase tracking-tighter">{{ section.label }}</span>
-                  </div>
-                </template>
-              </div>
+                  </template>
+                </div>
 
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- ══ Assign Seats Modal ══ -->
+      <AssignSeatsModal
+        :showAssignModal="showAssignModal"
+        v-model:assignSearch="assignSearch"
+        :assignTarget="assignTarget"
+        :assigningSeats="assigningSeats"
+        v-model:assignForm="assignForm"
+        :filteredStudents="filteredStudents"
+        @close="closeAssignModal"
+        @select-student="selectAssignStudent"
+        @clear-student="assignTarget = null; assignSearch = ''"
+        @submit="submitAssign"
+      />
+
+      <!-- ══ Seat Detail Modal ══ -->
+      <SeatDetailModal
+        :selectedSeat="selectedSeat"
+        @close="closeModal"
+        @assign="(seat) => { closeModal(); openAssignModal(seat.id); }"
+      />
     </div>
-
-    <!-- ══ Assign Seats Modal ══ -->
-    <AssignSeatsModal
-      :showAssignModal="showAssignModal"
-      v-model:assignSearch="assignSearch"
-      :assignTarget="assignTarget"
-      :assigningSeats="assigningSeats"
-      v-model:assignForm="assignForm"
-      :filteredStudents="filteredStudents"
-      @close="closeAssignModal"
-      @select-student="selectAssignStudent"
-      @clear-student="assignTarget = null; assignSearch = ''"
-      @submit="submitAssign"
-    />
-
-    <!-- ══ Seat Detail Modal ══ -->
-    <SeatDetailModal
-      :selectedSeat="selectedSeat"
-      @close="closeModal"
-      @assign="(seat) => { closeModal(); openAssignModal(seat.id); }"
-    />
-  </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue';
+import { onMounted, onUnmounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import { useStaffSeats } from '@/composables/staff/useStaffSeats';
 import SeatHeader from '@/components/seat/SeatHeader.vue';
 import SeatStats from '@/components/seat/SeatStats.vue';
 import SeatLegend from '@/components/seat/SeatLegend.vue';
 import AssignSeatsModal from '@/components/seat/AssignSeatsModal.vue';
 import SeatDetailModal from '@/components/seat/SeatDetailModal.vue';
+
+const { t } = useI18n();
+
+const navigation = computed(() => [
+  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
+  { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
+  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
+  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
+  { path: '/staff/excel-import', icon: 'upload_file', label: 'Excel Import' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
+  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
+  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
+  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
+]);
+
+const bottomNavigation = computed(() => [
+  { path: '/staff', icon: 'home', label: t('staff.nav_home') },
+  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+  { path: '/staff/excel-import', icon: 'upload_file', label: 'Import' },
+  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
+]);
 
 const {
   totalCapacity,

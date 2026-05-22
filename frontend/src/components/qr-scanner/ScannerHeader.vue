@@ -1,13 +1,8 @@
 <template>
   <div class="sticky top-0 z-50 bg-black/20 backdrop-blur-2xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <button @click="$router.back()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
-        <span class="material-symbols-outlined">arrow_back</span>
-      </button>
-      <div>
-        <h1 class="text-white font-black text-lg leading-none">QR Scanner</h1>
-        <p class="text-white/60 text-xs mt-0.5">Staff Ticket Verification</p>
-      </div>
+      <span class="material-symbols-outlined text-white/80">qr_code_scanner</span>
+      <h1 class="text-white font-black text-sm uppercase tracking-wider hidden sm:block">Workstation Scanner</h1>
     </div>
     <div class="flex items-center gap-2">
       <!-- Offline Indicator / Sync Button -->
