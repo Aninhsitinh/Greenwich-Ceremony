@@ -106,7 +106,7 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto custom-scrollbar main-content-wrapper">
+      <main class="flex-1 overflow-y-auto scrollbar-mobile-hide lg:custom-scrollbar main-content-wrapper">
         <slot></slot>
       </main>
 
@@ -360,9 +360,19 @@ const navigateAndClose = navigateAndCloseSheet;
   background: #9ca3af;
 }
 
+/* Mobile: hide scrollbar but keep scroll functional */
+.scrollbar-mobile-hide {
+  -ms-overflow-style: none;   /* IE / Edge */
+  scrollbar-width: none;      /* Firefox */
+}
+.scrollbar-mobile-hide::-webkit-scrollbar {
+  display: none;              /* Chrome / Safari */
+}
+
 /* Main Content Wrapper padding bottom */
+/* On mobile, leave room for the fixed bottom nav (≈64px) + safe area */
 .main-content-wrapper {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 @media (min-width: 1024px) {
   .main-content-wrapper {

@@ -100,6 +100,16 @@ nav,
                 box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ── Mobile: remove the dark gap at the TOP of page content ─────────────
+   All page views wrap their content in a div with py-6 / py-8.
+   On desktop that spacing is fine; on mobile the sticky header already
+   provides visual separation, so we zero out the top padding only.       */
+@media (max-width: 1023px) {
+  .main-content-wrapper > div:first-child {
+    padding-top: 0 !important;
+  }
+}
+
 body {
     font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
