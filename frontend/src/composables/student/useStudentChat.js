@@ -18,13 +18,18 @@ export function useStudentChat() {
   // Dynamically compute the active staff name and avatar based on the most recent message from staff
   const activeStaff = computed(() => {
       for (let i = messages.value.length - 1; i >= 0; i--) {
-          if (messages.value[i].senderRole !== 'student') {
-              const senderInfo = messages.value[i].senderId || {};
-              const id = senderInfo.id || senderInfo.id || messages.value[i].senderId;
+          const msg = messages.value[i];
+          if (msg.senderRole !== 'student') {
+              const senderObj = (msg.sender && typeof msg.sender === 'object') ? msg.sender : null;
+              
+              const name = senderObj?.fullName || (typeof msg.sender === 'string' ? msg.sender : null) || 'Staff Support';
+              const avatar = senderObj?.profilePhoto || msg.profilePhoto || null;
+              const id = msg.senderId && typeof msg.senderId === 'object' ? msg.senderId.id : msg.senderId;
+
               return {
-                  id: typeof id === 'object' ? null : id,
-                  name: senderInfo.fullName || messages.value[i].sender || 'Staff Support',
-                  avatar: senderInfo.profilePhoto || messages.value[i].profilePhoto || null
+                  id: id || null,
+                  name,
+                  avatar
               };
           }
       }

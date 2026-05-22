@@ -28,8 +28,8 @@
           class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-primary text-white font-bold text-xs overflow-hidden"
         >
           <img 
-            v-if="message.senderId?.profilePhoto || message.profilePhoto" 
-            :src="getFileUrl(message.senderId?.profilePhoto || message.profilePhoto)" 
+            v-if="message.sender?.profilePhoto || message.senderId?.profilePhoto || message.profilePhoto" 
+            :src="getFileUrl(message.sender?.profilePhoto || message.senderId?.profilePhoto || message.profilePhoto)" 
             alt="Staff Avatar"
             class="w-full h-full object-cover"
           />
