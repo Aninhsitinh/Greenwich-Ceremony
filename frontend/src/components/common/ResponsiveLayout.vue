@@ -83,7 +83,7 @@
       </header>
 
       <!-- Mobile Header -->
-      <header class="lg:hidden sticky top-0 z-40 flex items-center bg-white/90 dark:bg-gray-900/80 backdrop-blur-2xl border-b border-gray-200/50 dark:border-white/5 px-3 py-2.5 transition-colors shadow-sm">
+      <header class="lg:hidden sticky top-0 z-40 flex items-center bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-b border-gray-200/40 dark:border-white/5 px-3 py-2.5 transition-colors shadow-sm">
         <button @click="openBottomSheet" class="mr-3 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
           <span class="material-symbols-outlined text-gray-600 dark:text-gray-300">menu</span>
         </button>
@@ -104,12 +104,12 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto custom-scrollbar" style="padding-bottom: calc(5rem + env(safe-area-inset-bottom))">
+      <main class="flex-1 overflow-y-auto custom-scrollbar main-content-wrapper">
         <slot></slot>
       </main>
 
       <!-- Mobile Bottom Navigation Bar -->
-      <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-gray-900/80 backdrop-blur-2xl border-t border-gray-200/50 dark:border-white/5 transition-colors" style="padding-bottom: env(safe-area-inset-bottom)">
+      <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-t border-gray-200/40 dark:border-white/5 transition-all duration-300" style="padding-bottom: env(safe-area-inset-bottom)">
         <div class="flex items-center justify-around px-2 py-1.5">
           <router-link
             v-for="item in bottomNavigation"
@@ -121,16 +121,15 @@
             <button
               @click="$router.push(item.path)"
               :class="[
-                'flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl flex-1 transition-all duration-200 min-w-0 relative',
+                'flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl flex-1 transition-all duration-200 min-w-0 relative active:scale-95',
                 isActive ? 'text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
               ]"
             >
               <!-- Active pill background -->
               <span 
                 v-if="isActive"
-                class="absolute inset-0 rounded-xl"
+                class="absolute inset-x-1.5 inset-y-1 rounded-xl shadow-sm transition-all duration-300 scale-95"
                 :class="roleGradientClass"
-                style="opacity: 1;"
               ></span>
               <span class="material-symbols-outlined text-[22px] leading-none relative z-10" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
               <span class="text-[9px] font-bold leading-none truncate w-full text-center relative z-10">{{ item.label }}</span>
@@ -154,7 +153,7 @@
     <transition name="sheet-slide">
       <div
         v-if="bottomSheetOpen"
-        class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 rounded-t-3xl shadow-2xl overflow-hidden"
+        class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-gray-200/50 dark:border-white/10 shadow-2xl overflow-hidden"
         style="max-height: 90vh; padding-bottom: env(safe-area-inset-bottom)"
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"
@@ -356,6 +355,16 @@ const navigateAndClose = navigateAndCloseSheet;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
+}
+
+/* Main Content Wrapper padding bottom */
+.main-content-wrapper {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .main-content-wrapper {
+    padding-bottom: 2rem;
+  }
 }
 
 /* Bottom Sheet Transitions */

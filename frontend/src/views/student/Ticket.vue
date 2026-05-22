@@ -1,21 +1,14 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" :page-title="$t('student.nav_ticket')">
     <!-- Celebrate Canvas (Confetti burst) -->
     <canvas ref="celebrateCanvas" class="fixed inset-0 z-50 pointer-events-none w-screen h-screen"></canvas>
 
-    <!-- Sticky Top Navigation -->
-    <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
-      <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-
-      <div class="flex items-center gap-4">
-        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h1 class="text-xl font-black text-gray-900 dark:text-white">{{ $t('nav.ceremony') }}</h1>
-      </div>
-    </div>
-
     <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <!-- Desktop Header -->
+      <div class="hidden lg:block mb-6">
+        <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('student.nav_ticket') }}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage, customize, and download your digital graduation ticket.</p>
+      </div>
       
       <!-- Offline Banner -->
       <div v-if="!isOnline" class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
@@ -117,12 +110,13 @@
         </div>
       </div>
     </div>
-  </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { useStudentTicket } from '@/composables/student/useStudentTicket';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import NoTicketState from '@/components/ticket/NoTicketState.vue';
 import TicketVisual from '@/components/ticket/TicketVisual.vue';
 import DesignStudio from '@/components/ticket/DesignStudio.vue';
@@ -152,7 +146,9 @@ const {
   initListeners,
   fetchTicket,
   fetchSettings,
-  fetchMyBookings
+  fetchMyBookings,
+  navigation,
+  bottomNavigation
 } = useStudentTicket();
 
 const ticketVisualComponent = ref(null);

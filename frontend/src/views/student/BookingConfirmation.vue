@@ -1,18 +1,11 @@
 <template>
-  <div class="min-h-screen bg-white dark:bg-black pb-10">
-    <!-- Sticky Top Navigation -->
-    <div class="sticky top-0 z-40 bg-white/70 dark:bg-black/70 backdrop-blur-2xl border-b border-gray-100 dark:border-white/10 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
-      <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-
-      <div class="flex items-center gap-4">
-        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h1 class="text-xl font-black text-black dark:text-white">{{ $t('student.payment_title') }}</h1>
-      </div>
-    </div>
-
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" :page-title="$t('student.payment_title')">
     <div class="w-full max-w-5xl mx-auto px-4 py-6 space-y-6">
+      <!-- Desktop Header -->
+      <div class="hidden lg:block mb-6">
+        <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('student.payment_title') }}</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Review your ceremony bookings, deposit requirements, and payment status.</p>
+      </div>
       
       <!-- Journey Timeline -->
       <JourneyTimeline
@@ -64,13 +57,14 @@
         </div>
       </div>
     </div>
-  </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue';
 import { getFileUrl } from '@/services/api';
 import { useStudentBookingConfirmation } from '@/composables/student/useStudentBookingConfirmation';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import JourneyTimeline from '@/components/common/JourneyTimeline.vue';
 import ConfettiEffect from '@/components/common/ConfettiEffect.vue';
 import OrderSummary from '@/components/booking/OrderSummary.vue';
@@ -91,7 +85,9 @@ const {
   navigateToGateway,
   getSeatTypeColor,
   getSeatTypeIcon,
-  initListeners
+  initListeners,
+  navigation,
+  bottomNavigation
 } = useStudentBookingConfirmation();
 
 let cleanup = null;

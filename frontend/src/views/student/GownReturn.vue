@@ -1,16 +1,11 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 pb-10">
-    <!-- Header -->
-    <div class="sticky top-0 z-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-2xl border-b border-white/20 px-4 md:px-6 py-3 flex items-center justify-between shadow-xl">
-      <div class="flex items-center gap-4">
-        <button @click="$router.push('/student/dashboard')" class="p-2 -ml-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors flex items-center justify-center">
-           <span class="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h1 class="text-xl font-black text-gray-900 dark:text-white">Gown Return</h1>
-      </div>
-    </div>
-
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Gown Return">
     <div class="w-full max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <!-- Desktop Header -->
+      <div class="hidden lg:block mb-6">
+        <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Gown Return</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Present your gown return QR code to the staff at the return counter.</p>
+      </div>
       
       <!-- Status Card -->
       <div class="glass-card overflow-hidden border-transparent">
@@ -66,20 +61,41 @@
         </div>
       </div>
     </div>
-  </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import QRCodeStyling from 'qr-code-styling';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 const user = computed(() => authStore.user);
 const gownRequest = ref(null);
 const qrContainer = ref(null);
 const loading = ref(true);
+
+const navigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
+  { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
+  { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+  { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
+]);
+
+const bottomNavigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
+]);
 
 const isReturned = computed(() => gownRequest.value?.status === 'returned');
 

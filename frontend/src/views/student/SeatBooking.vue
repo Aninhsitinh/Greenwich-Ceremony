@@ -1,18 +1,11 @@
 <template>
-  <div class="min-h-screen bg-white dark:bg-black pb-24">
-
-    <!-- Header -->
-    <div class="sticky top-0 z-40 bg-white/80 dark:bg-black/80 backdrop-blur-xl border-b border-gray-100 dark:border-white/10 px-4 py-3 flex items-center gap-3">
-      <button @click="$router.back()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
-        <span class="material-symbols-outlined text-black dark:text-gray-400">arrow_back</span>
-      </button>
-      <div>
-        <h1 class="font-black text-black dark:text-white text-lg leading-none">{{ $t('student.nav_seats_short') }}</h1>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('student.seats_assigned_by_staff') }}</p>
-      </div>
-    </div>
-
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" :page-title="$t('student.nav_seats_short')">
     <div class="max-w-lg mx-auto px-4 py-6 space-y-5">
+      <!-- Desktop Header -->
+      <div class="hidden lg:block mb-6">
+        <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('student.nav_seats_short') }}</h2>
+        <p class="text-sm text-[#003087] dark:text-blue-400 font-semibold tracking-wider uppercase mt-1">{{ $t('student.seats_assigned_by_staff') }}</p>
+      </div>
 
       <!-- Loading -->
       <div v-if="loading" class="flex flex-col items-center py-16">
@@ -125,11 +118,7 @@
       </template>
 
     </div>
-
-    <!-- Bottom Nav Placeholder for spacing -->
-    <div class="h-20 md:hidden"></div>
-
-  </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
@@ -138,6 +127,7 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import InteractiveFloorPlan from '@/components/common/InteractiveFloorPlan.vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -145,6 +135,24 @@ const loading = ref(true);
 const myBookings = ref([]);
 const isPaid = ref(false);
 const registration = ref(null);
+
+const navigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
+  { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
+  { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
+  { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+  { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
+]);
+
+const bottomNavigation = computed(() => [
+  { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
+  { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+  { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
+]);
 
 const studentSeat = computed(() => myBookings.value.find(b => b.seatType === 'student'));
 const parentSeats = computed(() => myBookings.value.filter(b => b.seatType === 'guest'));
