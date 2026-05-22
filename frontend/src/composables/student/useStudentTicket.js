@@ -318,13 +318,91 @@ export function useStudentTicket() {
     
     try {
       const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(ticketCardElement, {
+
+      // Clone the ticket element so we can sanitize CSS without affecting the live UI
+      const clone = ticketCardElement.cloneNode(true);
+      clone.style.position = 'fixed';
+      clone.style.top = '-99999px';
+      clone.style.left = '-99999px';
+      clone.style.zIndex = '-1';
+      clone.style.pointerEvents = 'none';
+      // Reset any 3D transforms that html2canvas can't render
+      clone.style.transform = 'none';
+      clone.style.transition = 'none';
+      document.body.appendChild(clone);
+
+      // Strip CSS properties that html2canvas v1.x cannot parse
+      // (conic-gradient, backdrop-filter, mix-blend-mode, complex radial-gradients in bg-sparkles)
+      const allDescendants = clone.querySelectorAll('*');
+      const problematicProps = ['backdrop-filter', '-webkit-backdrop-filter', 'mix-blend-mode'];
+
+      const sanitizeElement = (el) => {
+        const cs = window.getComputedStyle(el);
+
+        // Remove backdrop-filter, mix-blend-mode
+        for (const prop of problematicProps) {
+          if (cs.getPropertyValue(prop)) {
+            el.style.setProperty(prop, 'none', 'important');
+          }
+        }
+
+        // Replace conic-gradient or unsupported gradient functions in background/background-image
+        const bg = cs.backgroundImage || '';
+        if (bg.includes('conic-gradient')) {
+          // Replace with a simple gold fallback for the badge
+          el.style.backgroundImage = 'linear-gradient(135deg, #dfaf37, #b38728, #f9e49f, #dfaf37)';
+        }
+
+        // The sparkles layer uses complex multi-stop radial-gradients that crash the parser
+        if (el.classList.contains('bg-sparkles') || el.classList.contains('animate-glitter')) {
+          el.style.backgroundImage = 'none';
+          el.style.opacity = '0';
+        }
+
+        // The holographic sheen layer with dynamic radial+linear gradients
+        if (el.classList.contains('badge-specular-glow')) {
+          el.style.backgroundImage = 'none';
+          el.style.opacity = '0';
+        }
+
+        // Remove will-change (not needed for static screenshot)
+        el.style.willChange = 'auto';
+        el.style.transition = 'none';
+        el.style.animation = 'none';
+      };
+
+      sanitizeElement(clone);
+      allDescendants.forEach(sanitizeElement);
+
+      // Also sanitize inline style backgrounds on direct children that use complex gradients  
+      // (sheenStyle, glitterStyle are set via :style binding and appear as inline styles)
+      const inlineStyleEls = clone.querySelectorAll('[style]');
+      inlineStyleEls.forEach((el) => {
+        const inlineStyle = el.getAttribute('style') || '';
+        if (inlineStyle.includes('conic-gradient') || inlineStyle.includes('color-dodge')) {
+          el.style.backgroundImage = 'none';
+          el.style.background = 'transparent';
+          el.style.mixBlendMode = 'normal';
+        }
+      });
+
+      const canvas = await html2canvas(clone, {
         scale: 2,
         useCORS: true,
         backgroundColor: '#070b14',
-        borderRadius: 40,
-        logging: false
+        logging: false,
+        removeContainer: false,
+        // Ignore elements that are purely decorative overlays
+        ignoreElements: (element) => {
+          // Ignore the holographic sheen overlay and sparkle layers
+          const style = window.getComputedStyle(element);
+          if (style.mixBlendMode === 'color-dodge') return true;
+          return false;
+        }
       });
+
+      // Clean up the clone
+      document.body.removeChild(clone);
       
       const link = document.createElement('a');
       link.href = canvas.toDataURL('image/png', 1.0);
