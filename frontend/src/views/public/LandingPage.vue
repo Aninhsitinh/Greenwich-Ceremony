@@ -117,7 +117,9 @@
       </section>
 
       <!-- ══════════════════ HOW IT WORKS ══════════════════ -->
-      <LandingSteps />
+      <div class="reveal">
+        <LandingSteps />
+      </div>
 
       <!-- ══════════════════ ABOUT SECTION ══════════════════ -->
       <section class="py-24 px-6 bg-white dark:bg-gray-950 overflow-hidden" ref="aboutSectionRef">
@@ -152,7 +154,7 @@
       </section>
 
       <!-- ══════════════════ LATEST ACTIVITIES ══════════════════ -->
-      <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900">
+      <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900 reveal">
         <div class="max-w-7xl mx-auto">
           <div class="text-center mb-14">
             <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">Stay Updated</span>
@@ -312,7 +314,22 @@ const fetchPosts = async () => {
   } catch (e) { console.error(e); }
   finally { loading.value = false; }
 };
-onMounted(() => fetchPosts());
+onMounted(() => {
+  fetchPosts();
+  
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => {
+    revealObserver.observe(el);
+  });
+});
 </script>
 
 <style scoped>
@@ -330,4 +347,16 @@ onMounted(() => fetchPosts());
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
 </style>

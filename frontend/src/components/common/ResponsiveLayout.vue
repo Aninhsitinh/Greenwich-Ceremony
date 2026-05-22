@@ -78,6 +78,7 @@
     <div class="flex-1 flex flex-col overflow-hidden relative">
       <!-- Desktop Header -->
       <header :class="['hidden lg:flex justify-end w-full z-40 px-6 py-3 items-center gap-3', desktopHeaderClass]">
+        <ThemeSwitcher />
         <LanguageSwitcher />
         <NotificationBell v-if="showNotifications" />
       </header>
@@ -98,6 +99,7 @@
         
         <!-- Header Actions -->
         <div class="flex items-center gap-2 flex-shrink-0">
+          <ThemeSwitcher />
           <LanguageSwitcher />
           <NotificationBell v-if="showNotifications" />
         </div>
@@ -237,6 +239,7 @@ import { useAuthStore } from '@/stores/auth';
 import NotificationBell from './NotificationBell.vue';
 import InternalChatWidget from './InternalChatWidget.vue';
 import LanguageSwitcher from './LanguageSwitcher.vue';
+import ThemeSwitcher from './ThemeSwitcher.vue';
 
 const props = defineProps({
   navigation: {

@@ -110,7 +110,7 @@
             v-for="reg in filteredRegistrations"
             :key="reg.id"
             :class="[
-              'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer',
+              'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer hover-lift rounded-xl',
               selectedReg?.id === reg.id
                 ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400'
                 : selectedIds.includes(reg.id) ? 'bg-blue-50/50 dark:bg-blue-900/10 border-l-4 border-transparent' : 'border-l-4 border-transparent'
@@ -132,14 +132,7 @@
               <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ reg.user?.fullName || 'Unknown' }}</p>
               <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ reg.user?.studentId }} · {{ formatDate(reg.createdAt) }}</p>
             </div>
-            <span :class="[
-              'text-[10px] font-bold px-2.5 py-1 rounded-full flex-shrink-0',
-              reg.registrationStatus === 'confirmed' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-              reg.registrationStatus === 'cancelled' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' :
-              'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-            ]">
-              {{ reg.registrationStatus }}
-            </span>
+            <Badge dot :status="reg.registrationStatus" class="flex-shrink-0" />
           </div>
         </div>
       </div>
@@ -170,6 +163,7 @@
 import { useAdminRegistrations } from '@/composables/admin/useAdminRegistrations';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import RegistrationDetailPanel from '@/components/admin/RegistrationDetailPanel.vue';
+import Badge from '@/components/common/Badge.vue';
 
 const navigation = [
   { path: '/admin', icon: 'dashboard', label: 'Dashboard' },

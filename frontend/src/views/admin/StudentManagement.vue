@@ -126,7 +126,7 @@
               v-for="student in filteredStudents"
               :key="student.id"
               :class="[
-                'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer',
+                'w-full flex items-center gap-3 px-5 py-3.5 text-left transition-all hover:bg-gray-50 dark:hover:bg-gray-800/60 cursor-pointer hover-lift rounded-xl',
                 selectedStudent?.id === student.id 
                   ? 'bg-[#003087]/5 dark:bg-blue-900/20 border-l-4 border-[#003087] dark:border-blue-400' 
                   : selectedIds.includes(student.id) ? 'bg-blue-50/50 dark:bg-blue-900/10 border-l-4 border-transparent' : 'border-l-4 border-transparent'
@@ -148,7 +148,7 @@
                 <p class="font-semibold text-gray-900 dark:text-white text-sm truncate">{{ student.fullName }}</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ student.studentId }} · {{ student.major }}</p>
               </div>
-              <Badge :variant="student.status === 'active' ? 'success' : 'default'" class="flex-shrink-0 text-[10px]">
+              <Badge dot :variant="student.status === 'active' ? 'success' : 'default'" class="flex-shrink-0 text-[10px]">
                 {{ student.status || 'N/A' }}
               </Badge>
             </div>

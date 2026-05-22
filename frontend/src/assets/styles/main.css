@@ -85,6 +85,21 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Smooth global transitions for theme changes */
+body,
+header,
+aside,
+main,
+nav,
+.glass,
+.glass-card,
+.card {
+    transition: background-color 300ms cubic-bezier(0.4, 0, 0.2, 1), 
+                border-color 300ms cubic-bezier(0.4, 0, 0.2, 1), 
+                color 300ms cubic-bezier(0.4, 0, 0.2, 1), 
+                box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 body {
     font-family: 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -1093,3 +1108,73 @@ body.dark {
 .fade-slide-enter-active, .fade-slide-leave-active { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
 .fade-slide-enter-from { opacity: 0; transform: translateY(10px) scale(0.99); }
 .fade-slide-leave-to { opacity: 0; transform: translateY(-10px) scale(0.99); }
+
+/* Animated Aura Mesh Background Circles */
+@keyframes aura-float-1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(10%, -15%) scale(1.15); }
+    66% { transform: translate(-5%, 10%) scale(0.9); }
+}
+@keyframes aura-float-2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-12%, 10%) scale(0.95); }
+    66% { transform: translate(8%, -8%) scale(1.1); }
+}
+@keyframes aura-float-3 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(5%, 12%) scale(1.05); }
+    66% { transform: translate(-10%, -10%) scale(0.95); }
+}
+.animate-aura-1 {
+    animation: aura-float-1 25s infinite alternate ease-in-out;
+}
+.animate-aura-2 {
+    animation: aura-float-2 30s infinite alternate ease-in-out;
+}
+.animate-aura-3 {
+    animation: aura-float-3 20s infinite alternate ease-in-out;
+}
+
+/* Glassmorphic Table Rows and Hover Lift */
+.table-row-hover td {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease !important;
+}
+
+.table-row-hover:hover td {
+    transform: translateY(-2px);
+    background-color: rgba(0, 48, 135, 0.03) !important;
+}
+
+.dark .table-row-hover:hover td {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Sparkle Sweep Micro-interaction for Buttons */
+.sparkle-sweep {
+    position: relative;
+    overflow: hidden;
+}
+
+.sparkle-sweep::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.25) 30%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0.25) 70%,
+        transparent
+    );
+    transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sparkle-sweep:hover::after {
+    left: 150%;
+}
+
+

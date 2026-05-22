@@ -63,7 +63,7 @@
                 v-else
                 v-for="log in logs"
                 :key="log.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                class="table-row-hover hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
               >
                 <td class="px-6 py-4 text-gray-500 dark:text-gray-400 text-xs">
                   {{ formatDate(log.createdAt) }}
@@ -102,14 +102,14 @@
             <button
               @click="loadPage(pagination.current - 1)"
               :disabled="pagination.current === 1"
-              class="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300"
+              class="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-110 active:scale-95 shadow-sm hover:shadow text-gray-600 dark:text-gray-300"
             >
               <span class="material-symbols-outlined text-sm">chevron_left</span>
             </button>
             <button
               @click="loadPage(pagination.current + 1)"
               :disabled="pagination.current >= pagination.total"
-              class="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-600 dark:text-gray-300"
+              class="w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-110 active:scale-95 shadow-sm hover:shadow text-gray-600 dark:text-gray-300"
             >
               <span class="material-symbols-outlined text-sm">chevron_right</span>
             </button>

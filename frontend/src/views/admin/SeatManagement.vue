@@ -229,7 +229,7 @@
                   No seat assignments yet
                 </td>
               </tr>
-              <tr v-for="assignment in recentAssignments" :key="assignment.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+              <tr v-for="assignment in recentAssignments" :key="assignment.id" class="table-row-hover hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                 <td class="px-6 py-4">
                   <span class="font-mono font-black text-[#003087] dark:text-blue-400 bg-[#003087]/5 dark:bg-blue-900/20 px-2.5 py-1 rounded-lg text-sm">{{ assignment.seatNumber }}</span>
                 </td>

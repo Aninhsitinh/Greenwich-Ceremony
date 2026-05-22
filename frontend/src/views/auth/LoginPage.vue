@@ -1,79 +1,88 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 p-4">
-    <div class="w-full max-w-md">
+  <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060814] p-4 relative overflow-hidden transition-colors duration-500">
+    <!-- Aura blobs (dark mode) -->
+    <div class="absolute -top-[20%] -left-[20%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-[#003087]/20 to-indigo-600/10 blur-[100px] pointer-events-none animate-aura-1 hidden dark:block"></div>
+    <div class="absolute -bottom-[20%] -right-[20%] w-[60%] h-[60%] rounded-full bg-gradient-to-tl from-[#C8102E]/10 to-[#0052CC]/15 blur-[100px] pointer-events-none animate-aura-2 hidden dark:block"></div>
+    <div class="absolute top-[30%] right-[10%] w-[40%] h-[40%] rounded-full bg-gradient-to-tr from-purple-600/10 to-blue-500/10 blur-[80px] pointer-events-none animate-aura-3 hidden dark:block"></div>
+
+    <!-- Soft aura blobs (light mode) -->
+    <div class="absolute -top-[20%] -left-[20%] w-[60%] h-[60%] rounded-full bg-blue-100/40 blur-[100px] pointer-events-none animate-aura-1 dark:hidden"></div>
+    <div class="absolute -bottom-[20%] -right-[20%] w-[60%] h-[60%] rounded-full bg-indigo-50/50 blur-[100px] pointer-events-none animate-aura-2 dark:hidden"></div>
+
+    <div class="w-full max-w-md relative z-10">
       <!-- Logo & Title -->
       <div class="text-center mb-8">
-        <router-link to="/" class="inline-flex items-center gap-3 mb-6">
+        <router-link to="/" class="inline-flex items-center gap-3 mb-6 hover:scale-105 active:scale-95 transition-all">
           <img 
             src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
             alt="University of Greenwich" 
             class="h-12 w-auto object-contain"
           />
           <div class="text-left">
-            <div class="text-base font-semibold text-gray-900 dark:text-white">University of Greenwich</div>
+            <div class="text-base font-bold text-gray-900 dark:text-white leading-tight">University of Greenwich</div>
             <div class="text-xs text-gray-500 dark:text-gray-400">Graduation Portal 2026</div>
           </div>
         </router-link>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ $t('auth.welcome_back') }}</h1>
-        <p class="text-gray-600 dark:text-gray-400">{{ $t('auth.sign_in') }}</p>
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">{{ $t('auth.welcome_back') }}</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('auth.sign_in') }}</p>
       </div>
-
+ 
       <!-- Login Card -->
-      <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-8">
+      <div class="bg-white/85 dark:bg-gray-900/60 backdrop-blur-2xl border border-gray-200/50 dark:border-white/10 rounded-3xl p-8 shadow-2xl">
         <!-- Error Message -->
         <Alert v-if="error" variant="error" class="mb-6">
           {{ error }}
         </Alert>
-
+ 
         <!-- Email Login Form -->
-        <form @submit.prevent="handleEmailLogin" class="mb-6 space-y-4">
+        <form @submit.prevent="handleEmailLogin" class="mb-6 space-y-5">
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Email</label>
             <input 
               v-model="email" 
               type="email" 
               id="email" 
               required
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+              class="w-full px-4 py-2.5 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 dark:text-white outline-none transition-all"
               placeholder="Enter your email"
             >
           </div>
           <div>
-            <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Password</label>
             <input 
               v-model="password" 
               type="password" 
               id="password" 
               required
-              class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+              class="w-full px-4 py-2.5 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 dark:text-white outline-none transition-all"
               placeholder="Enter your password"
             >
           </div>
           
           <div class="flex items-center justify-end">
-            <router-link to="/forgot-password" class="text-sm font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">Forgot password?</router-link>
+            <router-link to="/forgot-password" class="text-sm font-semibold text-[#003087] hover:text-[#0052CC] dark:text-blue-400 dark:hover:text-blue-300">Forgot password?</router-link>
           </div>
-
+ 
           <button 
             type="submit" 
             :disabled="emailLoading"
-            class="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+            class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-gradient-to-r from-[#003087] to-[#0052CC] hover:shadow-lg hover:shadow-indigo-500/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none sparkle-sweep"
           >
             <Loading v-if="emailLoading" class="w-5 h-5 mr-2" />
             <span v-if="!emailLoading">{{ $t('auth.sign_in') }}</span>
             <span v-else>Signing in...</span>
           </button>
         </form>
-
+ 
         <div class="relative mb-6">
           <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+            <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
           </div>
-          <div class="relative flex justify-center text-sm">
-            <span class="px-2 bg-white dark:bg-gray-800 text-gray-500">Or continue with</span>
+          <div class="relative flex justify-center text-xs uppercase tracking-wider font-bold">
+            <span class="px-3 bg-white/90 dark:bg-gray-900/90 rounded-full text-gray-400">Or continue with</span>
           </div>
         </div>
-
+ 
         <!-- Google Sign-In Button (Primary) -->
         <div>
           <GoogleLogin

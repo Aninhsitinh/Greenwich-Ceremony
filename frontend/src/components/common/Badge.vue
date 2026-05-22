@@ -1,6 +1,10 @@
 <template>
   <div class="inline-block">
-    <span :class="['px-3 py-1 rounded-full text-xs font-bold uppercase', colorClasses]">
+    <span :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase', colorClasses]">
+      <span v-if="dot" class="relative flex h-2 w-2">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="dotClasses"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2" :class="dotClasses"></span>
+      </span>
       <slot>{{ label }}</slot>
     </span>
   </div>
@@ -16,11 +20,14 @@ const props = defineProps({
     default: 'default', // default, primary, success, warning, danger, info
     validator: (value) => ['default', 'primary', 'success', 'warning', 'danger', 'info'].includes(value)
   },
-  status: String // Auto-determine variant from status
+  status: String, // Auto-determine variant from status
+  dot: {
+    type: Boolean,
+    default: false
+  }
 });
 
-const colorClasses = computed(() => {
-  // Auto-detect variant from status if provided
+const computedVariant = computed(() => {
   let variant = props.variant;
   
   if (props.status) {
@@ -37,7 +44,10 @@ const colorClasses = computed(() => {
     };
     variant = statusMap[props.status.toLowerCase()] || 'default';
   }
-  
+  return variant;
+});
+
+const colorClasses = computed(() => {
   const classes = {
     default: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300',
     primary: 'bg-primary/10 text-primary dark:bg-primary/20',
@@ -47,6 +57,18 @@ const colorClasses = computed(() => {
     info: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
   };
   
-  return classes[variant];
+  return classes[computedVariant.value];
+});
+
+const dotClasses = computed(() => {
+  const classes = {
+    default: 'bg-gray-400 dark:bg-gray-500',
+    primary: 'bg-primary',
+    success: 'bg-green-500 dark:bg-green-400',
+    warning: 'bg-yellow-500 dark:bg-yellow-400',
+    danger: 'bg-red-500 dark:bg-red-400',
+    info: 'bg-blue-500 dark:bg-blue-400'
+  };
+  return classes[computedVariant.value];
 });
 </script>

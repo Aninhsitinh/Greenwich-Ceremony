@@ -63,13 +63,20 @@ const setupSocketListeners = () => {
 };
 
 const applyDarkMode = () => {
-  const currentHour = new Date().getHours();
-  const isNightTime = currentHour >= 20 || currentHour < 7;
-  
-  if (isNightTime) {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') {
     document.documentElement.classList.add('dark');
-  } else {
+  } else if (savedTheme === 'light') {
     document.documentElement.classList.remove('dark');
+  } else {
+    const currentHour = new Date().getHours();
+    const isNightTime = currentHour >= 20 || currentHour < 7;
+    
+    if (isNightTime) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
   }
 };
 

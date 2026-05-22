@@ -1,16 +1,25 @@
 <template>
-  <div class="min-h-screen bg-white dark:bg-gray-900 flex items-center justify-center p-4">
-    <div class="w-full max-w-md">
+  <div class="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#060814] p-4 relative overflow-hidden transition-colors duration-500">
+    <!-- Aura blobs (dark mode) -->
+    <div class="absolute -top-[20%] -left-[20%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-[#003087]/20 to-indigo-600/10 blur-[100px] pointer-events-none animate-aura-1 hidden dark:block"></div>
+    <div class="absolute -bottom-[20%] -right-[20%] w-[60%] h-[60%] rounded-full bg-gradient-to-tl from-[#C8102E]/10 to-[#0052CC]/15 blur-[100px] pointer-events-none animate-aura-2 hidden dark:block"></div>
+    <div class="absolute top-[30%] right-[10%] w-[40%] h-[40%] rounded-full bg-gradient-to-tr from-purple-600/10 to-blue-500/10 blur-[80px] pointer-events-none animate-aura-3 hidden dark:block"></div>
+
+    <!-- Soft aura blobs (light mode) -->
+    <div class="absolute -top-[20%] -left-[20%] w-[60%] h-[60%] rounded-full bg-blue-100/40 blur-[100px] pointer-events-none animate-aura-1 dark:hidden"></div>
+    <div class="absolute -bottom-[20%] -right-[20%] w-[60%] h-[60%] rounded-full bg-indigo-50/50 blur-[100px] pointer-events-none animate-aura-2 dark:hidden"></div>
+
+    <div class="w-full max-w-md relative z-10">
       <!-- Logo/Header -->
       <div class="text-center mb-8">
-        <div class="inline-flex items-center gap-2 mb-4">
-          <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="University of Greenwich" class="h-16 w-auto object-contain" />
-        </div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Reset Password</h1>
-        <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">Follow the steps to recover your account</p>
+        <router-link to="/" class="inline-flex items-center gap-2 mb-4 hover:scale-105 active:scale-95 transition-all">
+          <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="University of Greenwich" class="h-14 w-auto object-contain" />
+        </router-link>
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">Reset Password</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400">Follow the steps to recover your account</p>
       </div>
 
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 p-8">
+      <div class="bg-white/85 dark:bg-gray-900/60 backdrop-blur-2xl rounded-3xl p-8 shadow-2xl border border-gray-200/50 dark:border-white/10">
         
         <!-- Progress Steps -->
         <div class="flex items-center justify-between mb-8 relative">
@@ -56,19 +65,19 @@
         <!-- Step 1: Email Form -->
         <form v-if="step === 1" @submit.prevent="handleRequestOTP" class="space-y-5 animate-slide-up">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Email Address</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Email Address</label>
             <input
               v-model="email"
               type="email"
               required
-              class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all font-medium text-gray-900 dark:text-white"
+              class="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 outline-none transition-all font-medium text-gray-900 dark:text-white"
               placeholder="student@greenwich.edu.vn"
             />
           </div>
           <button
             type="submit"
             :disabled="loading"
-            class="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
+            class="w-full py-3 text-sm font-bold text-white bg-gradient-to-r from-[#003087] to-[#0052CC] rounded-xl shadow-md hover:shadow-lg hover:shadow-indigo-500/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 sparkle-sweep"
           >
             <span v-if="!loading">Send OTP Code</span>
             <div v-else class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -79,17 +88,17 @@
         <form v-else-if="step === 2" @submit.prevent="handleVerifyOTP" class="space-y-5 animate-slide-up">
           <div class="text-center">
             <p class="text-sm text-gray-600 dark:text-gray-400">Enter the 6-digit code sent to</p>
-            <p class="font-bold text-gray-900 dark:text-white">{{ email }}</p>
+            <p class="font-bold text-[#003087] dark:text-blue-400 mt-1">{{ email }}</p>
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">OTP Code</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">OTP Code</label>
             <input
               v-model="otp"
               type="text"
               required
               maxlength="6"
-              class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all font-mono text-2xl text-center tracking-[0.5em] text-gray-900 dark:text-white"
+              class="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 outline-none transition-all font-mono text-2xl text-center tracking-[0.5em] text-gray-900 dark:text-white"
               placeholder="000000"
               @input="otp = otp.replace(/[^0-9]/g, '')"
             />
@@ -97,13 +106,13 @@
 
           <div class="flex items-center justify-between text-sm">
             <span class="text-gray-500">Didn't receive it?</span>
-            <button type="button" @click="handleRequestOTP" class="font-bold text-gray-900 dark:text-white hover:underline">Resend Code</button>
+            <button type="button" @click="handleRequestOTP" class="font-bold text-[#003087] hover:text-[#0052CC] dark:text-blue-400 dark:hover:text-blue-300 hover:underline">Resend Code</button>
           </div>
 
           <button
             type="submit"
             :disabled="loading || otp.length !== 6"
-            class="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
+            class="w-full py-3 text-sm font-bold text-white bg-gradient-to-r from-[#003087] to-[#0052CC] rounded-xl shadow-md hover:shadow-lg hover:shadow-indigo-500/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 sparkle-sweep"
           >
             <span v-if="!loading">Verify & Proceed</span>
             <div v-else class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -113,20 +122,20 @@
         <!-- Step 3: New Password Form -->
         <form v-else-if="step === 3" @submit.prevent="handleResetPassword" class="space-y-5 animate-slide-up">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">New Password</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">New Password</label>
             <div class="relative">
               <input
                 v-model="newPassword"
                 :type="showPassword ? 'text' : 'password'"
                 required
                 minlength="6"
-                class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all font-medium text-gray-900 dark:text-white"
+                class="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 outline-none transition-all font-medium text-gray-900 dark:text-white"
                 placeholder="Min 6 characters"
               />
               <button 
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute inset-y-0 right-0 px-4 flex items-center text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                class="absolute inset-y-0 right-0 px-4 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
               >
                 <span class="material-symbols-outlined">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
               </button>
@@ -134,12 +143,12 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Confirm Password</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Confirm Password</label>
             <input
               v-model="confirmPassword"
               :type="showPassword ? 'text' : 'password'"
               required
-              class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all font-medium text-gray-900 dark:text-white"
+              class="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 outline-none transition-all font-medium text-gray-900 dark:text-white"
               placeholder="Re-enter new password"
             />
           </div>
@@ -147,7 +156,7 @@
           <button
             type="submit"
             :disabled="loading"
-            class="w-full py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
+            class="w-full py-3 text-sm font-bold text-white bg-gradient-to-r from-[#003087] to-[#0052CC] rounded-xl shadow-md hover:shadow-lg hover:shadow-indigo-500/20 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 sparkle-sweep"
           >
             <span v-if="!loading">Reset Password</span>
             <div v-else class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
@@ -158,7 +167,7 @@
 
       <!-- Footer Action -->
       <div class="text-center mt-8">
-        <router-link to="/login" class="inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors">
+        <router-link to="/login" class="inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-gray-900 dark:hover:text-white hover:-translate-x-1 active:scale-95 transition-all duration-200">
           <span class="material-symbols-outlined text-lg">arrow_back</span>
           Back to Login
         </router-link>
