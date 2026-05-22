@@ -26,6 +26,7 @@
         </nav>
         <!-- Actions -->
         <div class="flex items-center gap-3">
+          <ThemeSwitcher />
           <LanguageSwitcher />
           <router-link to="/login"
             class="px-5 py-2.5 text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
@@ -242,6 +243,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import api from '@/services/api';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingSteps from '@/components/landing/LandingSteps.vue';
 
