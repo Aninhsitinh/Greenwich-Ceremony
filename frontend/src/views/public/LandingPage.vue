@@ -86,14 +86,14 @@
           </div>
 
           <!-- Image section -->
-          <div class="relative bounce-in hidden lg:block">
+          <div class="relative bounce-in mt-12 lg:mt-0">
             <!-- Glow -->
             <div class="absolute inset-0 bg-gradient-to-tr from-indigo-200 to-purple-200 dark:from-indigo-900/40 dark:to-purple-900/40 rounded-3xl blur-2xl opacity-50 scale-110"></div>
             <img src="@/assets/images/Picture8.png" alt="Graduation Moment"
               class="relative rounded-3xl shadow-2xl w-full object-cover aspect-[4/3] hover:scale-[1.02] transition-transform duration-700" />
             
             <!-- Floating card: Registration Open -->
-            <div class="absolute -bottom-5 -left-8 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float">
+            <div class="absolute -bottom-5 -left-4 sm:-left-8 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float">
               <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600">
                 <span class="material-symbols-outlined text-xl">how_to_reg</span>
               </div>
@@ -104,7 +104,7 @@
             </div>
 
             <!-- Floating card: Alumni -->
-            <div class="absolute -top-5 -right-6 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float" style="animation-delay:0.7s">
+            <div class="absolute -top-5 -right-3 sm:-right-6 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float" style="animation-delay:0.7s">
               <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
                 <span class="material-symbols-outlined text-xl">school</span>
               </div>
