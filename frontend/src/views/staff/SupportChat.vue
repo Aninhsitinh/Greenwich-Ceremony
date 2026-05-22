@@ -158,7 +158,7 @@
         </template>
 
         <!-- Empty state (desktop only, when no chat selected) -->
-        <ChatEmptyState class="hidden lg:flex" />
+        <ChatEmptyState v-else class="hidden lg:flex" />
       </div>
 
     </div>
