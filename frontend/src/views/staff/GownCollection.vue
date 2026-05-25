@@ -8,7 +8,7 @@
     <!-- Main Content Flow -->
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
       <!-- Ultra Modern Hero -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-8 lg:p-10 shadow-2xl">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-6 sm:p-8 lg:p-10 shadow-2xl">
         <div class="absolute inset-0">
           <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -21,10 +21,10 @@
             </div>
             <div>
               <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Gown Management</p>
-              <h1 class="text-4xl font-black text-white">Collection Center</h1>
+              <h1 class="text-2xl sm:text-4xl font-black text-white">Collection Center</h1>
             </div>
           </div>
-          <p class="text-white/90 text-lg max-w-2xl">Track and manage graduation gown distribution efficiently</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Track and manage graduation gown distribution efficiently</p>
         </div>
       </div>
 

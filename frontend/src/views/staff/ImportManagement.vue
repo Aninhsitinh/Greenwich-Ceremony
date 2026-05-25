@@ -6,7 +6,7 @@
   >
     <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <!-- Hero Section -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 p-8 lg:p-10 shadow-2xl text-white">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 p-6 sm:p-8 lg:p-10 shadow-2xl text-white">
         <div class="absolute inset-0">
           <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -19,10 +19,10 @@
             </div>
             <div>
               <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Data Administration</p>
-              <h1 class="text-4xl font-black">Excel Data Import</h1>
+              <h1 class="text-2xl sm:text-4xl font-black">Excel Data Import</h1>
             </div>
           </div>
-          <p class="text-white/90 text-lg max-w-2xl">Bulk register students and confirm payments using Excel spreadsheets</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Bulk register students and confirm payments using Excel spreadsheets</p>
         </div>
       </div>
 
@@ -39,7 +39,7 @@
             </div>
           </div>
           
-          <div class="flex-1 border-2 border-dashed border-gray-200 dark:border-gray-600 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group mb-6"
+          <div class="flex-1 border-2 border-dashed border-gray-200 dark:border-gray-600 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group mb-6"
             @click="$refs.studentInput.click()">
             <input type="file" ref="studentInput" class="hidden" accept=".xlsx, .xls" @change="handleFileChange($event, 'students')">
             <span class="material-symbols-outlined text-5xl text-gray-300 group-hover:text-indigo-400 mb-2 transition-colors">cloud_upload</span>
@@ -70,7 +70,7 @@
             </div>
           </div>
           
-          <div class="flex-1 border-2 border-dashed border-gray-200 dark:border-gray-600 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group mb-6"
+          <div class="flex-1 border-2 border-dashed border-gray-200 dark:border-gray-600 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group mb-6"
             @click="$refs.paymentInput.click()">
             <input type="file" ref="paymentInput" class="hidden" accept=".xlsx, .xls" @change="handleFileChange($event, 'payments')">
             <span class="material-symbols-outlined text-5xl text-gray-300 group-hover:text-emerald-400 mb-2 transition-colors">price_check</span>

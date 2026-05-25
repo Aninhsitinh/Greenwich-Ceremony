@@ -122,7 +122,7 @@
     </div>
 
     <!-- Scan Stats (Futuristic Sci-Fi HUD Panel) -->
-    <div v-if="scanStats.total > 0" class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 dark:bg-black/90 p-8 shadow-[0_20px_40px_rgba(0,0,0,0.4)] text-white">
+    <div v-if="scanStats.total > 0" class="relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-950 dark:bg-black/90 p-6 sm:p-8 shadow-[0_20px_40px_rgba(0,0,0,0.4)] text-white">
       <!-- Ambient background grid and sweep -->
       <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px]"></div>
       <div class="absolute -left-12 -top-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none animate-pulse"></div>
@@ -142,12 +142,12 @@
               <p class="text-4xl font-black text-emerald-400 font-mono tracking-tighter">{{ scanStats.valid }}</p>
               <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Valid Entry Passes</p>
             </div>
-            <div class="w-px h-12 bg-slate-800"></div>
+            <div class="hidden sm:block w-px h-12 bg-slate-800"></div>
             <div class="space-y-1">
               <p class="text-4xl font-black text-rose-500 font-mono tracking-tighter">{{ scanStats.invalid }}</p>
               <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Invalid Attempts</p>
             </div>
-            <div class="w-px h-12 bg-slate-800"></div>
+            <div class="hidden sm:block w-px h-12 bg-slate-800"></div>
             <div class="space-y-1">
               <p class="text-4xl font-black text-slate-100 font-mono tracking-tighter">{{ scanStats.total }}</p>
               <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Total Checks Today</p>

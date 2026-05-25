@@ -1,5 +1,5 @@
 <template>
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-8 lg:p-10 shadow-2xl">
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-6 sm:p-8 lg:p-10 shadow-2xl">
     <div class="absolute inset-0">
       <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
       <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -12,10 +12,10 @@
         </div>
         <div>
           <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Student Database</p>
-          <h1 class="text-4xl font-black text-white">Student Directory</h1>
+          <h1 class="text-2xl sm:text-4xl font-black text-white">Student Directory</h1>
         </div>
       </div>
-      <p class="text-white/90 text-lg max-w-2xl">Comprehensive student information and registration status</p>
+      <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Comprehensive student information and registration status</p>
     </div>
   </div>
 </template>

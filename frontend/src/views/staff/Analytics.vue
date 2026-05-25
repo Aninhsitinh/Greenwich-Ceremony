@@ -23,7 +23,7 @@
       <!-- Ultra Modern Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none mb-2">
+          <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none mb-2">
             Ceremony Insight
           </h1>
           <p class="text-slate-500 dark:text-slate-400 font-medium text-sm">

@@ -1,5 +1,5 @@
 <template>
-  <div class="relative overflow-hidden rounded-[2rem] border border-emerald-500/20 dark:border-emerald-500/10 bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.65)] p-8 group">
+  <div class="relative overflow-hidden rounded-[2rem] border border-emerald-500/20 dark:border-emerald-500/10 bg-gradient-to-br from-emerald-950 via-slate-900 to-indigo-950 shadow-[0_20px_50px_rgba(0,0,0,0.3)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.65)] p-6 sm:p-8 group">
     <!-- SVG Technical/Digital Grid overlay for Command Center feel -->
     <div class="absolute inset-0 opacity-10 pointer-events-none -z-10 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:16px_16px]"></div>
     
@@ -19,7 +19,7 @@
               <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span>
               <span class="text-[9px] font-black uppercase tracking-[0.25em] text-emerald-300">{{ $t('staff.dashboard') }}</span>
             </div>
-            <h1 class="text-3xl font-black text-white tracking-tight leading-none">
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-none">
               {{ $t('auth.welcome_back') }}!
             </h1>
           </div>
@@ -27,7 +27,7 @@
         
         <!-- Welcome Text -->
         <div>
-          <p class="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-emerald-300">
+          <p class="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-emerald-300">
             {{ user?.fullName || 'Operator' }}
           </p>
           <p class="text-slate-400 text-xs font-semibold uppercase tracking-widest mt-1 flex items-center gap-1.5">

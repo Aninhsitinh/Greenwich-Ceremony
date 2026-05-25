@@ -3,9 +3,9 @@
     <!-- Stats Row -->
     <div class="pt-5 pb-3 grid grid-cols-3 gap-3">
       <div v-for="(stat, i) in stats" :key="i"
-        class="bg-white/15 backdrop-blur-md rounded-2xl p-4 text-center border border-white/20 shadow-lg">
-        <p class="text-3xl font-black text-white">{{ stat.value }}</p>
-        <p class="text-white/60 text-xs mt-1 font-semibold">{{ stat.label }}</p>
+        class="bg-white/15 backdrop-blur-md rounded-2xl p-3 sm:p-4 text-center border border-white/20 shadow-lg">
+        <p class="text-2xl sm:text-3xl font-black text-white">{{ stat.value }}</p>
+        <p class="text-white/60 text-[10px] sm:text-xs mt-1 font-semibold">{{ stat.label }}</p>
       </div>
     </div>
 

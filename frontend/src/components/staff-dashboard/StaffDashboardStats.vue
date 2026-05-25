@@ -28,7 +28,7 @@
         </div>
         
         <div class="relative z-10 mt-6">
-          <h3 class="text-3xl font-black text-slate-800 dark:text-white mb-1 font-mono tracking-tight">
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-white mb-1 font-mono tracking-tight">
             {{ stat.value }}
           </h3>
           <p class="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">

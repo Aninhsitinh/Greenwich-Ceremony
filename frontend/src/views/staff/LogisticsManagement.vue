@@ -8,7 +8,7 @@
     <!-- Main Content Flow -->
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
       <!-- Hero Section -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-rose-600 to-pink-600 p-8 lg:p-10 shadow-2xl text-white">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-rose-600 to-pink-600 p-6 sm:p-8 lg:p-10 shadow-2xl text-white">
         <div class="absolute inset-0">
           <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -21,10 +21,10 @@
             </div>
             <div>
               <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Attendance & Logistics</p>
-              <h1 class="text-4xl font-black">Item Collection</h1>
+              <h1 class="text-2xl sm:text-4xl font-black">Item Collection</h1>
             </div>
           </div>
-          <p class="text-white/90 text-lg max-w-2xl">Track and confirm invitation and wristband collection for students</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Track and confirm invitation and wristband collection for students</p>
         </div>
       </div>
 
@@ -58,7 +58,7 @@
       <!-- Student List -->
       <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse hidden md:table">
             <thead>
               <tr class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Student</th>
@@ -145,6 +145,93 @@
               </tr>
             </tbody>
           </table>
+
+          <!-- Mobile Card Layout (hidden on desktop) -->
+          <div class="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
+            <div v-if="loading" v-for="i in 3" :key="i" class="p-4 animate-pulse space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+                <div class="flex-1 space-y-2">
+                  <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/3"></div>
+                  <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/4"></div>
+                </div>
+              </div>
+              <div class="h-10 bg-gray-200 dark:bg-gray-700 rounded-xl"></div>
+            </div>
+            
+            <template v-else>
+              <div 
+                v-for="reg in filteredRegistrations" 
+                :key="reg.id"
+                class="p-4 space-y-4 hover:bg-gray-50/50 dark:hover:bg-gray-700/10 transition-colors"
+                :class="{'opacity-50': processingId === reg.id}"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                      {{ reg.user?.fullName?.charAt(0) || '?' }}
+                    </div>
+                    <div>
+                      <p class="font-bold text-gray-900 dark:text-white text-sm">{{ reg.user?.fullName }}</p>
+                      <p class="text-xs text-gray-500 font-mono">{{ reg.user?.studentId }}</p>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <button 
+                      v-if="!reg.invitationCollected || !reg.wristbandCollected"
+                      @click="collectAll(reg)"
+                      :disabled="processingId === reg.id"
+                      class="px-3 py-1.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-[10px] font-black rounded-lg hover:scale-105 transition-all shadow-md"
+                    >
+                      Collect All
+                    </button>
+                    <span v-else class="text-emerald-500 font-black text-[10px] uppercase tracking-widest">
+                      Completed
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Items Status Toggles -->
+                <div class="grid grid-cols-2 gap-3">
+                  <button 
+                    @click="toggleItem(reg, 'invitation')"
+                    :disabled="processingId === reg.id"
+                    class="flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 transition-all font-semibold text-xs shadow-sm"
+                    :class="reg.invitationCollected 
+                      ? 'bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400' 
+                      : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-400 hover:border-emerald-400'"
+                  >
+                    <span class="material-symbols-outlined text-sm">{{ reg.invitationCollected ? 'check_circle' : 'mail' }}</span>
+                    <span>Invitation</span>
+                  </button>
+
+                  <button 
+                    @click="toggleItem(reg, 'wristband')"
+                    :disabled="processingId === reg.id"
+                    class="flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 transition-all font-semibold text-xs shadow-sm"
+                    :class="reg.wristbandCollected 
+                      ? 'bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400' 
+                      : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-400 hover:border-blue-400'"
+                  >
+                    <span class="material-symbols-outlined text-sm">{{ reg.wristbandCollected ? 'check_circle' : 'watch' }}</span>
+                    <span>Wristband</span>
+                  </button>
+                </div>
+
+                <!-- Confirmation Log -->
+                <div v-if="reg.collectionConfirmedAt" class="text-[10px] text-gray-500 flex justify-between items-center bg-gray-50 dark:bg-gray-900/50 p-2 rounded-lg">
+                  <span>Confirmed: {{ formatDate(reg.collectionConfirmedAt) }}</span>
+                  <span>By: {{ reg.collectionConfirmedBy?.fullName || 'Staff' }}</span>
+                </div>
+              </div>
+
+              <div v-if="filteredRegistrations.length === 0" class="p-8 text-center">
+                <span class="material-symbols-outlined text-gray-300 text-5xl mb-2">person_off</span>
+                <p class="text-gray-500 text-sm font-medium">No students found matching your search</p>
+              </div>
+            </template>
+          </div>
         </div>
       </div>
     </div>

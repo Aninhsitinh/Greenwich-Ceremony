@@ -2,7 +2,7 @@
   <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-6 shadow-lg">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 class="text-xl font-bold text-gray-900 dark:text-white">All Students</h2>
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <input type="file" ref="studentImportInput" class="hidden" accept=".xlsx, .xls" @change="onFileChange">
         <button 
           @click="$emit('export')"
