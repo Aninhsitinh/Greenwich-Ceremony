@@ -5,7 +5,7 @@
        <span class="material-symbols-outlined text-gray-700 dark:text-gray-600 text-8xl absolute -bottom-4 -right-4 transform rotate-12">school</span>
        <div class="relative z-10 text-center">
          <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-           <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-10 h-10 object-contain" />
+           <img src="@/assets/images/Logo Greenwich Light.png" alt="Logo" class="w-10 h-10 object-contain" />
          </div>
        </div>
     </div>

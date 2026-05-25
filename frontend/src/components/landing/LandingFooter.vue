@@ -5,7 +5,7 @@
         <!-- Brand -->
         <div>
           <div class="flex items-center gap-3 mb-5">
-            <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="w-9 h-9 object-contain rounded-lg" />
+            <img src="@/assets/images/logo Greenwich Dark.png" alt="Logo" class="w-9 h-9 object-contain rounded-lg" />
             <span class="font-bold text-white">Greenwich Vietnam</span>
           </div>
           <p class="text-sm text-gray-400 leading-relaxed mb-6">20 Cộng Hòa, Phường Bảy Hiền, TP Hồ Chí Minh</p>

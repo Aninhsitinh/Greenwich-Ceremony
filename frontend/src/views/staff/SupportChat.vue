@@ -27,9 +27,8 @@
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
             <input
+              v-model="searchQuery"
               type="text"
-              :value="searchQuery"
-              @input="$emit('update:searchQuery', $event.target.value)"
               placeholder="Search students..."
               class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white placeholder-gray-400"
             />

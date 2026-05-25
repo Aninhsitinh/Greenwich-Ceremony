@@ -7,17 +7,9 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-async function svgToPng(svgPath, size, outputPath) {
-    const svgData = fs.readFileSync(svgPath);
-    const resvg = new Resvg(svgData, {
-        fitTo: { mode: 'width', value: size },
-        background: 'white',
-    });
-    const pngBuffer = resvg.render().asPng();
-
-    // Use sharp just for final resize + white background to ensure exact dimensions
-    await sharp(pngBuffer)
-        .resize(size, size, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
+async function pngToPng(pngPath, size, outputPath) {
+    await sharp(pngPath)
+        .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .toFormat('png')
         .toFile(outputPath);
 
@@ -25,14 +17,14 @@ async function svgToPng(svgPath, size, outputPath) {
 }
 
 async function generateAllIcons() {
-    const svgPath = path.join(__dirname, 'public', 'Logo Trường Đại học Greenwich Việt Nam.svg');
+    const pngPath = path.join(__dirname, 'src', 'assets', 'images', 'logo Greenwich Dark.png');
 
-    await svgToPng(svgPath, 60, path.join(__dirname, 'public', 'apple-touch-icon.png'));
-    await svgToPng(svgPath, 180, path.join(__dirname, 'public', 'pwa-180x180.png'));
-    await svgToPng(svgPath, 192, path.join(__dirname, 'public', 'pwa-192x192.png'));
-    await svgToPng(svgPath, 512, path.join(__dirname, 'public', 'pwa-512x512.png'));
+    await pngToPng(pngPath, 60, path.join(__dirname, 'public', 'apple-touch-icon.png'));
+    await pngToPng(pngPath, 180, path.join(__dirname, 'public', 'pwa-180x180.png'));
+    await pngToPng(pngPath, 192, path.join(__dirname, 'public', 'pwa-192x192.png'));
+    await pngToPng(pngPath, 512, path.join(__dirname, 'public', 'pwa-512x512.png'));
 
-    console.log('\n✅ Successfully generated all PWA and Apple Touch icons from SVG!');
+    console.log('\n✅ Successfully generated all PWA and Apple Touch icons from logo Greenwich Dark!');
 }
 
 generateAllIcons().catch(console.error);

@@ -1,6 +1,6 @@
 <template>
   <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Settings">
-    <div class="w-full max-w-4xl mx-auto space-y-6 pb-24">
+    <div class="w-full max-w-4xl mx-auto px-4 py-6 space-y-6 pb-24">
       
       <!-- Profile Header / Hero -->
       <div class="glass-card rounded-3xl p-8 border-transparent shadow-sm">

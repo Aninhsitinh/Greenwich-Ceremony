@@ -11,9 +11,14 @@
       <!-- Logo -->
       <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <img 
-              src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
+              src="@/assets/images/Logo Greenwich Light.png" 
               alt="University of Greenwich" 
-              class="h-9 w-auto object-contain"
+              class="h-9 w-auto object-contain dark:hidden"
+            />
+            <img 
+              src="@/assets/images/logo Greenwich Dark.png" 
+              alt="University of Greenwich" 
+              class="h-9 w-auto object-contain hidden dark:block"
             />
         <div>
           <h2 class="font-bold text-gray-900 dark:text-white text-sm font-greenwich tracking-wide">Greenwich</h2>
@@ -90,9 +95,14 @@
         </button>
         <div class="flex items-center gap-2.5 flex-1 min-w-0">
             <img 
-              src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
+              src="@/assets/images/Logo Greenwich Light.png" 
               alt="Greenwich" 
-              class="h-7 w-auto object-contain flex-shrink-0"
+              class="h-7 w-auto object-contain flex-shrink-0 dark:hidden"
+            />
+            <img 
+              src="@/assets/images/logo Greenwich Dark.png" 
+              alt="Greenwich" 
+              class="h-7 w-auto object-contain flex-shrink-0 hidden dark:block"
             />
           <h2 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ pageTitle }}</h2>
         </div>

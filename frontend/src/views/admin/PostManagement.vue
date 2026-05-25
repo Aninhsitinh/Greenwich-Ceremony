@@ -1,6 +1,6 @@
 <template>
   <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Posts">
-    <div class="space-y-6">
+    <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <div class="flex justify-between items-center">
         <div>
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Post Management</h1>

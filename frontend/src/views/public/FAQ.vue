@@ -1,13 +1,18 @@
-﻿<template>
+<template>
   <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
     <!-- Header -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
       <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <router-link to="/" class="flex items-center gap-3">
           <img 
-            src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
+            src="@/assets/images/Logo Greenwich Light.png" 
             alt="Greenwich Vietnam" 
-            class="w-10 h-10 object-contain"
+            class="w-10 h-10 object-contain dark:hidden"
+          />
+          <img 
+            src="@/assets/images/logo Greenwich Dark.png" 
+            alt="Greenwich Vietnam" 
+            class="w-10 h-10 object-contain hidden dark:block"
           />
           <div>
             <h2 class="text-gray-900 dark:text-white text-base font-semibold">Greenwich Vietnam</h2>

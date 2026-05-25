@@ -10,8 +10,10 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
         <!-- Logo -->
         <div class="flex items-center gap-3">
-          <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp"
-            alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl" />
+          <img src="@/assets/images/Logo Greenwich Light.png"
+            alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl dark:hidden" />
+          <img src="@/assets/images/logo Greenwich Dark.png"
+            alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl hidden dark:block" />
           <div>
             <p class="font-bold text-gray-900 dark:text-white text-sm leading-none">Greenwich Vietnam</p>
             <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-widest uppercase mt-0.5">Graduation 2026</p>

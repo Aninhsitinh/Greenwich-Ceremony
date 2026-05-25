@@ -99,7 +99,7 @@ export function useStaffAnalytics() {
         label: item.major || 'Other',
         value: item.count,
         percent: Math.round(percent * 100),
-        strokeDasharray: `${strokeLength} ${circumference}`,
+        strokeDasharray: `${strokeLength} ${circumference - strokeLength}`,
         strokeDashoffset: strokeOffset,
         color: colors[index % colors.length]
       };

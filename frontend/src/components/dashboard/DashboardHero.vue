@@ -29,7 +29,7 @@
         <div class="flex items-center gap-3 sm:gap-5">
           <div class="w-10 h-10 sm:w-14 sm:h-14 p-2 sm:p-2.5 bg-white rounded-2xl shadow-2xl transition-transform hover:scale-105 duration-300">
             <img 
-              src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" 
+              src="@/assets/images/Logo Greenwich Light.png" 
               alt="Greenwich" 
               class="w-full h-full object-contain"
             />
