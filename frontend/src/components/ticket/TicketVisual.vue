@@ -72,17 +72,17 @@
     <div class="relative z-10 p-1">
       <div class="rounded-[2.4rem] overflow-hidden">
         <!-- Top Section (Branding) -->
-        <div class="p-8 pb-4 flex items-start justify-between relative">
+        <div class="p-5 sm:p-8 pb-4 flex items-start justify-between relative">
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 dark:border-indigo-500/30 rounded-full mb-4">
               <span class="w-2.5 h-2.5 bg-indigo-500 dark:bg-indigo-400 rounded-full animate-pulse"></span>
               <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-300">Official Entry Pass</span>
             </div>
-            <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 dark:from-white dark:via-indigo-200 dark:to-white tracking-tighter italic drop-shadow-sm dark:drop-shadow-lg">GREENWICH</h2>
+            <h2 class="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 dark:from-white dark:via-indigo-200 dark:to-white tracking-tighter italic drop-shadow-sm dark:drop-shadow-lg">GREENWICH</h2>
             <p class="text-indigo-600/60 dark:text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">Graduation Ceremony {{ ceremonyYear }}</p>
           </div>
           <!-- 3D Gilded Royal Badge -->
-          <div class="royal-badge-3d w-24 h-24 select-none shrink-0 flex items-center justify-center relative">
+          <div class="royal-badge-3d w-16 h-16 sm:w-24 sm:h-24 select-none shrink-0 flex items-center justify-center relative">
             <div class="badge-body">
               <div class="badge-specular-glow" :style="badgeGlowStyle"></div>
               <img src="@/assets/images/Icon-Truong-Dai-hoc-Greenwich-Viet-Nam.webp" alt="Logo" class="badge-logo" />
@@ -91,7 +91,7 @@
         </div>
 
         <!-- Main Content (QR + Info) -->
-        <div class="p-8 pt-4 flex flex-col md:flex-row items-center gap-12">
+        <div class="p-5 sm:p-8 pt-4 flex flex-col md:flex-row items-center gap-6 md:gap-12">
           <!-- QR Part -->
           <div class="flex-shrink-0 text-center space-y-4">
             <div class="qr-premium-wrapper p-5 bg-white rounded-[2.5rem] shadow-xl dark:shadow-[0_0_40px_rgba(0,0,0,0.5)] relative group/qr flex items-center justify-center border border-gray-50 dark:border-white/10">
@@ -105,25 +105,25 @@
           </div>
 
           <!-- Info Part -->
-          <div class="flex-1 w-full space-y-8">
+          <div class="flex-1 w-full space-y-6 sm:space-y-8">
             <!-- Name & ID -->
-            <div class="space-y-5">
+            <div class="space-y-4 sm:space-y-5">
               <div>
                 <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-2">Graduand</p>
-                <h3 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ user?.fullName || 'N/A' }}</h3>
+                <h3 class="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ user?.fullName || 'N/A' }}</h3>
                 <div class="flex items-center gap-2 mt-2">
                    <span class="px-2.5 py-1 bg-indigo-550/10 dark:bg-white/10 rounded-lg text-[10px] font-black text-indigo-600 dark:text-indigo-300 tracking-widest border border-indigo-200/20 dark:border-white/10 uppercase">{{ user?.studentId || 'N/A' }}</span>
                 </div>
               </div>
               
-              <div class="grid grid-cols-2 gap-6 pt-6 border-t border-gray-100 dark:border-white/10">
+              <div class="grid grid-cols-2 gap-4 sm:gap-6 pt-4 sm:pt-6 border-t border-gray-100 dark:border-white/10">
                 <div>
                   <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Date</p>
-                  <p class="font-black text-gray-900 dark:text-white text-lg">{{ formattedDate }}</p>
+                  <p class="font-black text-gray-900 dark:text-white text-sm sm:text-lg">{{ formattedDate }}</p>
                 </div>
                 <div>
                   <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Entry Time</p>
-                  <p class="font-black text-gray-900 dark:text-white text-lg">{{ formattedTime }}</p>
+                  <p class="font-black text-gray-900 dark:text-white text-sm sm:text-lg">{{ formattedTime }}</p>
                 </div>
               </div>
             </div>
@@ -140,7 +140,7 @@
         </div>
 
         <!-- Footer (Safety Features) -->
-        <div class="bg-gray-50/80 dark:bg-slate-950/40 border-t border-gray-100 dark:border-white/10 p-6 flex flex-wrap items-center justify-between gap-6">
+        <div class="bg-gray-50/80 dark:bg-slate-950/40 border-t border-gray-100 dark:border-white/10 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 sm:gap-6">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 flex items-center justify-center border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-lg group-hover:border-indigo-500/50 transition-colors">
               <span class="material-symbols-outlined text-2xl" :class="ticket.isScanned ? 'text-emerald-500' : 'text-indigo-500 dark:text-indigo-400'">
@@ -369,8 +369,8 @@ defineExpose({
   transform: scale(1.1) rotate(6deg) translateZ(30px);
 }
 .badge-body {
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
@@ -390,10 +390,17 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 6px;
   position: relative;
   overflow: hidden;
   transform-style: preserve-3d;
+}
+@media (min-width: 640px) {
+  .badge-body {
+    width: 80px;
+    height: 80px;
+    padding: 8px;
+  }
 }
 .badge-body::before {
   content: '';

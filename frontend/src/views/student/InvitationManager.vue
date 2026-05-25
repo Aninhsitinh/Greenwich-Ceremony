@@ -82,18 +82,20 @@
 
       <div v-else class="divide-y divide-gray-100 dark:divide-gray-700/50">
         <div v-for="inv in invitations" :key="inv.id"
-          class="flex items-center gap-4 px-5 py-4 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
-            {{ inv.guestName?.[0]?.toUpperCase() || '?' }}
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-colors">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+              {{ inv.guestName?.[0]?.toUpperCase() || '?' }}
+            </div>
+            <div class="min-w-0">
+              <p class="text-black dark:text-white text-sm font-semibold truncate">{{ inv.guestName }}</p>
+              <p class="text-gray-500 dark:text-gray-400 text-xs truncate">{{ inv.guestEmail }}</p>
+              <p class="text-gray-400 text-xs mt-0.5">Sent {{ formatDate(inv.sentAt) }}</p>
+            </div>
           </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-black dark:text-white text-sm font-semibold truncate">{{ inv.guestName }}</p>
-            <p class="text-gray-500 dark:text-gray-400 text-xs truncate">{{ inv.guestEmail }}</p>
-            <p class="text-gray-400 text-xs mt-0.5">Sent {{ formatDate(inv.sentAt) }}</p>
-          </div>
-          <div class="shrink-0">
+          <div class="self-start sm:self-auto sm:shrink-0 sm:pl-14">
             <span :class="[
-              'px-2.5 py-1 rounded-full text-xs font-bold',
+              'px-2.5 py-1 rounded-full text-xs font-bold inline-block',
               inv.rsvpStatus === 'confirmed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
               inv.rsvpStatus === 'declined' ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400' :
               'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'

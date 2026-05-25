@@ -43,7 +43,7 @@
       <!-- Audit Logs Table -->
       <div v-else class="glass-card shadow-premium border-transparent overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm whitespace-nowrap">
+          <table class="w-full text-left text-sm whitespace-nowrap hidden md:table">
             <thead class="bg-gray-50/50 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 font-medium border-b border-gray-100 dark:border-gray-800/50">
               <tr>
                 <th class="px-6 py-4">Timestamp</th>
@@ -90,6 +90,38 @@
               </tr>
             </tbody>
           </table>
+
+          <!-- Mobile Card List -->
+          <div class="block md:hidden divide-y divide-gray-100 dark:divide-gray-800/50">
+            <div v-if="logs.length === 0" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+              <span class="material-symbols-outlined text-4xl mb-2">history_toggle_off</span>
+              <p>No audit logs found matching your criteria</p>
+            </div>
+            <div v-else v-for="log in logs" :key="log.id" class="p-4 space-y-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-1 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-[10px] font-bold uppercase tracking-wider">
+                  {{ formatActionLabel(log.action) }}
+                </span>
+                <span class="text-gray-500 dark:text-gray-400 text-[10px]">{{ formatDate(log.createdAt) }}</span>
+              </div>
+              
+              <div class="space-y-1">
+                <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Action By</p>
+                <div class="flex items-baseline justify-between text-xs">
+                  <span class="text-gray-900 dark:text-white font-medium">{{ log.user?.fullName || 'System' }}</span>
+                  <span class="text-gray-500 dark:text-gray-400 truncate max-w-[180px]">{{ log.user?.email }}</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-gray-100 dark:border-gray-800/50 space-y-1">
+                <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Details</p>
+                <p class="text-xs text-gray-700 dark:text-gray-300 break-words line-clamp-3" :title="log.details">
+                  {{ log.details ? formatDetails(log.details) : 'N/A' }}
+                </p>
+                <div v-if="log.ipAddress" class="text-[9px] text-gray-400 mt-1">IP: {{ log.ipAddress }}</div>
+              </div>
+            </div>
+          </div>
         </div>
         
         <!-- Pagination -->

@@ -212,7 +212,7 @@
           </h2>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full">
+          <table class="w-full hidden md:table">
             <thead class="bg-gray-50 dark:bg-gray-700/50">
               <tr>
                 <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Seat</th>
@@ -257,6 +257,43 @@
               </tr>
             </tbody>
           </table>
+
+          <!-- Mobile Card List -->
+          <div class="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
+            <div v-if="recentAssignments.length === 0" class="px-6 py-10 text-center text-gray-400 dark:text-gray-500">
+              <span class="material-symbols-outlined text-4xl block mb-2">inbox</span>
+              No seat assignments yet
+            </div>
+            <div v-else v-for="assignment in recentAssignments" :key="assignment.id" class="p-4 space-y-3 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-black text-[#003087] dark:text-blue-400 bg-[#003087]/5 dark:bg-blue-900/20 px-2.5 py-1 rounded-lg text-xs">Seat {{ assignment.seatNumber }}</span>
+                <button
+                  @click="unassignSeat(assignment)"
+                  class="p-2 text-[#C8102E] dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"
+                  title="Unassign seat"
+                >
+                  <span class="material-symbols-outlined text-lg">remove_circle</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Guest Name</p>
+                  <p class="text-gray-900 dark:text-white font-medium mt-0.5">{{ assignment.guestName }}</p>
+                </div>
+                <div>
+                  <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Assigned</p>
+                  <p class="text-gray-500 dark:text-gray-400 mt-0.5">{{ assignment.assignedAt }}</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-gray-100 dark:border-gray-700/50">
+                <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Student</p>
+                <div class="flex justify-between items-center mt-0.5">
+                  <span class="text-gray-900 dark:text-white font-semibold text-xs">{{ assignment.studentName }}</span>
+                  <span class="text-gray-500 dark:text-gray-400 text-xs font-mono">{{ assignment.studentId }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

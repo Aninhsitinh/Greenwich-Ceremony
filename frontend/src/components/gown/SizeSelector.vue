@@ -1,5 +1,5 @@
 <template>
-  <div class="glass-card p-8 border-transparent relative overflow-hidden bg-white/90 dark:bg-slate-900/60 shadow-2xl backdrop-blur-xl">
+  <div class="glass-card p-5 sm:p-8 border-transparent relative overflow-hidden bg-white/90 dark:bg-slate-900/60 shadow-2xl backdrop-blur-xl">
     <div class="absolute inset-0 mesh-gradient opacity-5 dark:opacity-20 -z-10"></div>
     
     <div class="flex items-center gap-4 mb-8">

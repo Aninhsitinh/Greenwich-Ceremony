@@ -15,7 +15,7 @@
 
     <!-- Seating Layout in 3D perspective -->
     <div 
-      class="seating-grid grid grid-cols-3 gap-6 md:gap-10 relative pb-4" 
+      class="seating-grid grid grid-cols-3 gap-2 sm:gap-6 md:gap-10 relative pb-4" 
       style="transform: rotateX(15deg); transform-style: preserve-3d;"
     >
       <!-- Left Sections (L1, L2) -->
@@ -23,14 +23,14 @@
         <div 
           v-for="section in ['L1', 'L2']" 
           :key="section"
-          :class="['section-box p-4 rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
+          :class="['section-box p-2 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
             activeSection === section ? 'bg-indigo-500/10 border-indigo-500/50 shadow-[0_0_20px_rgba(99,102,241,0.25)] scale-[1.03]' : 'bg-white/5 dark:bg-slate-900/40 border-white/10 dark:border-white/5']"
         >
           <div class="flex justify-between items-center mb-3">
              <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400/80">{{ section }}</span>
              <span v-if="activeSection === section" class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_#6366f1] animate-ping"></span>
           </div>
-          <div class="grid grid-cols-4 gap-1.5">
+          <div class="grid grid-cols-4 gap-0.5 sm:gap-1.5">
             <div v-for="i in 16" :key="i" 
               class="w-full aspect-square rounded transition-all duration-300"
               :class="getSeatClass(section, i)"
@@ -44,14 +44,14 @@
         <div 
           v-for="section in ['CL', 'CR']" 
           :key="section"
-          :class="['section-box p-4 rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
+          :class="['section-box p-2 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
             activeSection === section ? 'bg-emerald-500/10 border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.25)] scale-[1.03]' : 'bg-white/5 dark:bg-slate-900/40 border-white/10 dark:border-white/5']"
         >
           <div class="flex justify-between items-center mb-3">
              <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400/80">{{ section }}</span>
              <span v-if="activeSection === section" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-ping"></span>
           </div>
-          <div class="grid grid-cols-5 gap-1.5">
+          <div class="grid grid-cols-5 gap-0.5 sm:gap-1.5">
             <div v-for="i in 20" :key="i" 
               class="w-full aspect-square rounded transition-all duration-300"
               :class="getSeatClass(section, i)"
@@ -65,14 +65,14 @@
         <div 
           v-for="section in ['R1', 'R2']" 
           :key="section"
-          :class="['section-box p-4 rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
+          :class="['section-box p-2 sm:p-4 rounded-xl sm:rounded-2xl border-2 transition-all duration-500 backdrop-blur-md', 
             activeSection === section ? 'bg-indigo-500/10 border-indigo-500/50 shadow-[0_0_20px_rgba(99,102,241,0.25)] scale-[1.03]' : 'bg-white/5 dark:bg-slate-900/40 border-white/10 dark:border-white/5']"
         >
           <div class="flex justify-between items-center mb-3">
              <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400/80">{{ section }}</span>
              <span v-if="activeSection === section" class="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_8px_#6366f1] animate-ping"></span>
           </div>
-          <div class="grid grid-cols-4 gap-1.5">
+          <div class="grid grid-cols-4 gap-0.5 sm:gap-1.5">
             <div v-for="i in 16" :key="i" 
               class="w-full aspect-square rounded transition-all duration-300"
               :class="getSeatClass(section, i)"

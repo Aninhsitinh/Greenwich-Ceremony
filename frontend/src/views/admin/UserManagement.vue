@@ -50,7 +50,7 @@
       <!-- Users Table -->
       <div v-else class="glass-card shadow-premium border-transparent overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm whitespace-nowrap">
+          <table class="w-full text-left text-sm whitespace-nowrap hidden md:table">
             <thead class="bg-gray-50/50 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 font-medium border-b border-gray-100 dark:border-gray-800/50">
               <tr>
                 <th class="px-6 py-4">User</th>
@@ -116,6 +116,66 @@
               </tr>
             </tbody>
           </table>
+
+          <!-- Mobile Card List -->
+          <div class="block md:hidden divide-y divide-gray-100 dark:divide-gray-800/50">
+            <div v-if="users.length === 0" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+              <span class="material-symbols-outlined text-4xl mb-2">person_off</span>
+              <p>No accounts found matching your criteria</p>
+            </div>
+            <div v-else v-for="user in users" :key="user.id" class="p-4 space-y-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+              <div class="flex items-center gap-3">
+                <img
+                  v-if="user.profilePhoto"
+                  :src="user.profilePhoto" 
+                  :alt="user.fullName"
+                  class="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm shrink-0"
+                />
+                <img
+                  v-else
+                  :src="`https://ui-avatars.com/api/?name=${user.fullName}&background=random`"
+                  :alt="user.fullName"
+                  class="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm shrink-0"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="font-medium text-gray-900 dark:text-white truncate">{{ user.fullName }}</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ user.email }}</p>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-gray-100 dark:border-gray-800/50">
+                <div>
+                  <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Student ID</p>
+                  <p class="text-gray-700 dark:text-gray-300 mt-0.5">{{ user.studentId || 'N/A' }}</p>
+                </div>
+                <div>
+                  <p class="text-gray-400 font-bold uppercase tracking-wider text-[9px]">Role</p>
+                  <div class="relative mt-1 w-fit">
+                    <select
+                      v-model="user.role"
+                      @change="updateUserRole(user.id, user.role)"
+                      class="px-3 py-1 pr-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-xs font-bold appearance-none cursor-pointer focus:ring-0 animate-none"
+                      :class="[
+                        user.role === 'admin' ? 'text-orange-600 dark:text-orange-400' : 
+                        user.role === 'staff' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'
+                      ]"
+                    >
+                      <option value="student">Student</option>
+                      <option value="staff">Staff</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                    <!-- Custom Arrow for appearance-none -->
+                    <span class="material-symbols-outlined text-[14px] absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 leading-none">expand_more</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-between items-center text-[10px] text-gray-400">
+                <span>Created At</span>
+                <span>{{ formatDate(user.createdAt) }}</span>
+              </div>
+            </div>
+          </div>
         </div>
         
         <!-- Pagination -->
