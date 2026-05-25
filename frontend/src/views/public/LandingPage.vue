@@ -29,7 +29,7 @@
           <ThemeSwitcher />
           <LanguageSwitcher />
           <router-link to="/login"
-            class="px-5 py-2.5 text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
+            class="px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
             Sign In
           </router-link>
         </div>
@@ -53,14 +53,14 @@
               Class of 2026 · Registration Open
             </span>
 
-            <h2 class="text-5xl md:text-6xl font-black text-gray-900 dark:text-white leading-[1.1] mb-6 tracking-tight">
+            <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 dark:text-white leading-[1.1] mb-5 sm:mb-6 tracking-tight">
               Celebrate Your<br />
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#00A3E0]">
                 Journey
               </span>
             </h2>
 
-            <p class="text-lg text-gray-600 dark:text-gray-400 mb-10 max-w-lg leading-relaxed">
+            <p class="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 mb-8 sm:mb-10 max-w-lg leading-relaxed">
               Join us in honoring your hard work and achievements. A new chapter begins here at the Greenwich Vietnam Graduation Ceremony.
             </p>
 
@@ -77,10 +77,10 @@
             </div>
 
             <!-- Trust indicators -->
-            <div class="flex flex-wrap gap-6 mt-12 pt-10 border-t border-gray-100 dark:border-gray-800">
-              <div v-for="stat in heroStats" :key="stat.label" class="text-center md:text-left">
-                <p class="text-2xl font-black text-gray-900 dark:text-white">{{ stat.value }}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-500 font-medium mt-0.5">{{ stat.label }}</p>
+            <div class="grid grid-cols-3 gap-3 sm:gap-6 mt-8 sm:mt-12 pt-6 sm:pt-10 border-t border-gray-100 dark:border-gray-800">
+              <div v-for="stat in heroStats" :key="stat.label" class="text-center">
+                <p class="text-lg sm:text-2xl font-black text-gray-900 dark:text-white">{{ stat.value }}</p>
+                <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-500 font-medium mt-0.5 leading-tight">{{ stat.label }}</p>
               </div>
             </div>
           </div>

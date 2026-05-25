@@ -1,18 +1,18 @@
 <template>
-  <div class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
-    <div class="mb-8">
-      <h2 class="text-2xl font-black text-black dark:text-white flex items-center gap-3">
+  <div class="glass-card p-4 sm:p-6 lg:p-8 border-none shadow-premium relative overflow-hidden group">
+    <div class="mb-4 sm:mb-8">
+      <h2 class="text-lg sm:text-2xl font-black text-black dark:text-white flex items-center gap-3">
         <span class="material-symbols-outlined text-indigo-500">auto_awesome_motion</span>
         {{ $t('student.timeline_title') }}
       </h2>
       <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest pl-9">{{ $t('student.timeline_subtitle') }}</p>
     </div>
 
-    <div class="grid md:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
       <div
         v-for="event in timeline"
         :key="event.title"
-        class="relative p-6 rounded-3xl border-2 transition-all duration-300 hover:shadow-premium group/event"
+        class="relative p-4 sm:p-6 rounded-3xl border-2 transition-all duration-300 hover:shadow-premium group/event"
         :class="[
           event.status === 'completed' ? 'bg-gray-50/50 dark:bg-white/5 border-gray-100 dark:border-white/5 opacity-80' : 
           event.status === 'active' ? 'bg-white dark:bg-black border-indigo-500 shadow-glow ring-4 ring-indigo-500/10' :
@@ -20,7 +20,7 @@
         ]"
       >
         <!-- Status Badge -->
-        <div class="flex justify-between items-start mb-6">
+        <div class="flex justify-between items-start mb-4 sm:mb-6">
           <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-lg" 
             :class="[
               event.status === 'completed' ? 'bg-emerald-500 shadow-emerald-500/20' : 
@@ -34,7 +34,7 @@
           </span>
         </div>
         
-        <h3 class="font-black text-lg text-black dark:text-white mb-2 tracking-tight line-clamp-1 group-hover/event:text-indigo-600 transition-colors">{{ event.title }}</h3>
+        <h3 class="font-black text-base sm:text-lg text-black dark:text-white mb-1 sm:mb-2 tracking-tight line-clamp-1 group-hover/event:text-indigo-600 transition-colors">{{ event.title }}</h3>
         <p class="text-[10px] text-gray-500 dark:text-gray-400 mb-6 font-medium leading-relaxed line-clamp-2">{{ event.description }}</p>
         
         <div class="space-y-3 pt-4 border-t border-gray-50 dark:border-gray-800/50">

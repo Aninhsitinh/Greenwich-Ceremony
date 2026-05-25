@@ -2,7 +2,7 @@
   <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Digital Invitations">
     <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
           <span class="text-2xl">🌿</span> Digital Invitations
@@ -10,7 +10,7 @@
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Invite guests to receive an e-ticket with RSVP</p>
       </div>
       <button @click="showForm = !showForm"
-        class="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
+        class="self-start sm:self-auto flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
         <span class="material-symbols-outlined text-sm">add</span>
         Send Invitation
       </button>
