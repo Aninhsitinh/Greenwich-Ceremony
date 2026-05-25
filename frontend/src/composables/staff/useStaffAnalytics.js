@@ -83,7 +83,7 @@ export function useStaffAnalytics() {
     if (!statsData.value?.charts?.majorsDistribution || totalMajorsCount.value === 0) return [];
     const dist = statsData.value.charts.majorsDistribution;
     const total = totalMajorsCount.value;
-    const colors = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+    const colors = ['#6366f1', '#f59e0b', '#10b981', '#06b6d4', '#ec4899', '#8b5cf6'];
 
     let accumulatedPercent = 0;
     const radius = 60;
