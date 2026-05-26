@@ -45,7 +45,6 @@
       </div>
       <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-3">
         <p class="text-sm text-gray-500">© 2026 FPT Greenwich Vietnam. All rights reserved.</p>
-        <p class="text-xs text-gray-600">Made with ❤️ for Class of 2026</p>
       </div>
     </div>
   </footer>
