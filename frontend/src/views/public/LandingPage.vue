@@ -15,8 +15,8 @@
           <img src="@/assets/images/logo Greenwich Dark.png"
             alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl hidden dark:block" />
           <div>
-            <p class="font-bold text-gray-900 dark:text-white text-sm leading-none">Greenwich Vietnam</p>
-            <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-widest uppercase mt-0.5">Graduation 2026</p>
+            <p class="font-bold text-gray-900 dark:text-white text-sm leading-none">{{ $t('landing.header.title') }}</p>
+            <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-widest uppercase mt-0.5">{{ $t('landing.header.subtitle') }}</p>
           </div>
         </div>
         <!-- Nav -->
@@ -32,7 +32,7 @@
           <LanguageSwitcher />
           <router-link to="/login"
             class="px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
-            Sign In
+            {{ $t('auth.sign_in') }}
           </router-link>
         </div>
       </div>
@@ -52,29 +52,29 @@
             <!-- Badge -->
             <span class="inline-flex items-center gap-2 px-4 py-1.5 mb-7 rounded-full bg-[#003087]/5 dark:bg-blue-500/10 border border-[#003087]/15 dark:border-blue-500/20 text-[#003087] dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
               <span class="w-2 h-2 rounded-full bg-[#003087] animate-pulse"></span>
-              Class of 2026 · Registration Open
+              {{ $t('landing.hero.badge') }}
             </span>
 
             <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 dark:text-white leading-[1.1] mb-5 sm:mb-6 tracking-tight">
-              Celebrate Your<br />
+              {{ $t('landing.hero.title_prefix') }}<br />
               <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#00A3E0]">
-                Journey
+                {{ $t('landing.hero.title_span') }}
               </span>
             </h2>
 
             <p class="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 mb-8 sm:mb-10 max-w-lg leading-relaxed">
-              Join us in honoring your hard work and achievements. A new chapter begins here at the Greenwich Vietnam Graduation Ceremony.
+              {{ $t('landing.hero.subtitle') }}
             </p>
 
             <div class="flex flex-wrap gap-4">
               <router-link to="/login"
                 class="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#003087] to-[#0052CC] text-white font-bold text-sm shadow-lg shadow-indigo-200 dark:shadow-indigo-900/40 hover:shadow-xl hover:shadow-indigo-200 dark:hover:shadow-indigo-900/50 hover:-translate-y-1 active:scale-95 transition-all duration-300">
-                Register Now
+                {{ $t('landing.hero.register_btn') }}
                 <span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
               </router-link>
               <router-link to="/programs"
                 class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold text-sm hover:border-[#003087]/30 dark:hover:border-blue-600 hover:text-indigo-700 dark:hover:text-indigo-400 hover:-translate-y-1 transition-all duration-300">
-                View Programs
+                {{ $t('landing.hero.programs_btn') }}
               </router-link>
             </div>
 
@@ -100,8 +100,8 @@
                 <span class="material-symbols-outlined text-xl">how_to_reg</span>
               </div>
               <div>
-                <p class="text-xs font-black text-gray-900 dark:text-white">Registration Open</p>
-                <p class="text-[10px] text-gray-500">Class of 2026 — Active</p>
+                <p class="text-xs font-black text-gray-900 dark:text-white">{{ $t('landing.hero.floating_reg') }}</p>
+                <p class="text-[10px] text-gray-500">{{ $t('landing.hero.floating_reg_sub') }}</p>
               </div>
             </div>
 
@@ -111,8 +111,8 @@
                 <span class="material-symbols-outlined text-xl">school</span>
               </div>
               <div>
-                <p class="text-xs font-black text-gray-900 dark:text-white">20,000+ Alumni</p>
-                <p class="text-[10px] text-gray-500">15 years of excellence</p>
+                <p class="text-xs font-black text-gray-900 dark:text-white">{{ $t('landing.hero.floating_alumni') }}</p>
+                <p class="text-[10px] text-gray-500">{{ $t('landing.hero.floating_alumni_sub') }}</p>
               </div>
             </div>
           </div>
@@ -135,21 +135,21 @@
           </div>
           <!-- Text -->
           <div>
-            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">About Us</span>
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-6">Greenwich Vietnam</h2>
+            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">{{ $t('landing.about.badge') }}</span>
+            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-6">{{ $t('landing.about.title') }}</h2>
             <div class="space-y-4 text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
-              <p>Formed through a strategic alliance between the <strong class="text-gray-900 dark:text-white">University of Greenwich (UK)</strong> and FPT University, we've established ourselves as a premier international education destination since 2009.</p>
-              <p>We provide a global learning environment where students access the same rigorous curriculum as peers in the United Kingdom.</p>
+              <p>{{ $t('landing.about.desc1') }}</p>
+              <p>{{ $t('landing.about.desc2') }}</p>
             </div>
             <!-- Stats -->
             <div class="mt-8 grid grid-cols-2 gap-4 p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800">
               <div class="text-center">
                 <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#003087] to-[#0052CC]">{{ yearsCount }}+</span>
-                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">Years of Excellence</span>
+                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">{{ $t('landing.about.stats_years') }}</span>
               </div>
               <div class="text-center border-l border-gray-200 dark:border-gray-700">
                 <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500">{{ displayAlumniCount }}</span>
-                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">Alumni Network</span>
+                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">{{ $t('landing.about.stats_alumni') }}</span>
               </div>
             </div>
           </div>
@@ -160,9 +160,9 @@
       <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900 reveal">
         <div class="max-w-7xl mx-auto">
           <div class="text-center mb-14">
-            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">Stay Updated</span>
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-4">Latest Activities</h2>
-            <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">Stay updated with the latest events, student stories, and academic highlights from our vibrant community.</p>
+            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">{{ $t('landing.news.badge') }}</span>
+            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-4">{{ $t('landing.news.title') }}</h2>
+            <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">{{ $t('landing.news.subtitle') }}</p>
           </div>
 
           <!-- Carousel -->
@@ -181,12 +181,12 @@
               <!-- Loading -->
               <div v-if="loading" class="flex gap-6 w-full">
                 <div v-for="n in 3" :key="n" class="min-w-[340px] bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 animate-pulse">
-                  <div class="h-52 bg-gray-200 dark:bg-gray-700"></div>
-                  <div class="p-6 space-y-3">
-                    <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full w-1/3"></div>
-                    <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
-                    <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded-full w-4/5"></div>
-                  </div>
+                   <div class="h-52 bg-gray-200 dark:bg-gray-700"></div>
+                   <div class="p-6 space-y-3">
+                     <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full w-1/3"></div>
+                     <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+                     <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded-full w-4/5"></div>
+                   </div>
                 </div>
               </div>
 
@@ -199,7 +199,7 @@
                       class="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-700"
                       @error="$event.target.src='https://via.placeholder.com/400x300?text=News'" />
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <span class="absolute top-4 left-4 text-[10px] font-bold text-white bg-[#003087] px-3 py-1 rounded-full uppercase tracking-wide">News</span>
+                    <span class="absolute top-4 left-4 text-[10px] font-bold text-white bg-[#003087] px-3 py-1 rounded-full uppercase tracking-wide">{{ $t('landing.news.news_tag') }}</span>
                   </div>
                   <div class="p-6">
                     <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
@@ -211,7 +211,7 @@
                     </h3>
                     <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-5 leading-relaxed">{{ post.summary }}</p>
                     <span class="text-xs font-bold text-[#003087] dark:text-blue-400 flex items-center gap-1.5 group-hover/card:gap-2.5 transition-all uppercase tracking-wide">
-                      Read More <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                      {{ $t('landing.news.read_more') }} <span class="material-symbols-outlined text-sm">arrow_forward</span>
                     </span>
                   </div>
                 </router-link>
@@ -223,8 +223,8 @@
                   <div class="w-20 h-20 mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
                     <span class="material-symbols-outlined text-4xl text-[#003087]/30 dark:text-blue-700">article</span>
                   </div>
-                  <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">No Recent Activities</h3>
-                  <p class="text-gray-400 max-w-md">Check back later for updates on events, workshops, and important ceremonies.</p>
+                  <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ $t('landing.news.empty_title') }}</h3>
+                  <p class="text-gray-400 max-w-md">{{ $t('landing.news.empty_desc') }}</p>
                 </div>
               </template>
             </div>
@@ -243,30 +243,29 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 import LandingSteps from '@/components/landing/LandingSteps.vue';
 
+const { t } = useI18n();
+
 // ── Nav links ──
-const navLinks = [
-  { to: '/about', label: 'About' },
-  { to: '/programs', label: 'Programs' },
-  { to: '/faq', label: 'FAQ' },
-  { to: '/contact', label: 'Contact' },
-];
-
-
+const navLinks = computed(() => [
+  { to: '/about', label: t('nav.about') },
+  { to: '/programs', label: t('nav.programs') },
+  { to: '/faq', label: t('nav.faq') },
+  { to: '/contact', label: t('nav.contact') },
+]);
 
 // ── Hero stats ──
-const heroStats = [
-  { value: '15+', label: 'Years of Excellence' },
-  { value: '20k+', label: 'Alumni Worldwide' },
-  { value: '1,200+', label: 'Class of 2026' },
-];
-
-
+const heroStats = computed(() => [
+  { value: '15+', label: t('landing.hero.stats.years') },
+  { value: '20k+', label: t('landing.hero.stats.alumni') },
+  { value: '1,200+', label: t('landing.hero.stats.class') },
+]);
 
 // ── Sticky header ──
 const scrolled = ref(false);

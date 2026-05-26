@@ -8,7 +8,7 @@
             <img src="@/assets/images/logo Greenwich Dark.png" alt="Logo" class="w-9 h-9 object-contain rounded-lg" />
             <span class="font-bold text-white">Greenwich Vietnam</span>
           </div>
-          <p class="text-sm text-gray-400 leading-relaxed mb-6">20 Cộng Hòa, Phường Bảy Hiền, TP Hồ Chí Minh</p>
+          <p class="text-sm text-gray-400 leading-relaxed mb-6">{{ $t('footer.address') }}</p>
           <div class="flex gap-3">
             <a v-for="s in socials" :key="s.href" :href="s.href" target="_blank" rel="noopener"
               class="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#003087] flex items-center justify-center transition-all duration-200 hover:scale-110">
@@ -18,7 +18,7 @@
         </div>
         <!-- Quick Links -->
         <div>
-          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Quick Links</h4>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">{{ $t('footer.quick_links') }}</h4>
           <ul class="space-y-2.5">
             <li v-for="l in navLinks" :key="l.to">
               <router-link :to="l.to" class="text-sm text-gray-400 hover:text-white transition-colors">{{ l.label }}</router-link>
@@ -27,16 +27,16 @@
         </div>
         <!-- Support -->
         <div>
-          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Support</h4>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">{{ $t('footer.support') }}</h4>
           <ul class="space-y-2.5">
-            <li><router-link to="/faq" class="text-sm text-gray-400 hover:text-white transition-colors">FAQ</router-link></li>
-            <li><router-link to="/privacy" class="text-sm text-gray-400 hover:text-white transition-colors">Privacy Policy</router-link></li>
-            <li><router-link to="/terms" class="text-sm text-gray-400 hover:text-white transition-colors">Terms of Service</router-link></li>
+            <li><router-link to="/faq" class="text-sm text-gray-400 hover:text-white transition-colors">{{ $t('footer.faq') }}</router-link></li>
+            <li><router-link to="/privacy" class="text-sm text-gray-400 hover:text-white transition-colors">{{ $t('footer.privacy') }}</router-link></li>
+            <li><router-link to="/terms" class="text-sm text-gray-400 hover:text-white transition-colors">{{ $t('footer.terms') }}</router-link></li>
           </ul>
         </div>
         <!-- Map -->
         <div>
-          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">Location</h4>
+          <h4 class="font-bold text-white mb-5 text-sm uppercase tracking-widest">{{ $t('footer.location') }}</h4>
           <div class="rounded-2xl overflow-hidden border border-white/10 h-40">
             <iframe src="https://maps.google.com/maps?q=%C4%90%E1%BA%A1i%20H%E1%BB%8Dc%20Greenwich%20Vi%E1%BB%87t%20Nam%2020%20Cong%20Hoa&t=&z=15&ie=UTF8&iwloc=&output=embed"
               width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -44,7 +44,8 @@
         </div>
       </div>
       <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-3">
-        <p class="text-sm text-gray-500">© 2026 FPT Greenwich Vietnam. All rights reserved.</p>
+        <p class="text-sm text-gray-500">{{ $t('footer.rights') }}</p>
+        <p class="text-xs text-gray-600">{{ $t('footer.made_with') }}</p>
       </div>
     </div>
   </footer>

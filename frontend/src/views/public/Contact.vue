@@ -15,13 +15,17 @@
             class="w-10 h-10 object-contain hidden dark:block"
           />
           <div>
-            <h2 class="text-gray-900 dark:text-white text-base font-semibold">Greenwich Vietnam</h2>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Graduation Portal 2026</p>
+            <h2 class="text-gray-900 dark:text-white text-base font-semibold">{{ $t('landing.header.title') }}</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $t('landing.header.subtitle') }}</p>
           </div>
         </router-link>
-        <router-link to="/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
-          Back to Home
-        </router-link>
+        <div class="flex items-center gap-4">
+          <ThemeSwitcher />
+          <LanguageSwitcher />
+          <router-link to="/" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+            {{ $t('landing.header.back_to_home') }}
+          </router-link>
+        </div>
       </div>
     </header>
 
@@ -30,14 +34,14 @@
       <div class="max-w-4xl mx-auto px-6 py-16">
         <!-- Page Title -->
         <div class="mb-12">
-          <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">Contact Us</h1>
-          <p class="text-lg text-gray-600 dark:text-gray-400">Get in touch with us for any inquiries</p>
+          <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('contact_page.title') }}</h1>
+          <p class="text-lg text-gray-600 dark:text-gray-400">{{ $t('contact_page.subtitle') }}</p>
         </div>
 
         <div class="grid md:grid-cols-2 gap-12">
           <!-- Contact Information -->
           <div>
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Contact Information</h2>
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">{{ $t('contact_page.info_title') }}</h2>
             
             <div class="space-y-6">
               <!-- Address -->
@@ -46,11 +50,9 @@
                   <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">location_on</span>
                 </div>
                 <div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Address</h3>
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.address_title') }}</h3>
                   <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    20 Cộng Hòa, Phường Bảy Hiền<br />
-                    Quận Tân Bình, TP. Hồ Chí Minh<br />
-                    Vietnam
+                    {{ $t('contact_page.address_value') }}
                   </p>
                 </div>
               </div>
@@ -61,7 +63,7 @@
                   <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">mail</span>
                 </div>
                 <div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Email</h3>
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.email_title') }}</h3>
                   <a href="mailto:graduation@greenwich.edu.vn" class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white">
                     greenwichvietnamgraduation@gmail.com
                   </a>
@@ -74,10 +76,10 @@
                   <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">phone</span>
                 </div>
                 <div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Hotline & Phone</h3>
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.phone_title') }}</h3>
                   <div class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white flex flex-col gap-1">
                     <p>Hotline: <a href="tel:0933108554">0933.108.554</a> - <a href="tel:0971294545">0971.294.545</a></p>
-                    <p>Điện thoại: <a href="tel:02873002266">028.7300.2266</a></p>
+                    <p>{{ $t('common.phone') }}: <a href="tel:02873002266">028.7300.2266</a></p>
                   </div>
                 </div>
               </div>
@@ -88,11 +90,11 @@
                   <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">schedule</span>
                 </div>
                 <div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Office Hours</h3>
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.hours_title') }}</h3>
                   <p class="text-gray-600 dark:text-gray-400 text-sm">
-                    Monday - Friday: 8:00 AM - 5:00 PM<br />
-                    Saturday: 8:00 AM - 12:00 PM<br />
-                    Sunday: Closed
+                    {{ $t('contact_page.hours_weekdays') }}<br />
+                    {{ $t('contact_page.hours_saturday') }}<br />
+                    {{ $t('contact_page.hours_sunday') }}
                   </p>
                 </div>
               </div>
@@ -101,13 +103,13 @@
 
           <!-- Contact Form -->
           <div>
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Send us a Message</h2>
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">{{ $t('contact_page.form_title') }}</h2>
             
             <form @submit.prevent="handleSubmit" class="space-y-4">
               <!-- Name -->
               <div>
                 <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Full Name
+                  {{ $t('contact_page.label_name') }}
                 </label>
                 <input
                   type="text"
@@ -115,14 +117,14 @@
                   v-model="form.name"
                   required
                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                  placeholder="Enter your full name"
+                  :placeholder="$t('contact_page.placeholder_name')"
                 />
               </div>
 
               <!-- Email -->
               <div>
                 <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Email Address
+                  {{ $t('contact_page.label_email') }}
                 </label>
                 <input
                   type="email"
@@ -130,14 +132,14 @@
                   v-model="form.email"
                   required
                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                  placeholder="your.email@example.com"
+                  :placeholder="$t('contact_page.placeholder_email')"
                 />
               </div>
 
               <!-- Subject -->
               <div>
                 <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Subject
+                  {{ $t('contact_page.label_subject') }}
                 </label>
                 <input
                   type="text"
@@ -145,14 +147,14 @@
                   v-model="form.subject"
                   required
                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                  placeholder="What is this regarding?"
+                  :placeholder="$t('contact_page.placeholder_subject')"
                 />
               </div>
 
               <!-- Message -->
               <div>
                 <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Message
+                  {{ $t('contact_page.label_message') }}
                 </label>
                 <textarea
                   id="message"
@@ -160,7 +162,7 @@
                   required
                   rows="5"
                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent resize-none"
-                  placeholder="How can we help you?"
+                  :placeholder="$t('contact_page.placeholder_message')"
                 ></textarea>
               </div>
 
@@ -170,7 +172,7 @@
                 :disabled="loading"
                 class="w-full px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {{ loading ? 'Sending...' : 'Send Message' }}
+                {{ loading ? $t('contact_page.btn_sending') : $t('contact_page.btn_send') }}
               </button>
             </form>
 
@@ -196,7 +198,7 @@
     <footer class="bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8">
       <div class="max-w-7xl mx-auto px-6 text-center">
         <p class="text-sm text-gray-600 dark:text-gray-400">
-          &copy; 2026 FPT Greenwich Vietnam. All rights reserved.
+          {{ $t('footer.rights') }}
         </p>
       </div>
     </footer>
@@ -206,6 +208,8 @@
 <script setup>
 import { ref } from 'vue';
 import api from '@/services/api';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 
 const form = ref({
   name: '',
@@ -261,4 +265,3 @@ const handleSubmit = async () => {
   }
 };
 </script>
-
