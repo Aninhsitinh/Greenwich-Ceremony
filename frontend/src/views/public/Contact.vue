@@ -48,8 +48,8 @@
                 <div>
                   <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Address</h3>
                   <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    20 C?ng H?a, Phư?ng B?y Hi?n<br />
-                    Qu?n Tân B?nh, TP. H? Chí Minh<br />
+                    20 Cộng Hòa, Phường Bảy Hiền<br />
+                    Quận Tân Bình, TP. Hồ Chí Minh<br />
                     Vietnam
                   </p>
                 </div>
@@ -77,7 +77,7 @@
                   <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Hotline & Phone</h3>
                   <div class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white flex flex-col gap-1">
                     <p>Hotline: <a href="tel:0933108554">0933.108.554</a> - <a href="tel:0971294545">0971.294.545</a></p>
-                    <p>Đi?n tho?i: <a href="tel:02873002266">028.7300.2266</a></p>
+                    <p>Điện thoại: <a href="tel:02873002266">028.7300.2266</a></p>
                   </div>
                 </div>
               </div>
