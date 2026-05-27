@@ -1,5 +1,5 @@
 <template>
-  <div class="hero-container relative overflow-hidden rounded-[2.5rem] bg-slate-950">
+  <div class="hero-container relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#002060] via-[#003087] to-[#0052cc] dark:bg-slate-950">
     <!-- Animated Background Mesh (Blue Gradient for Light Theme / Dark Deep Blue & Purple for Dark Theme) -->
     <div class="absolute inset-0 bg-gradient-to-br from-[#002060] via-[#003087] to-[#0052cc] dark:from-slate-900 dark:via-indigo-950/80 dark:to-slate-950 animate-mesh opacity-95 -z-20"></div>
     <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay -z-10"></div>
@@ -46,7 +46,7 @@
           <h1 class="text-xl sm:text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
             {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-amber-100 to-amber-400 drop-shadow-[0_2px_10px_rgba(245,158,11,0.2)]">{{ displayName || 'Student' }}</span>!
           </h1>
-          <p class="text-blue-200 dark:text-slate-400 text-sm sm:text-base md:text-xl font-medium tracking-wide">
+          <p class="text-blue-100/90 dark:text-slate-400 text-sm sm:text-base md:text-xl font-medium tracking-wide">
             {{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}
           </p>
         </div>
@@ -54,12 +54,12 @@
         <!-- Progress Tracker (Glass Capsule) -->
         <div class="max-w-full sm:max-w-md bg-white/10 dark:bg-slate-900/50 border border-white/10 dark:border-white/5 p-3 sm:p-5 rounded-2xl shadow-xl backdrop-blur-md">
           <div class="flex justify-between items-center mb-3">
-            <span class="text-xs font-black uppercase tracking-widest text-blue-200 dark:text-slate-400">{{ $t('student.journey_progress') }}</span>
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-500/15 font-mono">
+            <span class="text-xs font-black uppercase tracking-widest text-blue-100/90 dark:text-slate-400">{{ $t('student.journey_progress') }}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/20 dark:bg-indigo-500/20 text-white dark:text-indigo-300 text-xs font-bold border border-white/15 dark:border-indigo-500/15 font-mono">
               {{ completedTasks }}/{{ totalTasks }} Steps
             </span>
           </div>
-          <div class="h-3 rounded-full bg-slate-950 overflow-hidden relative border border-slate-900">
+          <div class="h-3 rounded-full bg-blue-950/40 dark:bg-slate-950 overflow-hidden relative border border-blue-900/30 dark:border-slate-900">
             <div 
               class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.6)] transition-all duration-1000 ease-out relative"
               :style="{ width: progressPercentage + '%' }"
@@ -71,7 +71,7 @@
           </div>
           <div class="flex items-center justify-between mt-3">
              <p class="text-xs font-black text-amber-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
-             <span class="text-[10px] text-blue-300/70 dark:text-slate-500 font-bold uppercase tracking-tighter italic">Road to graduation stage!</span>
+             <span class="text-[10px] text-blue-100/80 dark:text-slate-500 font-bold uppercase tracking-tighter italic">Road to graduation stage!</span>
           </div>
         </div>
       </div>
@@ -83,20 +83,20 @@
         <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3 sm:mb-6">
           <div class="space-y-1">
             <div class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.days }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-blue-200/60 dark:text-slate-500 font-black">{{ $t('student.days') }}</p>
+            <p class="text-[8px] uppercase tracking-widest text-blue-100/80 dark:text-slate-500 font-black">{{ $t('student.days') }}</p>
           </div>
           <div class="space-y-1">
             <div class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.hours }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-blue-200/60 dark:text-slate-500 font-black">{{ $t('student.hours') }}</p>
+            <p class="text-[8px] uppercase tracking-widest text-blue-100/80 dark:text-slate-500 font-black">{{ $t('student.hours') }}</p>
           </div>
           <div class="space-y-1">
             <div class="text-2xl sm:text-3xl font-black text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.1)] font-mono">{{ countdown.mins }}</div>
-            <p class="text-[8px] uppercase tracking-widest text-blue-200/60 dark:text-slate-500 font-black">{{ $t('student.mins') }}</p>
+            <p class="text-[8px] uppercase tracking-widest text-blue-100/80 dark:text-slate-500 font-black">{{ $t('student.mins') }}</p>
           </div>
         </div>
         
         <div class="pt-3 sm:pt-5 border-t border-white/10 dark:border-slate-800 flex items-center justify-center gap-3">
-          <div class="p-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+          <div class="p-1.5 rounded-lg bg-amber-400/20 dark:bg-amber-500/10 border border-amber-400/30 dark:border-amber-500/20 text-amber-300 dark:text-amber-400">
             <span class="material-symbols-outlined text-lg">calendar_month</span>
           </div>
           <span class="text-sm font-black text-white dark:text-slate-200 tracking-wider">
