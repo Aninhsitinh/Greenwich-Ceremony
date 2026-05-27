@@ -26,7 +26,7 @@
           </button>
         </div>
         
-        <h1 class="text-2xl font-bold text-black dark:text-white mb-1">{{ user?.fullName || 'Student' }}</h1>
+        <h1 class="text-2xl font-bold text-black dark:text-white mb-1">{{ displayName || 'Student' }}</h1>
         <p class="text-gray-500 dark:text-gray-400 mb-6">{{ user?.email }}</p>
         
         <!-- Badges -->
@@ -51,9 +51,11 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { removeVietnameseTones } from '@/utils/helpers';
 
-defineProps({
+const props = defineProps({
   user: {
     type: Object,
     default: null
@@ -66,6 +68,16 @@ defineProps({
     type: Boolean,
     required: true
   }
+});
+
+const { locale } = useI18n();
+
+const displayName = computed(() => {
+  const name = props.user?.fullName || '';
+  if (locale.value === 'en') {
+    return removeVietnameseTones(name);
+  }
+  return name;
 });
 
 defineEmits(['photo-upload', 'edit-click']);

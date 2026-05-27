@@ -247,3 +247,11 @@ export const daysUntil = (date) => {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
 };
+
+// Remove Vietnamese diacritics / tones
+export const removeVietnameseTones = (str) => {
+    if (!str) return '';
+    let result = str.normalize('NFD').replace(/[\u0300-\u036f]/g, "");
+    result = result.replace(/đ/g, 'd').replace(/Đ/g, 'D');
+    return result;
+};

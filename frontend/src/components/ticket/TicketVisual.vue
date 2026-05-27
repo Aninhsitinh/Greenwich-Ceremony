@@ -110,7 +110,7 @@
             <div class="space-y-4 sm:space-y-5">
               <div>
                 <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-2">Graduand</p>
-                <h3 class="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ user?.fullName || 'N/A' }}</h3>
+                <h3 class="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ displayName || 'N/A' }}</h3>
                 <div class="flex items-center gap-2 mt-2">
                    <span class="px-2.5 py-1 bg-indigo-550/10 dark:bg-white/10 rounded-lg text-[10px] font-black text-indigo-600 dark:text-indigo-300 tracking-widest border border-indigo-200/20 dark:border-white/10 uppercase">{{ user?.studentId || 'N/A' }}</span>
                 </div>
@@ -173,8 +173,10 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { removeVietnameseTones } from '@/utils/helpers';
 
-defineProps({
+const props = defineProps({
   ticket: {
     type: Object,
     required: true
@@ -203,6 +205,16 @@ defineProps({
     type: String,
     default: 'none'
   }
+});
+
+const { locale } = useI18n();
+
+const displayName = computed(() => {
+  const name = props.user?.fullName || '';
+  if (locale.value === 'en') {
+    return removeVietnameseTones(name);
+  }
+  return name;
 });
 
 const ticketCard = ref(null);

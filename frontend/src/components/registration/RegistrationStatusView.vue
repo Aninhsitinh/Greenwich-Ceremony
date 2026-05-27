@@ -20,7 +20,7 @@
            <span class="material-symbols-outlined text-gray-400">person</span>
            <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Student Info</p>
         </div>
-        <p class="font-bold text-black dark:text-white">{{ user?.fullName }}</p>
+        <p class="font-bold text-black dark:text-white">{{ displayName }}</p>
         <p class="text-sm text-gray-600 dark:text-gray-400">{{ user?.studentId }}</p>
       </div>
 
@@ -58,7 +58,11 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { removeVietnameseTones } from '@/utils/helpers';
+
+const props = defineProps({
   registration: {
     type: Object,
     required: true
@@ -68,5 +72,16 @@ defineProps({
     default: null
   }
 });
+
+const { locale } = useI18n();
+
+const displayName = computed(() => {
+  const name = props.user?.fullName || '';
+  if (locale.value === 'en') {
+    return removeVietnameseTones(name);
+  }
+  return name;
+});
+
 defineEmits(['edit', 'cancel']);
 </script>
