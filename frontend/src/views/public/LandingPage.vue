@@ -1,6 +1,6 @@
 
 <template>
-  <div class="min-h-screen flex flex-col bg-white dark:bg-gray-950" style="font-family: 'Inter', sans-serif;">
+  <div class="min-h-screen flex flex-col bg-white dark:bg-gray-950" style="font-family: 'Montserrat', sans-serif;">
 
     <!-- ══════════════════ HEADER ══════════════════ -->
     <header class="sticky top-0 z-50 transition-all duration-300"
