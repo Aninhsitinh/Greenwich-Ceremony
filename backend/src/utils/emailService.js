@@ -3,13 +3,13 @@ import nodemailer from 'nodemailer';
 
 // Initialize Google OAuth2 client
 const oauth2Client = new OAuth2Client(
-    process.env.GMAIL_CLIENT_ID,
-    process.env.GMAIL_CLIENT_SECRET,
+    (process.env.GMAIL_CLIENT_ID || '').trim(),
+    (process.env.GMAIL_CLIENT_SECRET || '').trim(),
     'https://developers.google.com/oauthplayground'
 );
 
 oauth2Client.setCredentials({
-    refresh_token: process.env.GMAIL_REFRESH_TOKEN
+    refresh_token: (process.env.GMAIL_REFRESH_TOKEN || '').trim()
 });
 
 // Create Nodemailer stream transporter to compile MIME messages locally (no network requests)
@@ -19,7 +19,7 @@ const transporter = nodemailer.createTransport({
     buffer: true
 });
 
-const FROM_EMAIL = `Greenwich Vietnam <${process.env.GMAIL_USER || 'greenwichvietnamgraduation@gmail.com'}>`;
+const FROM_EMAIL = `Greenwich Vietnam <${(process.env.GMAIL_USER || 'greenwichvietnamgraduation@gmail.com').trim()}>`;
 
 // Helper to send raw MIME message via Gmail REST API over HTTPS (Port 443)
 async function sendRawEmailViaGmailAPI(mailOptions) {
