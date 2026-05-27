@@ -1,19 +1,72 @@
-import { Resend } from 'resend';
+import { OAuth2Client } from 'google-auth-library';
+import nodemailer from 'nodemailer';
 
-// Initialize Resend
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Initialize Google OAuth2 client
+const oauth2Client = new OAuth2Client(
+    process.env.GMAIL_CLIENT_ID,
+    process.env.GMAIL_CLIENT_SECRET,
+    'https://developers.google.com/oauthplayground'
+);
 
-// Default "From" email (Note: Resend requires domain verification for custom emails)
-const FROM_EMAIL = 'Greenwich Vietnam <onboarding@resend.dev>';
+oauth2Client.setCredentials({
+    refresh_token: process.env.GMAIL_REFRESH_TOKEN
+});
+
+// Create Nodemailer stream transporter to compile MIME messages locally (no network requests)
+const transporter = nodemailer.createTransport({
+    streamTransport: true,
+    newline: 'windows',
+    buffer: true
+});
+
+const FROM_EMAIL = `Greenwich Vietnam <${process.env.GMAIL_USER || 'greenwichvietnamgraduation@gmail.com'}>`;
+
+// Helper to send raw MIME message via Gmail REST API over HTTPS (Port 443)
+async function sendRawEmailViaGmailAPI(mailOptions) {
+    try {
+        // Compile email using Nodemailer to raw MIME string
+        const info = await transporter.sendMail(mailOptions);
+        const rawMime = info.message.toString('base64url');
+
+        // Obtain fresh Access Token (automatically handles token refresh if expired)
+        const { token } = await oauth2Client.getAccessToken();
+        if (!token) {
+            throw new Error('Failed to retrieve access token from Google OAuth2 client');
+        }
+
+        // Call Gmail API over HTTPS (Port 443)
+        const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                raw: rawMime
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            console.error('[Gmail API Error Details]:', data);
+            throw new Error(`Gmail API returned status ${response.status}: ${data.error?.message || JSON.stringify(data)}`);
+        }
+
+        return { success: true, data };
+    } catch (error) {
+        console.error('[Gmail API Transport Error]:', error);
+        throw error;
+    }
+}
 
 // Send contact form email
 export const sendContactEmail = async ({ name, email, subject, message }) => {
     try {
         // Email to admin
-        await resend.emails.send({
+        await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: 'greenwichvietnamgraduation@gmail.com',
-            reply_to: email,
+            replyTo: email,
             subject: `Contact Form: ${subject}`,
             html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -34,7 +87,7 @@ export const sendContactEmail = async ({ name, email, subject, message }) => {
         });
 
         // Email confirmation to sender
-        await resend.emails.send({
+        await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
             subject: 'Thank you for contacting us - Greenwich Vietnam',
@@ -53,15 +106,15 @@ export const sendContactEmail = async ({ name, email, subject, message }) => {
 
         return { success: true };
     } catch (error) {
-        console.error('Resend Error:', error);
-        throw new Error('Failed to send email via Resend');
+        console.error('Gmail API Contact Email Error:', error);
+        throw new Error('Failed to send email via Gmail API');
     }
 };
 
 // Send OTP email
 export const sendOTPEmail = async ({ email, otp }) => {
     try {
-        await resend.emails.send({
+        await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
             subject: 'Password Reset OTP - Greenwich Vietnam Graduation',
@@ -76,7 +129,7 @@ export const sendOTPEmail = async ({ email, otp }) => {
         });
         return { success: true };
     } catch (error) {
-        console.error('Resend Error:', error);
+        console.error('Gmail API OTP Error:', error);
         if (process.env.NODE_ENV === 'development') {
             console.log(`🔑 DEV MODE OTP: ${otp}`);
             return { success: true };
@@ -88,7 +141,7 @@ export const sendOTPEmail = async ({ email, otp }) => {
 // Send Payment OTP email
 export const sendPaymentOTP = async ({ email, otp, amount, provider }) => {
     try {
-        await resend.emails.send({
+        await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
             subject: 'Payment Verification Code - Greenwich Vietnam',
@@ -103,7 +156,7 @@ export const sendPaymentOTP = async ({ email, otp, amount, provider }) => {
         });
         return { success: true };
     } catch (error) {
-        console.error('Resend Error:', error);
+        console.error('Gmail API Payment OTP Error:', error);
         return { success: true, devMode: true }; // Fallback for dev
     }
 };
@@ -120,7 +173,7 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
             ? new Date(ceremonyDate).toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
             : 'Ngày sẽ được thông báo';
 
-        const { data, error } = await resend.emails.send({
+        const mailOptions = {
             from: FROM_EMAIL,
             to: guestEmail,
             subject: `🎓 Lời mời tham dự Lễ Tốt nghiệp từ ${studentName} - Greenwich Vietnam`,
@@ -204,16 +257,12 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
   </div>
 </body>
 </html>`
-        });
+        };
 
-        if (error) {
-            console.error('[Resend Invitation Error]:', error);
-            throw new Error(error.message);
-        }
-
-        return { success: true, data };
+        const result = await sendRawEmailViaGmailAPI(mailOptions);
+        return { success: true, data: result.data };
     } catch (error) {
-        console.error('[Email] Failed to send invitation email via Resend:', error);
+        console.error('[Email] Failed to send invitation email via Gmail API:', error);
         throw new Error('Failed to send invitation email');
     }
 };
