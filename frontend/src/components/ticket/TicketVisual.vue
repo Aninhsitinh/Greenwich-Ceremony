@@ -76,10 +76,10 @@
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-indigo-500/10 dark:bg-indigo-500/20 border border-indigo-500/20 dark:border-indigo-500/30 rounded-full mb-4">
               <span class="w-2.5 h-2.5 bg-indigo-500 dark:bg-indigo-400 rounded-full animate-pulse"></span>
-              <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-300">Official Entry Pass</span>
+              <span class="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-300">{{ $t('student.ticket_view.official_entry_pass') }}</span>
             </div>
             <h2 class="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-indigo-950 to-gray-900 dark:from-white dark:via-indigo-200 dark:to-white tracking-tighter italic drop-shadow-sm dark:drop-shadow-lg">GREENWICH</h2>
-            <p class="text-indigo-600/60 dark:text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">Graduation Ceremony {{ ceremonyYear }}</p>
+            <p class="text-indigo-600/60 dark:text-indigo-400/80 text-[10px] font-black uppercase tracking-[0.4em] mt-2">{{ $t('student.timeline_events.ceremony_title') }} {{ ceremonyYear }}</p>
           </div>
           <!-- 3D Gilded Royal Badge -->
           <div class="royal-badge-3d w-16 h-16 sm:w-24 sm:h-24 select-none shrink-0 flex items-center justify-center relative">
@@ -109,8 +109,8 @@
             <!-- Name & ID -->
             <div class="space-y-4 sm:space-y-5">
               <div>
-                <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-2">Graduand</p>
-                <h3 class="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ displayName || 'N/A' }}</h3>
+                <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-2">{{ $t('student.ticket_view.graduand') }}</p>
+                <h3 class="text-xl sm:text-3xl font-black text-gray-900 dark:text-white tracking-tight leading-tight">{{ displayName || $t('student.profile_view.default_student') }}</h3>
                 <div class="flex items-center gap-2 mt-2">
                    <span class="px-2.5 py-1 bg-indigo-550/10 dark:bg-white/10 rounded-lg text-[10px] font-black text-indigo-600 dark:text-indigo-300 tracking-widest border border-indigo-200/20 dark:border-white/10 uppercase">{{ user?.studentId || 'N/A' }}</span>
                 </div>
@@ -118,11 +118,11 @@
               
               <div class="grid grid-cols-2 gap-4 sm:gap-6 pt-4 sm:pt-6 border-t border-gray-100 dark:border-white/10">
                 <div>
-                  <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Date</p>
+                  <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">{{ $t('common.date') }}</p>
                   <p class="font-black text-gray-900 dark:text-white text-sm sm:text-lg">{{ formattedDate }}</p>
                 </div>
                 <div>
-                  <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">Entry Time</p>
+                  <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-1.5">{{ $t('student.ticket_view.entry_time') }}</p>
                   <p class="font-black text-gray-900 dark:text-white text-sm sm:text-lg">{{ formattedTime }}</p>
                 </div>
               </div>
@@ -132,7 +132,7 @@
             <div class="p-5 rounded-2xl bg-gray-50/50 dark:bg-white/5 border border-gray-100 dark:border-white/10 backdrop-blur-xl shadow-sm dark:shadow-inner group/seat transition-all hover:bg-gray-100 dark:hover:bg-white/10">
               <p class="text-[10px] text-indigo-600 dark:text-indigo-400 font-black uppercase tracking-widest mb-3 flex items-center gap-2">
                 <span class="material-symbols-outlined text-sm animate-bounce">event_seat</span>
-                Seating Assignment
+                {{ $t('student.ticket_view.seating_assignment') }}
               </p>
               <p class="text-gray-900 dark:text-white font-black text-base tracking-wide">{{ seatList }}</p>
             </div>
@@ -148,9 +148,9 @@
               </span>
             </div>
             <div>
-              <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-0.5">Validation Status</p>
+              <p class="text-[10px] text-gray-400 dark:text-white/40 font-black uppercase tracking-widest mb-0.5">{{ $t('student.ticket_view.validation_status') }}</p>
               <p class="font-black text-xs uppercase tracking-wider" :class="ticket.isScanned ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-900 dark:text-white'">
-                {{ ticket.isScanned ? 'Used • Completed' : 'Active • Priority Entry' }}
+                {{ ticket.isScanned ? $t('student.ticket_view.used_completed') : $t('student.ticket_view.active_priority_entry') }}
               </p>
             </div>
           </div>
@@ -162,7 +162,7 @@
           </div>
           
           <div class="text-right">
-             <p class="text-[9px] text-gray-400 dark:text-white/30 font-black uppercase tracking-[0.2em]">Security Key</p>
+             <p class="text-[9px] text-gray-400 dark:text-white/30 font-black uppercase tracking-[0.2em]">{{ $t('student.ticket_view.security_key') }}</p>
              <p class="text-[11px] font-mono font-black text-indigo-600 dark:text-indigo-400 tracking-tighter">{{ ticket.id.slice(-16).toUpperCase() }}</p>
           </div>
         </div>

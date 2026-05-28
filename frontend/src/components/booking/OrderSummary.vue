@@ -2,7 +2,7 @@
   <div class="glass-card border-transparent overflow-hidden bg-white dark:bg-black shadow-sm">
     <div class="p-6 border-b border-gray-100 dark:border-white/10 flex items-center gap-3">
       <span class="material-symbols-outlined text-primary">receipt_long</span>
-      <h2 class="text-xl font-extrabold text-black dark:text-white font-lexend">Booking Summary</h2>
+      <h2 class="text-xl font-extrabold text-black dark:text-white font-lexend">{{ $t('student.payment_view.booking_summary') }}</h2>
     </div>
 
     <div class="p-6">
@@ -11,9 +11,9 @@
         <div class="w-16 h-16 rounded-3xl bg-gray-50 dark:bg-white/5 flex items-center justify-center mx-auto mb-4 rotate-12">
           <span class="material-symbols-outlined text-gray-400 text-3xl">shopping_cart_off</span>
         </div>
-        <p class="text-gray-500 dark:text-gray-400 mb-6 font-medium">No items to pay for</p>
+        <p class="text-gray-500 dark:text-gray-400 mb-6 font-medium">{{ $t('student.payment_view.no_items') }}</p>
         <router-link to="/student/dashboard" class="btn btn-primary mx-auto">
-          Go to Dashboard
+          {{ $t('student.payment_view.go_dashboard') }}
         </router-link>
       </div>
 
@@ -25,9 +25,9 @@
               <span class="material-symbols-outlined text-xl">checkroom</span>
             </div>
             <div>
-              <h3 class="font-bold text-black dark:text-white">Graduation Gown Deposit</h3>
-              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-0.5">Refundable upon return</p>
-              <p class="text-xs text-gray-500 mt-1">Size: {{ gownCollection.size }} • Scheduled</p>
+              <h3 class="font-bold text-black dark:text-white">{{ $t('student.payment_view.graduation_gown_deposit') }}</h3>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-0.5">{{ $t('student.payment_view.refundable_upon_return') }}</p>
+              <p class="text-xs text-gray-500 mt-1">{{ $t('student.payment_view.size') }}: {{ gownCollection.size }} • {{ $t('student.payment_view.scheduled') }}</p>
             </div>
           </div>
           <span class="font-bold text-black dark:text-white">500,000₫</span>
@@ -40,8 +40,8 @@
               <span class="material-symbols-outlined text-xl">{{ getSeatTypeIcon(seat) }}</span>
             </div>
             <div>
-              <h3 class="font-bold text-black dark:text-white">Guest Seat Ticket</h3>
-              <p class="text-sm text-gray-500">Seat {{ seat.seatNumber }} • {{ seat.guestName || `Guest ${index + 1}` }}</p>
+              <h3 class="font-bold text-black dark:text-white">{{ $t('student.payment_view.guest_seat_ticket') }}</h3>
+              <p class="text-sm text-gray-500">{{ $t('student.payment_view.seat') }} {{ seat.seatNumber }} • {{ seat.guestName || `${$t('student.payment_view.guest')} ${index + 1}` }}</p>
             </div>
           </div>
         </div>
@@ -52,8 +52,8 @@
     <div v-if="totalAmount > 0" class="p-6 bg-gray-50 dark:bg-white/5 border-t border-gray-100 dark:border-white/10">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-lg font-bold text-black dark:text-white">Total Amount</span>
-          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Gown Deposit only</p>
+          <span class="text-lg font-bold text-black dark:text-white">{{ $t('student.payment_view.total_amount') }}</span>
+          <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{{ $t('student.payment_view.gown_deposit_only') }}</p>
         </div>
         <span class="text-2xl font-black text-blue-600 dark:text-blue-400">
           {{ formatCurrency(totalAmount) }}

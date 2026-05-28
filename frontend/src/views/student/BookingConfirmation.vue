@@ -4,7 +4,7 @@
       <!-- Desktop Header -->
       <div class="hidden lg:block mb-6">
         <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('student.payment_title') }}</h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Review your ceremony bookings, deposit requirements, and payment status.</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('student.payment_view.booking_desc') }}</p>
       </div>
       
       <!-- Journey Timeline -->
@@ -24,7 +24,7 @@
       <!-- Loading State -->
       <div v-if="loading" class="glass-card p-12 text-center border-transparent">
         <div class="spinner spinner-primary mx-auto mb-4"></div>
-        <p class="text-gray-500 dark:text-gray-400 font-medium font-lexend">Loading details...</p>
+        <p class="text-gray-500 dark:text-gray-400 font-medium font-lexend">{{ $t('student.ticket_view.loading_ticket') }}</p>
       </div>
 
       <!-- Main Content -->

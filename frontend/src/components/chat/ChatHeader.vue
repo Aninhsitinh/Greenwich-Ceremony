@@ -21,7 +21,7 @@
       <div>
         <h3 class="font-bold text-gray-900 dark:text-white">{{ activeStaff.name }}</h3>
         <p class="text-xs text-gray-500 dark:text-gray-400">
-          {{ isStaffOnline ? 'Online' : 'Offline' }}
+          {{ isStaffOnline ? $t('student.chat_view.online') : $t('student.chat_view.offline') }}
         </p>
       </div>
     </div>

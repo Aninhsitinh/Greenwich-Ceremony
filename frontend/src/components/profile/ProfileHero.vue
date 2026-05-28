@@ -26,13 +26,13 @@
           </button>
         </div>
         
-        <h1 class="text-2xl font-bold text-black dark:text-white mb-1">{{ displayName || 'Student' }}</h1>
+        <h1 class="text-2xl font-bold text-black dark:text-white mb-1">{{ displayName || $t('student.profile_view.default_student') }}</h1>
         <p class="text-gray-500 dark:text-gray-400 mb-6">{{ user?.email }}</p>
         
         <!-- Badges -->
         <div class="flex flex-wrap justify-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold uppercase tracking-wide">{{ user?.role || 'Student' }}</span>
-          <span class="px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold uppercase tracking-wide">Class of {{ user?.classOf || '2026' }}</span>
+          <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold uppercase tracking-wide">{{ user?.role || $t('student.profile_view.default_student') }}</span>
+          <span class="px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold uppercase tracking-wide">{{ $t('student.profile_view.class_of') }} {{ user?.classOf || '2026' }}</span>
           <span v-if="user?.major" class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold uppercase tracking-wide">{{ user?.major }}</span>
         </div>
       </div>
@@ -45,7 +45,7 @@
       class="w-full py-3 rounded-lg bg-black dark:bg-white text-white dark:text-black font-bold hover:bg-gray-900 dark:hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 shadow-lg"
     >
       <span class="material-symbols-outlined">edit</span>
-      Edit Profile
+      {{ $t('student.profile_view.edit_profile_btn') }}
     </button>
   </div>
 </template>

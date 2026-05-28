@@ -5,7 +5,7 @@
       <div class="w-10 h-10 rounded-lg bg-gray-50 dark:bg-white/5 flex items-center justify-center">
         <span class="material-symbols-outlined text-black dark:text-white">settings</span>
       </div>
-      <h2 class="text-lg font-bold text-black dark:text-white">Account Settings</h2>
+      <h2 class="text-lg font-bold text-black dark:text-white">{{ $t('student.profile_view.account_settings') }}</h2>
     </div>
     
     <div class="space-y-2">

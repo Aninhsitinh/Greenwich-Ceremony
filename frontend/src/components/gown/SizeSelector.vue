@@ -18,7 +18,7 @@
       <!-- Left: Size Selector 3D buttons (Col-7) -->
       <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
         <div>
-          <p class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">Available Sizes</p>
+          <p class="text-xs font-black text-slate-400 uppercase tracking-wider mb-4">{{ $t('student.gown_view.available_sizes') }}</p>
           <div class="grid grid-cols-3 md:grid-cols-5 gap-4">
             <button
               v-for="size in gownSizes"
@@ -46,7 +46,7 @@
         <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/30 border border-slate-100 dark:border-white/5 space-y-4">
           <p class="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
             <span class="material-symbols-outlined text-sm">info</span>
-            Size Reference Chart
+            {{ $t('student.gown_view.size_ref_chart') }}
           </p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
             <div v-for="(detail, sizeKey) in sizeDetails" :key="sizeKey" 
@@ -64,7 +64,7 @@
         
         <div v-if="isSizeLocked" class="p-4 bg-amber-500/10 rounded-2xl border border-amber-500/25 flex items-center gap-3">
           <span class="material-symbols-outlined text-amber-500 text-lg animate-pulse">lock</span>
-          <p class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Size is locked because logistics/collection has started.</p>
+          <p class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">{{ $t('student.gown_view.size_locked') }}</p>
         </div>
       </div>
 
@@ -92,24 +92,24 @@
         <!-- Spec indicators -->
         <div class="w-full text-center space-y-2">
           <template v-if="selectedSize && sizeDetails[selectedSize]">
-            <p class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">Gown Specification (Size {{ selectedSize }})</p>
+            <p class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">{{ $t('student.gown_view.gown_spec', { size: selectedSize }) }}</p>
             <div class="flex justify-center gap-3 mt-1.5 flex-wrap">
               <span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-750 dark:text-indigo-400 text-xs font-black rounded-lg">
-                Height: {{ sizeDetails[selectedSize].height }}
+                {{ $t('student.gown_view.height', { val: sizeDetails[selectedSize].height }) }}
               </span>
               <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-black rounded-lg">
-                Weight: {{ sizeDetails[selectedSize].weight }}
+                {{ $t('student.gown_view.weight', { val: sizeDetails[selectedSize].weight }) }}
               </span>
             </div>
             <div class="flex justify-center gap-3 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-              <span>Length: {{ sizeDetails[selectedSize].length }}</span>
+              <span>{{ $t('student.gown_view.length', { val: sizeDetails[selectedSize].length }) }}</span>
               <span>•</span>
-              <span>Chest: {{ sizeDetails[selectedSize].chest }}</span>
+              <span>{{ $t('student.gown_view.chest', { val: sizeDetails[selectedSize].chest }) }}</span>
             </div>
           </template>
           <template v-else>
-            <p class="text-xs font-black text-slate-400 uppercase tracking-wider">No size selected</p>
-            <p class="text-[10px] text-slate-500 max-w-[200px] mx-auto leading-relaxed">Select a size to customize the gown height simulator and view fit metrics.</p>
+            <p class="text-xs font-black text-slate-400 uppercase tracking-wider">{{ $t('student.gown_view.no_size_selected') }}</p>
+            <p class="text-[10px] text-slate-500 max-w-[200px] mx-auto leading-relaxed">{{ $t('student.gown_view.no_size_desc') }}</p>
           </template>
         </div>
       </div>

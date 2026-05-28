@@ -7,19 +7,19 @@
       <!-- Desktop Header -->
       <div class="hidden lg:block mb-6">
         <h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ $t('student.nav_ticket') }}</h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage, customize, and download your digital graduation ticket.</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('student.ticket_view.nav_ticket_desc') }}</p>
       </div>
       
       <!-- Offline Banner -->
       <div v-if="!isOnline" class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
         <span class="material-symbols-outlined">wifi_off</span>
-        <span class="font-medium text-sm">You're offline. Displaying cached ticket information.</span>
+        <span class="font-medium text-sm">{{ $t('student.ticket_view.offline_ticket') }}</span>
       </div>
 
       <!-- Loading State -->
       <div v-if="loading" class="glass-card p-12 text-center border-transparent">
         <div class="spinner spinner-primary mx-auto mb-4"></div>
-        <p class="text-gray-500 dark:text-gray-400 font-medium font-lexend">Loading your ticket...</p>
+        <p class="text-gray-500 dark:text-gray-400 font-medium font-lexend">{{ $t('student.ticket_view.loading_ticket') }}</p>
       </div>
 
       <!-- No Ticket State -->
@@ -50,13 +50,13 @@
                 <span class="text-3xl">✉️</span>
               </div>
               <div>
-                <h3 class="font-black text-gray-900 dark:text-white text-lg tracking-tight">Send Digital Invitations</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Invite family members with maps & RSVP</p>
+                <h3 class="font-black text-gray-900 dark:text-white text-lg tracking-tight">{{ $t('student.ticket_view.digital_invitations') }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">{{ $t('student.ticket_view.invite_family') }}</p>
               </div>
             </div>
             <router-link to="/student/invitations"
               class="w-full sm:w-auto px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl text-sm font-black transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2">
-              Manage Guests
+              {{ $t('student.ticket_view.manage_guests') }}
               <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </router-link>
           </div>
@@ -69,7 +69,7 @@
             class="py-4 rounded-2xl border-2 border-red-100 dark:border-red-900/30 text-red-600 font-black text-sm hover:bg-red-50 dark:hover:bg-red-900/10 transition-all flex items-center justify-center gap-2 active:scale-95"
           >
             <span class="material-symbols-outlined text-lg">cancel</span>
-            Cancel Ticket
+            {{ $t('student.ticket_view.cancel_ticket') }}
           </button>
           
           <button 
@@ -79,7 +79,7 @@
             <div v-if="isDownloading" class="spinner w-4 h-4"></div>
             <template v-else>
               <span class="material-symbols-outlined text-lg">download</span>
-              Download Pass
+              {{ $t('student.ticket_view.download_pass') }}
             </template>
           </button>
         </div>
@@ -100,11 +100,11 @@
         <div class="flex gap-4 p-4 rounded-lg bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800/30">
           <span class="material-symbols-outlined text-amber-600 dark:text-amber-400 flex-shrink-0">info</span>
           <div>
-            <p class="text-sm font-bold text-amber-800 dark:text-amber-300 mb-1">Important Information</p>
+            <p class="text-sm font-bold text-amber-800 dark:text-amber-300 mb-1">{{ $t('student.ticket_view.important_info') }}</p>
             <ul class="text-xs text-amber-700 dark:text-amber-400 space-y-1 list-disc list-inside">
-              <li>Please present this QR code at the entrance for scanning.</li>
-              <li>Arrive at least 30 minutes before the ceremony starts.</li>
-              <li>Keep a screenshot of this ticket in case of poor internet connection.</li>
+              <li>{{ $t('student.ticket_view.info_1') }}</li>
+              <li>{{ $t('student.ticket_view.info_2') }}</li>
+              <li>{{ $t('student.ticket_view.info_3') }}</li>
             </ul>
           </div>
         </div>

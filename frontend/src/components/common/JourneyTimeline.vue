@@ -1,7 +1,7 @@
 <template>
   <!-- Journey Progress Bar for Students -->
   <div class="w-full bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm px-6 py-5">
-    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-5">Your Graduation Journey</p>
+    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-5">{{ $t('student.payment_view.graduation_journey') }}</p>
     
     <!-- Desktop: Horizontal -->
     <div class="hidden md:flex items-center">
@@ -30,7 +30,7 @@
           </p>
           <!-- Status chip -->
           <span v-if="step.status === 'current'" class="mt-1.5 text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 uppercase tracking-wider">Now</span>
-          <span v-else-if="step.status === 'pending'" class="mt-1.5 text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 uppercase tracking-wider">Pending</span>
+          <span v-else-if="step.status === 'pending'" class="mt-1.5 text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 uppercase tracking-wider">{{ $t('student.stats.pending') }}</span>
         </div>
         <!-- Connector line -->
         <div v-if="i < steps.length - 1" class="flex-1 h-1 mx-2 rounded-full transition-all duration-700"
@@ -55,9 +55,9 @@
           <p class="text-sm font-bold text-gray-900 dark:text-white">{{ step.label }}</p>
           <p class="text-[10px] text-gray-500">{{ step.desc }}</p>
         </div>
-        <span v-if="step.status === 'done'" class="text-[10px] text-emerald-600 font-bold">✓ Done</span>
+        <span v-if="step.status === 'done'" class="text-[10px] text-emerald-600 font-bold">✓ {{ $t('student.stats.done') }}</span>
         <span v-else-if="step.status === 'current'" class="text-[10px] text-indigo-600 font-bold animate-pulse">Now</span>
-        <span v-else-if="step.status === 'pending'" class="text-[10px] text-amber-600 font-bold">Pending</span>
+        <span v-else-if="step.status === 'pending'" class="text-[10px] text-amber-600 font-bold">{{ $t('student.stats.pending') }}</span>
       </div>
     </div>
   </div>
@@ -65,6 +65,9 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
   // These booleans describe the student's current state
@@ -96,10 +99,10 @@ const steps = computed(() => {
   };
 
   return [
-    { key: 'register', label: 'Registered', icon: 'edit_document', desc: 'Registration complete', status: getStatus(0) },
-    { key: 'pay', label: 'Pay & Upload', icon: 'qr_code_2', desc: 'Pay via QR and upload receipt', status: getStatus(1) },
-    { key: 'approved', label: 'Approved', icon: 'verified', desc: 'Staff verifies payment', status: getStatus(2) },
-    { key: 'attend', label: 'Attend 🎓', icon: 'school', desc: 'Check in at the ceremony', status: getStatus(3) },
+    { key: 'register', label: t('student.payment_view.step_registered'), icon: 'edit_document', desc: 'Registration complete', status: getStatus(0) },
+    { key: 'pay', label: t('student.payment_view.step_pay'), icon: 'qr_code_2', desc: 'Pay via QR and upload receipt', status: getStatus(1) },
+    { key: 'approved', label: t('student.payment_view.step_approved'), icon: 'verified', desc: 'Staff verifies payment', status: getStatus(2) },
+    { key: 'attend', label: t('student.payment_view.step_attend'), icon: 'school', desc: 'Check in at the ceremony', status: getStatus(3) },
   ];
 });
 

@@ -61,7 +61,7 @@
           <div class="flex justify-between items-center mb-3">
             <span class="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400">{{ $t('student.journey_progress') }}</span>
             <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 text-xs font-bold border border-cyan-500/20 dark:border-cyan-500/15 font-mono">
-              {{ completedTasks }}/{{ totalTasks }} Steps
+              {{ completedTasks }}/{{ totalTasks }} {{ $t('student.steps') }}
             </span>
           </div>
           <div class="h-3 rounded-full bg-slate-950/40 dark:bg-slate-950 overflow-hidden relative border border-slate-800/30 dark:border-slate-900">
@@ -76,7 +76,7 @@
           </div>
           <div class="flex items-center justify-between mt-3">
              <p class="text-xs font-black text-cyan-600 dark:text-cyan-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
-             <span class="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase tracking-tighter italic">Road to graduation stage!</span>
+             <span class="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase tracking-tighter italic">{{ $t('student.road_to_graduation') }}</span>
           </div>
         </div>
       </div>

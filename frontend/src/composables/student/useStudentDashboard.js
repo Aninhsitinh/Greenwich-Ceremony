@@ -333,11 +333,11 @@ export function useStudentDashboard() {
         locked: !user.value?.journeyPaymentCompleted
       },
       {
-        label: 'Gown Return',
-        description: 'Return your gown at the collection point after the ceremony',
+        label: t('student.gown_return_label'),
+        description: t('student.gown_return_desc'),
         completed: gownCollectionData.value?.status === 'returned',
         path: '/student/gown-return',
-        action: 'Show Return QR',
+        action: t('student.gown_return_action'),
         icon: 'assignment_return',
         locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected'
       }
@@ -357,9 +357,9 @@ export function useStudentDashboard() {
     return [
       {
         icon: 'how_to_reg',
-        value: isRegistered ? 'Done' : 'Pending',
-        label: 'Registration',
-        badge: isRegistered ? 'SUCCESS' : '',
+        value: isRegistered ? t('student.stats.done') : t('student.stats.pending'),
+        label: t('student.stats.registration'),
+        badge: isRegistered ? t('student.stats.success') : '',
         badgeClass: isRegistered
           ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
           : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
@@ -368,26 +368,26 @@ export function useStudentDashboard() {
       {
         icon: 'confirmation_number',
         value: ticketData.value ? '1' : '0',
-        label: 'Tickets',
+        label: t('student.stats.tickets'),
         iconBgClass: ticketData.value ? 'bg-blue-600' : 'bg-gray-400'
       },
       {
         icon: 'event_seat',
         value: seatData.value ? seatData.value.length.toString() : '0',
-        label: 'Seats Booked',
+        label: t('student.stats.seats_booked'),
         iconBgClass: seatData.value && seatData.value.length > 0 ? 'bg-purple-600' : 'bg-gray-400'
       },
       {
         icon: 'checkroom',
         value: gownStatus,
-        label: 'Gown Status',
+        label: t('student.stats.gown_status'),
         iconBgClass: gownCollectionData.value ? 'bg-indigo-600' : 'bg-amber-500'
       },
       {
         icon: 'schedule',
         value: countdown.value?.days || 0,
-        label: 'Days Left',
-        badge: 'SOON',
+        label: t('student.stats.days_left'),
+        badge: t('student.stats.soon'),
         badgeClass: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
         iconBgClass: 'bg-orange-600'
       }
@@ -428,8 +428,8 @@ export function useStudentDashboard() {
 
     return [
       {
-        title: 'Registration Deadline',
-        description: 'Online registration portal closes',
+        title: t('student.timeline_events.reg_title'),
+        description: t('student.timeline_events.reg_desc'),
         date: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
         time: registrationDeadline.value ? new Date(registrationDeadline.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
         location: 'Online',
@@ -439,8 +439,8 @@ export function useStudentDashboard() {
         badgeClass: regStatusFinal.class
       },
       {
-        title: 'Gown Collection Period',
-        description: 'Collect your graduation gown',
+        title: t('student.timeline_events.gown_title'),
+        description: t('student.timeline_events.gown_desc'),
         date: gownCollectionStartDate.value && gownCollectionEndDate.value ?
           `${new Date(gownCollectionStartDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${new Date(gownCollectionEndDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}` :
           'TBA',
@@ -455,8 +455,8 @@ export function useStudentDashboard() {
         badgeClass: gownStatus.class
       },
       {
-        title: 'Rehearsal Day',
-        description: 'Mandatory rehearsal for all graduates',
+        title: t('student.timeline_events.rehearsal_title'),
+        description: t('student.timeline_events.rehearsal_desc'),
         date: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
         time: rehearsalDate.value ? new Date(rehearsalDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
         location: rehearsalLocation.value || 'TBA',
@@ -467,8 +467,8 @@ export function useStudentDashboard() {
         badgeClass: rehearsalStatus.class
       },
       {
-        title: 'Graduation Ceremony',
-        description: 'The big day! Arrive 30 minutes early',
+        title: t('student.timeline_events.ceremony_title'),
+        description: t('student.timeline_events.ceremony_desc'),
         date: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'TBA',
         time: ceremonyDate.value ? new Date(ceremonyDate.value).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBA',
         location: ceremonyLocation.value || 'TBA',
