@@ -51,7 +51,7 @@ resource "vercel_project" "frontend" {
   
   git_repository = {
     type = "github"
-    repo = "greenwich-ceremony-registration"
+    repo = "Greenwich-Ceremony"
   }
 }
 
