@@ -611,7 +611,7 @@
         "bulk_refund": "Bulk Refund",
         "financial_administration": "Financial Administration",
         "deposit_refunds": "Deposit Refunds",
-        "deposit_refunds_desc": "Manage and confirm deposit returns (Back Phí) for graduated students",
+        "deposit_refunds_desc": "Manage and confirm deposit returns for graduated students",
         "payment_invoice": "Payment Invoice",
         "payment_records": "Payment Records",
         "no_payment_records": "No payment records found",
