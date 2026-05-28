@@ -344,6 +344,52 @@ io.on('connection', (socket) => {
         socket.to(roomId).emit('chat:typing', { roomId });
     });
 
+    // WebRTC Audio/Video Calling Signaling
+    socket.on('call:initiate', (data) => {
+        // data: { targetUserId, callerName, callerPhoto, offer, isVideo }
+        if (data.targetUserId) {
+            console.log(`[Call] Call initiated from ${socket.userId} to ${data.targetUserId} (Video: ${data.isVideo})`);
+            io.to(data.targetUserId).emit('call:incoming', {
+                callerId: socket.userId,
+                callerName: data.callerName,
+                callerPhoto: data.callerPhoto,
+                offer: data.offer,
+                isVideo: data.isVideo
+            });
+        }
+    });
+
+    socket.on('call:answer', (data) => {
+        // data: { targetUserId, answer }
+        if (data.targetUserId) {
+            console.log(`[Call] Call answered from ${socket.userId} to ${data.targetUserId}`);
+            io.to(data.targetUserId).emit('call:answered', {
+                answererId: socket.userId,
+                answer: data.answer
+            });
+        }
+    });
+
+    socket.on('call:ice_candidate', (data) => {
+        // data: { targetUserId, candidate }
+        if (data.targetUserId) {
+            io.to(data.targetUserId).emit('call:ice_candidate', {
+                senderId: socket.userId,
+                candidate: data.candidate
+            });
+        }
+    });
+
+    socket.on('call:end', (data) => {
+        // data: { targetUserId }
+        if (data.targetUserId) {
+            console.log(`[Call] Call ended between ${socket.userId} and ${data.targetUserId}`);
+            io.to(data.targetUserId).emit('call:ended', {
+                senderId: socket.userId
+            });
+        }
+    });
+
     // Handle notifications
     socket.on('send_notification', (data) => {
         io.to(data.userId).emit('new_notification', data);

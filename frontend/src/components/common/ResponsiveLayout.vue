@@ -30,7 +30,7 @@
       <nav class="flex-1 px-3 py-4 overflow-y-auto custom-scrollbar">
         <div class="space-y-0.5">
           <router-link
-            v-for="item in navigation"
+            v-for="item in processedNavigation"
             :key="item.path"
             :to="item.path"
             v-slot="{ isActive }"
@@ -124,7 +124,7 @@
       <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-t border-gray-200/40 dark:border-white/5 transition-all duration-300" style="padding-bottom: env(safe-area-inset-bottom)">
         <div class="flex items-center justify-around px-2 py-1.5">
           <router-link
-            v-for="item in bottomNavigation"
+            v-for="item in processedBottomNavigation"
             :key="item.path"
             :to="item.path"
             v-slot="{ isActive }"
@@ -201,7 +201,7 @@
         <nav class="px-3 py-3 overflow-y-auto" style="max-height: calc(90vh - 160px)">
           <div class="space-y-0.5">
             <router-link
-              v-for="item in navigation"
+              v-for="item in processedNavigation"
               :key="item.path"
               :to="item.path"
               v-slot="{ isActive }"
@@ -239,17 +239,24 @@
 
     <!-- Internal Chat Widget -->
     <InternalChatWidget v-if="['admin', 'staff', 'mc'].includes(userRole)" />
+    
+    <!-- WebRTC Audio/Video Calling -->
+    <CallOverlay />
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import NotificationBell from './NotificationBell.vue';
 import InternalChatWidget from './InternalChatWidget.vue';
 import LanguageSwitcher from './LanguageSwitcher.vue';
 import ThemeSwitcher from './ThemeSwitcher.vue';
+import CallOverlay from './CallOverlay.vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
   navigation: {
@@ -305,6 +312,49 @@ const userName = computed(() => user.value?.fullName || 'User');
 const userEmail = computed(() => user.value?.email || '');
 const userInitial = computed(() => userName.value?.charAt(0).toUpperCase() || 'U');
 const userPhoto = computed(() => user.value?.profilePhoto || null);
+
+// Dynamically compute navigation and bottom navigation to inject community
+const processedNavigation = computed(() => {
+  const items = [...props.navigation];
+  const hasCommunity = items.some(item => item.path.includes('/community'));
+  
+  if (!hasCommunity) {
+    if (userRole.value === 'student') {
+      const chatIndex = items.findIndex(item => item.path.includes('/chat'));
+      const communityItem = { path: '/student/community', icon: 'forum', label: t('student.nav_community', 'Community') };
+      if (chatIndex !== -1) {
+        items.splice(chatIndex, 0, communityItem);
+      } else {
+        items.push(communityItem);
+      }
+    } else if (userRole.value === 'staff') {
+      const chatIndex = items.findIndex(item => item.path.includes('/chat'));
+      const communityItem = { path: '/staff/community', icon: 'forum', label: t('staff.nav_community', 'Community') };
+      if (chatIndex !== -1) {
+        items.splice(chatIndex, 0, communityItem);
+      } else {
+        items.push(communityItem);
+      }
+    }
+  }
+  return items;
+});
+
+const processedBottomNavigation = computed(() => {
+  const items = [...props.bottomNavigation];
+  const hasCommunity = items.some(item => item.path.includes('/community'));
+  
+  if (!hasCommunity) {
+    if (userRole.value === 'student') {
+      const communityItem = { path: '/student/community', icon: 'forum', label: t('student.nav_community', 'Community') };
+      items.splice(2, 0, communityItem);
+    } else if (userRole.value === 'staff') {
+      const communityItem = { path: '/staff/community', icon: 'forum', label: t('staff.nav_community', 'Community') };
+      items.splice(2, 0, communityItem);
+    }
+  }
+  return items;
+});
 
 // Bottom Sheet Controls
 const openBottomSheet = () => {

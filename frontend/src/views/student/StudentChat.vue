@@ -2,107 +2,258 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="$t('staff.support_chat')"
+    :page-title="$t('staff.support_chat', 'Support Chat')"
   >
-    <div class="h-[calc(100vh-theme(spacing.16)-env(safe-area-inset-bottom))] lg:h-[calc(100vh-0px)] flex bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden m-4 lg:m-6">
-        
-      <!-- Sidebar: Conversation List -->
-      <ChatSidebar
-        :activeStaff="activeStaff"
-        :lastMessageTime="lastMessageTime"
-        :lastMessageSender="lastMessageSender"
-        :lastMessageText="lastMessageText"
-      />
+    <div class="flex h-[calc(100dvh-var(--header-h,3.5rem)-env(safe-area-inset-bottom)-4.5rem)] lg:h-[calc(100vh-3.5rem)] bg-white dark:bg-gray-800/80 lg:rounded-2xl lg:mx-6 lg:mb-6 lg:shadow-sm lg:border lg:border-gray-200 lg:dark:border-gray-700 overflow-hidden">
 
-      <!-- Main Chat Area -->
-      <div class="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 relative">
-        
+      <!-- ── PANEL 1: Conversation List & User Search ────────────────── -->
+      <div
+        :class="[
+          'flex flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300',
+          'w-full lg:w-80 xl:w-96',
+          selectedStudent ? 'hidden lg:flex' : 'flex'
+        ]"
+      >
         <!-- Header -->
-        <ChatHeader
-          :activeStaff="activeStaff"
-          :isStaffOnline="isStaffOnline"
-          :getFileUrl="getFileUrl"
-        />
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">{{ $t('staff.chat_view.active_chats', 'Active Chats') }}</h2>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+            <input
+              v-model="searchQuery"
+              type="text"
+              :placeholder="$t('staff.chat_view.search_students', 'Search contacts...')"
+              class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white placeholder-gray-400"
+            />
+          </div>
+        </div>
 
-        <!-- Messages Area -->
-        <ChatMessagesArea
-          ref="messagesAreaComponent"
-          :messages="messages"
-          :loadingHistory="loadingHistory"
-          :staffTyping="staffTyping"
-          :formatTime="formatTime"
-          :getFileUrl="getFileUrl"
-        />
+        <!-- List -->
+        <div class="flex-1 overflow-y-auto">
+          <div v-if="loadingConversations" class="flex justify-center p-10">
+            <div class="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+          </div>
 
-        <!-- Input Area -->
-        <ChatInputArea
-          v-model="newMessage"
-          @typing="handleTyping"
-          @send="sendMessage"
-        />
+          <div v-else>
+            <!-- Search Results (Start DM with another user) -->
+            <div v-if="searchQuery.trim() && searchResults.length > 0" class="border-b border-gray-200 dark:border-gray-700 pb-2">
+              <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 px-4 py-2 uppercase tracking-wider">
+                {{ $t('chat.new_contacts', 'Start New Chat') }}
+              </h3>
+              <button
+                v-for="user in searchResults"
+                :key="user.id"
+                @click="startNewChat(user)"
+                class="w-full text-left p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-none bg-transparent flex items-center gap-3 cursor-pointer"
+              >
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs overflow-hidden flex-shrink-0">
+                  <img v-if="user.profilePhoto" :src="getFileUrl(user.profilePhoto)" class="w-full h-full object-cover" />
+                  <span v-else>{{ user.fullName?.charAt(0).toUpperCase() }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="font-semibold text-gray-900 dark:text-white text-xs truncate">{{ user.fullName }}</h4>
+                  <p class="text-[10px] text-gray-500 truncate">{{ user.studentId || user.role }}</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Active Chats Header -->
+            <h3 v-if="searchQuery.trim()" class="text-xs font-bold text-gray-400 dark:text-gray-500 px-4 py-2 uppercase tracking-wider mt-2">
+              {{ $t('chat.active_chats', 'Active Chats') }}
+            </h3>
+
+            <div v-if="filteredConversations.length === 0 && !searchQuery.trim()" class="flex flex-col items-center justify-center p-10 text-center text-gray-400">
+              <span class="material-symbols-outlined text-5xl mb-3 opacity-40">forum</span>
+              <p class="text-sm font-medium">{{ $t('staff.chat_view.no_conversations', 'No conversations yet') }}</p>
+            </div>
+
+            <div v-else>
+              <button
+                v-for="conv in filteredConversations"
+                :key="conv.roomId"
+                @click="selectConversation(conv)"
+                :class="[
+                  'w-full text-left p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4',
+                  selectedStudent?.id === conv.student?.id
+                    ? 'bg-blue-50 dark:bg-blue-900/20 border-l-primary'
+                    : 'border-l-transparent'
+                ]"
+              >
+                <div class="flex items-start gap-3">
+                  <!-- Avatar -->
+                  <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0 overflow-hidden">
+                    <img
+                      v-if="conv.student?.profilePhoto"
+                      :src="getFileUrl(conv.student.profilePhoto)"
+                      :alt="conv.student.fullName"
+                      class="w-full h-full object-cover"
+                    />
+                    <span v-else>{{ conv.student?.fullName?.charAt(0).toUpperCase() }}</span>
+                  </div>
+
+                  <!-- Info -->
+                  <div class="flex-1 min-w-0">
+                    <div class="flex justify-between items-center mb-0.5">
+                      <h3 class="font-semibold text-gray-900 dark:text-white text-sm truncate pr-2">{{ conv.student?.fullName }}</h3>
+                      <span class="text-[11px] text-gray-400 whitespace-nowrap">{{ formatTime(conv.lastMessage?.createdAt) }}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{{ conv.student?.studentId || conv.student?.role }}</p>
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="text-xs text-gray-400 dark:text-gray-500 truncate">
+                        <span v-if="conv.lastMessage?.senderRole === 'student'" class="font-semibold mr-0.5">{{ $t('staff.chat_view.you', 'You') }}:</span>
+                        {{ conv.lastMessage?.message }}
+                      </p>
+                      <div v-if="!conv.lastMessage?.isRead && conv.lastMessage?.senderRole !== 'student'" class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- ── PANEL 2: Chat Window ─────────────────────────────────── -->
+      <div
+        :class="[
+          'flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 min-w-0',
+          selectedStudent ? 'flex' : 'hidden lg:flex'
+        ]"
+      >
+        <template v-if="selectedStudent">
+          <!-- Chat Header -->
+          <div class="flex items-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm z-10 flex-shrink-0">
+            <!-- Back button (mobile only) -->
+            <button
+              @click="clearSelection"
+              class="lg:hidden flex items-center justify-center w-10 h-10 ml-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+              aria-label="Back to conversations"
+            >
+              <span class="material-symbols-outlined text-xl">arrow_back</span>
+            </button>
+
+            <!-- Student info -->
+            <div class="flex items-center gap-3 px-3 py-3 flex-1 min-w-0">
+              <div class="relative flex-shrink-0">
+                <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
+                  <img
+                    v-if="selectedStudent.profilePhoto"
+                    :src="getFileUrl(selectedStudent.profilePhoto)"
+                    :alt="selectedStudent.fullName"
+                    class="w-full h-full object-cover"
+                  />
+                  <span v-else>{{ selectedStudent.fullName?.charAt(0).toUpperCase() }}</span>
+                </div>
+                <div
+                  class="absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-white dark:border-gray-800 rounded-full"
+                  :class="isStudentOnline ? 'bg-green-500' : 'bg-gray-400'"
+                ></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ selectedStudent.fullName }}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <span :class="isStudentOnline ? 'text-green-500 font-medium' : ''">{{ isStudentOnline ? $t('staff.chat_view.online', 'Online') : $t('staff.chat_view.offline', 'Offline') }}</span>
+                  • {{ selectedStudent.studentId || selectedStudent.role }}
+                </p>
+              </div>
+
+              <!-- WebRTC Calling buttons -->
+              <div class="flex items-center gap-1 px-2">
+                <button 
+                  @click="initiateCall(false)" 
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  title="Audio Call"
+                >
+                  <span class="material-symbols-outlined text-[20px]">call</span>
+                </button>
+                <button 
+                  @click="initiateCall(true)" 
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  title="Video Call"
+                >
+                  <span class="material-symbols-outlined text-[20px]">videocam</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <ChatMessages
+            ref="chatMessagesRef"
+            :messages="messages"
+            :loadingMessages="loadingMessages"
+            :selectedStudent="selectedStudent"
+            :isTyping="isTyping"
+            :formatTime="formatTime"
+          />
+
+          <!-- Input -->
+          <ChatInput
+            v-model:newMessage="newMessage"
+            @submit="sendMessage"
+            @typing="handleTyping"
+          />
+        </template>
+
+        <!-- Empty state (desktop only, when no chat selected) -->
+        <ChatEmptyState v-else class="hidden lg:flex" />
+      </div>
+
     </div>
   </ResponsiveLayout>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
-import { getFileUrl } from '@/services/api';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useStudentChat } from '@/composables/student/useStudentChat';
+import { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
-import ChatSidebar from '@/components/chat/ChatSidebar.vue';
-import ChatHeader from '@/components/chat/ChatHeader.vue';
-import ChatMessagesArea from '@/components/chat/ChatMessagesArea.vue';
-import ChatInputArea from '@/components/chat/ChatInputArea.vue';
+import ChatMessages from '@/components/support-chat/ChatMessages.vue';
+import ChatInput from '@/components/support-chat/ChatInput.vue';
+import ChatEmptyState from '@/components/support-chat/ChatEmptyState.vue';
 
 const {
-  authStore,
+  navigation,
+  bottomNavigation,
+  conversations,
+  loadingConversations,
+  searchQuery,
+  searchResults,
+  searching,
+  selectedStudent,
   messages,
+  loadingMessages,
   newMessage,
-  loadingHistory,
-  staffTyping,
-  activeStaff,
-  isStaffOnline,
-  lastMessageText,
-  lastMessageTime,
-  lastMessageSender,
+  isTyping,
+  isStudentOnline,
+  messagesContainer,
+  filteredConversations,
   formatTime,
+  selectConversation,
+  startNewChat,
+  clearSelection,
   sendMessage,
   handleTyping,
   connectStudentSocket,
-  navigation,
-  bottomNavigation
+  initiateCall
 } = useStudentChat();
 
-const messagesAreaComponent = ref(null);
+const chatMessagesRef = ref(null);
 
-const scrollToBottom = () => {
-  const container = messagesAreaComponent.value?.messagesContainer;
-  if (container) {
-    container.scrollTop = container.scrollHeight;
+// Sync messagesContainer reference to subcomponent DOM ref
+watch(chatMessagesRef, (newRef) => {
+  if (newRef) {
+    messagesContainer.value = newRef.messagesContainer;
   }
-};
-
-let cleanup = null;
-
-onMounted(() => {
-    if (authStore.isAuthenticated && authStore.user?.role === 'student') {
-        cleanup = connectStudentSocket(scrollToBottom);
-    }
 });
 
-watch(() => authStore.isAuthenticated, (newVal) => {
-    if (newVal && authStore.user?.role === 'student') {
-        if (cleanup) cleanup();
-        cleanup = connectStudentSocket(scrollToBottom);
-    }
+let cleanupSocket = null;
+
+onMounted(() => {
+  cleanupSocket = connectStudentSocket();
 });
 
 onUnmounted(() => {
-    if (cleanup) cleanup();
+  if (cleanupSocket) cleanupSocket();
 });
-
-watch(messages, () => {
-  scrollToBottom();
-}, { deep: true });
 </script>

@@ -1,4 +1,4 @@
-import { ref, computed, nextTick } from 'vue';
+import { ref, computed, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import socketService from '@/services/socketService';
@@ -13,8 +13,8 @@ export function useStaffSupportChat() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -24,17 +24,17 @@ export function useStaffSupportChat() {
   const bottomNavigation = [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
-    { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
 
   const conversations = ref([]);
   const loadingConversations = ref(false);
   const searchQuery = ref('');
+  const searchResults = ref([]);
+  const searching = ref(false);
 
-  const selectedStudent = ref(null);
+  const selectedStudent = ref(null); // Represents the selected contact
+  const selectedRoomId = ref('');
   const messages = ref([]);
   const loadingMessages = ref(false);
   const newMessage = ref('');
@@ -42,6 +42,7 @@ export function useStaffSupportChat() {
   const isStudentOnline = ref(false);
   const messagesContainer = ref(null);
   let typingTimeout = null;
+  let searchTimeout = null;
 
   const checkOnlineStatus = () => {
     if (selectedStudent.value) {
@@ -70,9 +71,35 @@ export function useStaffSupportChat() {
     if (!searchQuery.value) return conversations.value;
     const query = searchQuery.value.toLowerCase();
     return conversations.value.filter(c => 
-      c.student.fullName.toLowerCase().includes(query) || 
-      c.student.studentId.toLowerCase().includes(query)
+      c.student?.fullName?.toLowerCase().includes(query) || 
+      c.student?.studentId?.toLowerCase().includes(query)
     );
+  });
+
+  // Search new contacts from API
+  const searchNewContacts = async () => {
+    if (!searchQuery.value.trim()) {
+      searchResults.value = [];
+      return;
+    }
+    searching.value = true;
+    try {
+      const response = await api.get(`/chat/users?query=${searchQuery.value}`);
+      if (response.data.success) {
+        searchResults.value = response.data.data;
+      }
+    } catch (error) {
+      console.error('Failed to search contacts:', error);
+    } finally {
+      searching.value = false;
+    }
+  };
+
+  watch(searchQuery, () => {
+    if (searchTimeout) clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      searchNewContacts();
+    }, 400);
   });
 
   // Format timestamp
@@ -98,25 +125,28 @@ export function useStaffSupportChat() {
   };
 
   const selectConversation = async (conv) => {
-    if (selectedStudent.value) {
-      socketService.leaveRoom(selectedStudent.value.id);
+    if (selectedRoomId.value) {
+      socketService.leaveRoom(selectedRoomId.value);
     }
 
     selectedStudent.value = conv.student;
+    selectedRoomId.value = conv.roomId;
     messages.value = [];
     
-    conv.lastMessage.isRead = true;
+    if (conv.lastMessage) {
+      conv.lastMessage.isRead = true;
+    }
 
-    socketService.joinRoom(selectedStudent.value.id);
+    socketService.joinRoom(selectedRoomId.value);
     checkOnlineStatus();
     
     loadingMessages.value = true;
     try {
-      const response = await api.get(`/chat/${selectedStudent.value.id}/messages`);
+      const response = await api.get(`/chat/${selectedRoomId.value}/messages`);
       if (response.data.success) {
         messages.value = response.data.data.messages;
         scrollToBottom();
-        api.put(`/chat/${selectedStudent.value.id}/read`).catch(console.error);
+        api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
       }
     } catch (error) {
       console.error('Failed to load messages:', error);
@@ -125,19 +155,50 @@ export function useStaffSupportChat() {
     }
   };
 
+  const startNewChat = async (user) => {
+    try {
+      const response = await api.post('/chat/rooms', { targetUserId: user.id });
+      if (response.data.success) {
+        const roomId = response.data.data.roomId;
+        const newConv = {
+          roomId,
+          student: user,
+          lastMessage: {
+            message: 'No messages yet. Say hi!',
+            createdAt: new Date().toISOString(),
+            isRead: true,
+            senderRole: 'system'
+          }
+        };
+
+        const exists = conversations.value.some(c => c.roomId === roomId);
+        if (!exists) {
+          conversations.value.unshift(newConv);
+        }
+
+        selectConversation(newConv);
+        searchQuery.value = '';
+        searchResults.value = [];
+      }
+    } catch (error) {
+      console.error('Failed to start new chat:', error);
+    }
+  };
+
   const clearSelection = () => {
-    if (selectedStudent.value) {
-      socketService.leaveRoom(selectedStudent.value.id);
+    if (selectedRoomId.value) {
+      socketService.leaveRoom(selectedRoomId.value);
     }
     selectedStudent.value = null;
+    selectedRoomId.value = '';
   };
 
   const sendMessage = () => {
-    if (!newMessage.value.trim() || !selectedStudent.value) return;
+    if (!newMessage.value.trim() || !selectedRoomId.value) return;
 
     socketService.sendChatMessage({
-      roomId: selectedStudent.value.id,
-      receiverId: selectedStudent.value.id, 
+      roomId: selectedRoomId.value,
+      receiverId: selectedStudent.value?.id, 
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: newMessage.value.trim()
@@ -147,19 +208,19 @@ export function useStaffSupportChat() {
   };
 
   const handleTyping = () => {
-    if (!selectedStudent.value) return;
+    if (!selectedRoomId.value) return;
     
-    socketService.sendTyping(selectedStudent.value.id);
+    socketService.sendTyping(selectedRoomId.value);
     if (typingTimeout) clearTimeout(typingTimeout);
   };
 
   const handleIncomingMessage = (msg) => {
-    if (selectedStudent.value && msg.roomId === selectedStudent.value.id) {
+    if (selectedRoomId.value && msg.roomId === selectedRoomId.value) {
       messages.value.push(msg);
       scrollToBottom();
       
-      if (msg.senderRole === 'student') {
-        api.put(`/chat/${selectedStudent.value.id}/read`).catch(console.error);
+      if (msg.senderId !== authStore.user.id) {
+        api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
       }
     }
     
@@ -167,14 +228,14 @@ export function useStaffSupportChat() {
   };
 
   const updateConversationList = (msg) => {
-    const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId || c.student.id === msg.roomId);
+    const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId);
     
     if (existingIndex !== -1) {
       const conv = conversations.value[existingIndex];
       conv.lastMessage = {
         message: msg.text || msg.message,
         createdAt: msg.timestamp || msg.createdAt,
-        isRead: msg.senderRole !== 'student' || (selectedStudent.value && selectedStudent.value.id === msg.roomId),
+        isRead: msg.senderId === authStore.user.id || (selectedRoomId.value && selectedRoomId.value === msg.roomId),
         senderRole: msg.senderRole
       };
       conversations.value.splice(existingIndex, 1);
@@ -185,7 +246,7 @@ export function useStaffSupportChat() {
   };
 
   const handleTypingIndicator = (data) => {
-    if (selectedStudent.value && data.roomId === selectedStudent.value.id) {
+    if (selectedRoomId.value && data.roomId === selectedRoomId.value) {
       isTyping.value = true;
       if (typingTimeout) clearTimeout(typingTimeout);
       typingTimeout = setTimeout(() => {
@@ -207,15 +268,15 @@ export function useStaffSupportChat() {
   };
 
   const handleReadReceipt = (data) => {
-    if (selectedStudent.value && data.roomId === selectedStudent.value.id) {
+    if (selectedRoomId.value && data.roomId === selectedRoomId.value) {
       messages.value.forEach(m => {
-        if (m.senderRole !== 'student' && !m.isRead) {
+        if (m.senderId === authStore.user.id && !m.isRead) {
           m.isRead = true;
         }
       });
     }
     
-    const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId || c.student.id === data.roomId);
+    const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId);
     if (existingIndex !== -1) {
       conversations.value[existingIndex].lastMessage.isRead = true;
     }
@@ -235,8 +296,8 @@ export function useStaffSupportChat() {
     socketService.on('chat:read_receipt', handleReadReceipt);
 
     return () => {
-      if (selectedStudent.value) {
-        socketService.leaveRoom(selectedStudent.value.id);
+      if (selectedRoomId.value) {
+        socketService.leaveRoom(selectedRoomId.value);
       }
       socketService.off('chat:message', handleIncomingMessage);
       socketService.off('chat:typing', handleTypingIndicator);
@@ -246,13 +307,30 @@ export function useStaffSupportChat() {
     };
   };
 
+  // Helper to trigger custom WebRTC call events
+  const initiateCall = (isVideoCall = false) => {
+    if (!selectedStudent.value) return;
+    
+    window.dispatchEvent(new CustomEvent('initiate-call', {
+      detail: {
+        targetUserId: selectedStudent.value.id,
+        targetUserName: selectedStudent.value.fullName,
+        targetUserPhoto: selectedStudent.value.profilePhoto,
+        isVideo: isVideoCall
+      }
+    }));
+  };
+
   return {
     navigation,
     bottomNavigation,
     conversations,
     loadingConversations,
     searchQuery,
+    searchResults,
+    searching,
     selectedStudent,
+    selectedRoomId,
     messages,
     loadingMessages,
     newMessage,
@@ -262,9 +340,11 @@ export function useStaffSupportChat() {
     filteredConversations,
     formatTime,
     selectConversation,
+    startNewChat,
     clearSelection,
     sendMessage,
     handleTyping,
-    initListeners
+    initListeners,
+    initiateCall
   };
 }

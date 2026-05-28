@@ -7,224 +7,340 @@ import api from '@/services/api';
 export function useStudentChat() {
   const authStore = useAuthStore();
   const { t } = useI18n();
-  const roomId = computed(() => authStore.user?.id || authStore.user?.id);
 
-  const messages = ref([]);
-  const newMessage = ref('');
-  const loadingHistory = ref(false);
-  const staffTyping = ref(false);
-  let typingTimeout = null;
-
-  // Dynamically compute the active staff name and avatar based on the most recent message from staff
-  const activeStaff = computed(() => {
-      for (let i = messages.value.length - 1; i >= 0; i--) {
-          const msg = messages.value[i];
-          if (msg.senderRole !== 'student') {
-              const senderObj = (msg.sender && typeof msg.sender === 'object') ? msg.sender : null;
-              
-              const name = senderObj?.fullName || (typeof msg.sender === 'string' ? msg.sender : null) || 'Staff Support';
-              const avatar = senderObj?.profilePhoto || msg.profilePhoto || null;
-              const id = msg.senderId && typeof msg.senderId === 'object' ? msg.senderId.id : msg.senderId;
-
-              return {
-                  id: id || null,
-                  name,
-                  avatar
-              };
-          }
-      }
-      return { id: null, name: 'Staff Support', avatar: null };
-  });
-
-  const isStaffOnline = ref(false);
-
-  const checkOnlineStatus = () => {
-      if (activeStaff.value.id) {
-          socketService.checkOnlineStatus([activeStaff.value.id], (statusMap) => {
-              isStaffOnline.value = statusMap[activeStaff.value.id] || false;
-          });
-      }
-  };
-
-  watch(() => activeStaff.value.id, (newId) => {
-      if (newId) checkOnlineStatus();
-  });
-
-  const lastMessage = computed(() => {
-      if (messages.value.length === 0) return null;
-      return messages.value[messages.value.length - 1];
-  });
-
-  const lastMessageText = computed(() => lastMessage.value?.text || lastMessage.value?.message || 'No messages yet');
-  const lastMessageTime = computed(() => lastMessage.value ? formatTime(lastMessage.value.timestamp || lastMessage.value.createdAt) : '');
-  const lastMessageSender = computed(() => lastMessage.value?.senderRole || '');
-
-  const fetchChatHistory = async (scrollCallback) => {
-      if (!roomId.value) return;
-      
-      loadingHistory.value = true;
-      
-      try {
-          const response = await api.get(`/chat/${roomId.value}/messages`);
-          if (response.data.success) {
-              messages.value = response.data.data.messages;
-              checkOnlineStatus();
-              if (scrollCallback) nextTick(scrollCallback);
-              markMessagesAsRead();
-          }
-      } catch (error) {
-          console.error('Failed to load chat history:', error);
-      } finally {
-          loadingHistory.value = false;
-      }
-  };
-
-  const markMessagesAsRead = () => {
-      if (messages.value.some(m => !m.isRead && m.senderRole !== 'student')) {
-          api.put(`/chat/${roomId.value}/read`).catch(console.error);
-      }
-  };
-
-  const formatTime = (dateString) => {
-      if (!dateString) return '';
-      const date = new Date(dateString);
-      const now = new Date();
-      
-      if (date.toDateString() === now.toDateString()) {
-          return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      }
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  };
-
-  const sendMessage = () => {
-    if (!newMessage.value.trim() || !roomId.value) return;
-
-    const text = newMessage.value.trim();
-
-    socketService.sendChatMessage({
-      roomId: roomId.value,
-      senderId: authStore.user.id || authStore.user.id,
-      senderRole: authStore.user.role,
-      text: text
-    });
-
-    newMessage.value = '';
-  };
-
-  const handleTyping = () => {
-      if (!roomId.value) return;
-      socketService.sendTyping(roomId.value);
-      if (typingTimeout) clearTimeout(typingTimeout);
-  };
-
-  const handleIncomingMessage = (msg, scrollCallback) => {
-      if (msg.roomId === roomId.value) {
-          messages.value.push(msg);
-          if (scrollCallback) nextTick(scrollCallback);
-          
-          if (msg.senderRole !== 'student') {
-              api.put(`/chat/${roomId.value}/read`).catch(console.error);
-          }
-      }
-  };
-
-  const handleTypingIndicator = (data) => {
-      if (data.roomId === roomId.value) {
-          staffTyping.value = true;
-          if (typingTimeout) clearTimeout(typingTimeout);
-          typingTimeout = setTimeout(() => {
-              staffTyping.value = false;
-          }, 3000);
-      }
-  };
-
-  const handleUserOnline = (data) => {
-      if (activeStaff.value.id === data.userId) {
-          isStaffOnline.value = true;
-      }
-  };
-
-  const handleUserOffline = (data) => {
-      if (activeStaff.value.id === data.userId) {
-          isStaffOnline.value = false;
-      }
-  };
-
-  const handleReadReceipt = (data) => {
-      if (data.roomId === roomId.value) {
-          messages.value.forEach(m => {
-              if (m.senderRole === 'student' && !m.isRead) {
-                  m.isRead = true;
-              }
-          });
-      }
-  };
-
-  const connectStudentSocket = (scrollCallback) => {
-      if (!socketService.isConnected()) {
-          socketService.connect(authStore.token, authStore.user?.id || authStore.user?.id);
-      }
-      if (roomId.value) {
-          socketService.joinRoom(roomId.value);
-      }
-      fetchChatHistory(scrollCallback);
-      
-      const msgHandler = (msg) => handleIncomingMessage(msg, scrollCallback);
-      socketService.on('chat:message', msgHandler);
-      socketService.on('chat:typing', handleTypingIndicator);
-      socketService.on('user:online', handleUserOnline);
-      socketService.on('user:offline', handleUserOffline);
-      socketService.on('chat:read_receipt', handleReadReceipt);
-
-      return () => {
-        if (roomId.value) {
-            socketService.leaveRoom(roomId.value);
-        }
-        socketService.off('chat:message', msgHandler);
-        socketService.off('chat:typing', handleTypingIndicator);
-        socketService.off('user:online', handleUserOnline);
-        socketService.off('user:offline', handleUserOffline);
-        socketService.off('chat:read_receipt', handleReadReceipt);
-      };
-  };
-
-  // Navigation config
   const navigation = computed(() => [
     { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
     { path: '/student/profile', icon: 'person', label: t('student.nav_profile') },
     { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket') },
-    { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations', 'Invitations') },
+    { path: '/student/invitations', icon: 'mail', label: t('student.nav_invitations') },
     { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats') },
     { path: '/student/gown-collection', icon: 'checkroom', label: t('student.nav_gown') },
     { path: '/student/booking-confirmation', icon: 'payments', label: t('student.nav_payments') },
+    { path: '/student/community', icon: 'forum', label: t('student.nav_community', 'Community') },
     { path: '/student/chat', icon: 'support_agent', label: t('student.nav_chat') }
   ]);
 
   const bottomNavigation = computed(() => [
     { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
     { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
-    { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short') },
+    { path: '/student/community', icon: 'forum', label: t('student.nav_community', 'Community') },
     { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
   ]);
 
+  const conversations = ref([]);
+  const loadingConversations = ref(false);
+  const searchQuery = ref('');
+  const searchResults = ref([]);
+  const searching = ref(false);
+
+  const selectedStudent = ref(null); // Represents selected contact
+  const selectedRoomId = ref('');
+  const messages = ref([]);
+  const loadingMessages = ref(false);
+  const newMessage = ref('');
+  const isTyping = ref(false);
+  const isStudentOnline = ref(false);
+  const messagesContainer = ref(null);
+  let typingTimeout = null;
+  let searchTimeout = null;
+
+  const checkOnlineStatus = () => {
+    if (selectedStudent.value) {
+      socketService.checkOnlineStatus([selectedStudent.value.id], (statusMap) => {
+        isStudentOnline.value = statusMap[selectedStudent.value.id] || false;
+      });
+    }
+  };
+
+  // Fetch active conversations
+  const fetchConversations = async () => {
+    loadingConversations.value = true;
+    try {
+      const response = await api.get('/chat/conversations');
+      if (response.data.success) {
+        conversations.value = response.data.data;
+      }
+    } catch (error) {
+      console.error('Failed to fetch conversations:', error);
+    } finally {
+      loadingConversations.value = false;
+    }
+  };
+
+  const filteredConversations = computed(() => {
+    if (!searchQuery.value) return conversations.value;
+    const query = searchQuery.value.toLowerCase();
+    return conversations.value.filter(c => 
+      c.student?.fullName?.toLowerCase().includes(query) || 
+      c.student?.studentId?.toLowerCase().includes(query)
+    );
+  });
+
+  // Search new contacts
+  const searchNewContacts = async () => {
+    if (!searchQuery.value.trim()) {
+      searchResults.value = [];
+      return;
+    }
+    searching.value = true;
+    try {
+      const response = await api.get(`/chat/users?query=${searchQuery.value}`);
+      if (response.data.success) {
+        searchResults.value = response.data.data;
+      }
+    } catch (error) {
+      console.error('Failed to search contacts:', error);
+    } finally {
+      searching.value = false;
+    }
+  };
+
+  watch(searchQuery, () => {
+    if (searchTimeout) clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      searchNewContacts();
+    }, 400);
+  });
+
+  // Format timestamp
+  const formatTime = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+    
+    if (date.toDateString() === now.toDateString()) {
+      return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  };
+
+  const scrollToBottom = async () => {
+    await nextTick();
+    if (messagesContainer.value) {
+      messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
+    }
+  };
+
+  const selectConversation = async (conv) => {
+    if (selectedRoomId.value) {
+      socketService.leaveRoom(selectedRoomId.value);
+    }
+
+    selectedStudent.value = conv.student;
+    selectedRoomId.value = conv.roomId;
+    messages.value = [];
+    
+    if (conv.lastMessage) {
+      conv.lastMessage.isRead = true;
+    }
+
+    socketService.joinRoom(selectedRoomId.value);
+    checkOnlineStatus();
+    
+    loadingMessages.value = true;
+    try {
+      const response = await api.get(`/chat/${selectedRoomId.value}/messages`);
+      if (response.data.success) {
+        messages.value = response.data.data.messages;
+        scrollToBottom();
+        api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
+      }
+    } catch (error) {
+      console.error('Failed to load messages:', error);
+    } finally {
+      loadingMessages.value = false;
+    }
+  };
+
+  const startNewChat = async (user) => {
+    try {
+      const response = await api.post('/chat/rooms', { targetUserId: user.id });
+      if (response.data.success) {
+        const roomId = response.data.data.roomId;
+        const newConv = {
+          roomId,
+          student: user,
+          lastMessage: {
+            message: 'No messages yet. Say hi!',
+            createdAt: new Date().toISOString(),
+            isRead: true,
+            senderRole: 'system'
+          }
+        };
+
+        const exists = conversations.value.some(c => c.roomId === roomId);
+        if (!exists) {
+          conversations.value.unshift(newConv);
+        }
+
+        selectConversation(newConv);
+        searchQuery.value = '';
+        searchResults.value = [];
+      }
+    } catch (error) {
+      console.error('Failed to start new chat:', error);
+    }
+  };
+
+  const clearSelection = () => {
+    if (selectedRoomId.value) {
+      socketService.leaveRoom(selectedRoomId.value);
+    }
+    selectedStudent.value = null;
+    selectedRoomId.value = '';
+  };
+
+  const sendMessage = () => {
+    if (!newMessage.value.trim() || !selectedRoomId.value) return;
+
+    socketService.sendChatMessage({
+      roomId: selectedRoomId.value,
+      receiverId: selectedStudent.value?.id, 
+      senderId: authStore.user.id,
+      senderRole: authStore.user.role,
+      text: newMessage.value.trim()
+    });
+
+    newMessage.value = '';
+  };
+
+  const handleTyping = () => {
+    if (!selectedRoomId.value) return;
+    
+    socketService.sendTyping(selectedRoomId.value);
+    if (typingTimeout) clearTimeout(typingTimeout);
+  };
+
+  const handleIncomingMessage = (msg) => {
+    if (selectedRoomId.value && msg.roomId === selectedRoomId.value) {
+      messages.value.push(msg);
+      scrollToBottom();
+      
+      if (msg.senderId !== authStore.user.id) {
+        api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
+      }
+    }
+    
+    updateConversationList(msg);
+  };
+
+  const updateConversationList = (msg) => {
+    const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId);
+    
+    if (existingIndex !== -1) {
+      const conv = conversations.value[existingIndex];
+      conv.lastMessage = {
+        message: msg.text || msg.message,
+        createdAt: msg.timestamp || msg.createdAt,
+        isRead: msg.senderId === authStore.user.id || (selectedRoomId.value && selectedRoomId.value === msg.roomId),
+        senderRole: msg.senderRole
+      };
+      conversations.value.splice(existingIndex, 1);
+      conversations.value.unshift(conv);
+    } else {
+      fetchConversations();
+    }
+  };
+
+  const handleTypingIndicator = (data) => {
+    if (selectedRoomId.value && data.roomId === selectedRoomId.value) {
+      isTyping.value = true;
+      if (typingTimeout) clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        isTyping.value = false;
+      }, 3000);
+    }
+  };
+
+  const handleUserOnline = (data) => {
+    if (selectedStudent.value && selectedStudent.value.id === data.userId) {
+      isStudentOnline.value = true;
+    }
+  };
+
+  const handleUserOffline = (data) => {
+    if (selectedStudent.value && selectedStudent.value.id === data.userId) {
+      isStudentOnline.value = false;
+    }
+  };
+
+  const handleReadReceipt = (data) => {
+    if (selectedRoomId.value && data.roomId === selectedRoomId.value) {
+      messages.value.forEach(m => {
+        if (m.senderId === authStore.user.id && !m.isRead) {
+          m.isRead = true;
+        }
+      });
+    }
+    
+    const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId);
+    if (existingIndex !== -1) {
+      conversations.value[existingIndex].lastMessage.isRead = true;
+    }
+  };
+
+  const connectStudentSocket = (scrollCallback) => {
+    if (!socketService.isConnected()) {
+      socketService.connect(authStore.token, authStore.user?.id);
+    }
+    
+    fetchConversations();
+    
+    socketService.on('chat:message', handleIncomingMessage);
+    socketService.on('chat:typing', handleTypingIndicator);
+    socketService.on('user:online', handleUserOnline);
+    socketService.on('user:offline', handleUserOffline);
+    socketService.on('chat:read_receipt', handleReadReceipt);
+
+    return () => {
+      if (selectedRoomId.value) {
+        socketService.leaveRoom(selectedRoomId.value);
+      }
+      socketService.off('chat:message', handleIncomingMessage);
+      socketService.off('chat:typing', handleTypingIndicator);
+      socketService.off('user:online', handleUserOnline);
+      socketService.off('user:offline', handleUserOffline);
+      socketService.off('chat:read_receipt', handleReadReceipt);
+    };
+  };
+
+  const initiateCall = (isVideoCall = false) => {
+    if (!selectedStudent.value) return;
+    
+    window.dispatchEvent(new CustomEvent('initiate-call', {
+      detail: {
+        targetUserId: selectedStudent.value.id,
+        targetUserName: selectedStudent.value.fullName,
+        targetUserPhoto: selectedStudent.value.profilePhoto,
+        isVideo: isVideoCall
+      }
+    }));
+  };
+
   return {
-    authStore,
+    navigation,
+    bottomNavigation,
+    conversations,
+    loadingConversations,
+    searchQuery,
+    searchResults,
+    searching,
+    selectedStudent,
+    selectedRoomId,
     messages,
+    loadingMessages,
     newMessage,
-    loadingHistory,
-    staffTyping,
-    activeStaff,
-    isStaffOnline,
-    lastMessageText,
-    lastMessageTime,
-    lastMessageSender,
-    fetchChatHistory,
-    markMessagesAsRead,
+    isTyping,
+    isStudentOnline,
+    messagesContainer,
+    filteredConversations,
     formatTime,
+    selectConversation,
+    startNewChat,
+    clearSelection,
     sendMessage,
     handleTyping,
     connectStudentSocket,
-    navigation,
-    bottomNavigation
+    initiateCall
   };
 }

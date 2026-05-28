@@ -8,30 +8,45 @@
       v-else
       v-for="msg in messages"
       :key="msg.id"
-      :class="['flex gap-3', msg.senderRole !== 'student' ? 'flex-row-reverse' : 'flex-row']"
+      :class="['flex gap-3', msg.senderId === currentUserId ? 'flex-row-reverse' : 'flex-row']"
     >
       <!-- Avatar -->
       <div 
         class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold overflow-hidden"
-        :class="msg.senderRole !== 'student' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'"
+        :class="msg.senderId === currentUserId ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'"
       >
-        <img 
-          v-if="msg.sender?.profilePhoto || msg.profilePhoto" 
-          :src="getFileUrl(msg.sender?.profilePhoto || msg.profilePhoto)" 
-          :alt="msg.senderRole !== 'student' ? 'Staff' : 'Student'"
-          class="w-full h-full object-cover"
-        />
-        <span v-else>
-          {{ msg.senderRole !== 'student' ? (msg.sender?.fullName?.charAt(0).toUpperCase() || 'S') : selectedStudent?.fullName?.charAt(0).toUpperCase() }}
-        </span>
+        <!-- If it's me -->
+        <template v-if="msg.senderId === currentUserId">
+          <img 
+            v-if="authStore.user?.profilePhoto" 
+            :src="getFileUrl(authStore.user.profilePhoto)" 
+            :alt="authStore.user?.fullName"
+            class="w-full h-full object-cover"
+          />
+          <span v-else>
+            {{ authStore.user?.fullName?.charAt(0).toUpperCase() || 'M' }}
+          </span>
+        </template>
+        <!-- If it's the other user -->
+        <template v-else>
+          <img 
+            v-if="msg.sender?.profilePhoto || msg.profilePhoto || selectedStudent?.profilePhoto" 
+            :src="getFileUrl(msg.sender?.profilePhoto || msg.profilePhoto || selectedStudent?.profilePhoto)" 
+            :alt="selectedStudent?.fullName"
+            class="w-full h-full object-cover"
+          />
+          <span v-else>
+            {{ msg.sender?.fullName?.charAt(0).toUpperCase() || (typeof msg.sender === 'string' ? msg.sender.charAt(0).toUpperCase() : '') || selectedStudent?.fullName?.charAt(0).toUpperCase() || 'U' }}
+          </span>
+        </template>
       </div>
 
       <!-- Bubble -->
-      <div :class="['max-w-[70%]', msg.senderRole !== 'student' ? 'items-end' : 'items-start']">
+      <div :class="['max-w-[70%]', msg.senderId === currentUserId ? 'items-end' : 'items-start']">
         <div
           :class="[
             'px-4 py-2 rounded-2xl',
-            msg.senderRole !== 'student'
+            msg.senderId === currentUserId
               ? 'bg-primary text-white rounded-br-none'
               : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
           ]"
@@ -41,10 +56,10 @@
         <p class="text-xs text-gray-400 mt-1 px-2 text-right flex items-center justify-end gap-1">
           {{ formatTime(msg.timestamp || msg.createdAt) }}
           <!-- Read Receipt -->
-          <span v-if="msg.senderRole !== 'student' && msg.isRead" class="text-[10px] text-blue-500 font-medium ml-1 flex items-center">
+          <span v-if="msg.senderId === currentUserId && msg.isRead" class="text-[10px] text-blue-500 font-medium ml-1 flex items-center">
             <span class="material-symbols-outlined text-[12px] leading-none">done_all</span>
           </span>
-          <span v-else-if="msg.senderRole !== 'student'" class="text-[10px] text-gray-400 font-medium ml-1 flex items-center">
+          <span v-else-if="msg.senderId === currentUserId" class="text-[10px] text-gray-400 font-medium ml-1 flex items-center">
             <span class="material-symbols-outlined text-[12px] leading-none">check</span>
           </span>
         </p>
@@ -75,8 +90,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { getFileUrl } from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 
 defineProps({
   messages: {
@@ -100,6 +116,9 @@ defineProps({
     required: true
   }
 });
+
+const authStore = useAuthStore();
+const currentUserId = computed(() => authStore.user?.id);
 
 const messagesContainer = ref(null);
 

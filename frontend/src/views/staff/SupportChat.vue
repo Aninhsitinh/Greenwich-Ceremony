@@ -41,15 +41,43 @@
             <div class="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
           </div>
 
-          <div v-else-if="filteredConversations.length === 0" class="flex flex-col items-center justify-center p-10 text-center text-gray-400">
-            <span class="material-symbols-outlined text-5xl mb-3 opacity-40">forum</span>
-            <p class="text-sm font-medium">{{ $t('staff.chat_view.no_conversations') }}</p>
-          </div>
-
           <div v-else>
-            <button
-              v-for="conv in filteredConversations"
-              :key="conv.student.id"
+            <!-- Search Results (Search contacts to start new chat) -->
+            <div v-if="searchQuery.trim() && searchResults.length > 0" class="border-b border-gray-200 dark:border-gray-700 pb-2">
+              <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 px-4 py-2 uppercase tracking-wider">
+                {{ $t('chat.new_contacts', 'Start New Chat') }}
+              </h3>
+              <button
+                v-for="user in searchResults"
+                :key="user.id"
+                @click="startNewChat(user)"
+                class="w-full text-left p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-none bg-transparent flex items-center gap-3 cursor-pointer"
+              >
+                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs overflow-hidden flex-shrink-0">
+                  <img v-if="user.profilePhoto" :src="getFileUrl(user.profilePhoto)" class="w-full h-full object-cover" />
+                  <span v-else>{{ user.fullName?.charAt(0).toUpperCase() }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="font-semibold text-gray-900 dark:text-white text-xs truncate">{{ user.fullName }}</h4>
+                  <p class="text-[10px] text-gray-500 truncate">{{ user.studentId || user.role }}</p>
+                </div>
+              </button>
+            </div>
+
+            <!-- Active Conversations Header -->
+            <h3 v-if="searchQuery.trim()" class="text-xs font-bold text-gray-400 dark:text-gray-500 px-4 py-2 uppercase tracking-wider mt-2">
+              {{ $t('chat.active_chats', 'Active Chats') }}
+            </h3>
+
+            <div v-if="filteredConversations.length === 0 && !searchQuery.trim()" class="flex flex-col items-center justify-center p-10 text-center text-gray-400">
+              <span class="material-symbols-outlined text-5xl mb-3 opacity-40">forum</span>
+              <p class="text-sm font-medium">{{ $t('staff.chat_view.no_conversations') }}</p>
+            </div>
+
+            <div v-else>
+              <button
+                v-for="conv in filteredConversations"
+                :key="conv.student.id"
               @click="handleSelectConversation(conv)"
               :class="[
                 'w-full text-left p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4',
@@ -90,6 +118,7 @@
           </div>
         </div>
       </div>
+    </div>
 
       <!-- ── PANEL 2: Chat Window ─────────────────────────────────── -->
       <div
@@ -128,12 +157,30 @@
                   :class="isStudentOnline ? 'bg-green-500' : 'bg-gray-400'"
                 ></div>
               </div>
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <h3 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ selectedStudent.fullName }}</h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
                   <span :class="isStudentOnline ? 'text-green-500 font-medium' : ''">{{ isStudentOnline ? $t('staff.chat_view.online') : $t('staff.chat_view.offline') }}</span>
                   • {{ selectedStudent.studentId }}
                 </p>
+              </div>
+
+              <!-- WebRTC Audio/Video Call Buttons -->
+              <div class="flex items-center gap-1 px-2">
+                <button 
+                  @click="initiateCall(false)" 
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  title="Audio Call"
+                >
+                  <span class="material-symbols-outlined text-[20px]">call</span>
+                </button>
+                <button 
+                  @click="initiateCall(true)" 
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  title="Video Call"
+                >
+                  <span class="material-symbols-outlined text-[20px]">videocam</span>
+                </button>
               </div>
             </div>
           </div>
@@ -178,6 +225,8 @@ const {
   bottomNavigation,
   loadingConversations,
   searchQuery,
+  searchResults,
+  searching,
   selectedStudent,
   messages,
   loadingMessages,
@@ -188,10 +237,12 @@ const {
   filteredConversations,
   formatTime,
   selectConversation,
+  startNewChat,
   clearSelection,
   sendMessage,
   handleTyping,
-  initListeners
+  initListeners,
+  initiateCall
 } = useStaffSupportChat();
 
 const chatMessagesRef = ref(null);

@@ -1,22 +1,39 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
 import { withCache, invalidateCache } from '../utils/cache.js';
+import { analyzeText } from '../utils/moderation.js';
 
 // @desc    Get all posts
 // @route   GET /api/posts
 // @access  Public
 export const getPosts = async (req, res, next) => {
     try {
-        const posts = await withCache('posts:all', async () => {
-            return await prisma.post.findMany({
-                orderBy: { createdAt: 'desc' },
-                include: {
-                    author: {
-                        select: { fullName: true }
-                    }
+        const { category } = req.query;
+        
+        // Define where filter
+        const where = {
+            status: 'approved' // standard users can only see approved posts
+        };
+
+        if (category && category !== 'all') {
+            where.category = category;
+        }
+
+        const posts = await prisma.post.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            include: {
+                author: {
+                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                },
+                likes: {
+                    select: { userId: true }
+                },
+                _count: {
+                    select: { comments: true }
                 }
-            });
-        }, 900); // Cache for 15 minutes since announcements change rarely
+            }
+        });
 
         res.status(200).json(
             formatResponse(true, 'Posts retrieved successfully', { posts })
@@ -26,26 +43,38 @@ export const getPosts = async (req, res, next) => {
     }
 };
 
-// @desc    Get single post
+// @desc    Get single post details with comments
 // @route   GET /api/posts/:id
 // @access  Public
 export const getPost = async (req, res, next) => {
     try {
-        const post = await withCache(`posts:single:${req.params.id}`, async () => {
-            return await prisma.post.findUnique({
-                where: { id: req.params.id },
-                include: {
-                    author: {
-                        select: { fullName: true }
+        const { id } = req.params;
+
+        const post = await prisma.post.findUnique({
+            where: { id },
+            include: {
+                author: {
+                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                },
+                likes: {
+                    select: { userId: true }
+                },
+                comments: {
+                    where: {
+                        status: 'approved'
+                    },
+                    orderBy: { createdAt: 'asc' },
+                    include: {
+                        author: {
+                            select: { id: true, fullName: true, role: true, profilePhoto: true }
+                        }
                     }
                 }
-            });
-        }, 900);
+            }
+        });
 
         if (!post) {
-            return res.status(404).json(
-                formatResponse(false, 'Post not found')
-            );
+            return res.status(404).json(formatResponse(false, 'Post not found'));
         }
 
         res.status(200).json(
@@ -56,31 +85,65 @@ export const getPost = async (req, res, next) => {
     }
 };
 
-// @desc    Create new post
+// @desc    Create new community post (moderated by TensorFlow)
 // @route   POST /api/posts
-// @access  Private (Admin only)
+// @access  Private (Student/Staff/Admin)
 export const createPost = async (req, res, next) => {
     try {
-        const { title, content, type, status, isPinned, slug, coverImage } = req.body;
+        const { title, summary, content, category, coverImage } = req.body;
+        const authorId = req.user.id;
+
+        // Run TensorFlow.js Toxicity Model Analysis
+        const textToAnalyze = `${title}. ${content}`;
+        const analysis = await analyzeText(textToAnalyze);
+
+        let status = 'approved';
+        let moderationLog = null;
+
+        if (analysis.isToxic) {
+            moderationLog = JSON.stringify(analysis.scores);
+            if (analysis.maxProbability >= 0.85) {
+                status = 'rejected';
+            } else if (analysis.maxProbability >= 0.6) {
+                status = 'flagged';
+            }
+        }
 
         const post = await prisma.post.create({
             data: {
                 title,
+                summary,
                 content,
-                type,
+                category: category || 'general',
+                coverImage: coverImage || undefined,
                 status,
-                isPinned,
-                slug,
-                coverImage,
-                authorId: req.user.id
+                moderationLog,
+                authorId
+            },
+            include: {
+                author: {
+                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                }
             }
         });
 
-        // Invalidate posts cache
+        // Clear cache
         await invalidateCache('posts:');
 
+        let message = 'Post created successfully';
+        if (status === 'flagged') {
+            message = 'Post submitted, but held for moderation review.';
+        } else if (status === 'rejected') {
+            return res.status(400).json(
+                formatResponse(false, 'Post was rejected by AI content moderation filters due to inappropriate language.', {
+                    status,
+                    analysis
+                })
+            );
+        }
+
         res.status(201).json(
-            formatResponse(true, 'Post created successfully', { post })
+            formatResponse(true, message, { post, status })
         );
     } catch (error) {
         next(error);
@@ -89,51 +152,72 @@ export const createPost = async (req, res, next) => {
 
 // @desc    Update post
 // @route   PUT /api/posts/:id
-// @access  Private (Admin only)
+// @access  Private (Owner/Staff/Admin)
 export const updatePost = async (req, res, next) => {
     try {
-        const { title, content, type, status, isPinned, slug, coverImage } = req.body;
+        const { title, summary, content, category, coverImage } = req.body;
 
         const post = await prisma.post.findUnique({
             where: { id: req.params.id }
         });
 
         if (!post) {
-            return res.status(404).json(
-                formatResponse(false, 'Post not found')
-            );
+            return res.status(404).json(formatResponse(false, 'Post not found'));
+        }
+
+        // Authorize: Only author or staff/admin can edit
+        if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
+            return res.status(403).json(formatResponse(false, 'Not authorized to edit this post'));
+        }
+
+        // Re-run moderation on update
+        const textToAnalyze = `${title}. ${content}`;
+        const analysis = await analyzeText(textToAnalyze);
+
+        let status = 'approved';
+        let moderationLog = null;
+
+        if (analysis.isToxic) {
+            moderationLog = JSON.stringify(analysis.scores);
+            if (analysis.maxProbability >= 0.85) {
+                status = 'rejected';
+            } else if (analysis.maxProbability >= 0.6) {
+                status = 'flagged';
+            }
         }
 
         const updatedPost = await prisma.post.update({
             where: { id: req.params.id },
             data: {
                 title,
+                summary,
                 content,
-                type,
+                category,
+                coverImage,
                 status,
-                isPinned,
-                slug,
-                coverImage
+                moderationLog
             }
         });
 
-        // Invalidate posts cache
         await invalidateCache('posts:');
 
+        if (status === 'rejected') {
+            return res.status(400).json(
+                formatResponse(false, 'Post update was rejected by AI content moderation filters due to inappropriate language.')
+            );
+        }
+
         res.status(200).json(
-            formatResponse(true, 'Post updated successfully', { post: updatedPost })
+            formatResponse(true, status === 'flagged' ? 'Post updated, pending moderation.' : 'Post updated successfully', { post: updatedPost, status })
         );
     } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json(formatResponse(false, 'Post not found'));
-        }
         next(error);
     }
 };
 
 // @desc    Delete post
 // @route   DELETE /api/posts/:id
-// @access  Private (Admin only)
+// @access  Private (Owner/Staff/Admin)
 export const deletePost = async (req, res, next) => {
     try {
         const post = await prisma.post.findUnique({
@@ -141,25 +225,186 @@ export const deletePost = async (req, res, next) => {
         });
 
         if (!post) {
-            return res.status(404).json(
-                formatResponse(false, 'Post not found')
-            );
+            return res.status(404).json(formatResponse(false, 'Post not found'));
+        }
+
+        if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
+            return res.status(403).json(formatResponse(false, 'Not authorized to delete this post'));
         }
 
         await prisma.post.delete({
             where: { id: req.params.id }
         });
 
-        // Invalidate posts cache
         await invalidateCache('posts:');
 
+        res.status(200).json(formatResponse(true, 'Post deleted successfully'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Toggle Like on a post
+// @route   POST /api/posts/:id/like
+// @access  Private
+export const toggleLikePost = async (req, res, next) => {
+    try {
+        const postId = req.params.id;
+        const userId = req.user.id;
+
+        const like = await prisma.postLike.findUnique({
+            where: {
+                postId_userId: { postId, userId }
+            }
+        });
+
+        if (like) {
+            await prisma.postLike.delete({
+                where: {
+                    postId_userId: { postId, userId }
+                }
+            });
+            return res.status(200).json(formatResponse(true, 'Post unliked successfully', { liked: false }));
+        } else {
+            await prisma.postLike.create({
+                data: { postId, userId }
+            });
+            return res.status(200).json(formatResponse(true, 'Post liked successfully', { liked: true }));
+        }
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Add a comment to a post (moderated by TensorFlow)
+// @route   POST /api/posts/:id/comments
+// @access  Private
+export const addComment = async (req, res, next) => {
+    try {
+        const postId = req.params.id;
+        const { content } = req.body;
+        const authorId = req.user.id;
+
+        // Moderate Comment using TensorFlow
+        const analysis = await analyzeText(content);
+        let status = 'approved';
+
+        if (analysis.isToxic && analysis.maxProbability >= 0.7) {
+            // Comments are stricter - auto-reject or flag if probability is >= 0.7
+            status = 'rejected';
+            return res.status(400).json(
+                formatResponse(false, 'Comment was rejected by AI content moderation filters due to toxic content.')
+            );
+        }
+
+        const comment = await prisma.comment.create({
+            data: {
+                content,
+                postId,
+                authorId,
+                status
+            },
+            include: {
+                author: {
+                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                }
+            }
+        });
+
+        res.status(201).json(formatResponse(true, 'Comment added successfully', { comment }));
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Delete comment
+// @route   DELETE /api/posts/:id/comments/:commentId
+// @access  Private (Owner/Staff/Admin)
+export const deleteComment = async (req, res, next) => {
+    try {
+        const { commentId } = req.params;
+
+        const comment = await prisma.comment.findUnique({
+            where: { id: commentId }
+        });
+
+        if (!comment) {
+            return res.status(404).json(formatResponse(false, 'Comment not found'));
+        }
+
+        if (comment.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
+            return res.status(403).json(formatResponse(false, 'Not authorized to delete this comment'));
+        }
+
+        await prisma.comment.delete({
+            where: { id: commentId }
+        });
+
+        res.status(200).json(formatResponse(true, 'Comment deleted successfully'));
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Get all flagged or rejected posts (Staff/Admin only)
+// @route   GET /api/posts/moderation
+// @access  Private (Staff/Admin only)
+export const getModerationQueue = async (req, res, next) => {
+    try {
+        const posts = await prisma.post.findMany({
+            where: {
+                status: {
+                    in: ['flagged', 'rejected']
+                }
+            },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                author: {
+                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                }
+            }
+        });
+
         res.status(200).json(
-            formatResponse(true, 'Post deleted successfully')
+            formatResponse(true, 'Moderation queue retrieved', { posts })
         );
     } catch (error) {
-        if (error.code === 'P2025') {
-            return res.status(404).json(formatResponse(false, 'Post not found'));
-        }
+        next(error);
+    }
+};
+
+// @desc    Manually approve a flagged post
+// @route   PUT /api/posts/:id/approve
+// @access  Private (Staff/Admin only)
+export const approvePost = async (req, res, next) => {
+    try {
+        const updatedPost = await prisma.post.update({
+            where: { id: req.params.id },
+            data: { status: 'approved' }
+        });
+
+        await invalidateCache('posts:');
+
+        res.status(200).json(formatResponse(true, 'Post approved and published.', { post: updatedPost }));
+    } catch (error) {
+        next(error);
+    }
+};
+
+// @desc    Manually reject a flagged post
+// @route   PUT /api/posts/:id/reject
+// @access  Private (Staff/Admin only)
+export const rejectPost = async (req, res, next) => {
+    try {
+        const updatedPost = await prisma.post.update({
+            where: { id: req.params.id },
+            data: { status: 'rejected' }
+        });
+
+        await invalidateCache('posts:');
+
+        res.status(200).json(formatResponse(true, 'Post rejected.', { post: updatedPost }));
+    } catch (error) {
         next(error);
     }
 };

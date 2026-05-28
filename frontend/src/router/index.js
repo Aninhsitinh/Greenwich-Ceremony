@@ -138,6 +138,11 @@ const routes = [
                 name: 'StudentSupportChat',
                 component: () => import('@/views/student/StudentChat.vue'),
             },
+            {
+                path: 'community',
+                name: 'StudentCommunity',
+                component: () => import('@/views/student/Community.vue'),
+            },
         ],
     },
     // Staff Routes
@@ -205,6 +210,11 @@ const routes = [
                 path: 'chat',
                 name: 'StaffSupportChat',
                 component: () => import('@/views/staff/SupportChat.vue'),
+            },
+            {
+                path: 'community',
+                name: 'StaffCommunityModeration',
+                component: () => import('@/views/staff/CommunityModeration.vue'),
             },
             {
                 path: 'student-list',
