@@ -109,6 +109,26 @@ export const getConversations = async (req, res) => {
                     senderRole: 'system'
                 };
 
+                // Check if this is a support room for the student
+                const isStudentSupportRoom = (userRole === 'student' && room.id === userId);
+
+                if (isStudentSupportRoom) {
+                    return {
+                        roomId: room.id,
+                        isGroup: false,
+                        name: 'Greenwich Support',
+                        student: {
+                            id: 'support_staff',
+                            fullName: 'Greenwich Support',
+                            email: 'support@greenwich.edu.vn',
+                            studentId: 'SUPPORT',
+                            profilePhoto: null,
+                            role: 'staff'
+                        },
+                        lastMessage: lastMessageObj
+                    };
+                }
+
                 // Find the other member.
                 // In DMs, it's the member who is not the logged-in user.
                 let otherMember = room.members.find(m => m.userId !== userId)?.user || null;
