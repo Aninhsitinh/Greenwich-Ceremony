@@ -63,7 +63,7 @@
                 <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
                   <img
                     v-if="conv.student.profilePhoto"
-                    :src="conv.student.profilePhoto"
+                    :src="getFileUrl(conv.student.profilePhoto)"
                     :alt="conv.student.fullName"
                     class="w-full h-full rounded-full object-cover"
                   />
@@ -117,7 +117,7 @@
                 <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
                   <img
                     v-if="selectedStudent.profilePhoto"
-                    :src="selectedStudent.profilePhoto"
+                    :src="getFileUrl(selectedStudent.profilePhoto)"
                     :alt="selectedStudent.fullName"
                     class="w-full h-full object-cover"
                   />
@@ -167,6 +167,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useStaffSupportChat } from '@/composables/staff/useStaffSupportChat';
+import { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import ChatMessages from '@/components/support-chat/ChatMessages.vue';
 import ChatInput from '@/components/support-chat/ChatInput.vue';

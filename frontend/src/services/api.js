@@ -16,7 +16,7 @@ export const getFileUrl = (path) => {
         path = path.split('greenwich-ceremony-hrae.vercel.app').pop();
     }
     
-    if (path.startsWith('http')) return path;
+    if (path.startsWith('http') || path.startsWith('data:')) return path;
     
     // In production, we need the absolute backend URL.
     let base = apiBaseUrl;

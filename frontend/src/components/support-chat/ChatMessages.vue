@@ -16,13 +16,13 @@
         :class="msg.senderRole !== 'student' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'"
       >
         <img 
-          v-if="msg.senderId?.profilePhoto || msg.profilePhoto" 
-          :src="msg.senderId?.profilePhoto || msg.profilePhoto" 
+          v-if="msg.sender?.profilePhoto || msg.profilePhoto" 
+          :src="getFileUrl(msg.sender?.profilePhoto || msg.profilePhoto)" 
           :alt="msg.senderRole !== 'student' ? 'Staff' : 'Student'"
           class="w-full h-full object-cover"
         />
         <span v-else>
-          {{ msg.senderRole !== 'student' ? 'S' : selectedStudent?.fullName?.charAt(0).toUpperCase() }}
+          {{ msg.senderRole !== 'student' ? (msg.sender?.fullName?.charAt(0).toUpperCase() || 'S') : selectedStudent?.fullName?.charAt(0).toUpperCase() }}
         </span>
       </div>
 
@@ -52,8 +52,16 @@
     </div>
     
     <div v-if="isTyping" class="flex gap-3">
-       <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-bold text-gray-600 dark:text-gray-300">
-         {{ selectedStudent?.fullName?.charAt(0).toUpperCase() }}
+       <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold overflow-hidden bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
+         <img 
+           v-if="selectedStudent?.profilePhoto" 
+           :src="getFileUrl(selectedStudent.profilePhoto)" 
+           :alt="selectedStudent?.fullName"
+           class="w-full h-full object-cover"
+         />
+         <span v-else>
+           {{ selectedStudent?.fullName?.charAt(0).toUpperCase() }}
+         </span>
        </div>
        <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 rounded-2xl rounded-bl-none shadow-sm">
          <div class="flex gap-1">
@@ -68,6 +76,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { getFileUrl } from '@/services/api';
 
 defineProps({
   messages: {
