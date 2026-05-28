@@ -29,12 +29,12 @@
         <div class="flex items-center gap-3 sm:gap-5">
           <div class="w-10 h-10 sm:w-14 sm:h-14 p-2 sm:p-2.5 bg-white dark:bg-slate-800/50 border border-slate-100 dark:border-white/5 rounded-2xl shadow-sm dark:shadow-xl transition-transform hover:scale-105 duration-300">
             <img 
-              src="@/assets/images/logo Greenwich Dark.png" 
+              src="@/assets/images/Logo Greenwich Light.png" 
               alt="Greenwich" 
               class="w-full h-full object-contain dark:hidden"
             />
             <img 
-              src="@/assets/images/Logo Greenwich Light.png" 
+              src="@/assets/images/logo Greenwich Dark.png" 
               alt="Greenwich" 
               class="w-full h-full object-contain hidden dark:block"
             />
