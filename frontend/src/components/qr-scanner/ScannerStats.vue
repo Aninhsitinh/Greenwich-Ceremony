@@ -24,7 +24,7 @@
         <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'entry' ? 'bg-white/20' : 'bg-white/10']">
           <span class="material-symbols-outlined text-lg">door_open</span>
         </div>
-        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Entry Gate</span>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">{{ $t('staff.qr_scanner_view.entry_gate') }}</span>
       </button>
 
       <!-- 2. Logistics Desk -->
@@ -40,7 +40,7 @@
         <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'logistics' ? 'bg-white/20' : 'bg-white/10']">
           <span class="material-symbols-outlined text-lg">inventory_2</span>
         </div>
-        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Collection</span>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">{{ $t('staff.qr_scanner_view.collection') }}</span>
       </button>
 
       <!-- 3. Return Desk -->
@@ -56,7 +56,7 @@
         <div :class="['w-8 h-8 rounded-xl flex items-center justify-center transition-colors', currentMode === 'return' ? 'bg-white/20' : 'bg-white/10']">
           <span class="material-symbols-outlined text-lg">assignment_return</span>
         </div>
-        <span class="text-[9px] font-black uppercase tracking-wider leading-none">Gown Return</span>
+        <span class="text-[9px] font-black uppercase tracking-wider leading-none">{{ $t('staff.qr_scanner_view.gown_return') }}</span>
       </button>
     </div>
   </div>

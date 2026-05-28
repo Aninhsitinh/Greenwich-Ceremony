@@ -5,7 +5,7 @@
         :value="newMessage"
         @input="$emit('update:newMessage', $event.target.value)"
         type="text"
-        placeholder="Type a message..."
+        :placeholder="$t('staff.chat_view.type_message')"
         @keydown="$emit('typing')"
         class="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary transition-all dark:text-white"
       />

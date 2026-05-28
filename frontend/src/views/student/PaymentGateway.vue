@@ -13,8 +13,8 @@
       <div class="w-full lg:w-2/3 bg-white dark:bg-black flex flex-col relative">
          <!-- Header -->
          <div class="p-6 border-b border-gray-100 dark:border-white/10 flex items-center justify-between">
-            <h2 class="text-lg font-bold text-black dark:text-white">Bank Transfer via QR Code</h2>
-            <button @click="cancelPayment" class="text-sm text-gray-500 hover:text-red-500 transition-colors">Cancel</button>
+            <h2 class="text-lg font-bold text-black dark:text-white">{{ $t('student.payment_view.bank_transfer_qr') }}</h2>
+            <button @click="cancelPayment" class="text-sm text-gray-500 hover:text-red-500 transition-colors">{{ $t('common.cancel') }}</button>
          </div>
 
          <!-- Content -->

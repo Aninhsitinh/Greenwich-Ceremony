@@ -39,7 +39,7 @@
         <!-- Premium Shimming Progress Bar -->
         <div v-if="stat.progress" class="mt-5 relative z-10">
           <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-bold font-mono mb-1.5">
-            <span>Progress</span>
+            <span>{{ $t('staff.dashboard_view.progress') }}</span>
             <span>{{ Math.round(stat.progress) }}%</span>
           </div>
           <div class="h-2 bg-slate-100 dark:bg-slate-950 rounded-full overflow-hidden border border-slate-200/40 dark:border-slate-850">

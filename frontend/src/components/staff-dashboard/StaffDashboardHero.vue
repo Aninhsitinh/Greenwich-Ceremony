@@ -32,7 +32,7 @@
           </p>
           <p class="text-slate-400 text-xs font-semibold uppercase tracking-widest mt-1 flex items-center gap-1.5">
             <span class="material-symbols-outlined text-sm text-emerald-400">admin_panel_settings</span>
-            Ceremony Administration Command
+            {{ $t('staff.dashboard_view.command_center') }}
           </p>
         </div>
       </div>
@@ -40,7 +40,7 @@
       <!-- Premium Glass Date Widget -->
       <div class="text-left md:text-right shrink-0">
         <div class="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] flex flex-col md:items-end justify-center min-w-[200px] transition-all hover:bg-white/[0.08] hover:border-emerald-500/30">
-          <p class="text-slate-400 text-[10px] uppercase tracking-[0.25em] font-black mb-1.5">OPERATIONAL DATE</p>
+          <p class="text-slate-400 text-[10px] uppercase tracking-[0.25em] font-black mb-1.5">{{ $t('staff.dashboard_view.operational_date') }}</p>
           <p class="text-xl font-black text-white font-mono tracking-tight drop-shadow-[0_2px_5px_rgba(0,0,0,0.3)]">{{ currentDate }}</p>
           
           <div class="mt-3 pt-3 border-t border-white/5 w-full flex items-center md:justify-end gap-2.5">
@@ -48,7 +48,7 @@
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 shadow-[0_0_8px_#10b981]"></span>
             </div>
-            <span class="text-[9px] font-black text-slate-300 uppercase tracking-widest">SYSTEM SECURE • ONLINE</span>
+            <span class="text-[9px] font-black text-slate-300 uppercase tracking-widest">{{ $t('staff.dashboard_view.system_secure') }}</span>
           </div>
         </div>
       </div>

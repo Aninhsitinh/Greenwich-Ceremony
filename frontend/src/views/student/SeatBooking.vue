@@ -43,8 +43,8 @@
           <!-- Interactive Floor Plan -->
           <div class="bg-white dark:bg-black rounded-3xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-premium">
             <div class="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex justify-between items-center bg-gray-50/50 dark:bg-white/5">
-               <h3 class="text-sm font-black text-black dark:text-white uppercase tracking-widest">Interactive Floor Plan</h3>
-               <span class="text-[10px] font-bold text-indigo-500 uppercase">Live View</span>
+               <h3 class="text-sm font-black text-black dark:text-white uppercase tracking-widest">{{ $t('student.seat_booking_view.interactive_floor_plan') }}</h3>
+               <span class="text-[10px] font-bold text-indigo-500 uppercase">{{ $t('student.seat_booking_view.live_view') }}</span>
             </div>
             <InteractiveFloorPlan :my-seats="myBookings" />
           </div>

@@ -23,13 +23,13 @@
       >
         <!-- Header -->
         <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">Active Chats</h2>
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">{{ $t('staff.chat_view.active_chats') }}</h2>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search students..."
+              :placeholder="$t('staff.chat_view.search_students')"
               class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white placeholder-gray-400"
             />
           </div>
@@ -43,7 +43,7 @@
 
           <div v-else-if="filteredConversations.length === 0" class="flex flex-col items-center justify-center p-10 text-center text-gray-400">
             <span class="material-symbols-outlined text-5xl mb-3 opacity-40">forum</span>
-            <p class="text-sm font-medium">No conversations yet</p>
+            <p class="text-sm font-medium">{{ $t('staff.chat_view.no_conversations') }}</p>
           </div>
 
           <div v-else>
@@ -79,7 +79,7 @@
                   <p class="text-xs text-gray-500 dark:text-gray-400 mb-0.5">{{ conv.student.studentId }}</p>
                   <div class="flex items-center justify-between gap-2">
                     <p class="text-xs text-gray-400 dark:text-gray-500 truncate">
-                      <span v-if="conv.lastMessage.senderRole !== 'student'" class="font-semibold mr-0.5">You:</span>
+                      <span v-if="conv.lastMessage.senderRole !== 'student'" class="font-semibold mr-0.5">{{ $t('staff.chat_view.you') }}:</span>
                       {{ conv.lastMessage.message }}
                     </p>
                     <div v-if="!conv.lastMessage.isRead && conv.lastMessage.senderRole === 'student'" class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
@@ -131,7 +131,7 @@
               <div class="min-w-0">
                 <h3 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ selectedStudent.fullName }}</h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  <span :class="isStudentOnline ? 'text-green-500 font-medium' : ''">{{ isStudentOnline ? 'Online' : 'Offline' }}</span>
+                  <span :class="isStudentOnline ? 'text-green-500 font-medium' : ''">{{ isStudentOnline ? $t('staff.chat_view.online') : $t('staff.chat_view.offline') }}</span>
                   • {{ selectedStudent.studentId }}
                 </p>
               </div>

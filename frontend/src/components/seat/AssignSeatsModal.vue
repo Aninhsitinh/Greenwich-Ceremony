@@ -116,7 +116,7 @@
         </div>
 
         <div class="px-6 pb-6 flex gap-3 flex-shrink-0 border-t border-gray-100 dark:border-gray-700 pt-4">
-          <button @click="$emit('close')" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">Cancel</button>
+          <button @click="$emit('close')" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">{{ $t('common.cancel') }}</button>
           <button @click="$emit('submit')" :disabled="!assignTarget || assigningSeats || (!assignForm.studentSeat && !assignForm.parent1Seat && !assignForm.parent2Seat)"
             class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <div v-if="assigningSeats" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

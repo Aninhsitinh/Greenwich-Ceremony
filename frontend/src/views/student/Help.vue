@@ -12,7 +12,7 @@
         <input 
           v-model="searchQuery"
           type="text" 
-          placeholder="Search for help..."
+          :placeholder="$t('student.help_view.search_placeholder')"
           class="w-full h-12 pl-12 pr-4 bg-white dark:bg-black border border-gray-100 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent outline-none transition-all dark:text-white shadow-sm"
         />
       </div>
@@ -37,7 +37,7 @@
         <div class="p-6 border-b border-gray-50 dark:border-white/10">
            <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
              <span class="material-symbols-outlined text-gray-500">help</span>
-             Frequently Asked Questions
+             {{ $t('student.help_view.faq_title') }}
            </h2>
         </div>
         
@@ -69,7 +69,7 @@
           <div class="p-6 border-b border-gray-50 dark:border-white/10">
              <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
                <span class="material-symbols-outlined text-gray-500">support_agent</span>
-               Contact Support
+               {{ $t('student.help_view.contact_support') }}
              </h2>
           </div>
           
@@ -79,7 +79,7 @@
                 <span class="material-symbols-outlined text-black dark:text-white">mail</span>
               </div>
               <div>
-                <p class="font-bold text-black dark:text-white text-sm">Email Support</p>
+                <p class="font-bold text-black dark:text-white text-sm">{{ $t('student.help_view.email_support') }}</p>
                 <p class="text-xs text-blue-600 dark:text-blue-400">graduation@greenwich.edu.vn</p>
               </div>
             </a>
@@ -89,7 +89,7 @@
                 <span class="material-symbols-outlined text-black dark:text-white">phone</span>
               </div>
               <div class="flex-1">
-                <p class="font-bold text-black dark:text-white text-sm mb-1">Hotline & Phone</p>
+                <p class="font-bold text-black dark:text-white text-sm mb-1">{{ $t('student.help_view.hotline_phone') }}</p>
                 <div class="flex flex-col gap-1">
                    <p class="text-xs text-green-600 dark:text-green-400">
                      Hotline: <a href="tel:0933108554" class="hover:underline">0933.108.554</a> - <a href="tel:0971294545" class="hover:underline">0971.294.545</a>
@@ -102,9 +102,9 @@
             </div>
             
             <div class="pt-4 border-t border-gray-50 dark:border-white/10">
-               <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Office Hours</p>
-               <p class="text-sm text-gray-600 dark:text-gray-400">Mon - Fri: 8:00 AM - 5:00 PM</p>
-               <p class="text-sm text-gray-600 dark:text-gray-400">Sat: 8:00 AM - 12:00 PM</p>
+               <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{{ $t('student.help_view.office_hours') }}</p>
+               <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('student.help_view.mon_fri') }}</p>
+               <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('student.help_view.sat') }}</p>
             </div>
           </div>
         </div>
@@ -114,7 +114,7 @@
           <div class="p-6 border-b border-gray-50 dark:border-white/10">
              <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
                <span class="material-symbols-outlined text-gray-500">location_on</span>
-               Venue Information
+               {{ $t('student.help_view.venue_info') }}
              </h2>
           </div>
           
@@ -131,11 +131,11 @@
           
           <div class="p-6">
             <h3 class="font-bold text-black dark:text-white mb-2">FPT Greenwich Vietnam</h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">590 Vo Van Kiet, Cau Kho Ward, District 1, HCMC</p>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ $t('student.help_view.venue_address') }}</p>
             
             <div class="flex gap-2 text-xs text-gray-500">
-               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">Gates open 7:30 AM</span>
-               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">Parking available</span>
+               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">{{ $t('student.help_view.gates_open') }}</span>
+               <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">{{ $t('student.help_view.parking_available') }}</span>
             </div>
           </div>
         </div>
@@ -173,48 +173,48 @@ const bottomNavigation = computed(() => [
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
 ]);
 
-const quickHelp = [
-  { id: 1, label: 'Registration', icon: 'how_to_reg', section: 'faq' },
-  { id: 2, label: 'Payment', icon: 'payments', section: 'faq' },
-  { id: 3, label: 'Venue', icon: 'location_on', section: 'venue' },
-  { id: 4, label: 'Contact', icon: 'support_agent', section: 'contact' },
-];
+const quickHelp = computed(() => [
+  { id: 1, label: t('student.help_view.quick_help_reg'), icon: 'how_to_reg', section: 'faq' },
+  { id: 2, label: t('student.help_view.quick_help_pay'), icon: 'payments', section: 'faq' },
+  { id: 3, label: t('student.help_view.quick_help_venue'), icon: 'location_on', section: 'venue' },
+  { id: 4, label: t('student.help_view.quick_help_contact'), icon: 'support_agent', section: 'contact' },
+]);
 
-const faqs = [
+const faqs = computed(() => [
   {
-    question: 'How do I register for the graduation ceremony?',
-    answer: 'Go to the Registration page from the sidebar menu. Fill in your details including gown size preference, then submit your registration. You will receive a confirmation email once approved.'
+    question: t('student.help_view.faq_q1'),
+    answer: t('student.help_view.faq_a1')
   },
   {
-    question: 'How many guests can I bring?',
-    answer: 'Each graduating student can bring up to 2 guests. You can book additional guest seats for an extra fee if available. Guest tickets must be booked through the Seat Booking page.'
+    question: t('student.help_view.faq_q2'),
+    answer: t('student.help_view.faq_a2')
   },
   {
-    question: 'What is the dress code for the ceremony?',
-    answer: 'Graduates must wear the official academic gown, cap, and hood. Smart formal attire is recommended underneath. Guests should wear formal or business casual attire.'
+    question: t('student.help_view.faq_q3'),
+    answer: t('student.help_view.faq_a3')
   },
   {
-    question: 'How do I get my graduation gown?',
-    answer: 'Gowns can be collected from the designated collection point starting 3 days before the ceremony. Bring your student ID and digital ticket. Gown rental fee must be paid before collection.'
+    question: t('student.help_view.faq_q4'),
+    answer: t('student.help_view.faq_a4')
   },
   {
-    question: 'What payment methods are accepted?',
-    answer: 'We accept Cash, Bank Card (Visa/Mastercard/JCB), and QR payments (VNPay, MoMo, ZaloPay). You can pay online through the Payment page or at the Finance Office.'
+    question: t('student.help_view.faq_q5'),
+    answer: t('student.help_view.faq_a5')
   },
   {
-    question: 'Can I change my seat after booking?',
-    answer: 'Seat changes are allowed up to 7 days before the ceremony, subject to availability. Contact the support team or visit the Seat Booking page to make changes.'
+    question: t('student.help_view.faq_q6'),
+    answer: t('student.help_view.faq_a6')
   },
   {
-    question: 'How do I download my digital ticket?',
-    answer: 'Go to the My Ticket page and click Download. The ticket includes a QR code for check-in. You can also save a screenshot for offline access.'
-  },
-];
+    question: t('student.help_view.faq_q7'),
+    answer: t('student.help_view.faq_a7')
+  }
+]);
 
 const filteredFaqs = computed(() => {
-  if (!searchQuery.value) return faqs;
+  if (!searchQuery.value) return faqs.value;
   const query = searchQuery.value.toLowerCase();
-  return faqs.filter(faq => 
+  return faqs.value.filter(faq => 
     faq.question.toLowerCase().includes(query) || 
     faq.answer.toLowerCase().includes(query)
   );

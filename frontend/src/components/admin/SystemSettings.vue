@@ -5,7 +5,7 @@
         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
           <span class="material-symbols-outlined text-white text-2xl">settings_system_daydream</span>
         </div>
-        System Settings
+        {{ $t('admin.settings') }}
       </h2>
     </div>
 
@@ -17,7 +17,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Ceremony Date -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Ceremony Date & Time</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.ceremony_date_time') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-blue-500">event</span>
@@ -34,7 +34,7 @@
 
         <!-- Registration Deadline -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Registration Deadline</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.registration_deadline') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-red-500">timer_off</span>
@@ -50,7 +50,7 @@
 
         <!-- Gown Collection Start -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Gown Collection Start</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.gown_collection_start') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-amber-500">checkroom</span>
@@ -66,7 +66,7 @@
 
         <!-- Gown Collection End -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Gown Collection End</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.gown_collection_end') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-amber-500">schedule</span>
@@ -82,7 +82,7 @@
 
         <!-- Ceremony Location -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Ceremony Location</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.ceremony_location') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-blue-500">location_on</span>
@@ -109,7 +109,7 @@
 
         <!-- Gown Collection Location -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Gown Collection Location</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.gown_collection_location') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-amber-500">location_on</span>
@@ -136,7 +136,7 @@
 
         <!-- Rehearsal Date -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Rehearsal Date & Time</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.rehearsal_date_time') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-purple-500">event</span>
@@ -151,7 +151,7 @@
 
         <!-- Rehearsal Location -->
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Rehearsal Location</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('staff.settings_view.rehearsal_location') }}</label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-purple-500">location_on</span>
@@ -185,7 +185,7 @@
         >
           <span class="material-symbols-outlined" v-if="!saving">save</span>
           <div v-else class="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>
-          {{ saving ? 'Updating Settings...' : 'Update Settings' }}
+          {{ saving ? $t('staff.settings_view.updating_settings') : $t('staff.settings_view.update_settings') }}
         </button>
       </div>
     </form>
@@ -197,8 +197,8 @@
       >
         <span class="material-symbols-outlined text-3xl">check_circle</span>
         <div>
-          <p class="font-bold">Settings Updated!</p>
-          <p class="text-sm opacity-90">System configurations have been saved.</p>
+          <p class="font-bold">{{ $t('staff.settings_view.settings_updated') }}</p>
+          <p class="text-sm opacity-90">{{ $t('staff.settings_view.settings_saved') }}</p>
         </div>
       </div>
   </div>

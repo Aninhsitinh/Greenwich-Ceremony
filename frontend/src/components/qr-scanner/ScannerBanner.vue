@@ -11,7 +11,7 @@
         <span class="material-symbols-outlined text-3xl">{{ scanResult.success ? 'check_circle' : 'cancel' }}</span>
       </div>
       <div class="flex-1">
-        <p class="font-black text-base">{{ scanResult.success ? '✓ Action Success' : '✗ Error' }}</p>
+        <p class="font-black text-base">{{ scanResult.success ? $t('staff.qr_scanner_view.action_success') : $t('staff.qr_scanner_view.error') }}</p>
         <p class="text-white/80 text-sm">{{ scanResult.message }}</p>
       </div>
     </div>

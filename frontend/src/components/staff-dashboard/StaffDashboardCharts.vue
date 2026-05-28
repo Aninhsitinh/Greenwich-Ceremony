@@ -5,11 +5,11 @@
       <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
       
       <div class="flex items-center justify-between mb-6">
-        <div class="space-y-1">
-          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Operational Telemetry</p>
+        <div>
+          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">{{ $t('staff.dashboard_view.operational_telemetry') }}</p>
           <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
             <span class="material-symbols-outlined text-indigo-500 text-xl">timeline</span>
-            Registration Timeline (Last 7 Days)
+            {{ $t('staff.dashboard_view.registration_timeline') }}
           </h2>
         </div>
       </div>
@@ -21,7 +21,7 @@
          <Line v-else-if="timelineChartData" :data="timelineChartData" :options="chartOptions" />
          <div v-else class="text-center py-10 space-y-2">
             <span class="material-symbols-outlined text-4xl text-slate-350 dark:text-slate-650">query_stats</span>
-            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">No timeline data available</p>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">{{ $t('staff.dashboard_view.no_timeline_data') }}</p>
          </div>
       </div>
     </div>
@@ -31,11 +31,11 @@
       <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
       
       <div class="flex items-center justify-between mb-6">
-        <div class="space-y-1">
-          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">Demographics Distribution</p>
+        <div>
+          <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">{{ $t('staff.dashboard_view.demographics_distribution') }}</p>
           <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
             <span class="material-symbols-outlined text-teal-500 text-xl">pie_chart</span>
-            Registrations by Major
+            {{ $t('staff.dashboard_view.registrations_by_major') }}
           </h2>
         </div>
       </div>
@@ -47,7 +47,7 @@
          <Doughnut v-else-if="majorsChartData" :data="majorsChartData" :options="chartOptions" />
          <div v-else class="text-center py-10 space-y-2">
             <span class="material-symbols-outlined text-4xl text-slate-350 dark:text-slate-650">pie_chart_off</span>
-            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">No distribution data available</p>
+            <p class="text-slate-400 text-xs font-bold uppercase tracking-wider">{{ $t('staff.dashboard_view.no_distribution_data') }}</p>
          </div>
       </div>
     </div>

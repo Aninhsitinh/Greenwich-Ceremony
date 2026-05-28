@@ -2,7 +2,7 @@
   <div class="sticky top-0 z-50 bg-black/20 backdrop-blur-2xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
       <span class="material-symbols-outlined text-white/80">qr_code_scanner</span>
-      <h1 class="text-white font-black text-sm uppercase tracking-wider hidden sm:block">Workstation Scanner</h1>
+      <h1 class="text-white font-black text-sm uppercase tracking-wider hidden sm:block">{{ $t('staff.qr_scanner_view.workstation_scanner') }}</h1>
     </div>
     <div class="flex items-center gap-2">
       <!-- Offline Indicator / Sync Button -->
@@ -10,15 +10,15 @@
         v-if="offlineScansCount > 0" 
         @click="$emit('sync-offline')" 
         class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 hover:bg-amber-500/30 transition-all text-xs font-bold shadow-lg animate-pulse"
-        title="Click to sync offline records"
+        :title="$t('staff.qr_scanner_view.sync_offline_tooltip')"
       >
         <span class="material-symbols-outlined text-sm animate-spin">sync</span>
-        <span>{{ offlineScansCount }} Pending</span>
+        <span>{{ offlineScansCount }} {{ $t('staff.qr_scanner_view.pending') }}</span>
       </button>
       
       <div v-else-if="syncStatus === 'offline'" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-bold">
         <span class="material-symbols-outlined text-sm">cloud_off</span>
-        <span>Offline</span>
+        <span>{{ $t('staff.chat_view.offline') }}</span>
       </div>
 
       <!-- Color palette indicator -->

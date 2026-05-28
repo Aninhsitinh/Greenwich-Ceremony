@@ -10,14 +10,14 @@
       <div class="flex items-center justify-between">
         <button @click="$router.push('/student/dashboard')" class="flex items-center gap-2 text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors">
           <span class="material-symbols-outlined">arrow_back</span>
-          <span class="text-sm font-semibold">Back to Dashboard</span>
+          <span class="text-sm font-semibold">{{ $t('student.back_to_dashboard') }}</span>
         </button>
       </div>
 
       <!-- Offline Banner -->
       <div v-if="!isOnline" class="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 px-4 py-3 rounded-xl flex items-center gap-3">
         <span class="material-symbols-outlined">wifi_off</span>
-        <span class="font-medium text-sm">You're offline. Displaying cached registration information.</span>
+        <span class="font-medium text-sm">{{ $t('student.offline_warning') }}</span>
       </div>
 
       <!-- Messages -->

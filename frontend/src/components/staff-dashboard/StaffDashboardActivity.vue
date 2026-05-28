@@ -62,10 +62,10 @@
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
               <span class="material-symbols-outlined text-purple-500">pending_actions</span>
-              Recent Operational Log
+              {{ $t('staff.dashboard_view.recent_operational_log') }}
             </h2>
             <button class="text-xs font-black uppercase tracking-wider text-slate-400 hover:text-indigo-500 transition-colors">
-              Refresh Feed
+              {{ $t('staff.dashboard_view.refresh_feed') }}
             </button>
           </div>
           
@@ -113,7 +113,7 @@
               
               <div v-if="recentActivity.length === 0" class="text-center py-12 space-y-3">
                  <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-700">hourglass_empty</span>
-                 <p class="text-slate-400 text-xs font-black uppercase tracking-widest">No recent operational logs available</p>
+                 <p class="text-slate-400 text-xs font-black uppercase tracking-widest">{{ $t('staff.dashboard_view.no_recent_logs') }}</p>
               </div>
             </template>
           </div>
@@ -132,25 +132,25 @@
           <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full mb-3">
               <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span>
-              <span class="text-[9px] font-black uppercase tracking-[0.25em] text-emerald-300">Live Ticket Verification Terminal</span>
+              <span class="text-[9px] font-black uppercase tracking-[0.25em] text-emerald-300">{{ $t('staff.dashboard_view.live_verification_terminal') }}</span>
             </div>
-            <h3 class="text-xl font-black tracking-tight uppercase">Today's Live Verification HUD</h3>
+            <h3 class="text-xl font-black tracking-tight uppercase">{{ $t('staff.dashboard_view.todays_live_hud') }}</h3>
           </div>
           
           <div class="flex items-center gap-8 md:gap-12 flex-wrap">
             <div class="space-y-1">
               <p class="text-4xl font-black text-emerald-400 font-mono tracking-tighter">{{ scanStats.valid }}</p>
-              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Valid Entry Passes</p>
+              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">{{ $t('staff.dashboard_view.valid_entry_passes') }}</p>
             </div>
             <div class="hidden sm:block w-px h-12 bg-slate-800"></div>
             <div class="space-y-1">
               <p class="text-4xl font-black text-rose-500 font-mono tracking-tighter">{{ scanStats.invalid }}</p>
-              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Invalid Attempts</p>
+              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">{{ $t('staff.dashboard_view.invalid_attempts') }}</p>
             </div>
             <div class="hidden sm:block w-px h-12 bg-slate-800"></div>
             <div class="space-y-1">
               <p class="text-4xl font-black text-slate-100 font-mono tracking-tighter">{{ scanStats.total }}</p>
-              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">Total Checks Today</p>
+              <p class="text-[9px] text-slate-500 font-black uppercase tracking-widest">{{ $t('staff.dashboard_view.total_checks_today') }}</p>
             </div>
           </div>
         </div>
@@ -183,8 +183,8 @@
             </div>
           </div>
           <div>
-            <p class="text-xs font-black uppercase tracking-wider text-slate-200">Terminal Integrity</p>
-            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-0.5">Ticket Authentication rate</p>
+            <p class="text-xs font-black uppercase tracking-wider text-slate-200">{{ $t('staff.dashboard_view.terminal_integrity') }}</p>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tight mt-0.5">{{ $t('staff.dashboard_view.ticket_auth_rate') }}</p>
           </div>
         </div>
       </div>
