@@ -92,46 +92,68 @@ export const getConversations = async (req, res) => {
             });
         }
 
-        // Format conversations
-        const formattedConversations = rooms
-            .map(room => {
-                const lastMsg = room.messages[0];
-                
-                const lastMessageObj = lastMsg ? {
-                    message: lastMsg.message,
-                    createdAt: lastMsg.createdAt,
-                    isRead: lastMsg.isRead || lastMsg.senderId === userId,
-                    senderRole: lastMsg.senderRole
-                } : {
-                    message: 'No messages yet. Say hi!',
-                    createdAt: room.createdAt,
-                    isRead: true,
-                    senderRole: 'system'
-                };
+        // Format conversations using Promise.all
+        const formattedConversations = await Promise.all(rooms.map(async (room) => {
+            const lastMsg = room.messages[0];
+            
+            const lastMessageObj = lastMsg ? {
+                message: lastMsg.message,
+                createdAt: lastMsg.createdAt,
+                isRead: lastMsg.isRead || lastMsg.senderId === userId,
+                senderRole: lastMsg.senderRole
+            } : {
+                message: 'No messages yet. Say hi!',
+                createdAt: room.createdAt,
+                isRead: true,
+                senderRole: 'system'
+            };
 
-                // Check if this is a support room for the student
-                const isStudentSupportRoom = (userRole === 'student' && room.id === userId);
+            // Check if this is a support room for the student
+            const isStudentSupportRoom = (userRole === 'student' && room.id === userId);
 
-                if (isStudentSupportRoom) {
-                    return {
+            let otherMember = null;
+
+            if (isStudentSupportRoom) {
+                // Find the latest message sent by a staff member in this room
+                const latestStaffMessage = await prisma.chatMessage.findFirst({
+                    where: {
                         roomId: room.id,
-                        isGroup: false,
-                        name: 'Greenwich Support',
-                        student: {
-                            id: 'support_staff',
-                            fullName: 'Greenwich Support',
-                            email: 'support@greenwich.edu.vn',
-                            studentId: 'SUPPORT',
-                            profilePhoto: null,
-                            role: 'staff'
-                        },
-                        lastMessage: lastMessageObj
+                        sender: {
+                            role: { in: ['staff', 'admin'] }
+                        }
+                    },
+                    orderBy: { createdAt: 'desc' },
+                    include: {
+                        sender: {
+                            select: {
+                                id: true,
+                                fullName: true,
+                                email: true,
+                                studentId: true,
+                                profilePhoto: true,
+                                role: true
+                            }
+                        }
+                    }
+                });
+
+                if (latestStaffMessage && latestStaffMessage.sender) {
+                    otherMember = latestStaffMessage.sender;
+                } else {
+                    // Fallback if no staff has replied yet
+                    otherMember = {
+                        id: 'support_staff',
+                        fullName: 'Support Staff',
+                        email: 'support@greenwich.edu.vn',
+                        studentId: 'SUPPORT',
+                        profilePhoto: null,
+                        role: 'staff'
                     };
                 }
-
+            } else {
                 // Find the other member.
                 // In DMs, it's the member who is not the logged-in user.
-                let otherMember = room.members.find(m => m.userId !== userId)?.user || null;
+                otherMember = room.members.find(m => m.userId !== userId)?.user || null;
 
                 // Fallback: if we are in a student support room (room ID = student ID) and the logged-in user is staff
                 // but the staff is not explicitly a member of the room, otherMember will be null.
@@ -139,30 +161,33 @@ export const getConversations = async (req, res) => {
                 if (!otherMember && room.members.length > 0) {
                     otherMember = room.members[0].user;
                 }
+            }
 
-                return {
-                    roomId: room.id,
-                    isGroup: room.isGroup,
-                    name: room.name || otherMember?.fullName || 'Chat Room',
-                    student: otherMember ? {
-                        id: otherMember.id,
-                        fullName: otherMember.fullName,
-                        email: otherMember.email,
-                        studentId: otherMember.studentId,
-                        profilePhoto: otherMember.profilePhoto,
-                        role: otherMember.role
-                    } : {
-                        id: 'system',
-                        fullName: 'System',
-                        email: 'system@g.com',
-                        studentId: 'SYSTEM',
-                        profilePhoto: null,
-                        role: 'system'
-                    },
-                    lastMessage: lastMessageObj
-                };
-            })
-            // Filter out duplicate conversations with the same student
+            return {
+                roomId: room.id,
+                isGroup: room.isGroup,
+                name: room.name || otherMember?.fullName || 'Chat Room',
+                student: otherMember ? {
+                    id: otherMember.id,
+                    fullName: otherMember.fullName,
+                    email: otherMember.email,
+                    studentId: otherMember.studentId,
+                    profilePhoto: otherMember.profilePhoto,
+                    role: otherMember.role
+                } : {
+                    id: 'system',
+                    fullName: 'System',
+                    email: 'system@g.com',
+                    studentId: 'SYSTEM',
+                    profilePhoto: null,
+                    role: 'system'
+                },
+                lastMessage: lastMessageObj
+            };
+        }));
+
+        // Filter out duplicate conversations with the same student
+        const filteredConversations = formattedConversations
             .filter((value, index, self) => 
                 self.findIndex(t => t.student?.id === value.student?.id) === index
             )
