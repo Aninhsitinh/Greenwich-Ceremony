@@ -5,7 +5,7 @@
     <div class="absolute inset-0 opacity-5 dark:opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay -z-10"></div>
     
     <!-- Cosmic Constellation Watermark in Background -->
-    <div class="absolute top-10 right-20 w-60 h-60 text-emerald-500/5 dark:text-cyan-500/5 pointer-events-none -z-15">
+    <div class="absolute top-10 right-20 w-60 h-60 text-cyan-500/10 dark:text-cyan-500/5 pointer-events-none -z-15">
       <svg viewBox="0 0 100 100" class="w-full h-full stroke-current fill-none stroke-[0.4]" stroke-dasharray="2,3">
         <circle cx="10" cy="40" r="1.5" class="fill-current"/>
         <circle cx="30" cy="20" r="1.5" class="fill-current"/>
@@ -20,31 +20,36 @@
     </div>
     
     <!-- Decorative Glowing Orbs -->
-    <div class="absolute top-[-30%] right-[-10%] w-96 h-96 bg-emerald-500/10 dark:bg-cyan-500/5 rounded-full blur-[100px] pointer-events-none"></div>
-    <div class="absolute bottom-[-30%] left-[-10%] w-96 h-96 bg-teal-500/5 dark:bg-sky-500/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute top-[-30%] right-[-10%] w-96 h-96 bg-cyan-500/10 dark:bg-cyan-500/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-[-30%] left-[-10%] w-96 h-96 bg-sky-500/10 dark:bg-sky-500/5 rounded-full blur-[100px] pointer-events-none"></div>
 
     <div class="relative z-10 p-4 sm:p-6 lg:p-8 flex items-start justify-between flex-wrap gap-4 sm:gap-6 lg:gap-8">
       <div class="flex-1 space-y-6">
         <!-- Header Logo Group -->
         <div class="flex items-center gap-3 sm:gap-5">
-          <div class="w-10 h-10 sm:w-14 sm:h-14 p-2 sm:p-2.5 bg-white rounded-2xl shadow-2xl transition-transform hover:scale-105 duration-300">
+          <div class="w-10 h-10 sm:w-14 sm:h-14 p-2 sm:p-2.5 bg-white dark:bg-slate-800/50 border border-slate-100 dark:border-white/5 rounded-2xl shadow-sm dark:shadow-xl transition-transform hover:scale-105 duration-300">
+            <img 
+              src="@/assets/images/logo Greenwich Dark.png" 
+              alt="Greenwich" 
+              class="w-full h-full object-contain dark:hidden"
+            />
             <img 
               src="@/assets/images/Logo Greenwich Light.png" 
               alt="Greenwich" 
-              class="w-full h-full object-contain"
+              class="w-full h-full object-contain hidden dark:block"
             />
           </div>
           <div class="h-8 w-px bg-slate-200 dark:bg-white/15"></div>
-          <div class="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-sm flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse"></span>
-            <span class="text-[10px] font-black text-emerald-600 dark:text-emerald-300 uppercase tracking-[0.15em]">{{ $t('student.active_registration') }}</span>
+          <div class="px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 backdrop-blur-sm flex items-center gap-2 shadow-[0_0_15px_rgba(34,211,238,0.15)]">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse"></span>
+            <span class="text-[10px] font-black text-cyan-600 dark:text-cyan-300 uppercase tracking-[0.15em]">{{ $t('student.active_registration') }}</span>
           </div>
         </div>
         
         <!-- Welcome Messages -->
         <div class="space-y-2">
           <h1 class="text-xl sm:text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-            {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 dark:from-cyan-300 dark:via-sky-200 dark:to-cyan-400 drop-shadow-[0_2px_10px_rgba(16,185,129,0.2)] dark:drop-shadow-[0_2px_10px_rgba(34,211,238,0.2)]">{{ displayName || 'Student' }}</span>!
+            {{ $t('student.welcome') }}, <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-600 via-sky-500 to-cyan-600 dark:from-cyan-300 dark:via-sky-200 dark:to-cyan-400 drop-shadow-[0_2px_10px_rgba(34,211,238,0.3)] dark:drop-shadow-[0_2px_10px_rgba(34,211,238,0.2)]">{{ displayName || 'Student' }}</span>!
           </h1>
           <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base md:text-xl font-medium tracking-wide">
             {{ $t('student.graduation_ceremony') }} {{ ceremonyYear }}
@@ -55,30 +60,30 @@
         <div class="max-w-full sm:max-w-md bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 p-3 sm:p-5 rounded-2xl shadow-xl backdrop-blur-md">
           <div class="flex justify-between items-center mb-3">
             <span class="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400">{{ $t('student.journey_progress') }}</span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 dark:bg-cyan-500/10 text-emerald-600 dark:text-cyan-300 text-xs font-bold border border-emerald-500/20 dark:border-cyan-500/15 font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 text-xs font-bold border border-cyan-500/20 dark:border-cyan-500/15 font-mono">
               {{ completedTasks }}/{{ totalTasks }} Steps
             </span>
           </div>
           <div class="h-3 rounded-full bg-slate-950/40 dark:bg-slate-950 overflow-hidden relative border border-slate-800/30 dark:border-slate-900">
             <div 
-              class="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-emerald-400 dark:from-cyan-400 dark:via-sky-500 dark:to-cyan-400 shadow-[0_0_12px_rgba(16,185,129,0.5)] dark:shadow-[0_0_12px_rgba(34,211,238,0.5)] transition-all duration-1000 ease-out relative"
+              class="h-full bg-gradient-to-r from-cyan-500 via-sky-400 to-cyan-500 dark:from-cyan-400 dark:via-sky-500 dark:to-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.4)] dark:shadow-[0_0_12px_rgba(34,211,238,0.5)] transition-all duration-1000 ease-out relative"
               :style="{ width: progressPercentage + '%' }"
             >
               <!-- Glowing star indicator at the leading edge -->
               <div v-if="progressPercentage > 0" class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full filter blur-[2px] opacity-80 animate-pulse"></div>
-              <div v-if="progressPercentage > 0" class="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-emerald-300 dark:bg-cyan-200 rounded-full animate-ping"></div>
+              <div v-if="progressPercentage > 0" class="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-cyan-400 dark:bg-cyan-200 rounded-full animate-ping"></div>
             </div>
           </div>
           <div class="flex items-center justify-between mt-3">
-             <p class="text-xs font-black text-emerald-300 dark:text-cyan-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
+             <p class="text-xs font-black text-cyan-600 dark:text-cyan-300">{{ progressPercentage }}% {{ $t('student.complete') }}</p>
              <span class="text-[10px] text-slate-500 dark:text-slate-500 font-bold uppercase tracking-tighter italic">Road to graduation stage!</span>
           </div>
         </div>
       </div>
       
       <!-- Countdown (Gilded Premium Widget) -->
-      <div class="bg-slate-50 dark:bg-slate-900/40 border border-emerald-500/20 dark:border-cyan-500/10 text-center p-4 sm:p-6 lg:p-8 rounded-3xl w-full sm:w-auto sm:min-w-[200px] lg:min-w-[240px] shadow-[0_10px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_15px_35px_rgba(0,0,0,0.3)] hover:scale-[1.03] transition-all duration-500 backdrop-blur-md">
-        <p class="text-[10px] uppercase tracking-[0.25em] mb-3 sm:mb-6 font-black text-emerald-600 dark:text-cyan-300/80">{{ $t('student.ceremony_in') }}</p>
+      <div class="bg-slate-50 dark:bg-slate-900/40 border border-cyan-500/20 dark:border-cyan-500/10 text-center p-4 sm:p-6 lg:p-8 rounded-3xl w-full sm:w-auto sm:min-w-[200px] lg:min-w-[240px] shadow-[0_10px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_15px_35px_rgba(0,0,0,0.3)] hover:scale-[1.03] transition-all duration-500 backdrop-blur-md">
+        <p class="text-[10px] uppercase tracking-[0.25em] mb-3 sm:mb-6 font-black text-cyan-600 dark:text-cyan-300/80">{{ $t('student.ceremony_in') }}</p>
         
         <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-3 sm:mb-6">
           <div class="space-y-1">
@@ -96,7 +101,7 @@
         </div>
         
         <div class="pt-3 sm:pt-5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-center gap-3">
-          <div class="p-1.5 rounded-lg bg-emerald-500/20 dark:bg-cyan-500/10 border border-emerald-500/30 dark:border-cyan-500/20 text-emerald-600 dark:text-cyan-400">
+          <div class="p-1.5 rounded-lg bg-cyan-500/20 dark:bg-cyan-500/10 border border-cyan-500/30 dark:border-cyan-500/20 text-cyan-600 dark:text-cyan-400">
             <span class="material-symbols-outlined text-lg">calendar_month</span>
           </div>
           <span class="text-sm font-black text-slate-900 dark:text-slate-200 tracking-wider">
@@ -165,8 +170,8 @@ const displayName = computed(() => {
 }
 
 .hero-container {
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(34, 211, 238, 0.20);
+  box-shadow: 0 0 25px rgba(34, 211, 238, 0.10);
   animation: glow-pulse-light 4s ease-in-out infinite;
 }
 
@@ -178,12 +183,12 @@ const displayName = computed(() => {
 
 @keyframes glow-pulse-light {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
-    border-color: rgba(16, 185, 129, 0.2);
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.10);
+    border-color: rgba(34, 211, 238, 0.15);
   }
   50% {
-    box-shadow: 0 0 35px rgba(16, 185, 129, 0.35);
-    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow: 0 0 35px rgba(34, 211, 238, 0.20);
+    border-color: rgba(34, 211, 238, 0.25);
   }
 }
 
