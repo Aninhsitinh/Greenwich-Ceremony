@@ -10,8 +10,8 @@
             <span class="material-symbols-outlined">campaign</span>
           </div>
           <div>
-            <h3 class="font-bold">Internal Communication</h3>
-            <p class="text-xs text-blue-300/70">MC & Staff Only • Real-time Alerts</p>
+            <h3 class="font-bold">{{ $t('mc.internal_chat_title', 'Internal Communication') }}</h3>
+            <p class="text-xs text-blue-300/70">{{ $t('mc.internal_chat_desc', 'MC & Staff Only • Real-time Alerts') }}</p>
           </div>
         </div>
       </div>
@@ -24,8 +24,8 @@
         
         <div v-if="messages.length === 0 && !loading" class="flex-1 flex flex-col justify-center items-center text-center text-gray-400 dark:text-gray-500 text-sm py-20 h-full">
           <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-700 mb-4">forum</span>
-          <p class="text-lg font-semibold text-gray-500 dark:text-gray-400">No messages yet.</p>
-          <p>Send an alert to all Staff members responding to the ceremony!</p>
+          <p class="text-lg font-semibold text-gray-500 dark:text-gray-400">{{ $t('mc.no_messages', 'No messages yet.') }}</p>
+          <p>{{ $t('mc.chat_empty_desc', 'Send an alert to all Staff members responding to the ceremony!') }}</p>
         </div>
 
         <div
@@ -84,7 +84,7 @@
           <input
             v-model="newMessage"
             type="text"
-            placeholder="Type an alert to all Staff..."
+            :placeholder="$t('mc.chat_placeholder', 'Type an alert to all Staff...')"
             class="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-blue-500 transition-all font-medium dark:text-white"
           />
           <button
@@ -92,7 +92,7 @@
             :disabled="!newMessage.trim() || sending"
             class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:from-blue-500 hover:to-blue-400 disabled:opacity-50 transition-all shadow-sm shadow-blue-500/20"
           >
-            <span class="hidden sm:inline">Send</span>
+            <span class="hidden sm:inline">{{ $t('common.send', 'Send') }}</span>
             <span class="material-symbols-outlined text-sm">send</span>
           </button>
         </form>

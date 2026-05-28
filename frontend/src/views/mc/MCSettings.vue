@@ -33,14 +33,14 @@
         </div>
 
         <div class="text-center md:text-left flex-1">
-          <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">{{ profile?.fullName || 'Loading...' }}</h1>
+          <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">{{ profile?.fullName || $t('common.loading', 'Loading...') }}</h1>
           <p class="text-gray-500 dark:text-gray-400 mb-4">{{ profile?.email }}</p>
           <div class="flex flex-wrap justify-center md:justify-start gap-2">
             <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider">
               {{ profile?.role || 'MC' }}
             </span>
              <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-bold uppercase tracking-wider">
-                Active
+                {{ $t('common.active', 'Active') }}
               </span>
           </div>
         </div>
@@ -52,14 +52,14 @@
             class="px-6 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
           >
             <span class="material-symbols-outlined text-lg">edit</span>
-            Edit Profile
+            {{ $t('mc.edit_profile', 'Edit Profile') }}
           </button>
           <button
             @click="openPasswordModal"
             class="px-6 py-2.5 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2"
           >
             <span class="material-symbols-outlined text-lg">lock</span>
-            Change Password
+            {{ $t('mc.change_password', 'Change Password') }}
           </button>
         </div>
       </div>
@@ -69,13 +69,13 @@
     <div v-if="isEditing" class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 animate-fade-in">
       <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
         <span class="material-symbols-outlined text-gray-900 dark:text-white">edit_square</span>
-        <h2 class="text-lg font-bold text-gray-900 dark:text-white">Edit Information</h2>
+        <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('mc.edit_info', 'Edit Information') }}</h2>
       </div>
 
       <form @submit.prevent="saveProfile" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
+            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('mc.full_name', 'Full Name') }}</label>
             <input
               v-model="editForm.fullName"
               type="text"
@@ -84,7 +84,7 @@
             />
           </div>
           <div>
-            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
+            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('mc.phone_number', 'Phone Number') }}</label>
             <input
               v-model="editForm.phone"
               type="tel"
@@ -92,14 +92,14 @@
             />
           </div>
           <div class="md:col-span-2">
-            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Email Address</label>
+            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{{ $t('mc.email_address', 'Email Address') }}</label>
             <input
               v-model="editForm.email"
               type="email"
               disabled
               class="w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl cursor-not-allowed opacity-70"
             />
-            <p class="text-xs text-gray-500 mt-1">Email cannot be changed contact support.</p>
+            <p class="text-xs text-gray-500 mt-1">{{ $t('mc.email_cannot_change', 'Email cannot be changed contact support.') }}</p>
           </div>
         </div>
 
@@ -110,7 +110,7 @@
             class="flex-1 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
           >
             <div v-if="saving" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-            <span v-else>Save Changes</span>
+            <span v-else>{{ $t('common.save', 'Save Changes') }}</span>
           </button>
           <button
             type="button"
@@ -118,7 +118,7 @@
             :disabled="saving"
             class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
           >
-            Cancel
+            {{ $t('common.cancel', 'Cancel') }}
           </button>
         </div>
       </form>
@@ -131,7 +131,7 @@
     >
       <span class="material-symbols-outlined text-2xl">check_circle</span>
       <div>
-        <p class="font-bold">Success!</p>
+        <p class="font-bold">{{ $t('common.success', 'Success!') }}</p>
         <p class="text-sm opacity-90">{{ successMessageText }}</p>
       </div>
     </div>
@@ -142,7 +142,7 @@
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <span class="material-symbols-outlined">lock_reset</span>
-            Change Password
+            {{ $t('mc.change_password', 'Change Password') }}
           </h3>
           <button @click="closePasswordModal" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
             <span class="material-symbols-outlined">close</span>
@@ -165,7 +165,7 @@
                 <span class="material-symbols-outlined text-3xl text-gray-600 dark:text-gray-400">mail</span>
              </div>
              <p class="text-gray-600 dark:text-gray-300 text-sm">
-                We will send a verification code to:<br>
+                {{ $t('mc.send_code_to', 'We will send a verification code to:') }}<br>
                 <span class="font-bold text-gray-900 dark:text-white">{{ profile?.email }}</span>
              </p>
              <button 
@@ -174,14 +174,14 @@
                 class="w-full px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
              >
                 <span v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                <span v-else>Send Code</span>
+                <span v-else>{{ $t('mc.send_code', 'Send Code') }}</span>
              </button>
         </div>
 
         <!-- Step 2: Verify OTP -->
         <form v-else-if="passwordStep === 2" @submit.prevent="handleVerifyOTP" class="space-y-4">
            <div class="text-center">
-               <p class="text-sm text-gray-500 dark:text-gray-400">Enter code sent to {{ profile?.email }}</p>
+               <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('mc.enter_code_sent_to', 'Enter code sent to') }} {{ profile?.email }}</p>
            </div>
            <input
               v-model="passwordOtp"
@@ -198,7 +198,7 @@
                  @click="passwordStep = 1"
                  class="flex-1 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               >
-                 Back
+                 {{ $t('common.back', 'Back') }}
               </button>
               <button 
                  type="submit" 
@@ -206,7 +206,7 @@
                  class="flex-1 px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
               >
                  <span v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                 <span v-else>Verify</span>
+                 <span v-else>{{ $t('mc.verify', 'Verify') }}</span>
               </button>
            </div>
         </form>
@@ -214,7 +214,7 @@
         <!-- Step 3: New Password -->
         <form v-else-if="passwordStep === 3" @submit.prevent="handleResetPassword" class="space-y-4">
            <div>
-             <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+             <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('mc.new_password', 'New Password') }}</label>
              <input 
                v-model="passwordForm.newPassword"
                type="password" 
@@ -224,7 +224,7 @@
              />
            </div>
            <div>
-             <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+             <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('mc.confirm_password', 'Confirm Password') }}</label>
              <input 
                v-model="passwordForm.confirmPassword"
                type="password" 
@@ -239,7 +239,7 @@
                class="w-full px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
              >
                <div v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-               <span v-else>Update Password</span>
+               <span v-else>{{ $t('mc.update_password', 'Update Password') }}</span>
              </button>
            </div>
         </form>

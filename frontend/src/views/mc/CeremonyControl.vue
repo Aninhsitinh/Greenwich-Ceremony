@@ -3,22 +3,22 @@
     <!-- Header with Cinematic Accents -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800/60 pb-5">
       <div>
-        <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-blue-400 tracking-tight">Ceremony Control Console</h2>
+        <h2 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-blue-400 tracking-tight">{{ $t('mc.console_title', 'Ceremony Control Console') }}</h2>
         <p class="text-slate-400 text-sm mt-1 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Live Sync • Bidirectional Queue Management
+          {{ $t('mc.live_sync', 'Live Sync • Bidirectional Queue Management') }}
         </p>
       </div>
       <div class="flex items-center gap-3 flex-wrap">
         <select v-model="filterMajor" @change="fetchQueue"
           class="bg-slate-900 border border-slate-800 text-slate-200 text-sm rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-          <option value="">All Majors</option>
+          <option value="">{{ $t('mc.all_majors', 'All Majors') }}</option>
           <option v-for="m in majors" :key="m" :value="m">{{ m }}</option>
         </select>
         <button @click="sortQueueBySeat"
           class="px-4 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black rounded-xl transition-all flex items-center gap-1.5 shadow-[0_0_20px_rgba(245,158,11,0.25)] active:scale-95 btn-ripple">
           <span class="material-symbols-outlined text-sm font-bold">sort_by_alpha</span>
-          Sort Seats
+          {{ $t('mc.sort_seats', 'Sort Seats') }}
         </button>
         <button @click="fetchQueue"
           class="p-2.5 bg-slate-900 hover:bg-slate-800 text-slate-200 rounded-xl transition-colors border border-slate-800 flex items-center justify-center btn-ripple">
@@ -44,8 +44,8 @@
           </div>
           <div class="min-w-0 space-y-1.5">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-3 py-1 bg-amber-500/20 border border-amber-400/30 text-amber-400 text-xs font-black rounded-full uppercase tracking-wider animate-pulse shadow-[0_0_15px_rgba(245,158,11,0.2)]">🎤 ON STAGE</span>
-              <span class="text-slate-400 font-mono text-xs">Queue #{{ onStageStudent.queueNumber }}</span>
+              <span class="px-3 py-1 bg-amber-500/20 border border-amber-400/30 text-amber-400 text-xs font-black rounded-full uppercase tracking-wider animate-pulse shadow-[0_0_15px_rgba(245,158,11,0.2)]">🎤 {{ $t('mc.on_stage', 'ON STAGE') }}</span>
+              <span class="text-slate-400 font-mono text-xs">{{ $t('mc.queue_no', 'Queue #') }}{{ onStageStudent.queueNumber }}</span>
             </div>
             <h3 class="text-slate-100 text-2xl font-black truncate tracking-tight">{{ onStageStudent.user?.fullName }}</h3>
             <p class="text-amber-200/80 text-sm font-medium">{{ onStageStudent.major }} · Class of {{ onStageStudent.user?.classOf }}</p>
@@ -53,14 +53,14 @@
             <!-- Career Spotlight Badge -->
             <div v-if="onStageStudent.user?.jobPosition || onStageStudent.user?.jobCompany"
               class="mt-2 inline-flex items-center gap-2 px-3 py-1 bg-indigo-500/20 border border-indigo-400/30 rounded-full backdrop-blur-sm">
-              <span class="text-indigo-300 text-xs font-bold">🌟 Spotlight:</span>
+              <span class="text-indigo-300 text-xs font-bold">🌟 {{ $t('mc.spotlight', 'Spotlight:') }}</span>
               <span class="text-indigo-200 text-xs font-semibold">
                 {{ [onStageStudent.user?.jobPosition, onStageStudent.user?.jobCompany].filter(Boolean).join(' · ') }}
               </span>
             </div>
             <p v-else class="text-slate-400 text-xs font-mono">
-              Seat Assignment: {{ onStageStudent.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}
-              · Called at: {{ formatTime(onStageStudent.callTime) }}
+              {{ $t('mc.seat_assignment', 'Seat Assignment:') }} {{ onStageStudent.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}
+              · {{ $t('mc.called_at', 'Called at:') }} {{ formatTime(onStageStudent.callTime) }}
             </p>
           </div>
         </div>
@@ -68,7 +68,7 @@
         <button @click="updateStatus(onStageStudent, 'completed')"
           class="shrink-0 px-6 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black rounded-2xl transition-all flex items-center justify-center gap-2 text-sm shadow-[0_0_20px_rgba(16,185,129,0.2)] active:scale-95 btn-ripple">
           <span class="material-symbols-outlined text-lg font-bold">task_alt</span>
-          Complete & Done
+          {{ $t('mc.complete_btn', 'Complete & Done') }}
         </button>
       </div>
     </div>
@@ -81,8 +81,8 @@
           <div class="absolute -inset-4 bg-indigo-500/10 blur-xl rounded-full animate-pulse"></div>
           <span class="material-symbols-outlined text-7xl text-indigo-400/50 relative">theater_comedy</span>
         </div>
-        <p class="text-slate-300 font-bold tracking-wide text-lg">Stage is currently vacant</p>
-        <p class="text-slate-500 text-xs max-w-md mx-auto">Select a student from the "Ready" column below and click "Call" to summon them to the main presentation screen.</p>
+        <p class="text-slate-300 font-bold tracking-wide text-lg">{{ $t('mc.stage_vacant', 'Stage is currently vacant') }}</p>
+        <p class="text-slate-500 text-xs max-w-md mx-auto">{{ $t('mc.stage_vacant_desc', 'Select a student from the "Ready" column below and click "Call" to summon them to the main presentation screen.') }}</p>
       </div>
     </div>
 
@@ -94,12 +94,12 @@
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-orange-500/10 bg-gradient-to-r from-orange-500/5 to-transparent">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 bg-orange-400 rounded-full shadow-[0_0_8px_#f97316]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">Ready</span>
+            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.ready', 'Ready') }}</span>
           </div>
           <span class="bg-orange-500/20 text-orange-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ readyList.length }}</span>
         </div>
         <div class="flex-1 overflow-y-auto max-h-[420px] divide-y divide-slate-800/40 p-2 space-y-2">
-          <div v-if="readyList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">No students ready</div>
+          <div v-if="readyList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.no_ready', 'No students ready') }}</div>
           <draggable 
             v-else
             v-model="readyList" 
@@ -115,11 +115,11 @@
                   <span class="text-orange-400 font-mono text-xs font-black">#{{ item.queueNumber }}</span>
                   <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
-                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
+                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
                 <div class="flex gap-2">
                   <button @click="updateStatus(item, 'on_stage')" :disabled="!!onStageStudent"
                     class="flex-1 py-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-30 disabled:cursor-not-allowed text-slate-950 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1 shadow-[0_0_10px_rgba(249,115,22,0.15)] btn-ripple">
-                    <span class="material-symbols-outlined text-xs font-bold">mic</span> Call
+                    <span class="material-symbols-outlined text-xs font-bold">mic</span> {{ $t('mc.call_btn', 'Call') }}
                   </button>
                   <button @click="updateStatus(item, 'holding')"
                     class="px-2.5 py-2 bg-slate-900 border border-slate-800 text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center btn-ripple"
@@ -138,12 +138,12 @@
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-blue-500/10 bg-gradient-to-r from-blue-500/5 to-transparent">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 bg-blue-400 rounded-full shadow-[0_0_8px_#3b82f6]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">Waiting</span>
+            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.waiting', 'Waiting') }}</span>
           </div>
           <span class="bg-blue-500/20 text-blue-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ waitingList.length }}</span>
         </div>
         <div class="flex-1 overflow-y-auto max-h-[420px] divide-y divide-slate-800/40 p-2 space-y-2">
-          <div v-if="waitingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">Queue is empty</div>
+          <div v-if="waitingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.empty_queue', 'Queue is empty') }}</div>
           <draggable 
             v-else
             v-model="waitingList" 
@@ -159,11 +159,11 @@
                   <span class="text-blue-400 font-mono text-xs font-black">#{{ item.queueNumber }}</span>
                   <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
-                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
+                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
                 <div class="flex gap-2">
                   <button @click="updateStatus(item, 'ready')"
                     class="flex-1 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-slate-950 text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-1 btn-ripple">
-                    <span class="material-symbols-outlined text-xs font-bold">notifications_active</span> Ready
+                    <span class="material-symbols-outlined text-xs font-bold">notifications_active</span> {{ $t('mc.ready', 'Ready') }}
                   </button>
                   <button @click="updateStatus(item, 'holding')"
                     class="px-2.5 py-2 bg-slate-900 border border-slate-800 text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center btn-ripple"
@@ -182,12 +182,12 @@
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-purple-500/10 bg-gradient-to-r from-purple-500/5 to-transparent">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 bg-purple-400 rounded-full shadow-[0_0_8px_#a855f7]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">Holding Room</span>
+            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.holding_room', 'Holding Room') }}</span>
           </div>
           <span class="bg-purple-500/20 text-purple-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ holdingList.length }}</span>
         </div>
         <div class="flex-1 overflow-y-auto max-h-[420px] divide-y divide-slate-800/40 p-2 space-y-2">
-          <div v-if="holdingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">Holding room is empty</div>
+          <div v-if="holdingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.empty_holding', 'Holding room is empty') }}</div>
           <draggable 
             v-else
             v-model="holdingList" 
@@ -203,10 +203,10 @@
                   <span class="text-purple-400 font-mono text-xs font-black">#{{ item.queueNumber }}</span>
                   <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
-                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · Seat {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
+                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
                 <button @click="updateStatus(item, 'waiting')"
                   class="w-full py-2 bg-gradient-to-r from-purple-500 to-purple-650 hover:from-purple-400 hover:to-purple-500 text-slate-950 text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-1 btn-ripple">
-                  <span class="material-symbols-outlined text-xs font-bold">play_arrow</span> Return to Queue
+                  <span class="material-symbols-outlined text-xs font-bold">play_arrow</span> {{ $t('mc.return_queue', 'Return to Queue') }}
                 </button>
               </div>
             </template>
@@ -219,12 +219,12 @@
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-emerald-500/10 bg-gradient-to-r from-emerald-500/5 to-transparent">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">Completed</span>
+            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.completed', 'Completed') }}</span>
           </div>
           <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ completedList.length }}</span>
         </div>
         <div class="flex-1 overflow-y-auto max-h-[420px] p-2 space-y-2">
-          <div v-if="completedList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">None completed yet</div>
+          <div v-if="completedList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.none_completed', 'None completed yet') }}</div>
           <div v-for="item in completedList" :key="item.id" 
             class="flex items-center gap-3 p-3 bg-slate-950/30 border border-slate-900 rounded-xl hover:border-emerald-500/20 transition-all">
             <span class="material-symbols-outlined text-emerald-400 text-lg">check_circle</span>

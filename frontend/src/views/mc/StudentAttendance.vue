@@ -3,14 +3,14 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-2xl font-black text-gray-900 dark:text-white">Student Attendance</h2>
+        <h2 class="text-2xl font-black text-gray-900 dark:text-white">{{ $t('mc.nav_students', 'Student Attendance') }}</h2>
         <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
-          Track who has checked in vs. not yet arrived
+          {{ $t('mc.track_attendance', 'Track who has checked in vs. not yet arrived') }}
         </p>
       </div>
       <button @click="fetchStudents"
         class="self-start sm:self-auto flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-white text-sm font-semibold rounded-lg transition-colors">
-        <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+        <span class="material-symbols-outlined text-sm">refresh</span> {{ $t('common.refresh', 'Refresh') }}
       </button>
     </div>
 
@@ -18,26 +18,26 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
       <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-4 text-center shadow-sm">
         <p class="text-3xl font-black text-gray-900 dark:text-white">{{ summary.total }}</p>
-        <p class="text-xs text-gray-500 mt-1">Total Students</p>
+        <p class="text-xs text-gray-500 mt-1">{{ $t('mc.total_students', 'Total Students') }}</p>
       </div>
       <div class="bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800/50 rounded-xl p-4 text-center shadow-sm">
         <p class="text-3xl font-black text-green-600 dark:text-green-400">{{ summary.checkedIn }}</p>
-        <p class="text-xs text-gray-500 mt-1">Checked In ✅</p>
+        <p class="text-xs text-gray-500 mt-1">{{ $t('mc.checked_in', 'Checked In') }} ✅</p>
       </div>
       <div class="bg-white dark:bg-gray-800 border border-red-200 dark:border-red-800/50 rounded-xl p-4 text-center shadow-sm">
         <p class="text-3xl font-black text-red-600 dark:text-red-400">{{ summary.notCheckedIn }}</p>
-        <p class="text-xs text-gray-500 mt-1">Not Arrived ❌</p>
+        <p class="text-xs text-gray-500 mt-1">{{ $t('mc.not_arrived', 'Not Arrived') }} ❌</p>
       </div>
       <div class="bg-white dark:bg-gray-800 border border-purple-200 dark:border-purple-800/50 rounded-xl p-4 text-center shadow-sm">
         <p class="text-3xl font-black text-purple-600 dark:text-purple-400">{{ summary.checkedInRate }}%</p>
-        <p class="text-xs text-gray-500 mt-1">Arrival Rate</p>
+        <p class="text-xs text-gray-500 mt-1">{{ $t('mc.arrival_rate', 'Arrival Rate') }}</p>
       </div>
     </div>
 
     <!-- Progress Bar -->
     <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-4 shadow-sm">
       <div class="flex justify-between items-center mb-2">
-        <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">Check-in Progress</span>
+        <span class="text-sm text-gray-600 dark:text-gray-400 font-medium">{{ $t('mc.checkin_progress', 'Check-in Progress') }}</span>
         <span class="text-sm font-bold text-gray-900 dark:text-white">{{ summary.checkedIn }} / {{ summary.total }}</span>
       </div>
       <div class="w-full h-3 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -52,7 +52,7 @@
       <div class="relative flex-1">
         <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400 text-sm">search</span>
         <input v-model="search" @input="debouncedFetch" type="text"
-          placeholder="Search name, student ID, or major..."
+          :placeholder="$t('mc.search_placeholder', 'Search name, student ID, or major...')"
           class="w-full pl-9 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500" />
       </div>
       <div class="flex gap-2">
@@ -70,11 +70,11 @@
     <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">
       <!-- Desktop table header -->
       <div class="hidden md:grid grid-cols-12 gap-2 px-5 py-3 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-100 dark:border-gray-700 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-        <div class="col-span-4">Student</div>
-        <div class="col-span-2">Major</div>
-        <div class="col-span-2">Seat</div>
-        <div class="col-span-2">Check-in</div>
-        <div class="col-span-2">Queue Status</div>
+        <div class="col-span-4">{{ $t('mc.student', 'Student') }}</div>
+        <div class="col-span-2">{{ $t('mc.major', 'Major') }}</div>
+        <div class="col-span-2">{{ $t('mc.seat', 'Seat') }}</div>
+        <div class="col-span-2">{{ $t('mc.checkin', 'Check-in') }}</div>
+        <div class="col-span-2">{{ $t('mc.queue_status', 'Queue Status') }}</div>
       </div>
 
       <!-- Loading -->
@@ -85,7 +85,7 @@
       <!-- Empty -->
       <div v-else-if="displayedStudents.length === 0" class="text-center py-16">
         <span class="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 block mb-3">groups</span>
-        <p class="text-gray-500">No students found</p>
+        <p class="text-gray-500">{{ $t('mc.no_students_found', 'No students found') }}</p>
       </div>
 
       <!-- Student rows -->
@@ -116,7 +116,7 @@
               class="inline-block px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 text-xs font-mono rounded">
               {{ student.seatNumber }}
             </span>
-            <span v-else class="text-gray-400 text-xs">No seat</span>
+            <span v-else class="text-gray-400 text-xs">{{ $t('mc.no_seat', 'No seat') }}</span>
           </div>
 
           <!-- Check-in status -->
@@ -124,17 +124,17 @@
             <span v-if="student.isCheckedIn"
               class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-semibold rounded-full">
               <span class="material-symbols-outlined text-xs">check_circle</span>
-              Checked In
+              {{ $t('mc.checked_in', 'Checked In') }}
             </span>
             <span v-else-if="student.hasTicket"
               class="inline-flex items-center gap-1 px-2 py-1 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-semibold rounded-full">
               <span class="material-symbols-outlined text-xs">cancel</span>
-              Not Arrived
+              {{ $t('mc.not_arrived', 'Not Arrived') }}
             </span>
             <span v-else
               class="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs font-semibold rounded-full">
               <span class="material-symbols-outlined text-xs">block</span>
-              No Ticket
+              {{ $t('mc.no_ticket', 'No Ticket') }}
             </span>
             <!-- Mobile: also show major + seat -->
             <span class="md:hidden text-gray-500 text-xs">{{ student.major }} {{ student.seatNumber ? '· ' + student.seatNumber : '' }}</span>
@@ -165,6 +165,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 
 const students = ref([]);
@@ -177,13 +178,15 @@ let toastTimeout = null;
 let socket = null;
 let debounceTimer = null;
 
-const statusFilters = [
-  { label: 'All', value: 'all' },
-  { label: 'Checked In', value: 'checkedIn' },
-  { label: 'Not Arrived', value: 'notArrived' },
-  { label: 'On Stage', value: 'onStage' },
-  { label: 'Completed', value: 'completed' },
-];
+const { t } = useI18n();
+
+const statusFilters = computed(() => [
+  { label: t('common.all', 'All'), value: 'all' },
+  { label: t('mc.checked_in', 'Checked In'), value: 'checkedIn' },
+  { label: t('mc.not_arrived', 'Not Arrived'), value: 'notArrived' },
+  { label: t('mc.on_stage', 'On Stage'), value: 'onStage' },
+  { label: t('mc.completed', 'Completed'), value: 'completed' },
+]);
 
 const displayedStudents = computed(() => {
   let list = students.value;

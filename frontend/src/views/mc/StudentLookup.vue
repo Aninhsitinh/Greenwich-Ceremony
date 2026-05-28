@@ -1,15 +1,15 @@
 <template>
   <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-5">
     <div>
-      <h2 class="text-2xl font-black text-gray-900 dark:text-white">Student Lookup</h2>
-      <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">Search students by name, ID, seat number, or major</p>
+      <h2 class="text-2xl font-black text-gray-900 dark:text-white">{{ $t('mc.nav_lookup', 'Student Lookup') }}</h2>
+      <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">{{ $t('mc.lookup_desc', 'Search students by name, ID, seat number, or major') }}</p>
     </div>
 
     <!-- Search Bar -->
     <div class="relative">
       <span class="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-gray-400">search</span>
       <input v-model="searchQuery" @input="debouncedSearch" type="text"
-        placeholder="Type a name, student ID, or seat number..."
+        :placeholder="$t('mc.lookup_placeholder', 'Type a name, student ID, or seat number...')"
         class="w-full pl-12 pr-10 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 shadow-sm" />
       <button v-if="searchQuery" @click="searchQuery = ''; results = []; searched = false"
         class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
@@ -35,7 +35,7 @@
 
     <!-- Results -->
     <div v-else-if="results.length > 0" class="space-y-3">
-      <p class="text-gray-500 dark:text-gray-400 text-xs">{{ results.length }} result{{ results.length !== 1 ? 's' : '' }} found</p>
+      <p class="text-gray-500 dark:text-gray-400 text-xs">{{ results.length }} {{ $t('mc.results_found', 'result(s) found') }}</p>
       <div v-for="student in results" :key="student.id"
         class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-4 hover:shadow-md transition-shadow">
         <div class="flex items-start gap-4">
@@ -49,11 +49,11 @@
               <!-- Check-in badge -->
               <span v-if="student.isCheckedIn"
                 class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-semibold rounded-full">
-                <span class="material-symbols-outlined text-xs">check_circle</span> Checked In
+                <span class="material-symbols-outlined text-xs">check_circle</span> {{ $t('mc.checked_in', 'Checked In') }}
               </span>
               <span v-else
                 class="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-semibold rounded-full">
-                <span class="material-symbols-outlined text-xs">cancel</span> Not Arrived
+                <span class="material-symbols-outlined text-xs">cancel</span> {{ $t('mc.not_arrived', 'Not Arrived') }}
               </span>
               <!-- Queue badge -->
               <span v-if="student.queueStatus"
@@ -62,20 +62,20 @@
                 {{ queueLabel(student.queueStatus) }}
               </span>
             </div>
-            <p class="text-gray-500 dark:text-gray-400 text-sm">{{ student.studentId }} · {{ student.major }} · Class of {{ student.classOf }}</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">{{ student.studentId }} · {{ student.major }} · {{ $t('mc.class_of', 'Class of') }} {{ student.classOf }}</p>
 
             <div class="flex flex-wrap gap-4 mt-3">
               <div class="flex items-center gap-1.5 text-xs text-gray-500">
                 <span class="material-symbols-outlined text-sm text-blue-500">event_seat</span>
-                Seat: <strong class="text-gray-900 dark:text-white ml-1">{{ student.seatNumber || 'Not booked' }}</strong>
+                {{ $t('mc.seat_label', 'Seat:') }} <strong class="text-gray-900 dark:text-white ml-1">{{ student.seatNumber || $t('mc.not_booked', 'Not booked') }}</strong>
               </div>
               <div class="flex items-center gap-1.5 text-xs text-gray-500">
                 <span class="material-symbols-outlined text-sm text-green-500">qr_code_scanner</span>
-                Checked in: <strong class="text-gray-900 dark:text-white ml-1">{{ student.scannedAt ? formatTime(student.scannedAt) : 'No' }}</strong>
+                {{ $t('mc.checked_in_label', 'Checked in:') }} <strong class="text-gray-900 dark:text-white ml-1">{{ student.scannedAt ? formatTime(student.scannedAt) : $t('common.no', 'No') }}</strong>
               </div>
               <div v-if="student.queueNumber" class="flex items-center gap-1.5 text-xs text-gray-500">
                 <span class="material-symbols-outlined text-sm text-yellow-500">format_list_numbered</span>
-                Queue #: <strong class="text-gray-900 dark:text-white ml-1">{{ student.queueNumber }}</strong>
+                {{ $t('mc.queue_no_label', 'Queue #:') }} <strong class="text-gray-900 dark:text-white ml-1">{{ student.queueNumber }}</strong>
               </div>
             </div>
           </div>
@@ -86,20 +86,23 @@
     <!-- Empty result -->
     <div v-else-if="searched" class="text-center py-16">
       <span class="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 block mb-3">person_search</span>
-      <p class="text-gray-500 dark:text-gray-400">No students matched your search.</p>
+      <p class="text-gray-500 dark:text-gray-400">{{ $t('mc.no_match', 'No students matched your search.') }}</p>
     </div>
 
     <!-- Initial state -->
     <div v-else class="text-center py-16">
       <span class="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 block mb-3">manage_search</span>
-      <p class="text-gray-500 dark:text-gray-400 text-sm">Enter a name, student ID, or seat number to search.</p>
+      <p class="text-gray-500 dark:text-gray-400 text-sm">{{ $t('mc.enter_search', 'Enter a name, student ID, or seat number to search.') }}</p>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
+
+const { t } = useI18n();
 
 const searchQuery = ref('');
 const results = ref([]);
@@ -107,13 +110,13 @@ const loading = ref(false);
 const searched = ref(false);
 const activeFilter = ref('all');
 
-const filters = [
-  { label: 'All', value: 'all' },
-  { label: 'Checked In', value: 'checked_in' },
-  { label: 'Not Arrived', value: 'not_arrived' },
-  { label: 'Waiting', value: 'waiting' },
-  { label: 'Completed', value: 'completed' },
-];
+const filters = computed(() => [
+  { label: t('common.all', 'All'), value: 'all' },
+  { label: t('mc.checked_in', 'Checked In'), value: 'checked_in' },
+  { label: t('mc.not_arrived', 'Not Arrived'), value: 'not_arrived' },
+  { label: t('mc.waiting', 'Waiting'), value: 'waiting' },
+  { label: t('mc.completed', 'Completed'), value: 'completed' },
+]);
 
 let debounceTimer = null;
 const debouncedSearch = () => { clearTimeout(debounceTimer); debounceTimer = setTimeout(performSearch, 400); };
