@@ -3,6 +3,9 @@
     v-if="callState !== 'idle'" 
     class="fixed bottom-6 right-6 z-50 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all duration-300 animate-scaleUp"
   >
+    <!-- Hidden audio element for audio-only calls -->
+    <audio ref="remoteAudioRef" autoplay class="hidden"></audio>
+
     <!-- Outgoing Call View -->
     <div v-if="callState === 'ringing_outgoing'" class="p-6 flex flex-col items-center justify-center text-center space-y-4">
       <div class="relative">
@@ -138,6 +141,7 @@ const callState = ref('idle'); // idle, ringing_outgoing, ringing_incoming, conn
 const isVideo = ref(false);
 const isMuted = ref(false);
 const isCameraOff = ref(false);
+const isInitiator = ref(false);
 
 // Partner info
 const targetUserId = ref('');
@@ -148,13 +152,14 @@ const callerId = ref('');
 const callerName = ref('');
 const callerPhoto = ref('');
 
-const peerName = computed(() => callState.value === 'ringing_outgoing' ? targetUserName.value : callerName.value);
-const peerPhoto = computed(() => callState.value === 'ringing_outgoing' ? targetUserPhoto.value : callerPhoto.value);
-const peerId = computed(() => callState.value === 'ringing_outgoing' ? targetUserId.value : callerId.value);
+const peerId = computed(() => isInitiator.value ? targetUserId.value : callerId.value);
+const peerName = computed(() => isInitiator.value ? targetUserName.value : callerName.value);
+const peerPhoto = computed(() => isInitiator.value ? targetUserPhoto.value : callerPhoto.value);
 
 // DOM refs
 const localVideoRef = ref(null);
 const remoteVideoRef = ref(null);
+const remoteAudioRef = ref(null);
 
 // WebRTC Peer connections
 let localStream = null;
@@ -162,6 +167,7 @@ let peerConnection = null;
 let callTimeInterval = null;
 const callTimer = ref('00:00');
 let callDuration = 0;
+let iceCandidatesQueue = [];
 
 // STUN configurations
 const rtcConfig = {
@@ -192,7 +198,60 @@ onUnmounted(() => {
   cleanupCall();
 });
 
-// Call initiation handler
+// Helper to create PeerConnection and register handlers early (best practice)
+const createPeerConnection = (targetId) => {
+  const pc = new RTCPeerConnection(rtcConfig);
+  
+  // Candidate exchange
+  pc.onicecandidate = (e) => {
+    if (e.candidate) {
+      socketService.emit('call:ice_candidate', {
+        targetUserId: targetId,
+        candidate: e.candidate
+      });
+    }
+  };
+
+  // Track receiver
+  pc.ontrack = (event) => {
+    console.log('[WebRTC] Remote track received:', event.streams[0]);
+    if (isVideo.value) {
+      if (remoteVideoRef.value) {
+        remoteVideoRef.value.srcObject = event.streams[0];
+      }
+    } else {
+      if (remoteAudioRef.value) {
+        remoteAudioRef.value.srcObject = event.streams[0];
+      }
+    }
+  };
+
+  // Connection state logger
+  pc.onconnectionstatechange = () => {
+    console.log('[WebRTC] Connection state change:', pc.connectionState);
+    if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      cleanupCall();
+    }
+  };
+
+  return pc;
+};
+
+// Helper to process queued early ICE candidates
+const processIceQueue = async () => {
+  if (!peerConnection) return;
+  console.log(`[WebRTC] Processing ${iceCandidatesQueue.length} queued ICE candidates`);
+  for (const candidate of iceCandidatesQueue) {
+    try {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+    } catch (e) {
+      console.error('[WebRTC] Error adding queued ICE candidate:', e);
+    }
+  }
+  iceCandidatesQueue = [];
+};
+
+// Call initiation handler (Initiator)
 const handleCallInitiation = async (event) => {
   const detail = event.detail;
   targetUserId.value = detail.targetUserId;
@@ -201,29 +260,40 @@ const handleCallInitiation = async (event) => {
   isVideo.value = !!detail.isVideo;
   
   callState.value = 'ringing_outgoing';
+  isInitiator.value = true;
   isMuted.value = false;
   isCameraOff.value = false;
+  iceCandidatesQueue = [];
 
   try {
-    // Access microphone and/or camera
+    // 1. Access microphone and/or camera
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
       video: isVideo.value
     });
 
-    // Initialize peer connection
-    peerConnection = new RTCPeerConnection(rtcConfig);
+    // Bind local video immediately if video call
+    if (isVideo.value) {
+      setTimeout(() => {
+        if (localVideoRef.value) {
+          localVideoRef.value.srcObject = localStream;
+        }
+      }, 100);
+    }
+
+    // 2. Initialize peer connection with all handlers already registered!
+    peerConnection = createPeerConnection(targetUserId.value);
     
-    // Add local tracks
+    // 3. Add local tracks
     localStream.getTracks().forEach(track => {
       peerConnection.addTrack(track, localStream);
     });
 
-    // Create SDP Offer
+    // 4. Create SDP Offer
     const offer = await peerConnection.createOffer();
     await peerConnection.setLocalDescription(offer);
 
-    // Emit call initiate
+    // 5. Emit call initiate
     socketService.emit('call:initiate', {
       targetUserId: targetUserId.value,
       callerName: authStore.user.fullName,
@@ -231,16 +301,6 @@ const handleCallInitiation = async (event) => {
       offer: offer,
       isVideo: isVideo.value
     });
-
-    // Add candidate listener
-    peerConnection.onicecandidate = (e) => {
-      if (e.candidate) {
-        socketService.emit('call:ice_candidate', {
-          targetUserId: targetUserId.value,
-          candidate: e.candidate
-        });
-      }
-    };
 
   } catch (err) {
     console.error('Failed to initiate media call:', err);
@@ -262,30 +322,26 @@ const onCallIncoming = (data) => {
   callerPhoto.value = data.callerPhoto;
   isVideo.value = !!data.isVideo;
   callState.value = 'ringing_incoming';
+  isInitiator.value = false;
+  iceCandidatesQueue = [];
   
   // Store incoming offer description
   window.__incomingCallOffer = data.offer;
 };
 
-// Target accepts call
+// Target accepts call (Receiver)
 const acceptCall = async () => {
   callState.value = 'connected';
   const offer = window.__incomingCallOffer;
 
   try {
+    // 1. Get local stream
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: true,
       video: isVideo.value
     });
 
-    peerConnection = new RTCPeerConnection(rtcConfig);
-
-    // Add local tracks
-    localStream.getTracks().forEach(track => {
-      peerConnection.addTrack(track, localStream);
-    });
-
-    // Bind local video element
+    // Bind local video immediately if video call
     if (isVideo.value) {
       setTimeout(() => {
         if (localVideoRef.value) {
@@ -294,35 +350,29 @@ const acceptCall = async () => {
       }, 100);
     }
 
-    // Set remote offer
+    // 2. Create peer connection with handlers already registered!
+    peerConnection = createPeerConnection(peerId.value);
+
+    // 3. Add local tracks
+    localStream.getTracks().forEach(track => {
+      peerConnection.addTrack(track, localStream);
+    });
+
+    // 4. Set remote description
     await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
 
-    // Create SDP Answer
+    // 5. Drain the early ICE candidate queue
+    await processIceQueue();
+
+    // 6. Create SDP Answer
     const answer = await peerConnection.createAnswer();
     await peerConnection.setLocalDescription(answer);
 
-    // Send answer back
+    // 7. Send answer back
     socketService.emit('call:answer', {
       targetUserId: peerId.value,
       answer: answer
     });
-
-    // Setup P2P track receiver
-    peerConnection.ontrack = (event) => {
-      if (remoteVideoRef.value) {
-        remoteVideoRef.value.srcObject = event.streams[0];
-      }
-    };
-
-    // Candidates exchanger
-    peerConnection.onicecandidate = (e) => {
-      if (e.candidate) {
-        socketService.emit('call:ice_candidate', {
-          targetUserId: peerId.value,
-          candidate: e.candidate
-        });
-      }
-    };
 
     startCallTimer();
 
@@ -332,30 +382,14 @@ const acceptCall = async () => {
   }
 };
 
-// Caller receives answer
+// Caller receives answer (Initiator)
 const onCallAnswered = async (data) => {
   if (callState.value !== 'ringing_outgoing') return;
   callState.value = 'connected';
 
   try {
     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-
-    // Bind local video element
-    if (isVideo.value) {
-      setTimeout(() => {
-        if (localVideoRef.value) {
-          localVideoRef.value.srcObject = localStream;
-        }
-      }, 100);
-    }
-
-    // Setup P2P track receiver
-    peerConnection.ontrack = (event) => {
-      if (remoteVideoRef.value) {
-        remoteVideoRef.value.srcObject = event.streams[0];
-      }
-    };
-
+    await processIceQueue();
     startCallTimer();
   } catch (err) {
     console.error('Error connecting call answered:', err);
@@ -365,11 +399,23 @@ const onCallAnswered = async (data) => {
 
 // Handle ICE Candidates
 const onIceCandidateReceived = async (data) => {
-  if (!peerConnection) return;
-  try {
-    await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
-  } catch (err) {
-    console.error('Error adding ICE candidate:', err);
+  if (!peerConnection) {
+    if (callState.value !== 'idle') {
+      console.log('[WebRTC] Queuing early ICE candidate (peerConnection not created yet)');
+      iceCandidatesQueue.push(data.candidate);
+    }
+    return;
+  }
+  
+  if (peerConnection.remoteDescription && peerConnection.remoteDescription.type) {
+    try {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+    } catch (err) {
+      console.error('[WebRTC] Error adding ICE candidate directly:', err);
+    }
+  } else {
+    console.log('[WebRTC] Queuing early ICE candidate');
+    iceCandidatesQueue.push(data.candidate);
   }
 };
 
@@ -428,6 +474,7 @@ const toggleCamera = () => {
 const cleanupCall = () => {
   callState.value = 'idle';
   callTimer.value = '00:00';
+  isInitiator.value = false;
   
   if (callTimeInterval) {
     clearInterval(callTimeInterval);
@@ -444,6 +491,7 @@ const cleanupCall = () => {
     peerConnection = null;
   }
   
+  iceCandidatesQueue = [];
   window.__incomingCallOffer = null;
 };
 </script>
