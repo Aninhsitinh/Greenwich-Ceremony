@@ -4,21 +4,21 @@
       <div class="absolute inset-0 bg-black/60 backdrop-blur-md"></div>
       <div class="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
-          <h3 class="text-xl font-black text-gray-900 dark:text-white">Assign Seats</h3>
-          <p class="text-xs text-gray-500 mt-1">Select student and input seat numbers</p>
+          <h3 class="text-xl font-black text-gray-900 dark:text-white">{{ $t('staff.seat_view.assign_seats', 'Assign Seats') }}</h3>
+          <p class="text-xs text-gray-500 mt-1">{{ $t('staff.seat_view.select_student_inputs', 'Select student and input seat numbers') }}</p>
         </div>
 
         <div class="px-6 py-5 overflow-y-auto space-y-6">
           <!-- Search student -->
           <div class="relative">
-            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Search Student</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{{ $t('staff.search_student', 'Search Student') }}</label>
             <div class="relative">
               <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
               <input 
                 :value="assignSearch" 
                 @input="$emit('update:assignSearch', $event.target.value)" 
                 type="text" 
-                placeholder="Name, Student ID, or Major..."
+                :placeholder="$t('staff.seat_view.search_placeholder', 'Name, Student ID, or Major...')"
                 class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:text-white"
               />
             </div>
@@ -44,7 +44,7 @@
                 <p class="font-black text-gray-900 dark:text-white">{{ assignTarget.fullName }}</p>
                 <p class="text-xs text-gray-500">{{ assignTarget.studentId }} · {{ assignTarget.major }}</p>
                 <p class="text-xs mt-0.5" :class="assignTarget.isPaid ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'">
-                  {{ assignTarget.isPaid ? '✓ Gown Deposit Paid' : '⚠ Gown Deposit Pending' }}
+                  {{ assignTarget.isPaid ? $t('staff.seat_view.gown_paid', '✓ Gown Deposit Paid') : $t('staff.seat_view.gown_pending', '⚠ Gown Deposit Pending') }}
                 </p>
               </div>
               <button @click="$emit('clear-student')" class="ml-auto p-1 hover:bg-indigo-100 rounded-lg transition-colors">
@@ -69,7 +69,7 @@
               <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                 <span class="inline-flex items-center gap-1">
                   <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-black inline-flex items-center justify-center">SV</span>
-                  Student Seat <span class="text-gray-400 font-normal">(CL-__ or CR-__)</span>
+                  {{ $t('staff.seat_view.student_seat', 'Student Seat') }} <span class="text-gray-400 font-normal">(CL-__ or CR-__)</span>
                 </span>
               </label>
               <input 
@@ -85,7 +85,7 @@
               <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                 <span class="inline-flex items-center gap-1">
                   <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-black inline-flex items-center justify-center">P1</span>
-                  Parent Seat 1 <span class="text-gray-400 font-normal">(L1/L2/R1/R2-__)</span>
+                  {{ $t('staff.seat_view.parent_seat_1', 'Parent Seat 1') }} <span class="text-gray-400 font-normal">(L1/L2/R1/R2-__)</span>
                 </span>
               </label>
               <input 
@@ -101,7 +101,7 @@
               <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
                 <span class="inline-flex items-center gap-1">
                   <span class="w-5 h-5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-black inline-flex items-center justify-center">P2</span>
-                  Parent Seat 2 <span class="text-gray-400 font-normal">(optional)</span>
+                  {{ $t('staff.seat_view.parent_seat_2', 'Parent Seat 2') }} <span class="text-gray-400 font-normal">({{ $t('common.optional', 'optional') }})</span>
                 </span>
               </label>
               <input 
@@ -116,11 +116,11 @@
         </div>
 
         <div class="px-6 pb-6 flex gap-3 flex-shrink-0 border-t border-gray-100 dark:border-gray-700 pt-4">
-          <button @click="$emit('close')" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">{{ $t('common.cancel') }}</button>
+          <button @click="$emit('close')" class="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm">{{ $t('common.cancel', 'Cancel') }}</button>
           <button @click="$emit('submit')" :disabled="!assignTarget || assigningSeats || (!assignForm.studentSeat && !assignForm.parent1Seat && !assignForm.parent2Seat)"
             class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
             <div v-if="assigningSeats" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-            <template v-else><span class="material-symbols-outlined text-base">check</span> Confirm Assignment</template>
+            <template v-else><span class="material-symbols-outlined text-base">check</span> {{ $t('staff.seat_view.confirm_assignment', 'Confirm Assignment') }}</template>
           </button>
         </div>
       </div>

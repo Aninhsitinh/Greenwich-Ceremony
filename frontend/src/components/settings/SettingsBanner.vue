@@ -5,7 +5,7 @@
   >
     <span class="material-symbols-outlined text-2xl">check_circle</span>
     <div>
-      <p class="font-bold">Success!</p>
+      <p class="font-bold">{{ $t('common.success_badge', 'Success') }}!</p>
       <p class="text-sm opacity-90">{{ successMessageText }}</p>
     </div>
   </div>

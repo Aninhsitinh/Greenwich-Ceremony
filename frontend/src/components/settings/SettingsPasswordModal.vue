@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between mb-6">
         <h3 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
           <span class="material-symbols-outlined">lock_reset</span>
-          Change Password
+          {{ $t('staff.settings_view.change_password', 'Change Password') }}
         </h3>
         <button @click="$emit('close')" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
           <span class="material-symbols-outlined">close</span>
@@ -27,7 +27,7 @@
           <span class="material-symbols-outlined text-3xl text-gray-600 dark:text-gray-400">mail</span>
         </div>
         <p class="text-gray-600 dark:text-gray-300 text-sm">
-          We will send a verification code to:<br>
+          {{ $t('staff.settings_view.we_will_send_verification', 'We will send a verification code to:') }}<br>
           <span class="font-bold text-gray-900 dark:text-white">{{ profile?.email }}</span>
         </p>
         <button 
@@ -36,14 +36,14 @@
           class="w-full px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
         >
           <span v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-          <span v-else>Send Code</span>
+          <span v-else>{{ $t('staff.settings_view.send_code', 'Send Code') }}</span>
         </button>
       </div>
 
       <!-- Step 2: Verify OTP -->
       <form v-else-if="passwordStep === 2" @submit.prevent="$emit('verify-otp')" class="space-y-4">
         <div class="text-center">
-          <p class="text-sm text-gray-500 dark:text-gray-400">Enter code sent to {{ profile?.email }}</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('staff.settings_view.enter_code_sent_to', 'Enter code sent to') }} {{ profile?.email }}</p>
         </div>
         <input
           :value="passwordOtp"
@@ -60,7 +60,7 @@
             @click="$emit('back-step')"
             class="flex-1 px-4 py-2.5 border border-gray-300 dark:border-gray-600 rounded-lg font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
           >
-            Back
+            {{ $t('common.back', 'Back') }}
           </button>
           <button 
             type="submit" 
@@ -68,7 +68,7 @@
             class="flex-1 px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
           >
             <span v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-            <span v-else>Verify</span>
+            <span v-else>{{ $t('common.verify', 'Verify') }}</span>
           </button>
         </div>
       </form>
@@ -76,7 +76,7 @@
       <!-- Step 3: New Password -->
       <form v-else-if="passwordStep === 3" @submit.prevent="$emit('reset-password')" class="space-y-4">
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('staff.settings_view.new_password', 'New Password') }}</label>
           <input 
             :value="passwordForm.newPassword"
             @input="passwordForm.newPassword = $event.target.value"
@@ -87,7 +87,7 @@
           />
         </div>
         <div>
-          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+          <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">{{ $t('staff.settings_view.confirm_password', 'Confirm Password') }}</label>
           <input 
             :value="passwordForm.confirmPassword"
             @input="passwordForm.confirmPassword = $event.target.value"
@@ -103,7 +103,7 @@
             class="w-full px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-bold hover:opacity-90 flex items-center justify-center gap-2"
           >
             <div v-if="changingPassword" class="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-            <span v-else>Update Password</span>
+            <span v-else>{{ $t('staff.settings_view.update_password', 'Update Password') }}</span>
           </button>
         </div>
       </form>

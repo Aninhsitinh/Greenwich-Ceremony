@@ -3,19 +3,19 @@
     <!-- Stats -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Total Seats</p>
+        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">{{ $t('staff.seat_view.total_seats', 'Total Seats') }}</p>
         <p class="text-3xl font-black text-gray-900 dark:text-white mt-1">{{ totalCapacity }}</p>
       </div>
       <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Available</p>
+        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">{{ $t('staff.seat_view.available', 'Available') }}</p>
         <p class="text-3xl font-black text-emerald-600 mt-1">{{ availableCount }}</p>
       </div>
       <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Students</p>
+        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">{{ $t('common.students', 'Students') }}</p>
         <p class="text-3xl font-black text-indigo-600 mt-1">{{ studentCount }}</p>
       </div>
       <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 shadow-sm">
-        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Parents</p>
+        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">{{ $t('staff.seat_view.parents', 'Parents') }}</p>
         <p class="text-3xl font-black text-purple-600 mt-1">{{ parentCount }}</p>
       </div>
     </div>

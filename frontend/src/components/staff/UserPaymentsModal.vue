@@ -6,10 +6,10 @@
         <div>
           <h2 class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <span class="material-symbols-outlined text-primary">receipt_long</span>
-            Payment Records
+            {{ $t('staff.payment_records_title', 'Payment Records') }}
           </h2>
           <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Transaction history for {{ user.fullName }} ({{ user.studentId }})
+            {{ $t('staff.transaction_history_for', { name: user.fullName, id: user.studentId }) }}
           </p>
         </div>
         <button
@@ -28,8 +28,8 @@
         
         <div v-else-if="payments.length === 0" class="text-center p-12 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-dashed border-gray-300 dark:border-gray-600">
             <span class="material-symbols-outlined text-5xl text-gray-400 mb-3">account_balance_wallet</span>
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">No Payment History</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">This user has not generated any invoices yet.</p>
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">{{ $t('staff.no_payment_history', 'No Payment History') }}</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $t('staff.no_payment_history_desc', 'This user has not generated any invoices yet.') }}</p>
         </div>
 
         <div v-else class="space-y-6">
@@ -40,7 +40,7 @@
                     <div>
                         <div class="flex items-center gap-3">
                             <span class="font-bold text-gray-900 dark:text-white text-lg">
-                                Invoice #{{ payment.transactionId ? payment.transactionId.slice(-6).toUpperCase() : payment.id.toString().slice(-6).toUpperCase() }}
+                                {{ $t('staff.invoice_num', { id: payment.transactionId ? payment.transactionId.slice(-6).toUpperCase() : payment.id.toString().slice(-6).toUpperCase() }) }}
                             </span>
                             <span :class="[
                                 'px-3 py-1 text-xs font-bold rounded-full',
@@ -54,11 +54,11 @@
                             </span>
                         </div>
                         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                            Generated on {{ formatDateTime(payment.createdAt) }}
+                            {{ $t('staff.generated_on', { date: formatDateTime(payment.createdAt) }) }}
                         </p>
                     </div>
                     <div class="text-left sm:text-right">
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Total Amount</p>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">{{ $t('staff.total_amount_label', 'Total Amount') }}</p>
                         <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ formatCurrency(payment.amount) }}</p>
                     </div>
                 </div>
@@ -68,10 +68,10 @@
                     
                     <!-- Line Items -->
                     <div>
-                        <h4 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">Line Items</h4>
+                        <h4 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">{{ $t('staff.line_items', 'Line Items') }}</h4>
                         <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 space-y-3 border border-gray-100 dark:border-gray-700">
                             <div class="flex justify-between items-center text-sm">
-                                <span class="text-gray-600 dark:text-gray-300">Registration Fee ({{ payment.ticketType?.toUpperCase() || 'STUDENT' }})</span>
+                                <span class="text-gray-600 dark:text-gray-300">{{ $t('staff.registration_fee', { type: payment.ticketType?.toUpperCase() || 'STUDENT' }) }}</span>
                                 <span class="font-bold text-gray-900 dark:text-white">
                                     {{ formatCurrency(payment.ticketType === 'adult' ? 100 : (payment.ticketType === 'child' ? 50 : 0)) }}
                                 </span>
@@ -79,13 +79,13 @@
                             
                             <!-- Detailed Breakdown Extracted from Amount -->
                             <div v-if="payment.amount > 0" class="flex justify-between items-center text-sm">
-                                <span class="text-gray-600 dark:text-gray-300">Base Cost</span>
+                                <span class="text-gray-600 dark:text-gray-300">{{ $t('staff.base_cost', 'Base Cost') }}</span>
                                 <span class="font-bold text-gray-900 dark:text-white">{{ formatCurrency(payment.amount) }}</span>
                             </div>
                             
                             <hr class="border-gray-200 dark:border-gray-700 my-2" />
                             <div class="flex justify-between items-center font-bold">
-                                <span class="text-gray-900 dark:text-white">Total</span>
+                                <span class="text-gray-900 dark:text-white">{{ $t('staff.total_label', 'Total') }}</span>
                                 <span class="text-emerald-600 dark:text-emerald-400">{{ formatCurrency(payment.amount) }}</span>
                             </div>
                         </div>
@@ -93,26 +93,26 @@
 
                     <!-- Payment Metadata -->
                     <div>
-                        <h4 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">Transaction Details</h4>
+                        <h4 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-3">{{ $t('staff.transaction_details', 'Transaction Details') }}</h4>
                         <ul class="space-y-3 text-sm">
                             <li class="flex items-center justify-between">
-                                <span class="text-gray-500 dark:text-gray-400">Transaction ID</span>
+                                <span class="text-gray-500 dark:text-gray-400">{{ $t('staff.transaction_id', 'Transaction ID') }}</span>
                                 <span class="font-mono text-xs text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">{{ payment.transactionId || payment.id }}</span>
                             </li>
                             <li class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
-                                <span class="text-gray-500 dark:text-gray-400">Payment Method</span>
+                                <span class="text-gray-500 dark:text-gray-400">{{ $t('staff.payment_method', 'Payment Method') }}</span>
                                 <span class="font-medium text-gray-900 dark:text-white flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[16px]">account_balance</span>
-                                    {{ payment.paymentMethod || 'Bank Transfer' }}
+                                    {{ payment.paymentMethod || $t('student.payment_view.bank_transfer_qr', 'Bank Transfer') }}
                                 </span>
                             </li>
                             <li class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3" v-if="payment.paidAt">
-                                <span class="text-gray-500 dark:text-gray-400">Processed At</span>
+                                <span class="text-gray-500 dark:text-gray-400">{{ $t('staff.processed_at', 'Processed At') }}</span>
                                 <span class="font-medium text-gray-900 dark:text-white">{{ formatDateTime(payment.paidAt) }}</span>
                             </li>
                             <li class="flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3" v-if="payment.registrationId">
-                                <span class="text-gray-500 dark:text-gray-400">Linked Registration</span>
-                                <span class="font-medium text-primary hover:underline cursor-pointer" @click="viewRegistration(payment.registrationId)">View Registration &rarr;</span>
+                                <span class="text-gray-500 dark:text-gray-400">{{ $t('staff.linked_registration', 'Linked Registration') }}</span>
+                                <span class="font-medium text-primary hover:underline cursor-pointer" @click="viewRegistration(payment.registrationId)">{{ $t('staff.view_registration_link', 'View Registration →') }}</span>
                             </li>
                         </ul>
                     </div>
@@ -128,6 +128,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import { formatCurrency, formatDateTime } from '@/utils/helpers';
@@ -144,6 +145,7 @@ const props = defineProps({
 defineEmits(['close']);
 
 const router = useRouter();
+const { t } = useI18n();
 const toast = useToast();
 const loading = ref(true);
 const payments = ref([]);
@@ -157,7 +159,7 @@ const loadPayments = async () => {
         }
     } catch (error) {
         console.error('Failed to load user payments:', error);
-        toast.error('Could not load specific payment invoices for this user.');
+        toast.error(t('staff.failed_load_user_payments', 'Could not load specific payment invoices for this user.'));
     } finally {
         loading.value = false;
     }

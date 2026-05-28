@@ -30,14 +30,14 @@
       </div>
 
       <div class="text-center md:text-left flex-1">
-        <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">{{ profile?.fullName || 'Loading...' }}</h1>
+        <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">{{ profile?.fullName || $t('common.loading', 'Loading...') }}</h1>
         <p class="text-gray-500 dark:text-gray-400 mb-4">{{ profile?.email }}</p>
         <div class="flex flex-wrap justify-center md:justify-start gap-2">
           <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider">
-            {{ profile?.jobTitle || 'Mentor' }}
+            {{ profile?.jobTitle || $t('staff.settings_view.mentor', 'Mentor') }}
           </span>
           <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-bold uppercase tracking-wider">
-            {{ profile?.status || 'Active' }}
+            {{ profile?.status === 'active' ? $t('staff.settings_view.active', 'Active') : profile?.status || $t('staff.settings_view.active', 'Active') }}
           </span>
         </div>
       </div>
@@ -49,14 +49,14 @@
           class="px-6 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
         >
           <span class="material-symbols-outlined text-lg">edit</span>
-          Edit Profile
+          {{ $t('staff.settings_view.edit_profile', 'Edit Profile') }}
         </button>
         <button
           @click="$emit('change-password')"
           class="px-6 py-2.5 border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all flex items-center justify-center gap-2"
         >
           <span class="material-symbols-outlined text-lg">lock</span>
-          Change Password
+          {{ $t('staff.settings_view.change_password', 'Change Password') }}
         </button>
       </div>
     </div>

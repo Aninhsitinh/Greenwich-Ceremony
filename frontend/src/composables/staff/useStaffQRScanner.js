@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
@@ -6,6 +7,7 @@ import { io } from 'socket.io-client';
 import { useToast } from 'vue-toastification';
 
 export function useStaffQRScanner(fixedMode = 'entry') {
+  const { t } = useI18n();
   const authStore = useAuthStore();
   const user = computed(() => authStore.user);
   const toast = useToast();
@@ -43,9 +45,9 @@ export function useStaffQRScanner(fixedMode = 'entry') {
   const totalSuccess = ref(0);
   const totalError = ref(0);
   const stats = computed(() => [
-    { value: actionCount.value, label: 'Actions Today' },
-    { value: totalSuccess.value, label: 'Success' },
-    { value: totalError.value, label: 'Error' },
+    { value: actionCount.value, label: t('staff.qr_scanner_view.actions_today', 'Actions Today') },
+    { value: totalSuccess.value, label: t('staff.qr_scanner_view.success_label', 'Success') },
+    { value: totalError.value, label: t('staff.qr_scanner_view.error_label', 'Error') },
   ]);
 
   // ── Background color cycle ──
@@ -130,7 +132,7 @@ export function useStaffQRScanner(fixedMode = 'entry') {
         }
       }, 600);
     } catch (err) {
-      cameraError.value = 'Camera access denied. Allow camera permission or use manual input.';
+      cameraError.value = t('staff.qr_scanner_view.camera_access_denied', 'Camera access denied. Allow camera permission or use manual input.');
       isScanningCamera.value = false;
     }
   };
@@ -297,22 +299,22 @@ export function useStaffQRScanner(fixedMode = 'entry') {
 
         scanResult.value = { 
           success: true, 
-          message: 'Saved offline (Sync pending...)' 
+          message: t('staff.qr_scanner_view.saved_offline_sync_pending', 'Saved offline (Sync pending...)') 
         };
 
         lastActionData.value = {
           studentId: parsedData?.studentId || rawText,
-          fullName: 'Offline Record',
-          status: 'Pending Sync'
+          fullName: t('staff.qr_scanner_view.offline_record', 'Offline Record'),
+          status: t('staff.qr_scanner_view.pending_sync', 'Pending Sync')
         };
 
         totalSuccess.value++;
         actionCount.value++;
         playSound('success');
-        toast.warning('Saved to offline cache! (No internet connection)');
+        toast.warning(t('staff.qr_scanner_view.saved_offline_cache', 'Saved to offline cache! (No internet connection)'));
       } else {
         const errData = err.response?.data;
-        scanResult.value = { success: false, message: errData?.message || 'Action failed' };
+        scanResult.value = { success: false, message: errData?.message || t('staff.qr_scanner_view.action_failed', 'Action failed') };
         totalError.value++;
         actionCount.value++;
         playSound('error');
@@ -385,13 +387,13 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     if (offlineScans.value.length === 0 || syncStatus.value === 'syncing') return;
 
     if (!navigator.onLine) {
-      toast.warning('Device is still offline. Synchronization paused.');
+      toast.warning(t('staff.qr_scanner_view.device_offline_paused', 'Device is still offline. Synchronization paused.'));
       return;
     }
 
     syncStatus.value = 'syncing';
     const totalToSync = offlineScans.value.length;
-    toast.info(`Synchronizing ${totalToSync} offline scans...`);
+    toast.info(t('staff.qr_scanner_view.syncing_offline_scans', { count: totalToSync }, `Synchronizing ${totalToSync} offline scans...`));
 
     const queue = [...offlineScans.value];
     const failedScans = [];
@@ -434,7 +436,7 @@ export function useStaffQRScanner(fixedMode = 'entry') {
           break;
         } else {
           // Validation error (already scanned, invalid, etc.) - report but skip to avoid blockage
-          toast.error(`Sync warning: ${err.response?.data?.message || 'Invalid scan record'}`);
+          toast.error(t('staff.qr_scanner_view.sync_warning', { error: err.response?.data?.message || t('staff.qr_scanner_view.invalid_scan_record', 'Invalid scan record') }, 'Sync warning: {error}'));
         }
       }
     }
@@ -444,9 +446,9 @@ export function useStaffQRScanner(fixedMode = 'entry') {
     syncStatus.value = navigator.onLine ? 'online' : 'offline';
 
     if (failedScans.length === 0) {
-      toast.success(`Successfully synchronized all ${totalToSync} scans!`);
+      toast.success(t('staff.qr_scanner_view.sync_success', { count: totalToSync }, `Successfully synchronized all ${totalToSync} scans!`));
     } else {
-      toast.warning(`${failedScans.length} scans failed to sync. Check network.`);
+      toast.warning(t('staff.qr_scanner_view.sync_failed_count', { count: failedScans.length }, `${failedScans.length} scans failed to sync. Check network.`));
     }
   };
 

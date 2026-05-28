@@ -99,7 +99,7 @@ export function useStaffGownCollection() {
       }
     } catch (error) {
       console.error('Error updating gown status:', error);
-      toast.error('Failed to update status. Please try again.');
+      toast.error(t('staff.failed_update_status', 'Failed to update status'));
     }
   };
 

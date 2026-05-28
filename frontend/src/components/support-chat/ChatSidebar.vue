@@ -1,14 +1,14 @@
 <template>
   <div class="w-80 border-r border-gray-200 dark:border-gray-700 flex flex-col bg-white dark:bg-gray-800">
     <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-      <h2 class="text-lg font-bold text-gray-900 dark:text-white">Active Chats</h2>
+      <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('staff.chat_view.active_chats') }}</h2>
       <div class="mt-3 relative">
         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
         <input 
           type="text" 
           :value="searchQuery"
           @input="$emit('update:searchQuery', $event.target.value)"
-          placeholder="Search students..." 
+          :placeholder="$t('staff.chat_view.search_students')" 
           class="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-lg text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white"
         >
       </div>
@@ -21,7 +21,7 @@
       
       <div v-else-if="filteredConversations.length === 0" class="p-8 text-center text-gray-500">
         <span class="material-symbols-outlined text-4xl mb-2 opacity-50">forum</span>
-        <p>No active conversations found</p>
+        <p>{{ $t('staff.chat_view.no_conversations') }}</p>
       </div>
       
       <div v-else class="space-y-1">
@@ -41,7 +41,7 @@
           <p class="text-sm text-gray-600 dark:text-gray-400 truncate">{{ conv.student.studentId }}</p>
           <div class="flex justify-between items-center mt-1">
             <p class="text-sm text-gray-500 truncate pr-2">
-              <span v-if="conv.lastMessage.senderRole !== 'student'" class="text-xs font-semibold mr-1">You:</span>
+              <span v-if="conv.lastMessage.senderRole !== 'student'" class="text-xs font-semibold mr-1">{{ $t('staff.chat_view.you') }}:</span>
               {{ conv.lastMessage.message }}
             </p>
             <div v-if="!conv.lastMessage.isRead && conv.lastMessage.senderRole === 'student'" class="w-2.5 h-2.5 rounded-full bg-primary flex-shrink-0"></div>
