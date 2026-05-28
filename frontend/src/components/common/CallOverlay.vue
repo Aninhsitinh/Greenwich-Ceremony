@@ -129,7 +129,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { getFileUrl } from '@/services/api';
 import socketService from '@/services/socketService';
@@ -160,6 +160,36 @@ const peerPhoto = computed(() => isInitiator.value ? targetUserPhoto.value : cal
 const localVideoRef = ref(null);
 const remoteVideoRef = ref(null);
 const remoteAudioRef = ref(null);
+
+// Stream refs for reactive binding (prevents Vue DOM rendering race conditions)
+const remoteStream = ref(null);
+const localStreamRef = ref(null);
+
+// Symmetrical Stream Binder
+watch([remoteStream, remoteVideoRef, remoteAudioRef], () => {
+  if (remoteStream.value) {
+    if (isVideo.value) {
+      if (remoteVideoRef.value && remoteVideoRef.value.srcObject !== remoteStream.value) {
+        console.log('[WebRTC] Symmetrically binding remote video stream');
+        remoteVideoRef.value.srcObject = remoteStream.value;
+      }
+    } else {
+      if (remoteAudioRef.value && remoteAudioRef.value.srcObject !== remoteStream.value) {
+        console.log('[WebRTC] Symmetrically binding remote audio stream');
+        remoteAudioRef.value.srcObject = remoteStream.value;
+      }
+    }
+  }
+}, { immediate: true });
+
+watch([localStreamRef, localVideoRef], () => {
+  if (localStreamRef.value && isVideo.value) {
+    if (localVideoRef.value && localVideoRef.value.srcObject !== localStreamRef.value) {
+      console.log('[WebRTC] Symmetrically binding local video stream');
+      localVideoRef.value.srcObject = localStreamRef.value;
+    }
+  }
+}, { immediate: true });
 
 // WebRTC Peer connections
 let localStream = null;
@@ -215,15 +245,7 @@ const createPeerConnection = (targetId) => {
   // Track receiver
   pc.ontrack = (event) => {
     console.log('[WebRTC] Remote track received:', event.streams[0]);
-    if (isVideo.value) {
-      if (remoteVideoRef.value) {
-        remoteVideoRef.value.srcObject = event.streams[0];
-      }
-    } else {
-      if (remoteAudioRef.value) {
-        remoteAudioRef.value.srcObject = event.streams[0];
-      }
-    }
+    remoteStream.value = event.streams[0];
   };
 
   // Connection state logger
@@ -271,6 +293,7 @@ const handleCallInitiation = async (event) => {
       audio: true,
       video: isVideo.value
     });
+    localStreamRef.value = localStream;
 
     // Bind local video immediately if video call
     if (isVideo.value) {
@@ -340,6 +363,7 @@ const acceptCall = async () => {
       audio: true,
       video: isVideo.value
     });
+    localStreamRef.value = localStream;
 
     // Bind local video immediately if video call
     if (isVideo.value) {
@@ -492,6 +516,8 @@ const cleanupCall = () => {
   }
   
   iceCandidatesQueue = [];
+  localStreamRef.value = null;
+  remoteStream.value = null;
   window.__incomingCallOffer = null;
 };
 </script>

@@ -195,7 +195,7 @@ export const getConversations = async (req, res) => {
 
         res.json({
             success: true,
-            data: formattedConversations
+            data: filteredConversations
         });
 
     } catch (error) {
