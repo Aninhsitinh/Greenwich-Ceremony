@@ -15,7 +15,7 @@
           <h1 class="text-2xl sm:text-4xl font-black">{{ $t('staff.deposit_refunds', 'Deposit Refunds') }}</h1>
         </div>
       </div>
-      <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.deposit_refunds_desc', 'Manage and confirm deposit returns (Back Phí) for graduated students') }}</p>
+      <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.deposit_refunds_desc', 'Manage and confirm deposit returns for graduated students') }}</p>
     </div>
   </div>
 </template>
