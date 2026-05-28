@@ -2,7 +2,7 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="'Ceremony Analytics'"
+    :page-title="$t('staff.analytics_title', 'Ceremony Analytics')"
   >
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-8 min-h-screen bg-transparent pb-24">
       
@@ -24,10 +24,10 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none mb-2">
-            Ceremony Insight
+            {{ $t('staff.analytics_insight', 'Ceremony Insight') }}
           </h1>
           <p class="text-slate-500 dark:text-slate-400 font-medium text-sm">
-            Real-time visual metrics, interactive logs and graduation statistics
+            {{ $t('staff.analytics_desc', 'Real-time visual metrics, interactive logs and graduation statistics') }}
           </p>
         </div>
         <div class="flex items-center gap-3">
@@ -37,7 +37,7 @@
             class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-800 dark:text-white font-bold text-sm transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
           >
             <span :class="['material-symbols-outlined text-sm', loading && 'animate-spin']">refresh</span>
-            Refresh Intelligence
+            {{ $t('staff.refresh_intelligence', 'Refresh Intelligence') }}
           </button>
         </div>
       </div>

@@ -20,11 +20,11 @@
               <span class="material-symbols-outlined text-4xl text-white">checkroom</span>
             </div>
             <div>
-              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Gown Management</p>
-              <h1 class="text-2xl sm:text-4xl font-black text-white">Collection Center</h1>
+              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">{{ $t('staff.gown_management', 'Gown Management') }}</p>
+              <h1 class="text-2xl sm:text-4xl font-black text-white">{{ $t('staff.collection_center', 'Collection Center') }}</h1>
             </div>
           </div>
-          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Track and manage graduation gown distribution efficiently</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.gown_desc', 'Track and manage graduation gown distribution efficiently') }}</p>
         </div>
       </div>
 
@@ -50,7 +50,7 @@
       <div v-if="statistics?.sizeDistribution?.length" class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg overflow-x-auto">
         <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
           <span class="material-symbols-outlined text-violet-600">bar_chart</span>
-          Size Distribution Analytics
+          {{ $t('staff.size_distribution_analytics', 'Size Distribution Analytics') }}
         </h2>
         <div class="flex gap-4 min-w-[600px] justify-between pb-4">
           <div 
@@ -78,18 +78,18 @@
               </div>
             </div>
             <p class="font-black text-gray-900 dark:text-white text-lg">{{ size.id }}</p>
-            <p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">{{ size.collected }} collected</p>
-            <p class="text-xs text-gray-500 mt-1">{{ size.pending }} pending</p>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">{{ size.collected }} {{ $t('staff.collected_lowercase', 'collected') }}</p>
+            <p class="text-xs text-gray-500 mt-1">{{ size.pending }} {{ $t('staff.pending_lowercase', 'pending') }}</p>
           </div>
         </div>
         <div class="flex items-center justify-center gap-8 mt-4 border-t border-gray-100 dark:border-gray-700 pt-4">
           <div class="flex items-center gap-2">
             <div class="w-4 h-4 rounded bg-gradient-to-br from-violet-600 to-fuchsia-500"></div>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Total</span>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('staff.total', 'Total') }}</span>
           </div>
           <div class="flex items-center gap-2">
             <div class="w-4 h-4 rounded bg-gradient-to-br from-emerald-500 to-teal-400"></div>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Collected</span>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('staff.collected_capital', 'Collected') }}</span>
           </div>
         </div>
       </div>
@@ -97,20 +97,20 @@
       <!-- Gown Collection List -->
       <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white">All Gown Collections</h2>
+          <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.all_gown_collections', 'All Gown Collections') }}</h2>
           <span class="px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-bold">
-            {{ gownCollections.length }} records
+            {{ gownCollections.length }} {{ $t('staff.records', 'records') }}
           </span>
         </div>
 
         <div v-if="loading" class="text-center py-16">
           <div class="inline-block w-16 h-16 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin mb-4"></div>
-          <p class="text-gray-500 font-medium">Loading gown collections...</p>
+          <p class="text-gray-500 font-medium">{{ $t('staff.loading_gown_collections', 'Loading gown collections...') }}</p>
         </div>
 
         <div v-else-if="gownCollections.length === 0" class="text-center py-16">
           <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">checkroom</span>
-          <p class="text-gray-500 font-medium text-lg">No gown collections found</p>
+          <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_gown_collections', 'No gown collections found') }}</p>
         </div>
 
         <div v-else class="space-y-4">
@@ -128,7 +128,7 @@
                 <h3 class="font-black text-lg text-gray-900 dark:text-white truncate">{{ gc.userId?.fullName || 'N/A' }}</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-400 font-mono">{{ gc.userId?.studentId || 'N/A' }}</p>
                 <div class="flex items-center gap-4 mt-2">
-                  <span class="text-xs text-gray-500">Size:</span>
+                  <span class="text-xs text-gray-500">{{ $t('staff.size', 'Size:') }}</span>
                   <span class="px-3 py-1 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-lg font-bold text-xs md:text-sm">
                     {{ gc.size }}
                   </span>
@@ -152,7 +152,7 @@
                   {{ new Date(gc.collectionDate).toLocaleDateString('en-GB') }}
                 </p>
                 <p v-else-if="gc.scheduledDate" class="text-[10px] md:text-xs text-gray-500 mt-2">
-                  Due: {{ new Date(gc.scheduledDate).toLocaleDateString('en-GB') }}
+                  {{ $t('staff.due', 'Due:') }} {{ new Date(gc.scheduledDate).toLocaleDateString('en-GB') }}
                 </p>
               </div>
 
@@ -162,14 +162,14 @@
                 class="px-4 py-2 md:px-6 md:py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-xl font-bold hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 text-xs md:text-base flex-shrink-0"
               >
                 <span class="material-symbols-outlined text-[20px] md:text-[24px]">sync</span>
-                <span class="hidden md:inline">Change Status</span>
-                <span class="md:hidden">Update</span>
+                <span class="hidden md:inline">{{ $t('staff.change_status', 'Change Status') }}</span>
+                <span class="md:hidden">{{ $t('staff.update', 'Update') }}</span>
               </button>
             </div>
             
             <!-- Absolute Notes for Desktop, Inline for Mobile -->
             <div v-if="gc.notes" class="md:absolute top-4 right-4 md:opacity-0 group-hover:opacity-100 transition-opacity mt-4 md:mt-0 p-3 bg-white/90 backdrop-blur dark:bg-gray-800/90 rounded-lg border border-gray-100 dark:border-gray-600 shadow-sm z-10 w-full md:w-64">
-              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Notes</p>
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">{{ $t('staff.notes', 'Notes') }}</p>
               <p class="text-xs text-gray-700 dark:text-gray-300 italic">"{{ gc.notes }}"</p>
             </div>
           </div>
@@ -183,7 +183,7 @@
         @click.self="showStatusModal = false"
       >
         <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 max-w-md w-full shadow-2xl">
-          <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-6">Change Gown Status</h3>
+          <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-6">{{ $t('staff.change_gown_status', 'Change Gown Status') }}</h3>
           
           <div class="space-y-3 mb-6">
             <button
@@ -206,7 +206,7 @@
             @click="showStatusModal = false"
             class="w-full px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"
           >
-            Cancel
+            {{ $t('common.cancel', 'Cancel') }}
           </button>
         </div>
       </div>

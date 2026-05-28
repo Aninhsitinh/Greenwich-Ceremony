@@ -219,7 +219,12 @@ const debouncedFetch = () => {
   debounceTimer = setTimeout(fetchStudents, 400);
 };
 
-const queueLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Done' }[s] || s);
+const queueLabel = (s) => ({ 
+  waiting: t('mc.waiting', 'Waiting'), 
+  ready: t('mc.ready', 'Ready'), 
+  on_stage: t('mc.on_stage', 'On Stage'), 
+  completed: t('mc.completed', 'Done') 
+}[s] || s);
 const queueBadge = (s) => ({
   waiting: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400',
   ready: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',

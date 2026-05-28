@@ -9,7 +9,7 @@
           :value="searchQuery"
           @input="$emit('update:searchQuery', $event.target.value)"
           type="text"
-          placeholder="Search student ID or name..."
+          :placeholder="$t('staff.search_student_id_name', 'Search student ID or name...')"
           class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-emerald-500 focus:bg-white transition-all text-gray-900 dark:text-white"
         />
       </div>
@@ -19,9 +19,9 @@
           @change="$emit('update:filterStatus', $event.target.value)"
           class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-emerald-500 transition-all text-gray-900 dark:text-white"
         >
-          <option value="all">All Status</option>
-          <option value="pending">Pending Refund</option>
-          <option value="refunded">Refunded</option>
+          <option value="all">{{ $t('common.all_status', 'All Status') }}</option>
+          <option value="pending">{{ $t('staff.pending_refund', 'Pending Refund') }}</option>
+          <option value="refunded">{{ $t('staff.refunded', 'Refunded') }}</option>
         </select>
       </div>
       <div class="flex items-center gap-4">
@@ -33,7 +33,7 @@
         >
           <span v-if="importingPayments" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           <span class="material-symbols-outlined text-lg" v-else>upload_file</span>
-          Import Payments
+          {{ $t('staff.import_payments', 'Import Payments') }}
         </button>
         <button 
           @click="$emit('bulk-refund')"
@@ -41,7 +41,7 @@
           class="flex-1 py-3 bg-emerald-600 text-white rounded-xl font-bold shadow-lg hover:shadow-emerald-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
         >
           <span class="material-symbols-outlined">payments</span>
-          Bulk Refund ({{ selectedIds.length }})
+          {{ $t('staff.bulk_refund', 'Bulk Refund') }} ({{ selectedIds.length }})
         </button>
       </div>
     </div>

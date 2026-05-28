@@ -13,7 +13,7 @@
         <button 
           @click="isFocusMode = false"
           class="w-14 h-14 rounded-full bg-primary text-white shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group press-feedback"
-          title="Exit Focus Mode"
+          :title="$t('staff.exit_focus_mode', 'Exit Focus Mode')"
         >
           <span class="material-symbols-outlined text-3xl group-hover:rotate-12 transition-transform">visibility</span>
         </button>

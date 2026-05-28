@@ -1,8 +1,8 @@
 <template>
   <div class="lg:col-span-1 flex flex-col justify-between rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl">
     <div>
-      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">Check-in Status</h3>
-      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">Proportion of scanned entry ticket arrivals</p>
+      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.check_in_status', 'Check-in Status') }}</h3>
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.check_in_status_desc', 'Proportion of scanned entry ticket arrivals') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
@@ -46,20 +46,20 @@
           {{ checkInPercentage }}%
         </span>
         <span class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">
-          {{ confirmedCheckins }} / {{ totalCheckins }} ARRIVED
+          {{ confirmedCheckins }} / {{ totalCheckins }} {{ $t('staff.arrived', 'ARRIVED') }}
         </span>
       </div>
 
       <div class="w-full flex items-center justify-between border-t border-slate-200/50 dark:border-white/5 pt-5 mt-4 text-center">
         <div class="flex-1">
-          <p class="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mb-0.5">Absent</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mb-0.5">{{ $t('staff.absent', 'Absent') }}</p>
           <p class="text-lg font-black text-slate-700 dark:text-slate-300">
             {{ totalCheckins - confirmedCheckins }}
           </p>
         </div>
         <div class="w-px h-8 bg-slate-200 dark:bg-white/5"></div>
         <div class="flex-1">
-          <p class="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mb-0.5">Target</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest mb-0.5">{{ $t('staff.target', 'Target') }}</p>
           <p class="text-lg font-black text-slate-700 dark:text-slate-300">
             {{ totalCheckins }}
           </p>

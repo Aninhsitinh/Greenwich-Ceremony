@@ -1,18 +1,18 @@
 <template>
-  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Digital Invitations">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" :page-title="$t('student.digital_invitations', 'Digital Invitations')">
     <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
         <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
-          <span class="text-2xl">🌿</span> Digital Invitations
+          <span class="text-2xl">🌿</span> {{ $t('student.digital_invitations', 'Digital Invitations') }}
         </h2>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Invite guests to receive an e-ticket with RSVP</p>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ $t('student.invite_desc', 'Invite guests to receive an e-ticket with RSVP') }}</p>
       </div>
       <button @click="showForm = !showForm"
         class="self-start sm:self-auto flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
         <span class="material-symbols-outlined text-sm">add</span>
-        Send Invitation
+        {{ $t('student.send_invitation', 'Send Invitation') }}
       </button>
     </div>
 
@@ -21,42 +21,42 @@
       class="bg-white dark:bg-black border border-emerald-200/50 dark:border-emerald-500/20 rounded-2xl p-6 shadow-sm">
       <h3 class="font-bold text-black dark:text-white mb-4 flex items-center gap-2">
         <span class="material-symbols-outlined text-emerald-600">mail</span>
-        Guest Information
+        {{ $t('student.guest_info', 'Guest Information') }}
       </h3>
       <div class="grid sm:grid-cols-2 gap-4 mb-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Guest Name *</label>
-          <input v-model="form.guestName" type="text" placeholder="e.g. John Doe"
+          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{{ $t('student.guest_name', 'Guest Name *') }}</label>
+          <input v-model="form.guestName" type="text" :placeholder="$t('student.guest_name_placeholder', 'e.g. John Doe')"
             class="w-full px-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg text-sm text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Guest Email *</label>
-          <input v-model="form.guestEmail" type="email" placeholder="example@gmail.com"
+          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">{{ $t('student.guest_email', 'Guest Email *') }}</label>
+          <input v-model="form.guestEmail" type="email" :placeholder="$t('student.guest_email_placeholder', 'example@gmail.com')"
             class="w-full px-3 py-2 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg text-sm text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
       </div>
 
       <!-- Info Box -->
       <div class="p-4 bg-blue-50 dark:bg-blue-900/10 border border-blue-200/50 dark:border-blue-500/20 rounded-xl mb-4 text-sm text-blue-700 dark:text-blue-300">
-        <p class="font-semibold mb-1">📧 The invitation email will include:</p>
+        <p class="font-semibold mb-1">📧 {{ $t('student.invite_email_includes', 'The invitation email will include:') }}</p>
         <ul class="space-y-1 text-xs text-blue-600 dark:text-blue-400">
-          <li>✅ RSVP confirm / decline button</li>
-          <li>📍 GPS map to the venue location</li>
-          <li>📆 Add-to-calendar button (.ics)</li>
-          <li>📋 Detailed ceremony schedule</li>
+          <li>✅ {{ $t('student.rsvp_button', 'RSVP confirm / decline button') }}</li>
+          <li>📍 {{ $t('student.gps_map', 'GPS map to the venue location') }}</li>
+          <li>📆 {{ $t('student.calendar_button', 'Add-to-calendar button (.ics)') }}</li>
+          <li>📋 {{ $t('student.detailed_schedule', 'Detailed ceremony schedule') }}</li>
         </ul>
       </div>
 
       <div class="flex gap-3">
         <button @click="showForm = false"
           class="px-4 py-2 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 rounded-xl text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-          Cancel
+          {{ $t('common.cancel', 'Cancel') }}
         </button>
         <button @click="sendInvitation" :disabled="sending || !form.guestName || !form.guestEmail"
           class="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-all">
           <div v-if="sending" class="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>
           <span class="material-symbols-outlined text-sm" v-else>send</span>
-          {{ sending ? 'Sending...' : 'Send Invitation' }}
+          {{ sending ? $t('student.sending', 'Sending...') : $t('student.send_invitation', 'Send Invitation') }}
         </button>
       </div>
     </div>
@@ -64,7 +64,7 @@
     <!-- Invitations List -->
     <div class="bg-white dark:bg-black border border-gray-100 dark:border-white/10 rounded-2xl overflow-hidden shadow-sm">
       <div class="px-5 py-4 border-b border-gray-50 dark:border-white/10 flex items-center justify-between">
-        <span class="font-semibold text-black dark:text-white text-sm">Sent Invitations ({{ invitations.length }})</span>
+        <span class="font-semibold text-black dark:text-white text-sm">{{ $t('student.sent_invitations', 'Sent Invitations') }} ({{ invitations.length }})</span>
         <button @click="fetchInvitations" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
           <span class="material-symbols-outlined text-sm">refresh</span>
         </button>
@@ -76,8 +76,8 @@
 
       <div v-else-if="invitations.length === 0" class="p-10 text-center">
         <span class="text-4xl mb-3 block">💌</span>
-        <p class="text-gray-500 dark:text-gray-400 text-sm">No invitations have been sent yet.</p>
-        <p class="text-gray-400 dark:text-gray-500 text-xs mt-1">Click "Send Invitation" to get started.</p>
+        <p class="text-gray-500 dark:text-gray-400 text-sm">{{ $t('student.no_invitations', 'No invitations have been sent yet.') }}</p>
+        <p class="text-gray-400 dark:text-gray-500 text-xs mt-1">{{ $t('student.click_send_to_start', 'Click "Send Invitation" to get started.') }}</p>
       </div>
 
       <div v-else class="divide-y divide-gray-100 dark:divide-gray-700/50">
@@ -90,7 +90,7 @@
             <div class="min-w-0">
               <p class="text-black dark:text-white text-sm font-semibold truncate">{{ inv.guestName }}</p>
               <p class="text-gray-500 dark:text-gray-400 text-xs truncate">{{ inv.guestEmail }}</p>
-              <p class="text-gray-400 text-xs mt-0.5">Sent {{ formatDate(inv.sentAt) }}</p>
+              <p class="text-gray-400 text-xs mt-0.5">{{ $t('student.sent', 'Sent') }} {{ formatDate(inv.sentAt) }}</p>
             </div>
           </div>
           <div class="self-start sm:self-auto sm:shrink-0 sm:pl-14">
@@ -100,7 +100,7 @@
               inv.rsvpStatus === 'declined' ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400' :
               'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
             ]">
-              {{ inv.rsvpStatus === 'confirmed' ? '✅ Confirmed' : inv.rsvpStatus === 'declined' ? '❌ Declined' : '⏳ Pending' }}
+              {{ inv.rsvpStatus === 'confirmed' ? '✅ ' + $t('common.confirmed', 'Confirmed') : inv.rsvpStatus === 'declined' ? '❌ ' + $t('common.declined', 'Declined') : '⏳ ' + $t('common.pending', 'Pending') }}
             </span>
           </div>
         </div>
@@ -152,7 +152,7 @@ const fetchInvitations = async () => {
     const res = await api.get('/invitations/mine');
     if (res.data.success) invitations.value = res.data.data.invitations;
   } catch (err) {
-    toast.error('Failed to load invitations');
+    toast.error(t('student.failed_load_invitations', 'Failed to load invitations'));
   } finally {
     loadingList.value = false;
   }
@@ -167,13 +167,13 @@ const sendInvitation = async () => {
       guestEmail: form.value.guestEmail.trim(),
     });
     if (res.data.success) {
-      toast.success('Invitation sent successfully!');
+      toast.success(t('student.invitation_sent_success', 'Invitation sent successfully!'));
       form.value = { guestName: '', guestEmail: '' };
       showForm.value = false;
       await fetchInvitations();
     }
   } catch (err) {
-    toast.error(err.response?.data?.message || 'Failed to send invitation. Please try again.');
+    toast.error(err.response?.data?.message || t('student.failed_send_invitation', 'Failed to send invitation. Please try again.'));
   } finally {
     sending.value = false;
   }

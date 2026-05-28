@@ -14,8 +14,8 @@ export function useStaffDashboard() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -27,8 +27,8 @@ export function useStaffDashboard() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -49,10 +49,10 @@ export function useStaffDashboard() {
       {
         icon: 'groups',
         value: overview?.totalRegistrations || 0,
-        label: 'Total Registrations',
+        label: t('staff.total_registrations', 'Total Registrations'),
         iconBgClass: 'bg-blue-600',
         badge: { 
-          text: `+${overview?.recentRegistrations || 0} recent`, 
+          text: `+${overview?.recentRegistrations || 0} ${t('staff.recent', 'recent')}`, 
           class: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300' 
         },
         progress: overview?.registrationRate || 0,
@@ -61,7 +61,7 @@ export function useStaffDashboard() {
       {
         icon: 'verified_user',
         value: overview?.confirmedRegistrations || 0,
-        label: 'Confirmed Students',
+        label: t('staff.confirmed_students', 'Confirmed Students'),
         iconBgClass: 'bg-emerald-600',
         badge: { 
           text: `${overview?.registrationRate || 0}%`, 
@@ -73,7 +73,7 @@ export function useStaffDashboard() {
       {
         icon: 'confirmation_number',
         value: overview?.totalTickets || 0,
-        label: 'Tickets Generated',
+        label: t('staff.tickets_generated', 'Tickets Generated'),
         iconBgClass: 'bg-purple-600',
         badge: { 
           text: `${overview?.ticketGenerationRate || 0}%`, 
@@ -85,7 +85,7 @@ export function useStaffDashboard() {
       {
         icon: 'checkroom',
         value: gowns?.totalCollected || 0,
-        label: 'Gowns Collected',
+        label: t('staff.gowns_collected', 'Gowns Collected'),
         iconBgClass: 'bg-orange-600',
         badge: { 
           text: `${gowns?.collectionRate || 0}%`, 
@@ -129,53 +129,53 @@ export function useStaffDashboard() {
     };
   });
 
-  const quickActions = [
+  const quickActions = computed(() => [
     { 
       icon: 'qr_code_scanner', 
-      label: 'Scan QR Code', 
+      label: t('staff.scan_qr', 'Scan QR Code'), 
       path: '/staff/qr-scanner', 
       variant: 'primary',
-      description: 'Verify student tickets'
+      description: t('staff.verify_student_tickets', 'Verify student tickets')
     },
     { 
       icon: 'analytics', 
-      label: 'Ceremony Analytics', 
+      label: t('staff.ceremony_analytics', 'Ceremony Analytics'), 
       path: '/staff/analytics', 
       variant: 'secondary',
-      description: 'Real-time stats & charts'
+      description: t('staff.real_time_stats', 'Real-time stats & charts')
     },
     { 
       icon: 'checkroom', 
-      label: 'Gown Collection', 
+      label: t('staff.gown_collection', 'Gown Collection'), 
       path: '/staff/gown-collection',
-      description: 'Manage gown distribution'
+      description: t('staff.manage_gown_distribution', 'Manage gown distribution')
     },
     { 
       icon: 'event_seat', 
-      label: 'Seat Management', 
+      label: t('staff.seat_management', 'Seat Management'), 
       path: '/staff/seat-management',
-      description: 'View seat assignments'
+      description: t('staff.view_seat_assignments', 'View seat assignments')
     },
     { 
       icon: 'inventory_2', 
-      label: 'Item Logistics', 
+      label: t('staff.item_logistics', 'Item Logistics'), 
       path: '/staff/logistics',
       variant: 'secondary',
-      description: 'Invitations & Wristbands'
+      description: t('staff.invitations_wristbands', 'Invitations & Wristbands')
     },
     { 
       icon: 'payments', 
-      label: 'Refunds', 
+      label: t('staff.refunds', 'Refunds'), 
       path: '/staff/finance',
-      description: 'Manage deposit refunds'
+      description: t('staff.manage_deposit_refunds', 'Manage deposit refunds')
     },
     { 
       icon: 'group', 
-      label: 'Student List', 
+      label: t('staff.student_list', 'Student List'), 
       path: '/staff/student-list',
-      description: 'View all students'
+      description: t('staff.view_all_students', 'View all students')
     }
-  ];
+  ]);
 
   const scanStats = computed(() => {
     return {
@@ -198,11 +198,11 @@ export function useStaffDashboard() {
         id: reg.id,
         icon: 'how_to_reg',
         iconBgClass: 'bg-indigo-600',
-        title: 'New Registration',
-        description: `${reg.userId?.fullName || 'Unknown'} - ${reg.userId?.studentId || 'N/A'}`,
+        title: t('staff.new_registration', 'New Registration'),
+        description: `${reg.userId?.fullName || t('staff.unknown', 'Unknown')} - ${reg.userId?.studentId || 'N/A'}`,
         time: timeAgo,
         badge: { 
-          text: reg.registrationStatus === 'confirmed' ? 'Confirmed' : 'Pending', 
+          text: reg.registrationStatus === 'confirmed' ? t('staff.confirmed', 'Confirmed') : t('staff.pending', 'Pending'), 
           class: reg.registrationStatus === 'confirmed' 
             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' 
             : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
@@ -242,10 +242,10 @@ export function useStaffDashboard() {
   const getTimeAgo = (date) => {
     const seconds = Math.floor((new Date() - date) / 1000);
     
-    if (seconds < 60) return 'just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
-    return `${Math.floor(seconds / 86400)} days ago`;
+    if (seconds < 60) return t('staff.just_now', 'just now');
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} ${t('staff.minutes_ago', 'minutes ago')}`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} ${t('staff.hours_ago', 'hours ago')}`;
+    return `${Math.floor(seconds / 86400)} ${t('staff.days_ago', 'days ago')}`;
   };
 
   const initListeners = () => {

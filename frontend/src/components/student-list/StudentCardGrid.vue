@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-6 shadow-lg">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <h2 class="text-xl font-bold text-gray-900 dark:text-white">All Students</h2>
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.all_students', 'All Students') }}</h2>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <input type="file" ref="studentImportInput" class="hidden" accept=".xlsx, .xls" @change="onFileChange">
         <button 
@@ -11,7 +11,7 @@
         >
           <span v-if="exporting" class="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span>
           <span class="material-symbols-outlined text-lg" v-else>download</span>
-          Export
+          {{ $t('staff.export', 'Export') }}
         </button>
         <button 
           @click="studentImportInput.click()"
@@ -20,22 +20,22 @@
         >
           <span v-if="importing" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           <span class="material-symbols-outlined text-lg" v-else>upload_file</span>
-          Import Excel
+          {{ $t('staff.import_excel', 'Import Excel') }}
         </button>
         <span class="px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full text-sm font-bold w-fit whitespace-nowrap">
-          {{ students.length }} students
+          {{ students.length }} {{ $t('staff.students', 'students') }}
         </span>
       </div>
     </div>
 
     <div v-if="loading" class="text-center py-16">
       <div class="inline-block w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
-      <p class="text-gray-500 font-medium">Loading students...</p>
+      <p class="text-gray-500 font-medium">{{ $t('staff.loading_students', 'Loading students...') }}</p>
     </div>
 
     <div v-else-if="students.length === 0" class="text-center py-16">
       <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">person_off</span>
-      <p class="text-gray-500 font-medium text-lg">No students found</p>
+      <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_students_found', 'No students found') }}</p>
     </div>
 
     <div v-else>
@@ -57,9 +57,9 @@
                   {{ getInitials(student.fullName) }}
                 </div>
                 <div class="flex-1 min-w-0">
-                  <h3 class="font-black text-lg text-gray-900 dark:text-white truncate" :title="student.fullName">{{ student.fullName || 'N/A' }}</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 font-mono truncate">{{ student.studentId || 'N/A' }}</p>
-                  <p class="text-xs text-gray-500 truncate" :title="student.email">{{ student.email || 'N/A' }}</p>
+                  <h3 class="font-black text-lg text-gray-900 dark:text-white truncate" :title="student.fullName">{{ student.fullName || $t('common.na', 'N/A') }}</h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 font-mono truncate">{{ student.studentId || $t('common.na', 'N/A') }}</p>
+                  <p class="text-xs text-gray-500 truncate" :title="student.email">{{ student.email || $t('common.na', 'N/A') }}</p>
                 </div>
               </div>
               <!-- Student Account Status Toggle -->
@@ -73,22 +73,21 @@
                     ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
                 ]"
-                title="Click to toggle Account Status"
+                :title="$t('staff.toggle_account_status', 'Click to toggle Account Status')"
               >
                 <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                {{ student.status || 'Unknown' }}
+                {{ student.status || $t('staff.unknown', 'Unknown') }}
               </button>
             </div>
 
-            <!-- Details Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div class="bg-white dark:bg-gray-800 rounded-lg p-3">
-                <p class="text-xs text-gray-500 mb-1">Major</p>
-                <p class="font-bold text-sm text-gray-900 dark:text-white truncate" :title="student.major">{{ student.major || 'N/A' }}</p>
+                <p class="text-xs text-gray-500 mb-1">{{ $t('staff.major', 'Major') }}</p>
+                <p class="font-bold text-sm text-gray-900 dark:text-white truncate" :title="student.major">{{ student.major || $t('common.na', 'N/A') }}</p>
               </div>
               <div class="bg-white dark:bg-gray-800 rounded-lg p-3">
-                <p class="text-xs text-gray-500 mb-1">Class Of</p>
-                <p class="font-bold text-sm text-gray-900 dark:text-white">{{ student.classOf || 'N/A' }}</p>
+                <p class="text-xs text-gray-500 mb-1">{{ $t('staff.class_of', 'Class Of') }}</p>
+                <p class="font-bold text-sm text-gray-900 dark:text-white">{{ student.classOf || $t('common.na', 'N/A') }}</p>
               </div>
             </div>
 
@@ -96,7 +95,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-emerald-600 text-sm">how_to_reg</span>
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Registration:</span>
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ $t('staff.registration_label', 'Registration:') }}</span>
               </div>
               <!-- Registration Status Toggle -->
               <button 
@@ -110,19 +109,19 @@
                     ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
                     : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/50'
                 ]"
-                title="Click to toggle Registration Status"
+                :title="$t('staff.toggle_registration_status', 'Click to toggle Registration Status')"
               >
                 <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                {{ student.registration.attendanceConfirmed ? '✓ Confirmed' : 'Pending' }}
+                {{ student.registration.attendanceConfirmed ? `✓ ${$t('staff.confirmed', 'Confirmed')}` : $t('staff.pending', 'Pending') }}
               </button>
-              <span v-else class="text-xs text-gray-400 w-fit">Not Registered</span>
+              <span v-else class="text-xs text-gray-400 w-fit">{{ $t('staff.not_registered', 'Not Registered') }}</span>
             </div>
             
             <!-- Checked In By -->
             <div v-if="student.registration?.checkedInBy" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-2 sm:pl-6 pt-2 sm:pt-0">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-blue-600 text-sm">assignment_ind</span>
-                <span class="text-xs text-gray-600 dark:text-gray-400">Checked in by:</span>
+                <span class="text-xs text-gray-600 dark:text-gray-400">{{ $t('staff.checked_in_by', 'Checked in by:') }}</span>
               </div>
               <span class="font-bold text-gray-900 dark:text-white text-xs pl-6 sm:pl-0">{{ student.registration.checkedInBy.fullName }}</span>
             </div>
@@ -131,7 +130,7 @@
             <div v-if="student.registration?.gownSize" class="mt-3 flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-teal-600 text-sm">checkroom</span>
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Gown Size:</span>
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ $t('staff.gown_size', 'Gown Size:') }}</span>
               </div>
               <span class="px-3 py-1 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-full text-xs font-bold">
                 {{ student.registration.gownSize }}
@@ -148,7 +147,7 @@
           :disabled="pagination.current === 1"
           class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
         >
-          Previous
+          {{ $t('common.previous', 'Previous') }}
         </button>
         <span class="w-full sm:w-auto text-center px-6 py-3 bg-gray-100 dark:bg-gray-700 rounded-xl font-bold text-gray-900 dark:text-white">
           {{ pagination.current }} / {{ pagination.total }}
@@ -158,7 +157,7 @@
           :disabled="pagination.current >= pagination.total"
           class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
         >
-          Next
+          {{ $t('common.next', 'Next') }}
         </button>
       </div>
     </div>

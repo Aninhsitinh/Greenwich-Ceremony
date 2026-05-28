@@ -12,8 +12,8 @@ export function useStaffGownCollection() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -24,8 +24,8 @@ export function useStaffGownCollection() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
 
@@ -35,19 +35,19 @@ export function useStaffGownCollection() {
   const showStatusModal = ref(false);
   const selectedGownCollection = ref(null);
 
-  const statusOptions = [
-    { value: 'pending', label: 'Pending', icon: 'schedule', class: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
-    { value: 'scheduled', label: 'Scheduled', icon: 'event', class: 'bg-blue-100 text-blue-700 hover:bg-blue-200' },
-    { value: 'collected', label: 'Collected', icon: 'check_circle', class: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' },
-    { value: 'returned', label: 'Returned', icon: 'keyboard_return', class: 'bg-purple-100 text-purple-700 hover:bg-purple-200' }
-  ];
+  const statusOptions = computed(() => [
+    { value: 'pending', label: t('common.pending', 'Pending'), icon: 'schedule', class: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
+    { value: 'scheduled', label: t('staff.scheduled', 'Scheduled'), icon: 'event', class: 'bg-blue-100 text-blue-700 hover:bg-blue-200' },
+    { value: 'collected', label: t('common.collected', 'Collected'), icon: 'check_circle', class: 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' },
+    { value: 'returned', label: t('staff.returned', 'Returned'), icon: 'keyboard_return', class: 'bg-purple-100 text-purple-700 hover:bg-purple-200' }
+  ]);
 
   const statCards = computed(() => [
-    { icon: 'inventory_2', value: statistics.value?.total || 0, label: 'Total Gowns', bg: 'bg-violet-100 dark:bg-violet-900/20', color: 'text-violet-600', gradient: 'bg-gradient-to-br from-violet-500 to-purple-500' },
-    { icon: 'check_circle', value: statistics.value?.collected || 0, label: 'Collected', bg: 'bg-emerald-100 dark:bg-emerald-900/20', color: 'text-emerald-600', gradient: 'bg-gradient-to-br from-emerald-500 to-teal-500' },
-    { icon: 'pending', value: statistics.value?.pending || 0, label: 'Pending', bg: 'bg-orange-100 dark:bg-orange-900/20', color: 'text-orange-600', gradient: 'bg-gradient-to-br from-orange-500 to-amber-500' },
-    { icon: 'event', value: statistics.value?.scheduled || 0, label: 'Scheduled', bg: 'bg-blue-100 dark:bg-blue-900/20', color: 'text-blue-600', gradient: 'bg-gradient-to-br from-blue-500 to-cyan-500' },
-    { icon: 'percent', value: `${statistics.value?.collectionRate || 0}%`, label: 'Collection Rate', bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/20', color: 'text-fuchsia-600', gradient: 'bg-gradient-to-br from-fuchsia-500 to-pink-500' }
+    { icon: 'inventory_2', value: statistics.value?.total || 0, label: t('staff.total_gowns', 'Total Gowns'), bg: 'bg-violet-100 dark:bg-violet-900/20', color: 'text-violet-600', gradient: 'bg-gradient-to-br from-violet-500 to-purple-500' },
+    { icon: 'check_circle', value: statistics.value?.collected || 0, label: t('common.collected', 'Collected'), bg: 'bg-emerald-100 dark:bg-emerald-900/20', color: 'text-emerald-600', gradient: 'bg-gradient-to-br from-emerald-500 to-teal-500' },
+    { icon: 'pending', value: statistics.value?.pending || 0, label: t('common.pending', 'Pending'), bg: 'bg-orange-100 dark:bg-orange-900/20', color: 'text-orange-600', gradient: 'bg-gradient-to-br from-orange-500 to-amber-500' },
+    { icon: 'event', value: statistics.value?.scheduled || 0, label: t('staff.scheduled', 'Scheduled'), bg: 'bg-blue-100 dark:bg-blue-900/20', color: 'text-blue-600', gradient: 'bg-gradient-to-br from-blue-500 to-cyan-500' },
+    { icon: 'percent', value: `${statistics.value?.collectionRate || 0}%`, label: t('staff.collection_rate', 'Collection Rate'), bg: 'bg-fuchsia-100 dark:bg-fuchsia-900/20', color: 'text-fuchsia-600', gradient: 'bg-gradient-to-br from-fuchsia-500 to-pink-500' }
   ]);
 
   const loadGownCollectionData = async () => {
@@ -81,7 +81,7 @@ export function useStaffGownCollection() {
   };
 
   const getStatusLabel = (status) => {
-    const labels = { pending: '⏳ Pending', scheduled: '📅 Scheduled', collected: '✅ Collected', returned: '🔄 Returned' };
+    const labels = { pending: `⏳ ${t('common.pending', 'Pending')}`, scheduled: `📅 ${t('staff.scheduled', 'Scheduled')}`, collected: `✅ ${t('common.collected', 'Collected')}`, returned: `🔄 ${t('staff.returned', 'Returned')}` };
     return labels[status] || status;
   };
 

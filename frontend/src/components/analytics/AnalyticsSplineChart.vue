@@ -1,8 +1,8 @@
 <template>
   <div class="lg:col-span-2 flex flex-col justify-between rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl">
     <div>
-      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">Registration Growth</h3>
-      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">Chronological registration frequency timeline</p>
+      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.registration_growth', 'Registration Growth') }}</h3>
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.registration_growth_desc', 'Chronological registration frequency timeline') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
@@ -76,7 +76,7 @@
             {{ hoveredPoint.label }}
           </span>
           <span class="text-sm font-black text-slate-900 dark:text-white">
-            {{ hoveredPoint.value }} Registrations
+            {{ hoveredPoint.value }} {{ $t('staff.registrations', 'Registrations') }}
           </span>
         </div>
       </Transition>

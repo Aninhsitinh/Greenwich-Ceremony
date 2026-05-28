@@ -12,8 +12,8 @@ export function useStaffStudents() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -25,8 +25,8 @@ export function useStaffStudents() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -50,7 +50,7 @@ export function useStaffStudents() {
     {
       icon: 'school',
       value: statistics.value?.total || 0,
-      label: 'Total Students',
+      label: t('staff.total_students', 'Total Students'),
       bg: 'bg-emerald-100 dark:bg-emerald-900/20',
       color: 'text-emerald-600',
       gradient: 'bg-gradient-to-br from-emerald-500 to-teal-500'
@@ -58,7 +58,7 @@ export function useStaffStudents() {
     {
       icon: 'check_circle',
       value: statistics.value?.active || 0,
-      label: 'Active',
+      label: t('staff.active', 'Active'),
       bg: 'bg-teal-100 dark:bg-teal-900/20',
       color: 'text-teal-600',
       gradient: 'bg-gradient-to-br from-teal-500 to-cyan-500'
@@ -66,7 +66,7 @@ export function useStaffStudents() {
     {
       icon: 'how_to_reg',
       value: statistics.value?.registered || 0,
-      label: 'Registered',
+      label: t('staff.registered', 'Registered'),
       bg: 'bg-cyan-100 dark:bg-cyan-900/20',
       color: 'text-cyan-600',
       gradient: 'bg-gradient-to-br from-cyan-500 to-blue-500'
@@ -74,7 +74,7 @@ export function useStaffStudents() {
     {
       icon: 'verified',
       value: statistics.value?.confirmed || 0,
-      label: 'Confirmed',
+      label: t('staff.confirmed', 'Confirmed'),
       bg: 'bg-blue-100 dark:bg-blue-900/20',
       color: 'text-blue-600',
       gradient: 'bg-gradient-to-br from-blue-500 to-indigo-500'
@@ -82,7 +82,7 @@ export function useStaffStudents() {
     {
       icon: 'percent',
       value: `${statistics.value?.registrationRate || 0}%`,
-      label: 'Registration Rate',
+      label: t('staff.registration_rate', 'Registration Rate'),
       bg: 'bg-indigo-100 dark:bg-indigo-900/20',
       color: 'text-indigo-600',
       gradient: 'bg-gradient-to-br from-indigo-500 to-purple-500'
@@ -129,7 +129,7 @@ export function useStaffStudents() {
     try {
       const response = await api.patch(`/staff/students/${studentId}/status`, { status: newStatus });
       if (response.data.success) {
-        toast.success(response.data.message || `Student status updated to ${newStatus}`);
+        toast.success(response.data.message || t('staff.student_status_updated', { status: newStatus }, `Student status updated to ${newStatus}`));
         const index = students.value.findIndex(s => s.id === studentId);
         if (index !== -1) {
           students.value[index].status = newStatus;
@@ -137,7 +137,7 @@ export function useStaffStudents() {
       }
     } catch (error) {
       console.error('Error toggling student status:', error);
-      toast.error(error.response?.data?.message || 'Failed to update student status');
+      toast.error(error.response?.data?.message || t('staff.failed_update_student_status', 'Failed to update student status'));
     } finally {
       togglingId.value = null;
     }
@@ -146,7 +146,7 @@ export function useStaffStudents() {
   const toggleRegistrationStatus = async (studentId, currentRegistration) => {
     if (togglingId.value) return;
     if (!currentRegistration || !currentRegistration.id) {
-       toast.warning('Student does not have a valid registration to update.');
+       toast.warning(t('staff.student_no_valid_registration', 'Student does not have a valid registration to update.'));
        return;
     }
     
@@ -157,7 +157,7 @@ export function useStaffStudents() {
     try {
       const response = await api.patch(`/registrations/${currentRegistration.id}/status`, { status: newStatus });
       if (response.data.success) {
-        toast.success(response.data.message || `Registration marked as ${newStatus}`);
+        toast.success(response.data.message || t('staff.registration_marked_as', { status: newStatus }, `Registration marked as ${newStatus}`));
         const index = students.value.findIndex(s => s.id === studentId);
         if (index !== -1) {
           students.value[index].registration.attendanceConfirmed = newStatus === 'confirmed';
@@ -165,7 +165,7 @@ export function useStaffStudents() {
       }
     } catch (error) {
       console.error('Error toggling registration status:', error);
-      toast.error(error.response?.data?.message || 'Failed to update registration status');
+      toast.error(error.response?.data?.message || t('staff.failed_update_registration_status', 'Failed to update registration status'));
     } finally {
       togglingId.value = null;
     }
@@ -190,7 +190,7 @@ export function useStaffStudents() {
       }
     } catch (error) {
       console.error('Error importing students:', error);
-      toast.error(error.response?.data?.message || 'Failed to import students');
+      toast.error(error.response?.data?.message || t('staff.failed_import_students', 'Failed to import students'));
     } finally {
       importing.value = false;
       if (event.target) event.target.value = '';
@@ -208,10 +208,10 @@ export function useStaffStudents() {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      toast.success('Export downloaded successfully');
+      toast.success(t('staff.export_download_success', 'Export downloaded successfully'));
     } catch (error) {
       console.error('Error exporting students:', error);
-      toast.error('Failed to export students');
+      toast.error(t('staff.failed_export_students', 'Failed to export students'));
     } finally {
       exporting.value = false;
     }

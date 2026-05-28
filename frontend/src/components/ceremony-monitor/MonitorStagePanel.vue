@@ -5,7 +5,7 @@
 
     <h3 class="text-white/60 text-[10px] font-black tracking-[0.2em] uppercase mb-6 flex items-center gap-2 relative z-10">
       <span class="material-symbols-outlined text-white/80 text-sm">theater_comedy</span>
-      Currently On Stage
+      {{ $t('staff.currently_on_stage', 'Currently On Stage') }}
     </h3>
 
     <div v-if="onStageInfo" class="flex-1 flex flex-col justify-center items-center text-center gap-4 relative z-10">
@@ -14,10 +14,10 @@
       </div>
       <div>
         <h2 class="text-2xl md:text-3xl font-black text-white leading-tight drop-shadow-xl">{{ onStageInfo.studentName }}</h2>
-        <p class="text-white/70 text-sm mt-1 md:text-base font-medium italic">{{ onStageInfo.major }} · Queue #{{ onStageInfo.queueNumber }}</p>
+        <p class="text-white/70 text-sm mt-1 md:text-base font-medium italic">{{ onStageInfo.major }} · {{ $t('staff.queue_number', 'Queue #') }}{{ onStageInfo.queueNumber }}</p>
         <span class="inline-flex items-center gap-1.5 mt-4 px-4 py-2 bg-white/10 backdrop-blur-md text-white rounded-full text-[10px] font-black tracking-widest border border-white/20 neon-glow-success animate-pulse">
           <span class="material-symbols-outlined text-xs">mic</span>
-          ON STAGE NOW
+          {{ $t('staff.on_stage_now', 'ON STAGE NOW') }}
         </span>
       </div>
     </div>
@@ -26,7 +26,7 @@
       <div class="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-4">
          <span class="material-symbols-outlined text-4xl text-white/20">hourglass_empty</span>
       </div>
-      <p class="text-white/40 text-xs font-bold uppercase tracking-widest">Waiting for next student...</p>
+      <p class="text-white/40 text-xs font-bold uppercase tracking-widest">{{ $t('staff.waiting_next_student', 'Waiting for next student...') }}</p>
     </div>
   </div>
 </template>

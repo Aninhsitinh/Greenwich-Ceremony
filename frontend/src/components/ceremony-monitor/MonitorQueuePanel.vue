@@ -6,7 +6,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 shrink-0">
       <h3 class="text-gray-500 dark:text-gray-400 text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-2">
         <span class="material-symbols-outlined text-primary text-sm">groups</span>
-        Ceremony Queue Manager
+        {{ $t('staff.ceremony_queue_manager', 'Ceremony Queue Manager') }}
       </h3>
       <div class="flex items-center gap-2">
         <select 
@@ -14,7 +14,7 @@
           @change="$emit('update:filterMajor', $event.target.value)"
           class="text-[10px] font-black uppercase tracking-widest bg-gray-50/50 dark:bg-gray-700/50 border-none rounded-full px-4 py-2 focus:ring-1 focus:ring-primary text-gray-600 dark:text-gray-300 cursor-pointer"
         >
-          <option value="">All Majors</option>
+          <option value="">{{ $t('staff.all_majors', 'All Majors') }}</option>
           <option v-for="m in uniqueMajors" :key="m" :value="m">{{ m }}</option>
         </select>
         <button @click="$emit('sync')" :disabled="loadingQueue" class="text-primary hover:text-white hover:bg-primary transition-all p-2 rounded-full glass-card border-none disabled:opacity-50 press-feedback shadow-lg">
@@ -34,7 +34,7 @@
       <div class="flex flex-col bg-gray-50/30 dark:bg-gray-800/30 rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
         <h4 class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5 shrink-0">
           <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-          Active Queue ({{ activeList.length }})
+          {{ $t('staff.active_queue', 'Active Queue') }} ({{ activeList.length }})
         </h4>
         
         <draggable 
@@ -76,7 +76,7 @@
       <div class="flex flex-col bg-purple-500/5 dark:bg-purple-950/10 rounded-2xl p-4 border border-purple-100/50 dark:border-purple-500/10">
         <h4 class="text-xs font-black uppercase tracking-widest text-purple-600 dark:text-purple-400 mb-3 flex items-center gap-1.5 shrink-0">
           <span class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.6)]"></span>
-          Holding Room ({{ holdingList.length }})
+          {{ $t('staff.holding_room', 'Holding Room') }} ({{ holdingList.length }})
         </h4>
 
         <draggable 
@@ -101,7 +101,7 @@
                 <p class="text-gray-900 dark:text-white text-xs font-black truncate">{{ student.studentName }}</p>
                 <div class="flex items-center gap-1.5 mt-0.5">
                   <p class="text-gray-500 text-[9px] font-bold uppercase tracking-tighter truncate">{{ student.major }}</p>
-                  <span class="text-purple-600 dark:text-purple-400 text-[8px] font-black uppercase tracking-widest">Late/Restroom</span>
+                  <span class="text-purple-600 dark:text-purple-400 text-[8px] font-black uppercase tracking-widest">{{ $t('staff.late_restroom', 'Late/Restroom') }}</span>
                 </div>
               </div>
             </div>

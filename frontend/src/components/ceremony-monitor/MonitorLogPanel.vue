@@ -2,7 +2,7 @@
   <div :class="['glass-card p-6 border-transparent flex flex-col min-h-[350px] md:min-h-[450px] bg-white dark:bg-gray-800 shadow-sm transition-all duration-700', isFocusMode ? 'h-0 scale-95 opacity-0 pointer-events-none overflow-hidden' : '']">
     <h3 class="text-gray-500 dark:text-gray-400 text-[10px] font-black tracking-[0.2em] uppercase mb-4 flex items-center gap-2">
       <span class="material-symbols-outlined text-primary text-sm">format_list_numbered</span>
-      MC Live Queue Log
+      {{ $t('staff.mc_live_queue_log', 'MC Live Queue Log') }}
     </h3>
     <div v-if="activityLog.length > 0" class="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
       <div v-for="(log, idx) in activityLog" :key="idx"
@@ -16,7 +16,7 @@
     </div>
     <div v-else class="flex-1 flex flex-col items-center justify-center text-center opacity-40">
       <span class="material-symbols-outlined text-4xl text-gray-400 block mb-2">receipt_long</span>
-      <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">Real-time log waiting...</p>
+      <p class="text-gray-400 text-xs font-bold uppercase tracking-widest">{{ $t('staff.real_time_log_waiting', 'Real-time log waiting...') }}</p>
     </div>
   </div>
 </template>

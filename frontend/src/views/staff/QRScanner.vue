@@ -87,9 +87,9 @@ const fixedMode = computed(() => {
 
 // Get the descriptive title for each mode
 const modeTitle = computed(() => {
-  if (fixedMode.value === 'logistics') return 'Gown Collection';
-  if (fixedMode.value === 'return') return 'Gown Return';
-  return 'Entry Gate';
+  if (fixedMode.value === 'logistics') return t('staff.gown_collection', 'Gown Collection');
+  if (fixedMode.value === 'return') return t('staff.gown_return', 'Gown Return');
+  return t('staff.entry_gate', 'Entry Gate');
 });
 
 const navigation = computed(() => [

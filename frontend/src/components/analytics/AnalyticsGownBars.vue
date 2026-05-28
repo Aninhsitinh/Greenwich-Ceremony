@@ -1,8 +1,8 @@
 <template>
   <div class="rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl flex flex-col justify-between">
     <div>
-      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">Gown Size Distribution</h3>
-      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">Stock preps and inventory size distribution</p>
+      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.gown_size_distribution', 'Gown Size Distribution') }}</h3>
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.gown_size_distribution_desc', 'Stock preps and inventory size distribution') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
@@ -20,11 +20,11 @@
               {{ size.size }}
             </span>
             <span class="px-2 py-0.5 bg-slate-100 dark:bg-white/5 rounded-md font-bold text-[10px] text-slate-400 dark:text-slate-500 uppercase">
-              Size Tag
+              {{ $t('staff.size_tag', 'Size Tag') }}
             </span>
           </div>
           <div class="flex items-center gap-2 font-mono">
-            <span class="font-black text-slate-800 dark:text-white">{{ size.count }} gowns</span>
+            <span class="font-black text-slate-800 dark:text-white">{{ size.count }} {{ $t('staff.gowns', 'gowns') }}</span>
             <span class="text-slate-400 dark:text-slate-500">({{ size.percent }}%)</span>
           </div>
         </div>
@@ -46,7 +46,7 @@
       <!-- Empty State -->
       <div v-if="!sortedSizeDistribution.length" class="text-center py-10">
         <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">inventory_2</span>
-        <p class="text-xs text-slate-500 font-medium">No gown orders recorded yet</p>
+        <p class="text-xs text-slate-500 font-medium">{{ $t('staff.no_gown_orders', 'No gown orders recorded yet') }}</p>
       </div>
     </div>
   </div>

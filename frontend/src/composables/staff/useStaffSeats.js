@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue';
 import api from '@/services/api';
 import { io } from 'socket.io-client';
+import { useI18n } from 'vue-i18n';
 
 const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
 const isParentSeatId = (seatId) => {
@@ -9,6 +10,8 @@ const isParentSeatId = (seatId) => {
 };
 
 export function useStaffSeats() {
+  const { t } = useI18n();
+
   const bookedSeats = ref([]);
   const totalCapacity = ref(872);
   const isLoading = ref(false);
@@ -104,11 +107,11 @@ export function useStaffSeats() {
         ...(assignForm.value.parent2Seat ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
       };
       await api.post('/seats/staff-assign', payload);
-      showNotification('success', `✓ Seats assigned successfully for ${assignTarget.value.fullName}`);
+      showNotification('success', `✓ ${t('staff.seats_assigned_success_for', 'Seats assigned successfully for')} ${assignTarget.value.fullName}`);
       closeAssignModal();
       await refreshData();
     } catch (err) {
-      showNotification('error', err.response?.data?.message || 'Assignment failed.');
+      showNotification('error', err.response?.data?.message || t('staff.assignment_failed', 'Assignment failed.'));
     } finally {
       assigningSeats.value = false;
     }
@@ -168,20 +171,20 @@ export function useStaffSeats() {
 
     const targetIsParent = isParentSeatId(targetSeat.id);
     if (sourceBooking.seatType === 'student' && targetIsParent) {
-      showNotification('error', 'Cannot move student seat to parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
+      showNotification('error', t('staff.seat_error_student_to_parent', 'Cannot move student seat to parent zone (L-Outer/L-Inner/R-Inner/R-Outer).'));
       return;
     }
     if (sourceBooking.seatType === 'guest' && !targetIsParent) {
-      showNotification('error', 'Parent seat must remain in parent zone (L-Outer/L-Inner/R-Inner/R-Outer).');
+      showNotification('error', t('staff.seat_error_parent_not_in_zone', 'Parent seat must remain in parent zone (L-Outer/L-Inner/R-Inner/R-Outer).'));
       return;
     }
 
     try {
       await api.patch(`/seats/${bookingId}/drag-move`, { targetSeatNumber: targetSeat.id });
-      showNotification('success', `Moved ${sourceSeatId} → ${targetSeat.id}`);
+      showNotification('success', `${t('staff.moved_seat', 'Moved')} ${sourceSeatId} → ${targetSeat.id}`);
       await refreshData();
     } catch (err) {
-      showNotification('error', err.response?.data?.message || 'Move failed.');
+      showNotification('error', err.response?.data?.message || t('staff.move_failed', 'Move failed.'));
     }
   };
 
@@ -254,7 +257,7 @@ export function useStaffSeats() {
   };
 
   const getSeatTitle = (seat) => {
-    if (!seat.booking) return seat.isParentZone ? `${seat.id} — Parent zone (empty)` : `${seat.id} — Available`;
+    if (!seat.booking) return seat.isParentZone ? `${seat.id} — ${t('staff.parent_zone_empty', 'Parent zone (empty)')}` : `${seat.id} — ${t('staff.seat_available', 'Available')}`;
     return `${seat.id} — ${seat.booking.occupant} (${seat.booking.seatType})`;
   };
 
@@ -289,7 +292,7 @@ export function useStaffSeats() {
     socket.on('disconnect', () => { isConnected.value = false; });
     socket.on('seats:updated', async (data) => {
       await refreshData();
-      showNotification('success', `Seats updated: ${data.action || 'change'}`);
+      showNotification('success', `${t('staff.seats_updated', 'Seats updated:')} ${data.action || 'change'}`);
     });
   };
 

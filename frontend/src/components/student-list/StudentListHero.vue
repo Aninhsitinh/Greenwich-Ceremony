@@ -11,11 +11,11 @@
           <span class="material-symbols-outlined text-4xl text-white">group</span>
         </div>
         <div>
-          <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Student Database</p>
-          <h1 class="text-2xl sm:text-4xl font-black text-white">Student Directory</h1>
+          <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">{{ $t('staff.student_database', 'Student Database') }}</p>
+          <h1 class="text-2xl sm:text-4xl font-black text-white">{{ $t('staff.student_directory', 'Student Directory') }}</h1>
         </div>
       </div>
-      <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Comprehensive student information and registration status</p>
+      <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.student_directory_desc', 'Comprehensive student information and registration status') }}</p>
     </div>
   </div>
 </template>

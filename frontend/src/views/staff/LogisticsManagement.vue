@@ -2,7 +2,7 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="'Logistics Management'"
+    :page-title="$t('staff.logistics_management', 'Logistics Management')"
   >
   <div class="min-h-screen bg-transparent pb-10">
     <!-- Main Content Flow -->
@@ -20,11 +20,11 @@
               <span class="material-symbols-outlined text-4xl">inventory_2</span>
             </div>
             <div>
-              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Attendance & Logistics</p>
-              <h1 class="text-2xl sm:text-4xl font-black">Item Collection</h1>
+              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">{{ $t('staff.attendance_logistics', 'Attendance & Logistics') }}</p>
+              <h1 class="text-2xl sm:text-4xl font-black">{{ $t('staff.item_collection', 'Item Collection') }}</h1>
             </div>
           </div>
-          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Track and confirm invitation and wristband collection for students</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.track_collection_desc', 'Track and confirm invitation and wristband collection for students') }}</p>
         </div>
       </div>
 
@@ -38,7 +38,7 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Search by student ID or name..."
+              :placeholder="$t('staff.search_student_id_name', 'Search by student ID or name...')"
               class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-rose-500 focus:bg-white transition-all text-gray-900 dark:text-white"
             />
           </div>
@@ -47,9 +47,9 @@
               v-model="filterStatus"
               class="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-rose-500 transition-all text-gray-900 dark:text-white"
             >
-              <option value="all">All Collection Status</option>
-              <option value="pending">Pending Any</option>
-              <option value="completed">All Collected</option>
+              <option value="all">{{ $t('staff.all_collection_status', 'All Collection Status') }}</option>
+              <option value="pending">{{ $t('staff.pending_any', 'Pending Any') }}</option>
+              <option value="completed">{{ $t('staff.all_collected', 'All Collected') }}</option>
             </select>
           </div>
         </div>
@@ -61,11 +61,11 @@
           <table class="w-full text-left border-collapse hidden md:table">
             <thead>
               <tr class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Student</th>
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">Invitation</th>
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">Wristband</th>
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Confirmation</th>
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.student', 'Student') }}</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.invitation', 'Invitation') }}</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.wristband', 'Wristband') }}</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.confirmation', 'Confirmation') }}</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">{{ $t('common.actions', 'Actions') }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -119,9 +119,9 @@
                     <p class="text-xs font-bold text-gray-900 dark:text-white">
                       {{ formatDate(reg.collectionConfirmedAt) }}
                     </p>
-                    <p class="text-[10px] text-gray-500">By: {{ reg.collectionConfirmedBy?.fullName || 'Staff' }}</p>
+                    <p class="text-[10px] text-gray-500">{{ $t('staff.by', 'By') }}: {{ reg.collectionConfirmedBy?.fullName || $t('staff.staff', 'Staff') }}</p>
                   </div>
-                  <span v-else class="text-[10px] text-gray-400 font-medium">Not confirmed</span>
+                  <span v-else class="text-[10px] text-gray-400 font-medium">{{ $t('staff.not_confirmed', 'Not confirmed') }}</span>
                 </td>
                 <td class="px-6 py-4 text-right">
                   <button 
@@ -130,17 +130,17 @@
                     :disabled="processingId === reg.id"
                     class="px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-black rounded-lg hover:scale-105 transition-all shadow-md"
                   >
-                    Collect All
+                    {{ $t('staff.collect_all', 'Collect All') }}
                   </button>
                   <span v-else class="text-emerald-500 font-black text-xs uppercase tracking-widest">
-                    Completed
+                    {{ $t('staff.completed', 'Completed') }}
                   </span>
                 </td>
               </tr>
               <tr v-if="!loading && filteredRegistrations.length === 0">
                 <td colspan="5" class="px-6 py-20 text-center">
                   <span class="material-symbols-outlined text-gray-300 text-6xl mb-2">person_off</span>
-                  <p class="text-gray-500 font-medium">No students found matching your search</p>
+                  <p class="text-gray-500 font-medium">{{ $t('staff.no_students_found', 'No students found matching your search') }}</p>
                 </td>
               </tr>
             </tbody>
@@ -184,10 +184,10 @@
                       :disabled="processingId === reg.id"
                       class="px-3 py-1.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-[10px] font-black rounded-lg hover:scale-105 transition-all shadow-md"
                     >
-                      Collect All
+                      {{ $t('staff.collect_all', 'Collect All') }}
                     </button>
                     <span v-else class="text-emerald-500 font-black text-[10px] uppercase tracking-widest">
-                      Completed
+                      {{ $t('staff.completed', 'Completed') }}
                     </span>
                   </div>
                 </div>
@@ -203,7 +203,7 @@
                       : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-400 hover:border-emerald-400'"
                   >
                     <span class="material-symbols-outlined text-sm">{{ reg.invitationCollected ? 'check_circle' : 'mail' }}</span>
-                    <span>Invitation</span>
+                    <span>{{ $t('staff.invitation', 'Invitation') }}</span>
                   </button>
 
                   <button 
@@ -215,20 +215,20 @@
                       : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-400 hover:border-blue-400'"
                   >
                     <span class="material-symbols-outlined text-sm">{{ reg.wristbandCollected ? 'check_circle' : 'watch' }}</span>
-                    <span>Wristband</span>
+                    <span>{{ $t('staff.wristband', 'Wristband') }}</span>
                   </button>
                 </div>
 
                 <!-- Confirmation Log -->
                 <div v-if="reg.collectionConfirmedAt" class="text-[10px] text-gray-500 flex justify-between items-center bg-gray-50 dark:bg-gray-900/50 p-2 rounded-lg">
-                  <span>Confirmed: {{ formatDate(reg.collectionConfirmedAt) }}</span>
-                  <span>By: {{ reg.collectionConfirmedBy?.fullName || 'Staff' }}</span>
+                  <span>{{ $t('staff.confirmed', 'Confirmed') }}: {{ formatDate(reg.collectionConfirmedAt) }}</span>
+                  <span>{{ $t('staff.by', 'By') }}: {{ reg.collectionConfirmedBy?.fullName || $t('staff.staff', 'Staff') }}</span>
                 </div>
               </div>
 
               <div v-if="filteredRegistrations.length === 0" class="p-8 text-center">
                 <span class="material-symbols-outlined text-gray-300 text-5xl mb-2">person_off</span>
-                <p class="text-gray-500 text-sm font-medium">No students found matching your search</p>
+                <p class="text-gray-500 text-sm font-medium">{{ $t('staff.no_students_found', 'No students found matching your search') }}</p>
               </div>
             </template>
           </div>
@@ -255,8 +255,8 @@ const navigation = [
   { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
   { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+  { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
   { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
   { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
   { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -267,8 +267,8 @@ const bottomNavigation = [
   { path: '/staff', icon: 'home', label: t('staff.nav_home') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
   { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+  { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
   { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
 ];
 
@@ -310,7 +310,7 @@ const loadRegistrations = async () => {
     }
   } catch (error) {
     console.error('Error loading registrations:', error);
-    toast.error('Failed to load students');
+    toast.error(t('staff.failed_load_students', 'Failed to load students'));
   } finally {
     loading.value = false;
   }
@@ -331,11 +331,11 @@ const toggleItem = async (reg, item) => {
       if (index !== -1) {
         registrations.value[index] = { ...registrations.value[index], ...updated };
       }
-      toast.success('Logistics status updated');
-    }
+      toast.success(t('staff.logistics_status_updated', 'Logistics status updated'));
+      }
   } catch (error) {
     console.error('Error toggling logistics:', error);
-    toast.error('Failed to update status');
+    toast.error(t('staff.failed_update_status', 'Failed to update status'));
   } finally {
     processingId.value = null;
   }
@@ -354,11 +354,11 @@ const collectAll = async (reg) => {
       if (index !== -1) {
         registrations.value[index] = { ...registrations.value[index], ...updated };
       }
-      toast.success('All items marked as collected');
-    }
+      toast.success(t('staff.all_items_collected', 'All items marked as collected'));
+      }
   } catch (error) {
     console.error('Error collecting all:', error);
-    toast.error('Failed to update status');
+    toast.error(t('staff.failed_update_status', 'Failed to update status'));
   } finally {
     processingId.value = null;
   }
@@ -399,7 +399,7 @@ onMounted(() => {
       };
       
       // Flash the row (optional, can be handled by CSS if needed)
-      toast.info(`Updated: ${data.studentName} collection state changed`, { 
+      toast.info(t('staff.student_collection_updated', { name: data.studentName }, `Updated: ${data.studentName} collection state changed`), { 
         timeout: 2000,
         position: 'bottom-right'
       });

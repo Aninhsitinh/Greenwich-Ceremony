@@ -10,7 +10,7 @@
             :value="searchQuery"
             @input="$emit('update:searchQuery', $event.target.value)"
             type="text"
-            placeholder="Search students by name, ID, or email..."
+            :placeholder="$t('staff.search_students_placeholder', 'Search students by name, ID, or email...')"
             class="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-emerald-500 focus:bg-white dark:focus:bg-gray-600 transition-all text-gray-900 dark:text-white font-medium"
           />
         </div>
@@ -19,7 +19,7 @@
         :value="filterMajor"
         @input="$emit('update:filterMajor', $event.target.value)"
         type="text"
-        placeholder="Filter by major..."
+        :placeholder="$t('staff.filter_by_major', 'Filter by major...')"
         class="px-4 py-4 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-teal-500 transition-all text-gray-900 dark:text-white font-medium"
       />
       <select 
@@ -27,9 +27,9 @@
         @change="$emit('update:filterStatus', $event.target.value)"
         class="px-4 py-4 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-cyan-500 transition-all text-gray-900 dark:text-white font-medium"
       >
-        <option value="">All Status</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
+        <option value="">{{ $t('staff.all_status', 'All Status') }}</option>
+        <option value="active">{{ $t('staff.active', 'Active') }}</option>
+        <option value="inactive">{{ $t('staff.inactive', 'Inactive') }}</option>
       </select>
     </div>
   </div>

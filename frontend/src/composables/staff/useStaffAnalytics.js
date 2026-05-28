@@ -14,8 +14,8 @@ export function useStaffAnalytics() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -27,8 +27,8 @@ export function useStaffAnalytics() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -36,10 +36,10 @@ export function useStaffAnalytics() {
     if (!statsData.value) return [];
     const { overview, gowns, payments } = statsData.value;
     return [
-      { label: 'Total Registered', value: overview?.totalRegistrations || 0, icon: 'groups', color: 'bg-gradient-to-br from-indigo-500 to-blue-500', trend: 'Live' },
-      { label: 'Gowns Collected', value: gowns?.totalCollected || 0, icon: 'checkroom', color: 'bg-gradient-to-br from-emerald-500 to-teal-500', trend: `${gowns?.collectionRate || 0}%` },
-      { label: 'Refunds Processed', value: payments?.completedCount || 0, icon: 'payments', color: 'bg-gradient-to-br from-rose-500 to-pink-500', trend: 'Finance' },
-      { label: 'Check-ins Today', value: overview?.confirmedRegistrations || 0, icon: 'verified_user', color: 'bg-gradient-to-br from-cyan-500 to-blue-500', trend: 'Check-in' }
+      { label: t('staff.total_registered', 'Total Registered'), value: overview?.totalRegistrations || 0, icon: 'groups', color: 'bg-gradient-to-br from-indigo-500 to-blue-500', trend: t('staff.live', 'Live') },
+      { label: t('staff.gowns_collected', 'Gowns Collected'), value: gowns?.totalCollected || 0, icon: 'checkroom', color: 'bg-gradient-to-br from-emerald-500 to-teal-500', trend: `${gowns?.collectionRate || 0}%` },
+      { label: t('staff.refunds_processed', 'Refunds Processed'), value: payments?.completedCount || 0, icon: 'payments', color: 'bg-gradient-to-br from-rose-500 to-pink-500', trend: t('staff.finance', 'Finance') },
+      { label: t('staff.checkins_today', 'Check-ins Today'), value: overview?.confirmedRegistrations || 0, icon: 'verified_user', color: 'bg-gradient-to-br from-cyan-500 to-blue-500', trend: t('staff.check_in', 'Check-in') }
     ];
   });
 
@@ -96,7 +96,7 @@ export function useStaffAnalytics() {
       accumulatedPercent += percent;
 
       return {
-        label: item.major || 'Other',
+        label: item.major || t('staff.other', 'Other'),
         value: item.count,
         percent: Math.round(percent * 100),
         strokeDasharray: `${strokeLength} ${circumference - strokeLength}`,

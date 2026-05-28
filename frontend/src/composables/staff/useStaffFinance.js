@@ -33,8 +33,8 @@ export function useStaffFinance() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -45,8 +45,8 @@ export function useStaffFinance() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
 
@@ -102,7 +102,7 @@ export function useStaffFinance() {
         // If new pending payments appeared, alert staff
         if (silent && newPendingCount > pendingPaymentsCount.value) {
           const added = newPendingCount - pendingPaymentsCount.value;
-          toast.info(`📥 ${added} new payment receipt${added > 1 ? 's' : ''} submitted — review now!`);
+          toast.info(`📥 ${added} ${t('staff.new_payment_receipts_submitted', added > 1 ? 'new payment receipts submitted — review now!' : 'new payment receipt submitted — review now!')}`);
           newSubmissionsAlert.value = true;
         }
         
@@ -112,7 +112,7 @@ export function useStaffFinance() {
     } catch (error) {
       if (!silent) {
         console.error('Error loading finance data:', error);
-        toast.error('Failed to load refund records');
+        toast.error(t('staff.failed_load_refund_records', 'Failed to load refund records'));
       }
     } finally {
       if (!silent) loading.value = false;
@@ -137,13 +137,13 @@ export function useStaffFinance() {
       });
       if (response.data.success) {
         payment.status = 'completed';
-        toast.success('Payment approved successfully!');
+        toast.success(t('staff.payment_approved', 'Payment approved successfully!'));
         // 🎉 Confetti on approval!
         confettiRef.value?.fire();
       }
     } catch (error) {
       console.error('Error approving payment:', error);
-      toast.error('Failed to approve payment');
+      toast.error(t('staff.failed_approve_payment', 'Failed to approve payment'));
     } finally {
       approvingPaymentId.value = null;
     }
@@ -151,9 +151,9 @@ export function useStaffFinance() {
 
   const rejectPayment = async (payment) => {
     const confirmed = await confirm({
-      title: 'Reject Payment?',
-      message: 'Are you sure you want to reject this payment? The student will be notified.',
-      confirmLabel: 'Reject',
+      title: t('staff.reject_payment_title', 'Reject Payment?'),
+      message: t('staff.reject_payment_msg', 'Are you sure you want to reject this payment? The student will be notified.'),
+      confirmLabel: t('staff.reject', 'Reject'),
       variant: 'danger'
     });
     if (!confirmed) return;
@@ -165,11 +165,11 @@ export function useStaffFinance() {
       });
       if (response.data.success) {
         payment.status = 'failed';
-        toast.success('Payment rejected');
+        toast.success(t('staff.payment_rejected', 'Payment rejected'));
       }
     } catch (error) {
       console.error('Error rejecting payment:', error);
-      toast.error('Failed to reject payment');
+      toast.error(t('staff.failed_reject_payment', 'Failed to reject payment'));
     } finally {
       approvingPaymentId.value = null;
     }
@@ -187,11 +187,11 @@ export function useStaffFinance() {
         if (index !== -1) {
           refundData.value[index] = { ...refundData.value[index], ...response.data.data };
         }
-        toast.success('Refund processed successfully');
+        toast.success(t('staff.refund_processed_success', 'Refund processed successfully'));
       }
     } catch (error) {
       console.error('Error processing refund:', error);
-      toast.error('Failed to process refund');
+      toast.error(t('staff.failed_process_refund', 'Failed to process refund'));
     } finally {
       processingId.value = null;
     }
@@ -205,13 +205,13 @@ export function useStaffFinance() {
       });
       
       if (response.data.success) {
-        toast.success(`Successfully processed ${selectedIds.value.length} refunds`);
+        toast.success(t('staff.bulk_refund_success', { count: selectedIds.value.length }, `Successfully processed ${selectedIds.value.length} refunds`));
         selectedIds.value = [];
         await loadRefundData();
       }
     } catch (error) {
       console.error('Error bulk refunding:', error);
-      toast.error('Failed to process bulk refunds');
+      toast.error(t('staff.failed_bulk_refunds', 'Failed to process bulk refunds'));
     } finally {
       processing.value = false;
     }
@@ -236,7 +236,7 @@ export function useStaffFinance() {
       }
     } catch (error) {
       console.error('Error importing payments:', error);
-      toast.error(error.response?.data?.message || 'Failed to import payments');
+      toast.error(error.response?.data?.message || t('staff.failed_import_payments', 'Failed to import payments'));
     } finally {
       importingPayments.value = false;
       if (event.target) event.target.value = '';

@@ -14,11 +14,11 @@
                 class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
               />
             </th>
-            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">Status</th>
-            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Student</th>
-            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Amount</th>
-            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">Refund Date</th>
-            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('common.status', 'Status') }}</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.student', 'Student') }}</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.amount', 'Amount') }}</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.refund_date', 'Refund Date') }}</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">{{ $t('common.actions', 'Actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -42,7 +42,7 @@
                 class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
                 :class="reg.isDepositRefunded ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'"
               >
-                {{ reg.isDepositRefunded ? 'Refunded' : 'Pending' }}
+                {{ reg.isDepositRefunded ? $t('staff.refunded', 'Refunded') : $t('staff.pending', 'Pending') }}
               </span>
             </td>
             <td class="px-6 py-4">
@@ -58,7 +58,7 @@
               <p v-else-if="reg.refundableAmount > 0" class="font-black text-blue-600 dark:text-blue-400">
                 {{ formatCurrency(reg.refundableAmount) }}
               </p>
-              <p v-else class="text-gray-400 italic">No deposit found</p>
+              <p v-else class="text-gray-400 italic">{{ $t('staff.no_deposit_found', 'No deposit found') }}</p>
             </td>
             <td class="px-6 py-4">
               <p v-if="reg.refundDate" class="text-xs text-gray-600 dark:text-gray-400">
@@ -71,7 +71,7 @@
                 <button 
                   @click="$emit('view-invoice', reg)"
                   class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                  title="View Invoice"
+                  :title="$t('staff.view_invoice', 'View Invoice')"
                 >
                   <span class="material-symbols-outlined">receipt_long</span>
                 </button>
@@ -81,9 +81,9 @@
                   :disabled="processingId === reg.id"
                   class="px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-lg hover:scale-105 transition-all shadow-md"
                 >
-                  Confirm
+                  {{ $t('common.confirm', 'Confirm') }}
                 </button>
-                <span v-else class="text-emerald-500 font-black text-xs">COMPLETE</span>
+                <span v-else class="text-emerald-500 font-black text-xs">{{ $t('staff.complete', 'COMPLETE') }}</span>
               </div>
             </td>
           </tr>
@@ -102,9 +102,9 @@
             :checked="isAllSelected"
             class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
           />
-          <span class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Select All</span>
+          <span class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">{{ $t('staff.select_all', 'Select All') }}</span>
         </div>
-        <span class="text-xs font-black text-gray-400 dark:text-gray-500">{{ filteredRefunds.length }} records</span>
+        <span class="text-xs font-black text-gray-400 dark:text-gray-500">{{ filteredRefunds.length }} {{ $t('staff.records', 'records') }}</span>
       </div>
 
       <!-- Mobile Cards -->
@@ -135,24 +135,24 @@
               class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0"
               :class="reg.isDepositRefunded ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'"
             >
-              {{ reg.isDepositRefunded ? 'Refunded' : 'Pending' }}
+              {{ reg.isDepositRefunded ? $t('staff.refunded', 'Refunded') : $t('staff.pending', 'Pending') }}
             </span>
           </div>
 
           <!-- Row 2: Amount + Date -->
           <div class="flex items-center justify-between ml-8 mb-3">
             <div>
-              <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">Amount</p>
+              <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">{{ $t('staff.amount', 'Amount') }}</p>
               <p class="font-black text-sm text-gray-900 dark:text-white" v-if="reg.isDepositRefunded">
                 {{ formatCurrency(reg.refundAmount) }}
               </p>
               <p v-else-if="reg.refundableAmount > 0" class="font-black text-sm text-blue-600 dark:text-blue-400">
                 {{ formatCurrency(reg.refundableAmount) }}
               </p>
-              <p v-else class="text-xs text-gray-400 italic">No deposit</p>
+              <p v-else class="text-xs text-gray-400 italic">{{ $t('staff.no_deposit', 'No deposit') }}</p>
             </div>
             <div class="text-right">
-              <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">Date</p>
+              <p class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">{{ $t('common.date', 'Date') }}</p>
               <p v-if="reg.refundDate" class="text-xs text-gray-600 dark:text-gray-400">
                 {{ formatDate(reg.refundDate) }}
               </p>
@@ -167,7 +167,7 @@
               class="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-xs font-bold transition-colors active:bg-indigo-100"
             >
               <span class="material-symbols-outlined text-base">receipt_long</span>
-              Invoice
+              {{ $t('staff.invoice', 'Invoice') }}
             </button>
             <button 
               v-if="!reg.isDepositRefunded"
@@ -176,11 +176,11 @@
               class="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 text-white text-xs font-black rounded-lg active:scale-95 transition-all shadow-md"
             >
               <span class="material-symbols-outlined text-base">check_circle</span>
-              Confirm
+              {{ $t('common.confirm', 'Confirm') }}
             </button>
             <span v-else class="flex items-center gap-1 text-emerald-500 font-black text-xs">
               <span class="material-symbols-outlined text-base">verified</span>
-              DONE
+              {{ $t('staff.complete', 'COMPLETE') }}
             </span>
           </div>
         </div>
@@ -190,7 +190,7 @@
     <!-- Empty State -->
     <div v-if="filteredRefunds.length === 0" class="text-center py-16">
       <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-3">receipt_long</span>
-      <p class="text-gray-500 dark:text-gray-400 font-medium">No refund records found</p>
+      <p class="text-gray-500 dark:text-gray-400 font-medium">{{ $t('staff.no_refund_records_found', 'No refund records found') }}</p>
     </div>
   </div>
 </template>

@@ -11,8 +11,8 @@ export function useStaffCeremonyMonitor() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -23,8 +23,8 @@ export function useStaffCeremonyMonitor() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
 
@@ -46,7 +46,7 @@ export function useStaffCeremonyMonitor() {
     return new Date(ts).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
 
-  const statusLabel = (s) => ({ waiting: 'Waiting', ready: 'Ready', on_stage: 'On Stage', completed: 'Done', holding: 'Holding' }[s] || s);
+  const statusLabel = (s) => ({ waiting: t('common.waiting', 'Waiting'), ready: t('common.ready', 'Ready'), on_stage: t('staff.on_stage', 'On Stage'), completed: t('common.done', 'Done'), holding: t('common.holding', 'Holding') }[s] || s);
   const statusDot = (s) => ({ waiting: 'bg-gray-400', ready: 'bg-yellow-400', on_stage: 'bg-red-500', completed: 'bg-green-500', holding: 'bg-purple-500' }[s] || 'bg-gray-400');
   const statusBadge = (s) => ({
     waiting: 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400',

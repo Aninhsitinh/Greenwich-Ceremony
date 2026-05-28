@@ -2,7 +2,7 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="'Import Management'"
+    :page-title="$t('staff.import_management', 'Import Management')"
   >
     <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
       <!-- Hero Section -->
@@ -18,11 +18,11 @@
               <span class="material-symbols-outlined text-4xl">upload_file</span>
             </div>
             <div>
-              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">Data Administration</p>
-              <h1 class="text-2xl sm:text-4xl font-black">Excel Data Import</h1>
+              <p class="text-white/80 text-sm font-semibold uppercase tracking-wider">{{ $t('staff.data_administration', 'Data Administration') }}</p>
+              <h1 class="text-2xl sm:text-4xl font-black">{{ $t('staff.excel_data_import', 'Excel Data Import') }}</h1>
             </div>
           </div>
-          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">Bulk register students and confirm payments using Excel spreadsheets</p>
+          <p class="text-white/90 text-sm sm:text-lg max-w-2xl">{{ $t('staff.import_desc', 'Bulk register students and confirm payments using Excel spreadsheets') }}</p>
         </div>
       </div>
 
@@ -34,8 +34,8 @@
               <span class="material-symbols-outlined">group_add</span>
             </div>
             <div>
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white">Import Student List</h2>
-              <p class="text-xs text-gray-500">Register or update multiple students at once</p>
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.import_student_list', 'Import Student List') }}</h2>
+              <p class="text-xs text-gray-500">{{ $t('staff.import_student_desc', 'Register or update multiple students at once') }}</p>
             </div>
           </div>
           
@@ -43,9 +43,9 @@
             @click="$refs.studentInput.click()">
             <input type="file" ref="studentInput" class="hidden" accept=".xlsx, .xls" @change="handleFileChange($event, 'students')">
             <span class="material-symbols-outlined text-5xl text-gray-300 group-hover:text-indigo-400 mb-2 transition-colors">cloud_upload</span>
-            <p class="font-bold text-gray-600 dark:text-gray-400" v-if="!files.students">Drop your Excel file here or click to browse</p>
+            <p class="font-bold text-gray-600 dark:text-gray-400" v-if="!files.students">{{ $t('staff.drop_excel', 'Drop your Excel file here or click to browse') }}</p>
             <p class="font-bold text-indigo-600" v-else>{{ files.students.name }}</p>
-            <p class="text-[10px] text-gray-400 mt-2">Required: Student ID, Name, Major, Class Of, Email</p>
+            <p class="text-[10px] text-gray-400 mt-2">{{ $t('staff.student_required_fields', 'Required: Student ID, Name, Major, Class Of, Email') }}</p>
           </div>
 
           <button 
@@ -54,7 +54,7 @@
             class="w-full py-4 bg-indigo-600 text-white rounded-xl font-black shadow-lg hover:shadow-indigo-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
           >
             <span v-if="loading.students" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            {{ loading.students ? 'Processing...' : 'Upload Student List' }}
+            {{ loading.students ? $t('common.processing', 'Processing...') : $t('staff.upload_student_list', 'Upload Student List') }}
           </button>
         </div>
 
@@ -65,8 +65,8 @@
               <span class="material-symbols-outlined">payments</span>
             </div>
             <div>
-              <h2 class="text-xl font-bold text-gray-900 dark:text-white">Import Payment Status</h2>
-              <p class="text-xs text-gray-500">Confirm deposit payments from accounting records</p>
+              <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.import_payment_status', 'Import Payment Status') }}</h2>
+              <p class="text-xs text-gray-500">{{ $t('staff.import_payment_desc', 'Confirm deposit payments from accounting records') }}</p>
             </div>
           </div>
           
@@ -74,9 +74,9 @@
             @click="$refs.paymentInput.click()">
             <input type="file" ref="paymentInput" class="hidden" accept=".xlsx, .xls" @change="handleFileChange($event, 'payments')">
             <span class="material-symbols-outlined text-5xl text-gray-300 group-hover:text-emerald-400 mb-2 transition-colors">price_check</span>
-            <p class="font-bold text-gray-600 dark:text-gray-400" v-if="!files.payments">Drop your Excel file here or click to browse</p>
+            <p class="font-bold text-gray-600 dark:text-gray-400" v-if="!files.payments">{{ $t('staff.drop_excel', 'Drop your Excel file here or click to browse') }}</p>
             <p class="font-bold text-emerald-600" v-else>{{ files.payments.name }}</p>
-            <p class="text-[10px] text-gray-400 mt-2">Required: Student ID, Amount, Transaction ID, Payment Date</p>
+            <p class="text-[10px] text-gray-400 mt-2">{{ $t('staff.payment_required_fields', 'Required: Student ID, Amount, Transaction ID, Payment Date') }}</p>
           </div>
 
           <button 
@@ -85,27 +85,27 @@
             class="w-full py-4 bg-emerald-600 text-white rounded-xl font-black shadow-lg hover:shadow-emerald-500/30 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
           >
             <span v-if="loading.payments" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            {{ loading.payments ? 'Processing...' : 'Upload Payment List' }}
+            {{ loading.payments ? $t('common.processing', 'Processing...') : $t('staff.upload_payment_list', 'Upload Payment List') }}
           </button>
         </div>
       </div>
 
       <!-- Results Section -->
       <div v-if="results" class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl border border-gray-100 dark:border-gray-700">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Import Results</h2>
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">{{ $t('staff.import_results', 'Import Results') }}</h2>
         <div class="flex items-center gap-12 mb-6">
           <div>
             <p class="text-3xl font-black text-emerald-500">{{ results.success }}</p>
-            <p class="text-xs text-gray-400 uppercase font-bold tracking-widest">Succeeded</p>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-widest">{{ $t('staff.succeeded', 'Succeeded') }}</p>
           </div>
           <div>
             <p class="text-3xl font-black text-rose-500">{{ results.failed }}</p>
-            <p class="text-xs text-gray-400 uppercase font-bold tracking-widest">Failed</p>
+            <p class="text-xs text-gray-400 uppercase font-bold tracking-widest">{{ $t('staff.failed', 'Failed') }}</p>
           </div>
         </div>
         
         <div v-if="results.errors.length > 0" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800">
-          <p class="text-xs font-bold text-rose-500 uppercase">Error Logs:</p>
+          <p class="text-xs font-bold text-rose-500 uppercase">{{ $t('staff.error_logs', 'Error Logs:') }}</p>
           <div v-for="(error, i) in results.errors" :key="i" class="text-xs text-gray-500 flex gap-2">
             <span class="text-rose-400 shrink-0">•</span>
             <span>{{ error }}</span>
@@ -135,8 +135,8 @@ const navigation = computed(() => [
   { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
   { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-  { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+  { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
   { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
   { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
   { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -147,7 +147,7 @@ const navigation = computed(() => [
 const bottomNavigation = computed(() => [
   { path: '/staff', icon: 'home', label: t('staff.nav_home') },
   { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
-  { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+  { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
   { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
 ]);
 
@@ -185,7 +185,7 @@ const uploadFile = async (type) => {
     }
   } catch (error) {
     console.error(`Error uploading ${type}:`, error);
-    const errorMsg = error.response?.data?.message || `Failed to import ${type}`;
+    const errorMsg = error.response?.data?.message || `${t('staff.failed_to_import', 'Failed to import')} ${type}`;
     toast.error(errorMsg);
     // Show error details in results panel
     results.value = {

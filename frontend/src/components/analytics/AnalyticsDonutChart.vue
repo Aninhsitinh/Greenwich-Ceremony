@@ -1,8 +1,8 @@
 <template>
   <div class="rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl flex flex-col justify-between">
     <div>
-      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">Major Distribution</h3>
-      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">Visual breakdown of registered academic courses</p>
+      <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.major_distribution', 'Major Distribution') }}</h3>
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.major_distribution_desc', 'Visual breakdown of registered academic courses') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
@@ -40,7 +40,7 @@
             {{ activeSegment?.value || totalMajorsCount }}
           </span>
           <span class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">
-            {{ activeSegment?.label || 'Total Majors' }}
+            {{ activeSegment?.label || $t('staff.total_majors', 'Total Majors') }}
           </span>
         </div>
       </div>

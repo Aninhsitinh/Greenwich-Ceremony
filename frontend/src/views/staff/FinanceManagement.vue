@@ -2,7 +2,7 @@
   <ResponsiveLayout
     :navigation="navigation"
     :bottom-navigation="bottomNavigation"
-    :page-title="'Finance Management'"
+    :page-title="$t('staff.finance_management', 'Finance Management')"
   >
     <ConfettiEffect ref="confettiRef" />
     <div class="min-h-screen bg-transparent pb-10">

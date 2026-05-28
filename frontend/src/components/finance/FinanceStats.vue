@@ -7,7 +7,7 @@
             <span class="material-symbols-outlined">group</span>
           </div>
           <div>
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Confirmed Students</p>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.confirmed_students', 'Confirmed Students') }}</p>
             <p class="text-2xl font-black text-gray-900 dark:text-white">{{ refundDataLength }}</p>
           </div>
         </div>
@@ -19,7 +19,7 @@
             <span class="material-symbols-outlined">check_circle</span>
           </div>
           <div>
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Successfully Refunded</p>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.successfully_refunded', 'Successfully Refunded') }}</p>
             <p class="text-2xl font-black text-emerald-600">{{ refundedCount }}</p>
           </div>
         </div>
@@ -31,7 +31,7 @@
             <span class="material-symbols-outlined">pending_actions</span>
           </div>
           <div>
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Pending Refunds</p>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.pending_refunds', 'Pending Refunds') }}</p>
             <p class="text-2xl font-black text-orange-600">{{ pendingCount }}</p>
           </div>
         </div>
@@ -57,7 +57,7 @@
             </span>
           </div>
           <div>
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Awaiting Review</p>
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.awaiting_review', 'Awaiting Review') }}</p>
             <p class="text-2xl font-black" :class="pendingPaymentsCount > 0 ? 'text-amber-600' : 'text-gray-900 dark:text-white'">
               {{ pendingPaymentsCount }}
             </p>
@@ -77,7 +77,7 @@
         </span>
         <span class="material-symbols-outlined text-amber-600">notifications_active</span>
         <p class="font-bold text-amber-800 dark:text-amber-300 text-sm">
-          <strong>{{ pendingPaymentsCount }}</strong> payment receipt(s) are awaiting your review — open an invoice and check the receipt image to Approve or Reject.
+          <strong>{{ pendingPaymentsCount }}</strong> {{ $t('staff.payment_receipts_awaiting_review', 'payment receipt(s) are awaiting your review — open an invoice and check the receipt image to Approve or Reject.') }}
         </p>
       </div>
       <button @click="$emit('dismiss-alert')" class="text-amber-600 hover:text-amber-800 transition-colors flex-shrink-0">

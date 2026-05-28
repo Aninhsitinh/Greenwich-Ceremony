@@ -15,8 +15,8 @@ export function useStaffSettings() {
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
@@ -28,8 +28,8 @@ export function useStaffSettings() {
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: 'Logistics' },
-    { path: '/staff/finance', icon: 'payments', label: 'Refunds' },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -113,11 +113,11 @@ export function useStaffSettings() {
         profile.value = response.data.data.user;
         authStore.user = response.data.data.user;
         isEditing.value = false;
-        showSuccess('Profile Updated!', 'Your changes have been saved successfully');
+        showSuccess(t('staff.profile_updated', 'Profile Updated!'), t('staff.changes_saved', 'Your changes have been saved successfully'));
       }
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error('Failed to update profile. Please try again.');
+      toast.error(t('staff.failed_update_profile', 'Failed to update profile. Please try again.'));
     } finally {
       saving.value = false;
     }
@@ -129,12 +129,12 @@ export function useStaffSettings() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.warning('Please select an image file');
+      toast.warning(t('staff.select_image_file', 'Please select an image file'));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.warning('Image size must be less than 5MB');
+      toast.warning(t('staff.image_size_limit', 'Image size must be less than 5MB'));
       return;
     }
 
@@ -153,11 +153,11 @@ export function useStaffSettings() {
           if (response.data.success) {
             profile.value = response.data.data.user;
             authStore.user = response.data.data.user;
-            showSuccess('Photo Updated!', 'Your profile photo has been updated');
+            showSuccess(t('staff.photo_updated', 'Photo Updated!'), t('staff.photo_updated_desc', 'Your profile photo has been updated'));
           }
         } catch (error) {
           console.error('Error uploading photo:', error);
-          toast.error('Failed to upload photo');
+          toast.error(t('staff.failed_upload_photo', 'Failed to upload photo'));
         } finally {
           uploadingPhoto.value = false;
         }
@@ -192,13 +192,13 @@ export function useStaffSettings() {
 
       try {
           await authService.forgotPassword(profile.value.email);
-          passwordSuccess.value = 'OTP sent!';
+          passwordSuccess.value = t('staff.otp_sent', 'OTP sent!');
           setTimeout(() => {
               passwordStep.value = 2;
               passwordSuccess.value = '';
           }, 1000);
       } catch (error) {
-          passwordError.value = error.response?.data?.message || 'Failed to send OTP.';
+          passwordError.value = error.response?.data?.message || t('staff.failed_send_otp', 'Failed to send OTP.');
       } finally {
           changingPassword.value = false;
       }
@@ -219,7 +219,7 @@ export function useStaffSettings() {
               throw new Error('Invalid response');
           }
       } catch (error) {
-          passwordError.value = error.response?.data?.message || 'Invalid OTP code.';
+          passwordError.value = error.response?.data?.message || t('staff.invalid_otp', 'Invalid OTP code.');
       } finally {
           changingPassword.value = false;
       }
@@ -230,12 +230,12 @@ export function useStaffSettings() {
       passwordError.value = '';
       
       if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
-          passwordError.value = 'Passwords do not match';
+          passwordError.value = t('staff.passwords_not_match', 'Passwords do not match');
           return;
       }
 
       if (passwordForm.value.newPassword.length < 6) {
-          passwordError.value = 'Password must be at least 6 characters';
+          passwordError.value = t('staff.password_min_length', 'Password must be at least 6 characters');
           return;
       }
 
@@ -243,10 +243,10 @@ export function useStaffSettings() {
 
       try {
           await authService.resetPassword(profile.value.email, resetToken.value, passwordForm.value.newPassword);
-          showSuccess('Password Changed!', 'Your password has been updated successfully');
+          showSuccess(t('staff.password_changed', 'Password Changed!'), t('staff.password_changed_desc', 'Your password has been updated successfully'));
           closePasswordModal();
       } catch (error) {
-          passwordError.value = error.response?.data?.message || 'Failed to change password';
+          passwordError.value = error.response?.data?.message || t('staff.failed_change_password', 'Failed to change password');
       } finally {
           changingPassword.value = false;
       }
