@@ -39,6 +39,13 @@ class SocketService {
             }
         });
 
+        // Attach any listeners that were registered before socket was connected
+        if (this.listeners && this.listeners.length > 0) {
+            this.listeners.forEach(({ event, callback }) => {
+                this.socket.on(event, callback);
+            });
+        }
+
         this.socket.on('disconnect', () => {
             console.log('Socket disconnected');
             this.connected = false;
@@ -134,12 +141,18 @@ class SocketService {
 
     // Generic event listener
     on(event, callback) {
+        if (!this.listeners) this.listeners = [];
+        this.listeners.push({ event, callback });
+        
         if (this.socket) {
             this.socket.on(event, callback);
         }
     }
 
     off(event, callback) {
+        if (this.listeners) {
+            this.listeners = this.listeners.filter(l => !(l.event === event && l.callback === callback));
+        }
         if (this.socket) {
             this.socket.off(event, callback);
         }

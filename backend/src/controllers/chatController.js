@@ -64,29 +64,24 @@ export const getConversations = async (req, res) => {
 
             // Find the other member in the room (not me)
             const otherMember = room.members.find(m => m.userId !== userId)?.user || null;
+            
+            if (!otherMember) return null; // Skip invalid/legacy rooms
 
             return {
                 roomId: room.id,
                 isGroup: room.isGroup,
                 name: room.name || otherMember?.fullName || 'Chat Room',
-                student: otherMember ? {
+                student: {
                     id: otherMember.id,
                     fullName: otherMember.fullName,
                     email: otherMember.email,
                     studentId: otherMember.studentId,
                     profilePhoto: otherMember.profilePhoto,
                     role: otherMember.role
-                } : {
-                    id: 'system',
-                    fullName: 'System',
-                    email: 'system@g.com',
-                    studentId: 'SYSTEM',
-                    profilePhoto: null,
-                    role: 'system'
                 },
                 lastMessage: lastMessageObj
             };
-        });
+        }).filter(Boolean); // Remove null entries (legacy rooms)
 
         // Sort by last message time (newest first)
         formattedConversations.sort((a, b) =>

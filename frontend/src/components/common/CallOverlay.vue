@@ -385,7 +385,7 @@ const acceptCall = async () => {
     }
 
     // 2. Create peer connection with handlers already registered!
-    peerConnection = createPeerConnection(peerId.value);
+    peerConnection = createPeerConnection(callerId.value);
 
     // 3. Add local tracks
     localStream.getTracks().forEach(track => {
@@ -404,7 +404,7 @@ const acceptCall = async () => {
 
     // 7. Send answer back
     socketService.emit('call:answer', {
-      targetUserId: peerId.value,
+      targetUserId: callerId.value,
       answer: answer
     });
 
