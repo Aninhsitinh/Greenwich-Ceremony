@@ -191,6 +191,7 @@
           <ChatInput
             v-model:newMessage="newMessage"
             @submit="sendMessage"
+            @send-attachment="sendAttachment"
             @typing="handleTyping"
           />
         </template>
@@ -233,6 +234,7 @@ const {
   startNewChat,
   clearSelection,
   sendMessage,
+  sendAttachment,
   handleTyping,
   connectStudentSocket,
   initiateCall

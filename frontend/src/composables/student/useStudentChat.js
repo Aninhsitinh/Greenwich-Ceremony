@@ -204,6 +204,19 @@ export function useStudentChat() {
     newMessage.value = '';
   };
 
+  const sendAttachment = (attachmentData) => {
+    if (!selectedRoomId.value) return;
+
+    socketService.sendChatMessage({
+      roomId: selectedRoomId.value,
+      receiverId: selectedStudent.value?.id, 
+      senderId: authStore.user.id,
+      senderRole: authStore.user.role,
+      text: '📸 Sent an image',
+      attachments: [attachmentData.url]
+    });
+  };
+
   const handleTyping = () => {
     if (!selectedRoomId.value) return;
     
@@ -343,6 +356,7 @@ export function useStudentChat() {
     startNewChat,
     clearSelection,
     sendMessage,
+    sendAttachment,
     handleTyping,
     connectStudentSocket,
     initiateCall

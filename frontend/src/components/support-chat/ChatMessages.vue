@@ -45,12 +45,19 @@
       <div :class="['max-w-[70%]', msg.senderId === currentUserId ? 'items-end' : 'items-start']">
         <div
           :class="[
-            'px-4 py-2 rounded-2xl',
+            'px-4 py-2 rounded-2xl flex flex-col gap-2',
             msg.senderId === currentUserId
               ? 'bg-primary text-white rounded-br-none'
               : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
           ]"
         >
+          <!-- Attachments -->
+          <template v-if="msg.attachments && msg.attachments.length > 0">
+            <div v-for="(url, idx) in msg.attachments" :key="idx" class="rounded-xl overflow-hidden max-w-[200px] sm:max-w-[300px]">
+              <img :src="getFileUrl(url)" class="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition-opacity" @click="openImage(url)" />
+            </div>
+          </template>
+          
           <p class="text-sm break-words whitespace-pre-wrap">{{ msg.text || msg.message }}</p>
         </div>
         <p class="text-xs text-gray-400 mt-1 px-2 text-right flex items-center justify-end gap-1">
@@ -94,14 +101,14 @@ import { ref, computed } from 'vue';
 import { getFileUrl } from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 
-defineProps({
+const props = defineProps({
   messages: {
     type: Array,
     required: true
   },
   loadingMessages: {
     type: Boolean,
-    required: true
+    default: false
   },
   selectedStudent: {
     type: Object,
@@ -109,7 +116,7 @@ defineProps({
   },
   isTyping: {
     type: Boolean,
-    required: true
+    default: false
   },
   formatTime: {
     type: Function,
@@ -119,8 +126,11 @@ defineProps({
 
 const authStore = useAuthStore();
 const currentUserId = computed(() => authStore.user?.id);
-
 const messagesContainer = ref(null);
+
+const openImage = (url) => {
+  window.open(getFileUrl(url), '_blank');
+};
 
 defineExpose({
   messagesContainer

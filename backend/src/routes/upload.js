@@ -31,8 +31,18 @@ const storageCommunity = new CloudinaryStorage({
   }
 });
 
+const storageChat = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'greenwich-ceremony/chat',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+    transformation: [{ width: 1000, crop: 'limit' }]
+  }
+});
+
 const uploadReceipts = multer({ storage: storageReceipts, limits: { fileSize: 5 * 1024 * 1024 } });
 const uploadCommunity = multer({ storage: storageCommunity, limits: { fileSize: 10 * 1024 * 1024 } });
+const uploadChat = multer({ storage: storageChat, limits: { fileSize: 10 * 1024 * 1024 } });
 
 // Upload endpoint for receipts - Protected
 router.post('/', protect, uploadReceipts.single('image'), (req, res) => {
@@ -54,6 +64,19 @@ router.post('/community', protect, uploadCommunity.single('image'), (req, res) =
             return res.status(400).json({ success: false, message: 'No file uploaded' });
         }
         res.json({ success: true, message: 'Image uploaded successfully', url: req.file.path });
+    } catch (error) {
+        console.error('Upload error:', error);
+        res.status(500).json({ success: false, message: 'Upload failed', error: error.message });
+    }
+});
+
+// Upload endpoint for chat attachments - Protected
+router.post('/chat', protect, uploadChat.single('image'), (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No file uploaded' });
+        }
+        res.json({ success: true, message: 'Chat image uploaded successfully', url: req.file.path });
     } catch (error) {
         console.error('Upload error:', error);
         res.status(500).json({ success: false, message: 'Upload failed', error: error.message });

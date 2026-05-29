@@ -308,6 +308,7 @@ io.on('connection', (socket) => {
                     receiverId: data.receiverId || null,
                     senderRole: data.senderRole,
                     message: data.text,
+                    attachments: data.attachments || [],
                     roomId: data.roomId,
                     isRead: false
                 },
@@ -322,6 +323,7 @@ io.on('connection', (socket) => {
             const messageToSend = {
                 id: newMessage.id,
                 text: newMessage.message,
+                attachments: newMessage.attachments || [],
                 sender: newMessage.sender?.fullName || data.sender,
                 profilePhoto: newMessage.sender?.profilePhoto || null,
                 senderRole: newMessage.senderRole,
