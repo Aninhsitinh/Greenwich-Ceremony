@@ -264,11 +264,15 @@ export const toggleLikePost = async (req, res, next) => {
                     postId_userId: { postId, userId }
                 }
             });
+            const io = req.app.get('io');
+            if (io) io.emit('post:like', { postId, userId, liked: false });
             return res.status(200).json(formatResponse(true, 'Post unliked successfully', { liked: false }));
         } else {
             await prisma.postLike.create({
                 data: { postId, userId }
             });
+            const io = req.app.get('io');
+            if (io) io.emit('post:like', { postId, userId, liked: true });
             return res.status(200).json(formatResponse(true, 'Post liked successfully', { liked: true }));
         }
     } catch (error) {
@@ -311,6 +315,11 @@ export const addComment = async (req, res, next) => {
             }
         });
 
+        if (status === 'approved') {
+            const io = req.app.get('io');
+            if (io) io.emit('post:comment', { postId, comment });
+        }
+
         res.status(201).json(formatResponse(true, 'Comment added successfully', { comment }));
     } catch (error) {
         next(error);
@@ -339,6 +348,9 @@ export const deleteComment = async (req, res, next) => {
         await prisma.comment.delete({
             where: { id: commentId }
         });
+
+        const io = req.app.get('io');
+        if (io) io.emit('post:comment_deleted', { postId: comment.postId, commentId });
 
         res.status(200).json(formatResponse(true, 'Comment deleted successfully'));
     } catch (error) {

@@ -151,7 +151,7 @@
                 <!-- Delete comment button for owner or staff -->
                 <button 
                   v-if="comment.authorId === user.id || user.role === 'staff' || user.role === 'admin'"
-                  @click="deleteComment(post.id, comment.id)"
+                  @click="requestDeleteComment(post.id, comment.id)"
                   class="absolute right-2 top-2 hidden group-hover:block text-gray-400 hover:text-red-500 bg-transparent border-none cursor-pointer outline-none"
                 >
                   <span class="material-symbols-outlined text-[14px]">delete</span>
@@ -162,14 +162,36 @@
         </div>
       </div>
     </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div v-if="deletePrompt.show" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-2xl max-w-sm w-full">
+        <div class="w-12 h-12 bg-red-100 dark:bg-red-500/20 text-red-500 rounded-full flex items-center justify-center mb-4 mx-auto">
+          <span class="material-symbols-outlined text-2xl">delete_forever</span>
+        </div>
+        <h3 class="text-xl font-bold text-center text-gray-900 dark:text-white mb-2">{{ $t('community.delete_title', 'Delete Comment?') }}</h3>
+        <p class="text-center text-gray-500 dark:text-gray-400 mb-6 text-sm">
+          {{ $t('community.delete_desc', 'Are you sure you want to delete this comment? This action cannot be undone.') }}
+        </p>
+        <div class="flex gap-3">
+          <button @click="cancelDeleteComment" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors border-none cursor-pointer">
+            {{ $t('common.cancel', 'Cancel') }}
+          </button>
+          <button @click="confirmDeleteComment" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-red-500 text-white hover:bg-red-600 transition-colors border-none cursor-pointer">
+            {{ $t('common.delete', 'Delete') }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, onMounted, computed } from 'vue';
+import { ref, watch, onMounted, onUnmounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api, { getFileUrl } from '@/services/api';
+import socketService from '@/services/socketService';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
@@ -197,6 +219,7 @@ const expandedComments = ref({});
 const postComments = ref({});
 const loadingComments = ref({});
 const newCommentTexts = ref({});
+const deletePrompt = ref({ show: false, postId: null, commentId: null });
 
 const loadPosts = async () => {
   loading.value = true;
@@ -286,8 +309,17 @@ const submitComment = async (postId) => {
   }
 };
 
-const deleteComment = async (postId, commentId) => {
-  if (!confirm('Are you sure you want to delete this comment?')) return;
+const requestDeleteComment = (postId, commentId) => {
+  deletePrompt.value = { show: true, postId, commentId };
+};
+
+const cancelDeleteComment = () => {
+  deletePrompt.value = { show: false, postId: null, commentId: null };
+};
+
+const confirmDeleteComment = async () => {
+  const { postId, commentId } = deletePrompt.value;
+  deletePrompt.value = { show: false, postId: null, commentId: null };
   
   try {
     const res = await api.delete(`/posts/${postId}/comments/${commentId}`);
@@ -320,8 +352,70 @@ const getCategoryLabel = (catVal) => {
 
 const window = globalThis;
 
+// WebSockets Handlers
+const handleRealtimeLike = ({ postId, userId, liked }) => {
+  const post = posts.value.find(p => p.id === postId);
+  if (!post) return;
+  
+  if (!post.likes) post.likes = [];
+  
+  if (liked) {
+    if (!post.likes.some(l => l.userId === userId)) {
+       post.likes.push({ userId });
+    }
+  } else {
+    post.likes = post.likes.filter(l => l.userId !== userId);
+  }
+};
+
+const handleRealtimeComment = ({ postId, comment }) => {
+  if (comment.authorId === user.value?.id) return; // we already handled our own locally
+
+  const post = posts.value.find(p => p.id === postId);
+  if (post && post._count) {
+    if (postComments.value[postId]) {
+      const exists = postComments.value[postId].some(c => c.id === comment.id);
+      if (!exists) {
+        postComments.value[postId].push(comment);
+        post._count.comments++;
+      }
+    } else {
+      post._count.comments++;
+    }
+  }
+};
+
+const handleRealtimeCommentDeleted = ({ postId, commentId }) => {
+  const post = posts.value.find(p => p.id === postId);
+  if (post && post._count) {
+    if (postComments.value[postId]) {
+       const initialLen = postComments.value[postId].length;
+       postComments.value[postId] = postComments.value[postId].filter(c => c.id !== commentId);
+       if (postComments.value[postId].length < initialLen && post._count.comments > 0) {
+          post._count.comments--;
+       }
+    } else {
+       if (post._count.comments > 0) post._count.comments--;
+    }
+  }
+};
+
 onMounted(() => {
   loadPosts();
+
+  if (!socketService.isConnected() && authStore.token) {
+    socketService.connect(authStore.token, user.value?.id);
+  }
+
+  socketService.on('post:like', handleRealtimeLike);
+  socketService.on('post:comment', handleRealtimeComment);
+  socketService.on('post:comment_deleted', handleRealtimeCommentDeleted);
+});
+
+onUnmounted(() => {
+  socketService.off('post:like', handleRealtimeLike);
+  socketService.off('post:comment', handleRealtimeComment);
+  socketService.off('post:comment_deleted', handleRealtimeCommentDeleted);
 });
 </script>
 

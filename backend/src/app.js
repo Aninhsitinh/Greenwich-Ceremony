@@ -76,6 +76,10 @@ const io = new Server(httpServer, {
     connectTimeout: 10000,           // 10s to complete handshake
 });
 
+// Expose io to routes
+app.set('io', io);
+
+
 // Configure Redis adapter for horizontal scaling (if REDIS_URL exists)
 const redisUrl = process.env.REDIS_URL;
 if (redisUrl) {
