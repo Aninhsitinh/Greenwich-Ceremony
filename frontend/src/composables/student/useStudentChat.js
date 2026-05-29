@@ -193,13 +193,25 @@ export function useStudentChat() {
   const sendMessage = () => {
     if (!newMessage.value.trim() || !selectedRoomId.value) return;
 
-    socketService.sendChatMessage({
+    const payload = {
       roomId: selectedRoomId.value,
       receiverId: selectedStudent.value?.id, 
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: newMessage.value.trim()
+    };
+
+    // Optimistic UI update
+    messages.value.push({
+      id: 'temp_' + Date.now(),
+      ...payload,
+      timestamp: new Date().toISOString(),
+      isRead: false,
+      isSending: true
     });
+    scrollToBottom();
+
+    socketService.sendChatMessage(payload);
 
     newMessage.value = '';
   };
@@ -207,14 +219,26 @@ export function useStudentChat() {
   const sendAttachment = (attachmentData) => {
     if (!selectedRoomId.value) return;
 
-    socketService.sendChatMessage({
+    const payload = {
       roomId: selectedRoomId.value,
       receiverId: selectedStudent.value?.id, 
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: '📸 Sent an image',
       attachments: [attachmentData.url]
+    };
+
+    // Optimistic UI update
+    messages.value.push({
+      id: 'temp_' + Date.now(),
+      ...payload,
+      timestamp: new Date().toISOString(),
+      isRead: false,
+      isSending: true
     });
+    scrollToBottom();
+
+    socketService.sendChatMessage(payload);
   };
 
   const handleTyping = () => {
@@ -227,6 +251,21 @@ export function useStudentChat() {
   const handleIncomingMessage = (msg) => {
     // Dedup: same message can arrive via room broadcast AND personal room broadcast
     if (selectedRoomId.value && msg.roomId === selectedRoomId.value) {
+      // Optimistic update replacement for the sender
+      if (msg.senderId === authStore.user.id) {
+        const tempIndex = messages.value.findIndex(m => 
+          m.isSending && 
+          ((m.text && msg.text && m.text === msg.text) || 
+           (m.attachments?.[0] && msg.attachments?.[0] && m.attachments[0] === msg.attachments[0]))
+        );
+        if (tempIndex !== -1) {
+          messages.value.splice(tempIndex, 1, msg);
+          scrollToBottom();
+          updateConversationList(msg);
+          return;
+        }
+      }
+
       const alreadyExists = messages.value.some(m => m.id === msg.id);
       if (!alreadyExists) {
         messages.value.push(msg);
@@ -239,6 +278,46 @@ export function useStudentChat() {
     }
     
     updateConversationList(msg);
+  };
+
+  const handleCallEnded = (e) => {
+    const { targetUserId, isVideo, duration, caller } = e.detail;
+    // Only the caller emits the chat message to prevent duplicates
+    if (!caller || !selectedRoomId.value) return;
+
+    let durationStr = '';
+    if (duration > 0) {
+      const m = Math.floor(duration / 60);
+      const s = duration % 60;
+      durationStr = ` - ${m > 0 ? m + 'm ' : ''}${s}s`;
+    } else {
+      durationStr = ' - Missed';
+    }
+    
+    const text = isVideo ? `📹 Video Call${durationStr}` : `📞 Audio Call${durationStr}`;
+    
+    sendMessageText(text);
+  };
+
+  const sendMessageText = (text) => {
+    const payload = {
+      roomId: selectedRoomId.value,
+      receiverId: selectedStudent.value?.id, 
+      senderId: authStore.user.id,
+      senderRole: authStore.user.role,
+      text: text
+    };
+
+    messages.value.push({
+      id: 'temp_' + Date.now(),
+      ...payload,
+      timestamp: new Date().toISOString(),
+      isRead: false,
+      isSending: true
+    });
+    scrollToBottom();
+
+    socketService.sendChatMessage(payload);
   };
 
   const updateConversationList = (msg) => {
@@ -308,6 +387,7 @@ export function useStudentChat() {
     socketService.on('user:online', handleUserOnline);
     socketService.on('user:offline', handleUserOffline);
     socketService.on('chat:read_receipt', handleReadReceipt);
+    window.addEventListener('call-ended', handleCallEnded);
 
     return () => {
       if (selectedRoomId.value) {

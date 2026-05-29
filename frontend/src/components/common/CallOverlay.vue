@@ -95,11 +95,31 @@
           <img v-if="peerPhoto" :src="getFileUrl(peerPhoto)" class="w-full h-full object-cover blur-3xl scale-150" />
         </div>
 
+        <!-- Video Upgrade Prompt -->
+        <div v-if="upgradePrompt" class="absolute inset-0 bg-gray-900/80 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+          <div class="bg-gray-800 border border-gray-700 rounded-2xl p-6 text-center shadow-2xl max-w-sm w-full animate-scaleUp">
+            <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-400">
+              <span class="material-symbols-outlined text-3xl">videocam</span>
+            </div>
+            <h3 class="text-white text-xl font-bold mb-2">Video Call Request</h3>
+            <p class="text-gray-400 text-sm mb-6">{{ peerName }} wants to switch to a video call.</p>
+            <div class="flex gap-3">
+              <button @click="declineUpgrade" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-gray-700 text-white hover:bg-gray-600 transition-colors border-none cursor-pointer">Decline</button>
+              <button @click="acceptUpgrade" class="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-blue-500 text-white hover:bg-blue-600 transition-colors border-none cursor-pointer">Accept</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Controls Layer (Overlay at bottom) -->
         <div class="absolute bottom-0 left-0 right-0 p-8 flex items-end justify-center gap-6 bg-gradient-to-t from-gray-900/90 to-transparent pt-32 z-30">
           
-          <button @click="toggleCamera" :disabled="!isVideo" class="w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md bg-white/10 hover:bg-white/20 text-white disabled:opacity-30">
+          <button v-if="isVideo" @click="toggleCamera" class="w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md bg-white/10 hover:bg-white/20 text-white">
             <span class="material-symbols-outlined text-[24px]">{{ isCameraOff ? 'videocam_off' : 'videocam' }}</span>
+          </button>
+          
+          <button v-else @click="requestVideoUpgrade" :disabled="upgradeRequested" class="w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md bg-white/10 hover:bg-white/20 text-white disabled:opacity-50 relative group" title="Switch to Video Call">
+            <span class="material-symbols-outlined text-[24px]">videocam</span>
+            <div v-if="upgradeRequested" class="absolute -top-10 whitespace-nowrap bg-gray-800 text-xs px-2 py-1 rounded text-white font-medium opacity-0 group-hover:opacity-100 transition-opacity">Requesting...</div>
           </button>
 
           <button @click="toggleMute" :class="['w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md', isMuted ? 'bg-white text-gray-900' : 'bg-white/10 hover:bg-white/20 text-white']">
@@ -130,6 +150,10 @@ const isVideo = ref(false);
 const isMuted = ref(false);
 const isCameraOff = ref(false);
 const isInitiator = ref(false);
+
+// Video Upgrade State
+const upgradeRequested = ref(false);
+const upgradePrompt = ref(false);
 
 // Partner info
 const targetUserId = ref('');
@@ -213,6 +237,12 @@ onMounted(() => {
   socketService.on('call:answered', onCallAnswered);
   socketService.on('call:ice_candidate', onIceCandidateReceived);
   socketService.on('call:ended', onCallEnded);
+
+  // Renegotiation listeners
+  socketService.on('call:upgrade_request', onUpgradeRequest);
+  socketService.on('call:upgrade_response', onUpgradeResponse);
+  socketService.on('call:renegotiate_offer', onRenegotiateOffer);
+  socketService.on('call:renegotiate_answer', onRenegotiateAnswer);
 });
 
 onUnmounted(() => {
@@ -221,6 +251,12 @@ onUnmounted(() => {
   socketService.off('call:answered', onCallAnswered);
   socketService.off('call:ice_candidate', onIceCandidateReceived);
   socketService.off('call:ended', onCallEnded);
+
+  socketService.off('call:upgrade_request', onUpgradeRequest);
+  socketService.off('call:upgrade_response', onUpgradeResponse);
+  socketService.off('call:renegotiate_offer', onRenegotiateOffer);
+  socketService.off('call:renegotiate_answer', onRenegotiateAnswer);
+  
   cleanupCall();
 });
 
@@ -508,9 +544,90 @@ const toggleCamera = () => {
     }
   }
 };
+// Renegotiation (Upgrade to Video)
+const requestVideoUpgrade = () => {
+  upgradeRequested.value = true;
+  socketService.emit('call:upgrade_request', { targetUserId: peerId.value });
+};
 
+const onUpgradeRequest = (data) => {
+  upgradePrompt.value = true;
+};
+
+const acceptUpgrade = async () => {
+  upgradePrompt.value = false;
+  socketService.emit('call:upgrade_response', { targetUserId: peerId.value, accepted: true });
+  await enableVideoTrack();
+};
+
+const declineUpgrade = () => {
+  upgradePrompt.value = false;
+  socketService.emit('call:upgrade_response', { targetUserId: peerId.value, accepted: false });
+};
+
+const onUpgradeResponse = async (data) => {
+  upgradeRequested.value = false;
+  if (data.accepted) {
+    await enableVideoTrack();
+    // Initiator creates the new offer
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    socketService.emit('call:renegotiate_offer', { targetUserId: peerId.value, offer });
+  } else {
+    alert('User declined video request');
+  }
+};
+
+const enableVideoTrack = async () => {
+  isVideo.value = true;
+  isCameraOff.value = false;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    const videoTrack = stream.getVideoTracks()[0];
+    localStream.addTrack(videoTrack);
+    
+    // Add track to peer connection
+    const senders = peerConnection.getSenders();
+    const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+    if (videoSender) {
+      videoSender.replaceTrack(videoTrack);
+    } else {
+      peerConnection.addTrack(videoTrack, localStream);
+    }
+  } catch (err) {
+    console.error('Failed to get video track for upgrade', err);
+    isVideo.value = false;
+  }
+};
+
+const onRenegotiateOffer = async (data) => {
+  if (peerConnection) {
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    socketService.emit('call:renegotiate_answer', { targetUserId: peerId.value, answer });
+  }
+};
+
+const onRenegotiateAnswer = async (data) => {
+  if (peerConnection) {
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+  }
+};
 // Cleanup state
 const cleanupCall = () => {
+  // Emit call history event before resetting state
+  if (peerId.value) {
+    window.dispatchEvent(new CustomEvent('call-ended', { 
+      detail: { 
+        targetUserId: peerId.value, 
+        isVideo: isVideo.value, 
+        duration: callDuration || 0, 
+        caller: isInitiator.value 
+      } 
+    }));
+  }
+
   callState.value = 'idle';
   callTimer.value = '00:00';
   isInitiator.value = false;

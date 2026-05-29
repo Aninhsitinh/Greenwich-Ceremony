@@ -398,6 +398,36 @@ io.on('connection', (socket) => {
         }
     });
 
+    socket.on('call:upgrade_request', (data) => {
+        if (data.targetUserId) {
+            io.to(data.targetUserId).emit('call:upgrade_request', { senderId: socket.userId });
+        }
+    });
+
+    socket.on('call:upgrade_response', (data) => {
+        if (data.targetUserId) {
+            io.to(data.targetUserId).emit('call:upgrade_response', { senderId: socket.userId, accepted: data.accepted });
+        }
+    });
+
+    socket.on('call:renegotiate_offer', (data) => {
+        if (data.targetUserId) {
+            io.to(data.targetUserId).emit('call:renegotiate_offer', {
+                senderId: socket.userId,
+                offer: data.offer
+            });
+        }
+    });
+
+    socket.on('call:renegotiate_answer', (data) => {
+        if (data.targetUserId) {
+            io.to(data.targetUserId).emit('call:renegotiate_answer', {
+                senderId: socket.userId,
+                answer: data.answer
+            });
+        }
+    });
+
     // Handle notifications
     socket.on('send_notification', (data) => {
         io.to(data.userId).emit('new_notification', data);

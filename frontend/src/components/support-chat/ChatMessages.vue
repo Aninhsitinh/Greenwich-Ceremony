@@ -45,7 +45,8 @@
       <div :class="['max-w-[70%]', msg.senderId === currentUserId ? 'items-end' : 'items-start']">
         <div
           :class="[
-            'px-4 py-2 rounded-2xl flex flex-col gap-2',
+            'px-4 py-2 rounded-2xl flex flex-col gap-2 transition-opacity',
+            msg.isSending ? 'opacity-70' : '',
             msg.senderId === currentUserId
               ? 'bg-primary text-white rounded-br-none'
               : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
