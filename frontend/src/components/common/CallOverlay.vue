@@ -58,6 +58,9 @@
 
     <!-- Active Call View -->
     <div v-if="callState === 'connected'" class="relative">
+      <!-- Hidden Audio Element for Audio-only calls -->
+      <audio ref="remoteAudioRef" autoplay playsinline class="hidden"></audio>
+
       <!-- Video Streams Container -->
       <div v-show="isVideo" class="relative w-full h-64 bg-black overflow-hidden">
         <!-- Remote Video -->
@@ -172,11 +175,13 @@ watch([remoteStream, remoteVideoRef, remoteAudioRef], () => {
       if (remoteVideoRef.value && remoteVideoRef.value.srcObject !== remoteStream.value) {
         console.log('[WebRTC] Symmetrically binding remote video stream');
         remoteVideoRef.value.srcObject = remoteStream.value;
+        remoteVideoRef.value.play().catch(e => console.warn('[WebRTC] Auto-play prevented for video:', e));
       }
     } else {
       if (remoteAudioRef.value && remoteAudioRef.value.srcObject !== remoteStream.value) {
         console.log('[WebRTC] Symmetrically binding remote audio stream');
         remoteAudioRef.value.srcObject = remoteStream.value;
+        remoteAudioRef.value.play().catch(e => console.warn('[WebRTC] Auto-play prevented for audio:', e));
       }
     }
   }
@@ -187,6 +192,7 @@ watch([localStreamRef, localVideoRef], () => {
     if (localVideoRef.value && localVideoRef.value.srcObject !== localStreamRef.value) {
       console.log('[WebRTC] Symmetrically binding local video stream');
       localVideoRef.value.srcObject = localStreamRef.value;
+      localVideoRef.value.play().catch(e => console.warn('[WebRTC] Auto-play prevented for local video:', e));
     }
   }
 }, { immediate: true });
