@@ -8,6 +8,17 @@
       <!-- Tabs -->
       <div class="flex border-b border-gray-200 dark:border-gray-700">
         <button 
+          @click="activeTab = 'feed'"
+          :class="[
+            'px-6 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer bg-transparent outline-none',
+            activeTab === 'feed'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
+          ]"
+        >
+          {{ $t('community.feed', 'Community Feed') }}
+        </button>
+        <button 
           @click="activeTab = 'moderation'"
           :class="[
             'px-6 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer bg-transparent outline-none',
@@ -29,6 +40,11 @@
         >
           {{ $t('moderation.post_announcement', 'Post Announcement') }}
         </button>
+      </div>
+
+      <!-- Tab: Community Feed -->
+      <div v-if="activeTab === 'feed'" class="space-y-6">
+        <PostFeedList :refreshTrigger="refreshTrigger" />
       </div>
 
       <!-- Tab: Moderation Queue -->
@@ -223,43 +239,20 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAuthStore } from '@/stores/auth';
-import { getFileUrl } from '@/services/api';
-import api from '@/services/api';
+import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import PostFeedList from '@/components/community/PostFeedList.vue';
+import { useStaffDashboard } from '@/composables/staff/useStaffDashboard';
 
 const { t } = useI18n();
-const authStore = useAuthStore();
+const { navigation, bottomNavigation } = useStaffDashboard();
 
-// Navigation definitions for Staff Portal
-const navigation = computed(() => [
-  { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
-  { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
-  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
-  { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-  { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-  { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
-  { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
-  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
-  { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
-  { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
-  { path: '/staff/community', icon: 'forum', label: t('staff.nav_community', 'Community') },
-  { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
-]);
-
-const bottomNavigation = computed(() => [
-  { path: '/staff', icon: 'home', label: t('staff.nav_home') },
-  { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
-  { path: '/staff/community', icon: 'forum', label: t('staff.nav_community', 'Community') },
-  { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
-]);
-
-// Component State
-const activeTab = ref('moderation');
+const activeTab = ref('feed');
 const flaggedPosts = ref([]);
 const loading = ref(true);
+const refreshTrigger = ref(0);
 
 const announcement = reactive({
   title: '',
@@ -357,7 +350,8 @@ const submitAnnouncement = async () => {
       announcement.title = '';
       announcement.content = '';
       announcement.coverImage = '';
-      activeTab.value = 'moderation';
+      activeTab.value = 'feed';
+      refreshTrigger.value++;
     }
   } catch (error) {
     console.error('Announcement posting error:', error);

@@ -1,0 +1,336 @@
+<template>
+  <div class="space-y-6">
+    <!-- Category Filter Bar -->
+    <div class="flex gap-2 overflow-x-auto py-1 no-scrollbar">
+      <button
+        v-for="cat in categories"
+        :key="cat.value"
+        @click="activeCategory = cat.value"
+        :class="[
+          'px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all border-none outline-none cursor-pointer',
+          activeCategory === cat.value
+            ? 'bg-primary text-white shadow-sm shadow-primary/20'
+            : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+        ]"
+      >
+        {{ cat.label }}
+      </button>
+    </div>
+
+    <!-- Feed List -->
+    <div v-if="loading" class="flex flex-col items-center justify-center p-12 space-y-3">
+      <div class="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+      <p class="text-sm text-gray-400">{{ $t('common.loading', 'Loading...') }}</p>
+    </div>
+
+    <div v-else-if="posts.length === 0" class="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center border border-gray-100 dark:border-gray-700/50">
+      <span class="material-symbols-outlined text-5xl text-gray-300 dark:text-gray-600 mb-3">feed</span>
+      <p class="text-gray-500 dark:text-gray-400 text-sm">{{ $t('community.no_posts', 'No posts found in this category yet.') }}</p>
+    </div>
+
+    <div v-else class="space-y-6">
+      <div 
+        v-for="post in posts" 
+        :key="post.id" 
+        class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 overflow-hidden transition-all duration-300 hover:shadow-md"
+      >
+        <!-- Post Author Header -->
+        <div class="p-4 flex items-center justify-between border-b border-gray-50 dark:border-gray-700/50">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden">
+              <img v-if="post.author?.profilePhoto" :src="getFileUrl(post.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
+              <span v-else>{{ post.author?.fullName?.charAt(0).toUpperCase() }}</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h4 class="font-bold text-gray-900 dark:text-white text-sm">{{ post.author?.fullName }}</h4>
+                <span 
+                  v-if="post.author?.role === 'staff' || post.author?.role === 'admin'"
+                  class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                >
+                  {{ post.author.role }}
+                </span>
+              </div>
+              <p class="text-[11px] text-gray-400">{{ formatDate(post.createdAt) }}</p>
+            </div>
+          </div>
+          <!-- Category Badge -->
+          <span class="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider">
+            {{ getCategoryLabel(post.category) }}
+          </span>
+        </div>
+
+        <!-- Cover Image -->
+        <div v-if="post.coverImage" class="w-full overflow-hidden bg-gray-100 dark:bg-gray-900 flex justify-center mt-2">
+          <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[500px] object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
+        </div>
+
+        <!-- Post Content -->
+        <div class="p-4 space-y-2">
+          <h3 class="font-extrabold text-gray-900 dark:text-white text-base leading-snug">{{ post.title }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">{{ post.content }}</p>
+        </div>
+
+        <!-- Post Actions Bar -->
+        <div class="px-4 py-3 bg-gray-50/50 dark:bg-gray-800/40 border-t border-gray-50 dark:border-gray-700/50 flex items-center gap-6">
+          <button 
+            @click="toggleLike(post)"
+            :class="[
+              'flex items-center gap-1.5 text-xs font-semibold cursor-pointer border-none bg-transparent transition-colors',
+              isLikedByUser(post) ? 'text-red-500' : 'text-gray-500 hover:text-red-500'
+            ]"
+          >
+            <span class="material-symbols-outlined text-[18px] leading-none">
+              {{ isLikedByUser(post) ? 'favorite' : 'favorite_border' }}
+            </span>
+            <span>{{ post.likes?.length || 0 }}</span>
+          </button>
+
+          <button 
+            @click="toggleComments(post.id)"
+            class="flex items-center gap-1.5 text-xs text-gray-500 hover:text-primary cursor-pointer border-none bg-transparent transition-colors"
+          >
+            <span class="material-symbols-outlined text-[18px] leading-none">comment</span>
+            <span>{{ post._count?.comments || 0 }}</span>
+          </button>
+        </div>
+
+        <!-- Comments Drawer/Section -->
+        <div v-if="expandedComments[post.id]" class="p-4 bg-gray-50 dark:bg-gray-800/20 border-t border-gray-100 dark:border-gray-700/50 space-y-4">
+          <!-- Comment Input -->
+          <form @submit.prevent="submitComment(post.id)" class="flex gap-2">
+            <input
+              v-model="newCommentTexts[post.id]"
+              type="text"
+              :placeholder="$t('community.add_comment', 'Write a comment...')"
+              class="flex-1 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 dark:text-white"
+            />
+            <button 
+              type="submit" 
+              :disabled="!newCommentTexts[post.id]?.trim()"
+              class="px-4 py-2 bg-primary hover:bg-primary-dark disabled:bg-gray-300 text-white rounded-xl text-xs font-bold transition-all border-none cursor-pointer flex items-center justify-center"
+            >
+              <span class="material-symbols-outlined text-[16px]">send</span>
+            </button>
+          </form>
+
+          <!-- Comments List -->
+          <div v-if="loadingComments[post.id]" class="flex justify-center py-2">
+            <div class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+          </div>
+
+          <div v-else-if="postComments[post.id]?.length === 0" class="text-center py-2 text-xs text-gray-400">
+            {{ $t('community.first_comment', 'Be the first to comment!') }}
+          </div>
+
+          <div v-else class="space-y-3 max-h-60 overflow-y-auto pr-1">
+            <div 
+              v-for="comment in postComments[post.id]" 
+              :key="comment.id"
+              class="flex gap-2.5 items-start"
+            >
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden flex-shrink-0 text-xs">
+                <img v-if="comment.author?.profilePhoto" :src="getFileUrl(comment.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
+                <span v-else>{{ comment.author?.fullName?.charAt(0).toUpperCase() }}</span>
+              </div>
+              <div class="flex-1 bg-white dark:bg-gray-800 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative group">
+                <div class="flex justify-between items-center mb-0.5">
+                  <div class="flex items-center gap-1">
+                    <span class="font-bold text-[12px] text-gray-900 dark:text-white">{{ comment.author?.fullName }}</span>
+                    <span 
+                      v-if="comment.author?.role === 'staff' || comment.author?.role === 'admin'"
+                      class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-1 py-0.2 rounded text-[8px] font-bold uppercase"
+                    >
+                      {{ comment.author.role }}
+                    </span>
+                  </div>
+                  <span class="text-[9px] text-gray-400">{{ formatDate(comment.createdAt) }}</span>
+                </div>
+                <p class="text-xs text-gray-600 dark:text-gray-300 leading-normal">{{ comment.content }}</p>
+                
+                <!-- Delete comment button for owner or staff -->
+                <button 
+                  v-if="comment.authorId === user.id || user.role === 'staff' || user.role === 'admin'"
+                  @click="deleteComment(post.id, comment.id)"
+                  class="absolute right-2 top-2 hidden group-hover:block text-gray-400 hover:text-red-500 bg-transparent border-none cursor-pointer outline-none"
+                >
+                  <span class="material-symbols-outlined text-[14px]">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, watch, onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
+import api, { getFileUrl } from '@/services/api';
+
+const { t } = useI18n();
+const authStore = useAuthStore();
+const user = computed(() => authStore.user);
+
+const props = defineProps({
+  refreshTrigger: {
+    type: Number,
+    default: 0
+  }
+});
+
+const categories = [
+  { value: 'all', label: t('community.cat_all', 'All Posts') },
+  { value: 'general', label: t('community.cat_general', 'General') },
+  { value: 'questions', label: t('community.cat_questions', 'Q&A') },
+  { value: 'tips', label: t('community.cat_tips', 'Tips & Tricks') }
+];
+
+const activeCategory = ref('all');
+const posts = ref([]);
+const loading = ref(true);
+
+const expandedComments = ref({});
+const postComments = ref({});
+const loadingComments = ref({});
+const newCommentTexts = ref({});
+
+const loadPosts = async () => {
+  loading.value = true;
+  try {
+    const res = await api.get(`/posts?category=${activeCategory.value}`);
+    if (res.data.success) {
+      posts.value = res.data.data.posts;
+    }
+  } catch (error) {
+    console.error('Failed to load posts:', error);
+  } finally {
+    loading.value = false;
+  }
+};
+
+watch(activeCategory, () => {
+  loadPosts();
+});
+
+watch(() => props.refreshTrigger, () => {
+  loadPosts();
+});
+
+const isLikedByUser = (post) => {
+  if (!post.likes) return false;
+  return post.likes.some(like => like.userId === user.value.id);
+};
+
+const toggleLike = async (post) => {
+  try {
+    const res = await api.post(`/posts/${post.id}/like`);
+    if (res.data.success) {
+      const liked = res.data.data.liked;
+      if (!post.likes) post.likes = [];
+      
+      if (liked) {
+        post.likes.push({ userId: user.value.id });
+      } else {
+        post.likes = post.likes.filter(like => like.userId !== user.value.id);
+      }
+    }
+  } catch (error) {
+    console.error('Toggle like error:', error);
+  }
+};
+
+const toggleComments = async (postId) => {
+  expandedComments.value[postId] = !expandedComments.value[postId];
+  
+  if (expandedComments.value[postId]) {
+    loadComments(postId);
+  }
+};
+
+const loadComments = async (postId) => {
+  loadingComments.value[postId] = true;
+  try {
+    const res = await api.get(`/posts/${postId}`);
+    if (res.data.success) {
+      postComments.value[postId] = res.data.data.post.comments;
+    }
+  } catch (error) {
+    console.error('Load comments error:', error);
+  } finally {
+    loadingComments.value[postId] = false;
+  }
+};
+
+const submitComment = async (postId) => {
+  const text = newCommentTexts.value[postId];
+  if (!text || !text.trim()) return;
+
+  try {
+    const res = await api.post(`/posts/${postId}/comments`, { content: text.trim() });
+    if (res.data.success) {
+      newCommentTexts.value[postId] = '';
+      loadComments(postId);
+      // increment comment count locally
+      const post = posts.value.find(p => p.id === postId);
+      if (post && post._count) {
+        post._count.comments++;
+      }
+    }
+  } catch (error) {
+    console.error('Submit comment error:', error);
+    alert(error.response?.data?.message || 'Comment rejected due to content guidelines.');
+  }
+};
+
+const deleteComment = async (postId, commentId) => {
+  if (!confirm('Are you sure you want to delete this comment?')) return;
+  
+  try {
+    const res = await api.delete(`/posts/${postId}/comments/${commentId}`);
+    if (res.data.success) {
+      loadComments(postId);
+      const post = posts.value.find(p => p.id === postId);
+      if (post && post._count && post._count.comments > 0) {
+        post._count.comments--;
+      }
+    }
+  } catch (error) {
+    console.error('Delete comment error:', error);
+  }
+};
+
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString(t('locale', 'en-US'), {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+};
+
+const getCategoryLabel = (catVal) => {
+  const cat = categories.find(c => c.value === catVal);
+  return cat ? cat.label : catVal;
+};
+
+const window = globalThis;
+
+onMounted(() => {
+  loadPosts();
+});
+</script>
+
+<style scoped>
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>
