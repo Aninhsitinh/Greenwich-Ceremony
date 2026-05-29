@@ -4,7 +4,7 @@
     <button
       v-if="!isOpen"
       @click="toggleChat"
-      class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-br from-primary to-blue-600 text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center"
+      class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-br from-primary to-primary-light text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center"
     >
       <span class="material-symbols-outlined text-2xl">chat</span>
       <div v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
@@ -21,7 +21,7 @@
       style="max-width: calc(100vw - 3rem)"
     >
       <!-- Chat Header -->
-      <div class="bg-gradient-to-r from-primary to-blue-600 p-4 text-white flex items-center justify-between">
+      <div class="bg-gradient-to-r from-primary to-primary-light p-4 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="relative">
             <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
