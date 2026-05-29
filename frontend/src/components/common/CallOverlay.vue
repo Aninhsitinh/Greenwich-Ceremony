@@ -181,7 +181,7 @@ const remoteStream = ref(null);
 const localStreamRef = ref(null);
 
 // Symmetrical Stream Binder
-watch([remoteStream, remoteVideoRef, remoteAudioRef], () => {
+watch([remoteStream, remoteVideoRef, remoteAudioRef, isVideo], () => {
   if (remoteStream.value) {
     if (isVideo.value) {
       if (remoteVideoRef.value && remoteVideoRef.value.srcObject !== remoteStream.value) {
@@ -199,7 +199,7 @@ watch([remoteStream, remoteVideoRef, remoteAudioRef], () => {
   }
 }, { immediate: true });
 
-watch([localStreamRef, localVideoRef], () => {
+watch([localStreamRef, localVideoRef, isVideo], () => {
   if (localStreamRef.value && isVideo.value) {
     if (localVideoRef.value && localVideoRef.value.srcObject !== localStreamRef.value) {
       console.log('[WebRTC] Symmetrically binding local video stream');
@@ -276,8 +276,13 @@ const createPeerConnection = (targetId) => {
 
   // Track receiver
   pc.ontrack = (event) => {
-    console.log('[WebRTC] Remote track received:', event.streams[0]);
-    remoteStream.value = event.streams[0];
+    console.log('[WebRTC] Remote track received:', event.streams[0], event.track.kind);
+    // Create a new MediaStream to trigger Vue reactivity
+    remoteStream.value = new MediaStream(event.streams[0].getTracks());
+    
+    if (event.track.kind === 'video') {
+      isVideo.value = true;
+    }
   };
 
   // Connection state logger
@@ -585,6 +590,9 @@ const enableVideoTrack = async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true });
     const videoTrack = stream.getVideoTracks()[0];
     localStream.addTrack(videoTrack);
+    
+    // Trigger Vue reactivity for the new track
+    localStreamRef.value = new MediaStream(localStream.getTracks());
     
     // Add track to peer connection
     const senders = peerConnection.getSenders();
