@@ -243,16 +243,42 @@
             ></textarea>
           </div>
 
-          <!-- Image URL / Upload placeholder -->
-          <div class="space-y-1">
+          <!-- Image Upload / Preview -->
+          <div class="space-y-2">
             <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.image', 'Cover Image') }}</label>
-            <div class="flex items-center gap-2">
+            
+            <div v-if="newPost.coverImage" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 h-40">
+              <img :src="getFileUrl(newPost.coverImage)" class="w-full h-full object-cover" />
+              <button 
+                type="button"
+                @click="removeImage"
+                class="absolute top-2 right-2 w-8 h-8 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors border-none cursor-pointer"
+              >
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            
+            <div v-else class="relative">
               <input
-                v-model="newPost.coverImage"
-                type="text"
-                :placeholder="$t('community.image_placeholder', 'Image URL (optional)...')"
-                class="flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-700 border border-transparent rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary text-gray-900 dark:text-white"
+                type="file"
+                accept="image/*"
+                @change="handleImageSelect"
+                class="hidden"
+                id="post-image-upload"
               />
+              <label 
+                for="post-image-upload"
+                class="flex flex-col items-center justify-center w-full h-32 px-4 py-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+              >
+                <div v-if="uploadingImage" class="flex flex-col items-center justify-center gap-2">
+                  <div class="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                  <span class="text-xs text-gray-500">{{ $t('community.uploading', 'Uploading...') }}</span>
+                </div>
+                <div v-else class="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                  <span class="material-symbols-outlined text-[28px]">add_photo_alternate</span>
+                  <span class="text-xs font-medium">{{ $t('community.upload_image', 'Click to upload an image') }}</span>
+                </div>
+              </label>
             </div>
           </div>
 
@@ -336,6 +362,7 @@ const loading = ref(true);
 // Create Post Modal State
 const showCreateModal = ref(false);
 const submittingPost = ref(false);
+const uploadingImage = ref(false);
 const moderationError = ref('');
 const newPost = reactive({
   title: '',
@@ -377,11 +404,48 @@ const openCreateModal = () => {
   newPost.category = 'general';
   newPost.coverImage = '';
   moderationError.value = '';
+  uploadingImage.value = false;
   showCreateModal.value = true;
 };
 
 const closeCreateModal = () => {
   showCreateModal.value = false;
+};
+
+const handleImageSelect = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert(t('community.file_too_large', 'File is too large (max 10MB)'));
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('image', file);
+
+  uploadingImage.value = true;
+  try {
+    const res = await api.post('/upload/community', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+    
+    if (res.data.success) {
+      newPost.coverImage = res.data.url;
+    }
+  } catch (error) {
+    console.error('Image upload error:', error);
+    alert(t('community.upload_failed', 'Failed to upload image. Please try again.'));
+  } finally {
+    uploadingImage.value = false;
+    event.target.value = ''; // Reset input
+  }
+};
+
+const removeImage = () => {
+  newPost.coverImage = '';
 };
 
 const submitPost = async () => {

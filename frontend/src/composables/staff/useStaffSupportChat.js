@@ -215,12 +215,16 @@ export function useStaffSupportChat() {
   };
 
   const handleIncomingMessage = (msg) => {
+    // Dedup: same message can arrive via room broadcast AND personal room broadcast
     if (selectedRoomId.value && msg.roomId === selectedRoomId.value) {
-      messages.value.push(msg);
-      scrollToBottom();
-      
-      if (msg.senderId !== authStore.user.id) {
-        api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
+      const alreadyExists = messages.value.some(m => m.id === msg.id);
+      if (!alreadyExists) {
+        messages.value.push(msg);
+        scrollToBottom();
+        
+        if (msg.senderId !== authStore.user.id) {
+          api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
+        }
       }
     }
     

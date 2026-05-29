@@ -1,101 +1,55 @@
 import prisma from '../prisma.js';
 
 /**
- * @desc    Get all conversations (chat rooms) for the logged-in user
+ * Facebook Messenger Architecture:
+ * - Each pair of users has exactly ONE chat room (DM)
+ * - No "support rooms" — every conversation is a direct 1:1 between two users
+ * - If a room already exists between User A and User B, reuse it always
+ * - The conversation list shows all rooms the user is a member of
+ */
+
+/**
+ * @desc    Get all conversations for the logged-in user (Facebook Messenger style)
  * @route   GET /api/chat/conversations
  * @access  Private
  */
 export const getConversations = async (req, res) => {
     try {
         const userId = req.user.id;
-        const userRole = req.user.role;
 
-        let rooms = [];
-
-        if (userRole === 'staff' || userRole === 'admin') {
-            // Staff/Admins want to see:
-            // 1. All student support rooms (where the room ID is a student's user ID)
-            // 2. Any other rooms they are explicitly a member of (e.g. staff-to-staff DMs)
-            const students = await prisma.user.findMany({
-                where: { role: 'student' },
-                select: { id: true }
-            });
-            const studentIds = students.map(s => s.id);
-
-            rooms = await prisma.chatRoom.findMany({
-                where: {
-                    OR: [
-                        { id: { in: studentIds } },
-                        {
-                            members: {
-                                some: { userId }
-                            }
-                        }
-                    ]
-                },
-                include: {
-                    members: {
-                        include: {
-                            user: {
-                                select: {
-                                    id: true,
-                                    fullName: true,
-                                    email: true,
-                                    studentId: true,
-                                    profilePhoto: true,
-                                    role: true
-                                }
-                            }
-                        }
-                    },
-                    messages: {
-                        orderBy: { createdAt: 'desc' },
-                        take: 1
-                    }
+        // Find all rooms where this user is a member
+        const rooms = await prisma.chatRoom.findMany({
+            where: {
+                members: {
+                    some: { userId }
                 }
-            });
-        } else {
-            // Students want to see:
-            // 1. Their own support room (where room ID is their own user ID)
-            // 2. Any other rooms they are explicitly a member of (DMs with other students, DMs with staff)
-            rooms = await prisma.chatRoom.findMany({
-                where: {
-                    OR: [
-                        { id: userId },
-                        {
-                            members: {
-                                some: { userId }
+            },
+            include: {
+                members: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                fullName: true,
+                                email: true,
+                                studentId: true,
+                                profilePhoto: true,
+                                role: true
                             }
                         }
-                    ]
-                },
-                include: {
-                    members: {
-                        include: {
-                            user: {
-                                select: {
-                                    id: true,
-                                    fullName: true,
-                                    email: true,
-                                    studentId: true,
-                                    profilePhoto: true,
-                                    role: true
-                                }
-                            }
-                        }
-                    },
-                    messages: {
-                        orderBy: { createdAt: 'desc' },
-                        take: 1
                     }
+                },
+                messages: {
+                    orderBy: { createdAt: 'desc' },
+                    take: 1
                 }
-            });
-        }
+            }
+        });
 
-        // Format conversations using Promise.all
-        const formattedConversations = await Promise.all(rooms.map(async (room) => {
+        // Format conversations — show the OTHER user's info (like Facebook Messenger)
+        const formattedConversations = rooms.map((room) => {
             const lastMsg = room.messages[0];
-            
+
             const lastMessageObj = lastMsg ? {
                 message: lastMsg.message,
                 createdAt: lastMsg.createdAt,
@@ -108,60 +62,8 @@ export const getConversations = async (req, res) => {
                 senderRole: 'system'
             };
 
-            // Check if this is a support room for the student
-            const isStudentSupportRoom = (userRole === 'student' && room.id === userId);
-
-            let otherMember = null;
-
-            if (isStudentSupportRoom) {
-                // Find the latest message sent by a staff member in this room
-                const latestStaffMessage = await prisma.chatMessage.findFirst({
-                    where: {
-                        roomId: room.id,
-                        sender: {
-                            role: { in: ['staff', 'admin'] }
-                        }
-                    },
-                    orderBy: { createdAt: 'desc' },
-                    include: {
-                        sender: {
-                            select: {
-                                id: true,
-                                fullName: true,
-                                email: true,
-                                studentId: true,
-                                profilePhoto: true,
-                                role: true
-                            }
-                        }
-                    }
-                });
-
-                if (latestStaffMessage && latestStaffMessage.sender) {
-                    otherMember = latestStaffMessage.sender;
-                } else {
-                    // Fallback if no staff has replied yet
-                    otherMember = {
-                        id: 'support_staff',
-                        fullName: 'Support Staff',
-                        email: 'support@greenwich.edu.vn',
-                        studentId: 'SUPPORT',
-                        profilePhoto: null,
-                        role: 'staff'
-                    };
-                }
-            } else {
-                // Find the other member.
-                // In DMs, it's the member who is not the logged-in user.
-                otherMember = room.members.find(m => m.userId !== userId)?.user || null;
-
-                // Fallback: if we are in a student support room (room ID = student ID) and the logged-in user is staff
-                // but the staff is not explicitly a member of the room, otherMember will be null.
-                // In this case, the student is the member in the room.
-                if (!otherMember && room.members.length > 0) {
-                    otherMember = room.members[0].user;
-                }
-            }
+            // Find the other member in the room (not me)
+            const otherMember = room.members.find(m => m.userId !== userId)?.user || null;
 
             return {
                 roomId: room.id,
@@ -184,18 +86,16 @@ export const getConversations = async (req, res) => {
                 },
                 lastMessage: lastMessageObj
             };
-        }));
+        });
 
-        // Filter out duplicate conversations with the same student
-        const filteredConversations = formattedConversations
-            .filter((value, index, self) => 
-                self.findIndex(t => t.student?.id === value.student?.id) === index
-            )
-            .sort((a, b) => new Date(b.lastMessage.createdAt) - new Date(a.lastMessage.createdAt));
+        // Sort by last message time (newest first)
+        formattedConversations.sort((a, b) =>
+            new Date(b.lastMessage.createdAt) - new Date(a.lastMessage.createdAt)
+        );
 
         res.json({
             success: true,
-            data: filteredConversations
+            data: formattedConversations
         });
 
     } catch (error) {
@@ -209,7 +109,9 @@ export const getConversations = async (req, res) => {
 };
 
 /**
- * @desc    Get or create a DM room between two users
+ * @desc    Get or create a DM room between two users (Facebook Messenger style)
+ *          If a room already exists between these two users, return it.
+ *          Never creates duplicate rooms.
  * @route   POST /api/chat/rooms
  * @access  Private
  */
@@ -222,90 +124,45 @@ export const createOrGetRoom = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Target user ID is required' });
         }
 
-        // Fetch user roles to determine if this is a student-staff support chat
-        const user = await prisma.user.findUnique({ where: { id: userId } });
-        const targetUser = await prisma.user.findUnique({ where: { id: targetUserId } });
+        if (userId === targetUserId) {
+            return res.status(400).json({ success: false, message: 'Cannot create a chat with yourself' });
+        }
 
-        if (!user || !targetUser) {
+        // Verify target user exists
+        const targetUser = await prisma.user.findUnique({ where: { id: targetUserId } });
+        if (!targetUser) {
             return res.status(404).json({ success: false, message: 'User not found' });
         }
 
-        const isSupportChat = 
-            (user.role === 'student' && (targetUser.role === 'staff' || targetUser.role === 'admin')) ||
-            (targetUser.role === 'student' && (user.role === 'staff' || user.role === 'admin'));
-
-        if (isSupportChat) {
-            // For student-staff support chat, the room ID is ALWAYS the student's user ID
-            const studentId = user.role === 'student' ? user.id : targetUser.id;
-
-            // Check if room already exists
-            let room = await prisma.chatRoom.findUnique({
-                where: { id: studentId }
-            });
-
-            if (!room) {
-                room = await prisma.chatRoom.create({
-                    data: {
-                        id: studentId,
-                        isGroup: false,
-                        name: 'Support Chat'
-                    }
-                });
-            }
-
-            // Ensure student is a member
-            const studentMembership = await prisma.roomMember.findUnique({
-                where: { roomId_userId: { roomId: studentId, userId: studentId } }
-            });
-            if (!studentMembership) {
-                await prisma.roomMember.create({
-                    data: { roomId: studentId, userId: studentId }
-                }).catch(console.error);
-            }
-
-            // Ensure staff is a member
-            const staffId = user.role === 'student' ? targetUser.id : user.id;
-            const staffMembership = await prisma.roomMember.findUnique({
-                where: { roomId_userId: { roomId: studentId, userId: staffId } }
-            });
-            if (!staffMembership) {
-                await prisma.roomMember.create({
-                    data: { roomId: studentId, userId: staffId }
-                }).catch(console.error);
-            }
-
-            return res.json({
-                success: true,
-                data: { roomId: studentId }
-            });
-        }
-
-        // Otherwise (student-to-student or staff-to-staff DM):
-        // Check if DM room already exists between these two users
+        // Check if a DM room already exists between these two users
+        // A DM room has: isGroup=false, both users are members, and exactly 2 members
         const existingRooms = await prisma.chatRoom.findMany({
             where: {
                 isGroup: false,
-                members: {
-                    some: { userId: userId }
-                }
+                AND: [
+                    { members: { some: { userId: userId } } },
+                    { members: { some: { userId: targetUserId } } }
+                ]
             },
             include: {
                 members: true
             }
         });
 
-        const dmRoom = existingRooms.find(room => 
-            room.members.some(member => member.userId === targetUserId)
+        // Find the first room that has exactly these 2 members (true DM)
+        const dmRoom = existingRooms.find(room =>
+            room.members.length === 2
         );
 
         if (dmRoom) {
+            // Room already exists — reuse it (like Facebook Messenger)
             return res.json({
                 success: true,
                 data: { roomId: dmRoom.id }
             });
         }
 
-        // Create new DM room
+        // No existing DM room — create one
         const newRoom = await prisma.chatRoom.create({
             data: {
                 isGroup: false,
@@ -472,6 +329,7 @@ export const markAsRead = async (req, res) => {
         if (result.count > 0) {
             const io = req.app.get('io');
             if (io) {
+                // Emit read receipt to the room AND to sender's personal rooms
                 io.to(roomId).emit('chat:read_receipt', {
                     roomId,
                     readBy: userId,

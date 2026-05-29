@@ -199,11 +199,13 @@ const callTimer = ref('00:00');
 let callDuration = 0;
 let iceCandidatesQueue = [];
 
-// STUN configurations
+// STUN and TURN configurations for reliable NAT traversal
 const rtcConfig = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
   ]
 };
 
@@ -252,6 +254,14 @@ const createPeerConnection = (targetId) => {
   pc.onconnectionstatechange = () => {
     console.log('[WebRTC] Connection state change:', pc.connectionState);
     if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      cleanupCall();
+    }
+  };
+
+  pc.oniceconnectionstatechange = () => {
+    console.log('[WebRTC] ICE Connection state:', pc.iceConnectionState);
+    if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') {
+      console.warn('[WebRTC] ICE connection failed/disconnected. Hanging up.');
       cleanupCall();
     }
   };

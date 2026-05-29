@@ -270,9 +270,8 @@ io.on('connection', (socket) => {
         // Track connection for online status
         if (!connectedUsers.has(userId)) {
             connectedUsers.set(userId, new Set());
-            // ✅ FIX: Chỉ emit tới ceremony room, KHÔNG broadcast to all 1000 clients
-            // io.emit() cũ sẽ gửi tới TẤT CẢ clients mỗi khi ai join → O(n) traffic spike
-            socket.to('ceremony').emit('user:online', { userId, role: userRole });
+            // Broadcast online status to all connected sockets (for chat real-time sync)
+            io.emit('user:online', { userId, role: userRole });
         }
         connectedUsers.get(userId).add(socket.id);
     });
@@ -299,7 +298,7 @@ io.on('connection', (socket) => {
         console.log(`Socket left chat room: ${roomId}`);
     });
 
-    // Handle chat messages
+    // Handle chat messages — Facebook Messenger real-time sync
     socket.on('chat:send', async (data) => {
         try {
             // Save to database
@@ -332,8 +331,15 @@ io.on('connection', (socket) => {
                 isRead: false
             };
 
-            // Broadcast to everyone in the room (including sender to confirm)
+            // ✅ Facebook Messenger-style: Emit to BOTH the room AND receiver's personal room
+            // This ensures the receiver always gets the message instantly even if they
+            // haven't opened this conversation yet (their conversation list updates)
             io.to(data.roomId).emit('chat:message', messageToSend);
+            
+            // Also emit to receiver's personal room (they joined via socket.join(userId))
+            if (data.receiverId && data.receiverId !== data.senderId) {
+                io.to(data.receiverId).emit('chat:message', messageToSend);
+            }
         } catch (error) {
             console.error('Socket chat save error:', error);
         }
@@ -450,15 +456,14 @@ io.on('connection', (socket) => {
     // ─────────────────────────────────────────────────────────────
 
     socket.on('disconnect', () => {
-        // ✅ FIX: Không log mỗi disconnect — quá nhiều với 1000 users
         if (socket.userId && connectedUsers.has(socket.userId)) {
             const userSockets = connectedUsers.get(socket.userId);
             userSockets.delete(socket.id);
 
             if (userSockets.size === 0) {
                 connectedUsers.delete(socket.userId);
-                // Only notify ceremony room, not everyone
-                socket.to('ceremony').emit('user:offline', { userId: socket.userId });
+                // Broadcast offline status to all connected sockets (for chat real-time sync)
+                io.emit('user:offline', { userId: socket.userId });
             }
         }
         socket.leave('ceremony');

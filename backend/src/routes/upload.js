@@ -13,36 +13,47 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
-// Configure Multer Storage for Cloudinary
-const storage = new CloudinaryStorage({
+const storageReceipts = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: {
     folder: 'greenwich-ceremony/receipts',
     allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
-    transformation: [{ width: 1000, crop: 'limit' }] // Optimize image size
+    transformation: [{ width: 1000, crop: 'limit' }]
   }
 });
 
-const upload = multer({ 
-    storage: storage,
-    limits: { fileSize: 5 * 1024 * 1024 } // 5MB limit
+const storageCommunity = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'greenwich-ceremony/community',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+    transformation: [{ width: 1200, crop: 'limit' }]
+  }
 });
 
-// Upload endpoint - Protected
-router.post('/', protect, upload.single('image'), (req, res) => {
+const uploadReceipts = multer({ storage: storageReceipts, limits: { fileSize: 5 * 1024 * 1024 } });
+const uploadCommunity = multer({ storage: storageCommunity, limits: { fileSize: 10 * 1024 * 1024 } });
+
+// Upload endpoint for receipts - Protected
+router.post('/', protect, uploadReceipts.single('image'), (req, res) => {
     try {
         if (!req.file) {
             return res.status(400).json({ success: false, message: 'No file uploaded' });
         }
+        res.json({ success: true, message: 'Image uploaded successfully to Cloudinary', url: req.file.path });
+    } catch (error) {
+        console.error('Upload error:', error);
+        res.status(500).json({ success: false, message: 'Upload failed', error: error.message });
+    }
+});
 
-        // Multer-storage-cloudinary automatically attaches 'path' with the secure URL
-        const imageUrl = req.file.path;
-
-        res.json({
-            success: true,
-            message: 'Image uploaded successfully to Cloudinary',
-            url: imageUrl
-        });
+// Upload endpoint for community posts - Protected
+router.post('/community', protect, uploadCommunity.single('image'), (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: 'No file uploaded' });
+        }
+        res.json({ success: true, message: 'Image uploaded successfully', url: req.file.path });
     } catch (error) {
         console.error('Upload error:', error);
         res.status(500).json({ success: false, message: 'Upload failed', error: error.message });
