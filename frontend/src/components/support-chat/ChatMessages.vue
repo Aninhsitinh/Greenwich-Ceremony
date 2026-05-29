@@ -52,14 +52,39 @@
               : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
           ]"
         >
-          <!-- Attachments -->
-          <template v-if="msg.attachments && msg.attachments.length > 0">
-            <div v-for="(url, idx) in msg.attachments" :key="idx" class="rounded-xl overflow-hidden max-w-[200px] sm:max-w-[300px]">
-              <img :src="getFileUrl(url)" class="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition-opacity" @click="openImage(url)" />
+          <!-- Call History Messenger Style UI -->
+          <template v-if="isCallMessage(msg)">
+            <div class="flex items-center gap-3">
+              <div 
+                class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                :class="[
+                  msg.senderId === currentUserId ? 'bg-white/20' : 'bg-gray-100 dark:bg-gray-700',
+                  getCallInfo(msg).isMissed ? (msg.senderId === currentUserId ? 'text-white' : 'text-red-500 bg-red-50 dark:bg-red-500/10') : ''
+                ]"
+              >
+                <span class="material-symbols-outlined text-[20px]">{{ getCallInfo(msg).icon }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-semibold text-sm">
+                  {{ getCallInfo(msg).title }}
+                </span>
+                <span class="text-xs" :class="msg.senderId === currentUserId ? 'text-white/80' : 'text-gray-500 dark:text-gray-400'">
+                  {{ getCallInfo(msg).duration }}
+                </span>
+              </div>
             </div>
           </template>
           
-          <p class="text-sm break-words whitespace-pre-wrap">{{ msg.text || msg.message }}</p>
+          <template v-else>
+            <!-- Attachments -->
+            <template v-if="msg.attachments && msg.attachments.length > 0">
+              <div v-for="(url, idx) in msg.attachments" :key="idx" class="rounded-xl overflow-hidden max-w-[200px] sm:max-w-[300px]">
+                <img :src="getFileUrl(url)" class="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition-opacity" @click="openImage(url)" />
+              </div>
+            </template>
+            
+            <p class="text-sm break-words whitespace-pre-wrap">{{ msg.text || msg.message }}</p>
+          </template>
         </div>
         <p class="text-xs text-gray-400 mt-1 px-2 text-right flex items-center justify-end gap-1">
           {{ formatTime(msg.timestamp || msg.createdAt) }}
@@ -136,6 +161,27 @@ const openImage = (url) => {
 defineExpose({
   messagesContainer
 });
+
+const isCallMessage = (msg) => {
+  const text = msg.text || msg.message;
+  return text && (text.startsWith('📞 Audio Call') || text.startsWith('📹 Video Call'));
+};
+
+const getCallInfo = (msg) => {
+  const text = msg.text || msg.message;
+  const isVideo = text.startsWith('📹');
+  const durationMatch = text.split(' - ');
+  const durationStr = durationMatch.length > 1 ? durationMatch[1] : '';
+  const isMissed = durationStr === 'Missed';
+  
+  return {
+    isVideo,
+    isMissed,
+    duration: durationStr === 'Missed' ? 'Missed' : durationStr,
+    title: isVideo ? 'Video Call' : 'Audio Call',
+    icon: isVideo ? 'videocam' : 'call'
+  };
+};
 </script>
 
 <style scoped>
