@@ -82,8 +82,8 @@
           </div>
 
           <!-- Cover Image -->
-          <div v-if="post.coverImage" class="w-full h-64 overflow-hidden bg-gray-100 dark:bg-gray-900">
-            <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-cover" />
+          <div v-if="post.coverImage" class="w-full overflow-hidden bg-gray-100 dark:bg-gray-900 flex justify-center mt-2">
+            <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[500px] object-contain" />
           </div>
 
           <!-- Post Content -->
@@ -247,8 +247,8 @@
           <div class="space-y-2">
             <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.image', 'Cover Image') }}</label>
             
-            <div v-if="newPost.coverImage" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 h-40">
-              <img :src="getFileUrl(newPost.coverImage)" class="w-full h-full object-cover" />
+            <div v-if="newPost.coverImage" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 max-h-[400px] flex justify-center bg-gray-100 dark:bg-gray-900">
+              <img :src="getFileUrl(newPost.coverImage)" class="w-full h-auto max-h-[400px] object-contain" />
               <button 
                 type="button"
                 @click="removeImage"
