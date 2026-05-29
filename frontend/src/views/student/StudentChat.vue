@@ -133,6 +133,7 @@
 
             <!-- Student info -->
             <div class="flex items-center gap-3 px-3 py-3 flex-1 min-w-0">
+              <div class="relative flex-shrink-0">
                 <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
                   <img
                     v-if="selectedStudent.profilePhoto"
