@@ -1,132 +1,117 @@
 <template>
   <div 
     v-if="callState !== 'idle'" 
-    class="fixed bottom-6 right-6 z-50 w-80 md:w-96 bg-white dark:bg-gray-800 rounded-3xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col transition-all duration-300 animate-scaleUp"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/90 backdrop-blur-md transition-all duration-300 animate-fadeIn"
   >
+    <!-- Ringtones -->
+    <audio v-if="callState === 'ringing_incoming'" src="https://www.soundjay.com/phone/sounds/telephone-ring-01a.mp3" autoplay loop class="hidden"></audio>
+    <audio v-if="callState === 'ringing_outgoing'" src="https://www.soundjay.com/phone/sounds/telephone-ring-04.mp3" autoplay loop class="hidden"></audio>
+    
     <!-- Hidden audio element for audio-only calls -->
-    <audio ref="remoteAudioRef" autoplay class="hidden"></audio>
+    <audio ref="remoteAudioRef" autoplay playsinline class="hidden"></audio>
 
-    <!-- Outgoing Call View -->
-    <div v-if="callState === 'ringing_outgoing'" class="p-6 flex flex-col items-center justify-center text-center space-y-4">
-      <div class="relative">
-        <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl overflow-hidden ring-4 ring-primary/20 animate-pulse">
-          <img v-if="targetUserPhoto" :src="getFileUrl(targetUserPhoto)" alt="Avatar" class="w-full h-full object-cover" />
-          <span v-else>{{ targetUserName?.charAt(0).toUpperCase() }}</span>
-        </div>
-      </div>
-      <div>
-        <h4 class="font-extrabold text-gray-900 dark:text-white text-base">{{ targetUserName }}</h4>
-        <p class="text-xs text-gray-400 mt-1">{{ isVideo ? 'Calling with Video...' : 'Calling with Audio...' }}</p>
-      </div>
-      <div class="flex gap-4 pt-2">
-        <button 
-          @click="hangUp"
-          class="w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer border-none transition-colors"
-        >
-          <span class="material-symbols-outlined text-[22px]">call_end</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Incoming Call View -->
-    <div v-if="callState === 'ringing_incoming'" class="p-6 flex flex-col items-center justify-center text-center space-y-4">
-      <div class="relative">
-        <div class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl overflow-hidden ring-4 ring-primary/20 animate-bounce">
-          <img v-if="callerPhoto" :src="getFileUrl(callerPhoto)" alt="Avatar" class="w-full h-full object-cover" />
-          <span v-else>{{ callerName?.charAt(0).toUpperCase() }}</span>
-        </div>
-      </div>
-      <div>
-        <h4 class="font-extrabold text-gray-900 dark:text-white text-base">{{ callerName }}</h4>
-        <p class="text-xs text-gray-400 mt-1">{{ isVideo ? 'Incoming Video Call...' : 'Incoming Audio Call...' }}</p>
-      </div>
-      <div class="flex gap-4 pt-2">
-        <button 
-          @click="rejectCall"
-          class="w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer border-none transition-colors"
-        >
-          <span class="material-symbols-outlined text-[22px]">call_end</span>
-        </button>
-        <button 
-          @click="acceptCall"
-          class="w-12 h-12 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center cursor-pointer border-none transition-colors"
-        >
-          <span class="material-symbols-outlined text-[22px]">call</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Active Call View -->
-    <div v-if="callState === 'connected'" class="relative">
-      <!-- Hidden Audio Element for Audio-only calls -->
-      <audio ref="remoteAudioRef" autoplay playsinline class="hidden"></audio>
-
-      <!-- Video Streams Container -->
-      <div v-show="isVideo" class="relative w-full h-64 bg-black overflow-hidden">
-        <!-- Remote Video -->
-        <video 
-          ref="remoteVideoRef" 
-          autoplay 
-          playsinline 
-          class="w-full h-full object-cover"
-        ></video>
+    <div class="relative w-full h-full md:w-[400px] md:h-[700px] md:rounded-[40px] bg-gray-900 shadow-2xl overflow-hidden flex flex-col border border-gray-700/50">
+      
+      <!-- Outgoing/Incoming Ringing UI -->
+      <div v-if="callState === 'ringing_outgoing' || callState === 'ringing_incoming'" class="flex-1 flex flex-col justify-between p-8 relative">
         
-        <!-- Local Video (Picture in Picture) -->
-        <video 
-          ref="localVideoRef" 
-          autoplay 
-          playsinline 
-          muted
-          class="absolute bottom-3 right-3 w-24 h-32 object-cover rounded-xl border border-white/20 shadow-md bg-gray-900"
-        ></video>
-      </div>
-
-      <!-- Non-Video Card Center Info -->
-      <div v-show="!isVideo" class="p-6 flex flex-col items-center justify-center text-center space-y-3">
-        <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg overflow-hidden">
-          <img v-if="peerPhoto" :src="getFileUrl(peerPhoto)" alt="Avatar" class="w-full h-full object-cover" />
-          <span v-else>{{ peerName?.charAt(0).toUpperCase() }}</span>
+        <!-- Header -->
+        <div class="text-center mt-12 z-10">
+          <h2 class="text-white text-3xl font-bold tracking-tight mb-2">{{ getName() }}</h2>
+          <p class="text-gray-400 text-sm font-medium">
+            {{ callState === 'ringing_incoming' ? (isVideo ? 'Incoming video call' : 'Messenger audio call') : 'Calling...' }}
+          </p>
         </div>
-        <h4 class="font-extrabold text-gray-900 dark:text-white text-sm">{{ peerName }}</h4>
-        <p class="text-xs text-green-500 font-medium flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping"></span>
-          {{ callTimer }}
-        </p>
+
+        <!-- Avatar Center -->
+        <div class="flex-1 flex items-center justify-center relative z-10">
+          <div class="relative">
+            <!-- Pulsing rings -->
+            <div class="absolute inset-0 rounded-full border border-white/20 animate-ping" style="animation-duration: 2s;"></div>
+            <div class="absolute inset-[-20px] rounded-full border border-white/10 animate-ping" style="animation-duration: 2s; animation-delay: 0.5s;"></div>
+            
+            <div class="w-32 h-32 rounded-full overflow-hidden border border-white/10 shadow-[0_0_40px_rgba(255,255,255,0.1)] bg-gray-800 flex items-center justify-center relative z-20">
+              <img v-if="getPhoto()" :src="getFileUrl(getPhoto())" class="w-full h-full object-cover" />
+              <span v-else class="text-white text-4xl font-bold">{{ getName()?.charAt(0).toUpperCase() }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-center gap-16 mb-12 z-10">
+          <!-- Reject / End -->
+          <div class="flex flex-col items-center gap-3">
+            <button 
+              @click="callState === 'ringing_incoming' ? rejectCall() : hangUp()"
+              class="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-lg shadow-red-500/20 transition-transform active:scale-95 border-none cursor-pointer"
+            >
+              <span class="material-symbols-outlined text-[28px] transform rotate-[135deg]">call</span>
+            </button>
+            <span class="text-white/70 text-xs font-semibold">{{ callState === 'ringing_incoming' ? 'Decline' : 'End' }}</span>
+          </div>
+
+          <!-- Accept (only for incoming) -->
+          <div v-if="callState === 'ringing_incoming'" class="flex flex-col items-center gap-3">
+            <button 
+              @click="acceptCall"
+              class="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 text-white flex items-center justify-center shadow-lg shadow-green-500/20 transition-transform active:scale-95 border-none cursor-pointer animate-bounce"
+            >
+              <span class="material-symbols-outlined text-[28px]">call</span>
+            </button>
+            <span class="text-white/70 text-xs font-semibold">Accept</span>
+          </div>
+        </div>
+
+        <!-- Background blur effect -->
+        <div class="absolute inset-0 z-0 opacity-30">
+          <img v-if="getPhoto()" :src="getFileUrl(getPhoto())" class="w-full h-full object-cover blur-3xl scale-150" />
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-gray-900/60 via-gray-900/80 to-gray-900 z-0"></div>
       </div>
 
-      <!-- Controls Overlay -->
-      <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/50 flex items-center justify-around border-t border-gray-100 dark:border-gray-700/50">
-        <!-- Mute Audio -->
-        <button 
-          @click="toggleMute"
-          :class="[
-            'w-10 h-10 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors',
-            isMuted ? 'bg-red-100 dark:bg-red-950/40 text-red-500' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
-          ]"
-        >
-          <span class="material-symbols-outlined text-[20px]">{{ isMuted ? 'mic_off' : 'mic' }}</span>
-        </button>
+      <!-- Active Call UI -->
+      <div v-if="callState === 'connected'" class="flex-1 flex flex-col relative bg-gray-900">
+        <!-- Video Layer -->
+        <div v-show="isVideo" class="absolute inset-0 bg-black">
+          <video ref="remoteVideoRef" autoplay playsinline class="w-full h-full object-cover"></video>
+          <!-- Draggable/Fixed PiP -->
+          <div class="absolute top-6 right-4 w-28 h-40 rounded-2xl overflow-hidden shadow-2xl border border-white/20 z-20 bg-gray-800">
+            <video ref="localVideoRef" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          </div>
+        </div>
 
-        <!-- End Call -->
-        <button 
-          @click="hangUp"
-          class="w-12 h-12 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer border-none transition-all scale-105 active:scale-95"
-        >
-          <span class="material-symbols-outlined text-[22px]">call_end</span>
-        </button>
+        <!-- Audio Call Avatar Layer -->
+        <div v-show="!isVideo" class="absolute inset-0 flex flex-col items-center justify-center z-10">
+          <div class="w-36 h-36 rounded-full overflow-hidden shadow-2xl bg-gray-800 flex items-center justify-center mb-8 border-4 border-white/10">
+            <img v-if="peerPhoto" :src="getFileUrl(peerPhoto)" class="w-full h-full object-cover" />
+            <span v-else class="text-white text-5xl font-bold">{{ peerName?.charAt(0).toUpperCase() }}</span>
+          </div>
+          <h2 class="text-white text-3xl font-bold mb-2">{{ peerName }}</h2>
+          <p class="text-green-400 font-medium tracking-widest text-sm">{{ callTimer }}</p>
+        </div>
 
-        <!-- Toggle Video -->
-        <button 
-          @click="toggleCamera"
-          :disabled="!isVideo"
-          :class="[
-            'w-10 h-10 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors disabled:opacity-30 disabled:cursor-not-allowed',
-            isCameraOff ? 'bg-red-100 dark:bg-red-950/40 text-red-500' : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
-          ]"
-        >
-          <span class="material-symbols-outlined text-[20px]">{{ isCameraOff ? 'videocam_off' : 'videocam' }}</span>
-        </button>
+        <!-- Background blur effect for Audio Call -->
+        <div v-show="!isVideo" class="absolute inset-0 z-0 opacity-20">
+          <img v-if="peerPhoto" :src="getFileUrl(peerPhoto)" class="w-full h-full object-cover blur-3xl scale-150" />
+        </div>
+
+        <!-- Controls Layer (Overlay at bottom) -->
+        <div class="absolute bottom-0 left-0 right-0 p-8 flex items-end justify-center gap-6 bg-gradient-to-t from-gray-900/90 to-transparent pt-32 z-30">
+          
+          <button @click="toggleCamera" :disabled="!isVideo" class="w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md bg-white/10 hover:bg-white/20 text-white disabled:opacity-30">
+            <span class="material-symbols-outlined text-[24px]">{{ isCameraOff ? 'videocam_off' : 'videocam' }}</span>
+          </button>
+
+          <button @click="toggleMute" :class="['w-14 h-14 rounded-full flex items-center justify-center cursor-pointer border-none transition-colors backdrop-blur-md', isMuted ? 'bg-white text-gray-900' : 'bg-white/10 hover:bg-white/20 text-white']">
+            <span class="material-symbols-outlined text-[24px]">{{ isMuted ? 'mic_off' : 'mic' }}</span>
+          </button>
+
+          <button @click="hangUp" class="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer border-none transition-transform active:scale-95 shadow-lg shadow-red-500/20">
+            <span class="material-symbols-outlined text-[32px] transform rotate-[135deg]">call</span>
+          </button>
+        </div>
       </div>
+
     </div>
   </div>
 </template>
@@ -158,6 +143,9 @@ const callerPhoto = ref('');
 const peerId = computed(() => isInitiator.value ? targetUserId.value : callerId.value);
 const peerName = computed(() => isInitiator.value ? targetUserName.value : callerName.value);
 const peerPhoto = computed(() => isInitiator.value ? targetUserPhoto.value : callerPhoto.value);
+
+const getPhoto = () => callState.value === 'ringing_incoming' ? callerPhoto.value : targetUserPhoto.value;
+const getName = () => callState.value === 'ringing_incoming' ? callerName.value : targetUserName.value;
 
 // DOM refs
 const localVideoRef = ref(null);
