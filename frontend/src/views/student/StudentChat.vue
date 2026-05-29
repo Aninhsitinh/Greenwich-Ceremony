@@ -123,7 +123,6 @@
         <template v-if="selectedStudent">
           <!-- Chat Header -->
           <div class="flex items-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm z-10 flex-shrink-0">
-            <!-- Back button (mobile only) -->
             <button
               @click="clearSelection"
               class="lg:hidden flex items-center justify-center w-10 h-10 ml-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
@@ -134,7 +133,6 @@
 
             <!-- Student info -->
             <div class="flex items-center gap-3 px-3 py-3 flex-1 min-w-0">
-              <div class="relative flex-shrink-0">
                 <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
                   <img
                     v-if="selectedStudent.profilePhoto"
