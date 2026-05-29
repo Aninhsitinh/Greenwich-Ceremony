@@ -361,6 +361,17 @@ const acceptCall = async () => {
   callState.value = 'connected';
   const offer = window.__incomingCallOffer;
 
+  // Fix for iOS Safari: Call play() synchronously inside the click handler to unlock media
+  if (isVideo.value) {
+    if (remoteVideoRef.value) {
+      remoteVideoRef.value.play().catch(e => console.log('Safari unlock video:', e));
+    }
+  } else {
+    if (remoteAudioRef.value) {
+      remoteAudioRef.value.play().catch(e => console.log('Safari unlock audio:', e));
+    }
+  }
+
   try {
     // 1. Get local stream
     localStream = await navigator.mediaDevices.getUserMedia({
