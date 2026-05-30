@@ -227,12 +227,12 @@ const props = defineProps({
   }
 });
 
-const categories = [
+const categories = computed(() => [
   { value: 'all', label: t('community.cat_all', 'All Posts') },
   { value: 'general', label: t('community.cat_general', 'General') },
   { value: 'questions', label: t('community.cat_questions', 'Q&A') },
   { value: 'tips', label: t('community.cat_tips', 'Tips & Tricks') }
-];
+]);
 
 const activeCategory = ref('all');
 const posts = ref([]);
@@ -283,20 +283,33 @@ const isLikedByUser = (post) => {
 };
 
 const toggleLike = async (post) => {
-  try {
-    const res = await api.post(`/posts/${post.id}/like`);
-    if (res.data.success) {
-      const liked = res.data.data.liked;
-      if (!post.likes) post.likes = [];
-      
-      if (liked) {
-        post.likes.push({ userId: user.value.id });
-      } else {
-        post.likes = post.likes.filter(like => like.userId !== user.value.id);
-      }
+  if (!user.value) return;
+  const currentlyLiked = isLikedByUser(post);
+  
+  // Optimistic UI update for instant feedback & prevent spam
+  if (!post.likes) post.likes = [];
+  
+  if (currentlyLiked) {
+    post.likes = post.likes.filter(like => like.userId !== user.value.id);
+  } else {
+    if (!post.likes.some(l => l.userId === user.value.id)) {
+      post.likes.push({ userId: user.value.id });
     }
+  }
+
+  try {
+    await api.post(`/posts/${post.id}/like`);
+    // No need to update UI based on response to avoid race conditions
   } catch (error) {
     console.error('Toggle like error:', error);
+    // Revert optimistic update
+    if (currentlyLiked) {
+      if (!post.likes.some(l => l.userId === user.value.id)) {
+        post.likes.push({ userId: user.value.id });
+      }
+    } else {
+      post.likes = post.likes.filter(like => like.userId !== user.value.id);
+    }
   }
 };
 
