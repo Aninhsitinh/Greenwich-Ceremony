@@ -217,6 +217,7 @@ model Post {
   summary      String?
   content      String
   coverImage   String      @default("default-post.jpg")
+  images       String[]    @default([])
   authorId     String
   author       User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
   category     String      @default("general")

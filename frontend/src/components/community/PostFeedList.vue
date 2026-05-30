@@ -60,8 +60,16 @@
           </span>
         </div>
 
-        <!-- Cover Image -->
-        <div v-if="post.coverImage" class="w-full overflow-hidden bg-gray-100 dark:bg-gray-900 flex justify-center mt-2">
+        <!-- Cover Image & Multiple Images Gallery -->
+        <div v-if="post.images && post.images.length > 0" class="w-full flex gap-1 overflow-x-auto snap-x snap-mandatory no-scrollbar bg-gray-100 dark:bg-gray-900 h-64 sm:h-80 md:h-96 mt-2">
+          <div v-for="(img, idx) in post.images" :key="idx" class="w-full shrink-0 snap-center relative">
+            <img :src="getFileUrl(img)" class="w-full h-full object-cover cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
+            <div v-if="post.images.length > 1" class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-full backdrop-blur-sm">
+              {{ idx + 1 }} / {{ post.images.length }}
+            </div>
+          </div>
+        </div>
+        <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-gray-100 dark:bg-gray-900 flex justify-center mt-2">
           <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[500px] object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
         </div>
 

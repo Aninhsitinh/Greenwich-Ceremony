@@ -90,7 +90,7 @@ export const getPost = async (req, res, next) => {
 // @access  Private (Student/Staff/Admin)
 export const createPost = async (req, res, next) => {
     try {
-        const { title, summary, content, category, coverImage } = req.body;
+        const { title, summary, content, category, coverImage, images } = req.body;
         const authorId = req.user.id;
 
         // Run TensorFlow.js Toxicity Model Analysis
@@ -115,10 +115,11 @@ export const createPost = async (req, res, next) => {
                 summary,
                 content,
                 category: category || 'general',
-                coverImage: coverImage || undefined,
+                coverImage: coverImage || 'default-post.jpg',
+                images: images || [],
+                authorId,
                 status,
-                moderationLog,
-                authorId
+                moderationLog: analysis.flagged ? JSON.stringify(analysis.flags) : null
             },
             include: {
                 author: {

@@ -29,9 +29,9 @@
       v-if="showCreateModal" 
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-all duration-300"
     >
-      <div class="bg-white dark:bg-gray-800 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-700/50 animate-scaleUp">
+      <div class="bg-white dark:bg-gray-800 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl border border-gray-100 dark:border-gray-700/50 animate-scaleUp">
         <!-- Modal Header -->
-        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+        <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between shrink-0">
           <h3 class="text-base font-extrabold text-gray-900 dark:text-white">
             {{ $t('community.create_post', 'Create Post') }}
           </h3>
@@ -44,7 +44,7 @@
         </div>
 
         <!-- Modal Form -->
-        <form @submit.prevent="submitPost" class="p-6 space-y-4">
+        <form @submit.prevent="submitPost" class="p-6 space-y-4 overflow-y-auto no-scrollbar">
           <!-- Category selection -->
           <div class="space-y-1">
             <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.category', 'Category') }}</label>
@@ -84,22 +84,26 @@
 
           <!-- Image Upload / Preview -->
           <div class="space-y-2">
-            <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.image', 'Cover Image') }}</label>
+            <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.images', 'Images') }}</label>
             
-            <div v-if="newPost.coverImage" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 max-h-[400px] flex justify-center bg-gray-100 dark:bg-gray-900">
-              <img :src="getFileUrl(newPost.coverImage)" class="w-full h-auto max-h-[400px] object-contain" />
-              <button 
-                type="button"
-                @click="removeImage"
-                class="absolute top-2 right-2 w-8 h-8 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors border-none cursor-pointer"
-              >
-                <span class="material-symbols-outlined text-[18px]">close</span>
-              </button>
+            <!-- Image Previews -->
+            <div v-if="newPost.images.length > 0" class="grid grid-cols-2 gap-2 mb-2">
+              <div v-for="(img, index) in newPost.images" :key="index" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 h-32 flex justify-center bg-gray-100 dark:bg-gray-900 group">
+                <img :src="getFileUrl(img)" class="w-full h-full object-cover" />
+                <button 
+                  type="button"
+                  @click="removeImage(index)"
+                  class="absolute top-1 right-1 w-6 h-6 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center transition-colors border-none cursor-pointer opacity-0 group-hover:opacity-100"
+                >
+                  <span class="material-symbols-outlined text-[14px]">close</span>
+                </button>
+              </div>
             </div>
             
-            <div v-else class="relative">
+            <div class="relative">
               <input
                 type="file"
+                multiple
                 accept="image/*"
                 @change="handleImageSelect"
                 class="hidden"
@@ -107,15 +111,15 @@
               />
               <label 
                 for="post-image-upload"
-                class="flex flex-col items-center justify-center w-full h-32 px-4 py-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                class="flex flex-col items-center justify-center w-full h-24 px-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
               >
-                <div v-if="uploadingImage" class="flex flex-col items-center justify-center gap-2">
-                  <div class="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
-                  <span class="text-xs text-gray-500">{{ $t('community.uploading', 'Uploading...') }}</span>
+                <div v-if="uploadingImage" class="flex flex-col items-center justify-center gap-1">
+                  <div class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                  <span class="text-[10px] text-gray-500">{{ $t('community.uploading', 'Uploading...') }}</span>
                 </div>
-                <div v-else class="flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
-                  <span class="material-symbols-outlined text-[28px]">add_photo_alternate</span>
-                  <span class="text-xs font-medium">{{ $t('community.upload_image', 'Click to upload an image') }}</span>
+                <div v-else class="flex flex-col items-center justify-center gap-1 text-gray-500 dark:text-gray-400">
+                  <span class="material-symbols-outlined text-[24px]">add_photo_alternate</span>
+                  <span class="text-xs font-medium">{{ $t('community.upload_image', 'Click to upload images') }}</span>
                 </div>
               </label>
             </div>
@@ -131,7 +135,7 @@
           </div>
 
           <!-- Modal Action Buttons -->
-          <div class="flex gap-3 justify-end pt-2">
+          <div class="flex gap-3 justify-end pt-2 shrink-0">
             <button
               type="button"
               @click="closeCreateModal"
@@ -198,7 +202,7 @@ const newPost = reactive({
   summary: '',
   content: '',
   category: 'general',
-  coverImage: ''
+  images: []
 });
 
 // Functions
@@ -208,7 +212,7 @@ const openCreateModal = () => {
   newPost.summary = '';
   newPost.content = '';
   newPost.category = 'general';
-  newPost.coverImage = '';
+  newPost.images = [];
   moderationError.value = '';
   uploadingImage.value = false;
   showCreateModal.value = true;
@@ -219,39 +223,47 @@ const closeCreateModal = () => {
 };
 
 const handleImageSelect = async (event) => {
-  const file = event.target.files[0];
-  if (!file) return;
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
 
-  if (file.size > 10 * 1024 * 1024) {
-    alert(t('community.file_too_large', 'File is too large (max 10MB)'));
-    return;
-  }
+  const validFiles = files.filter(file => {
+    if (file.size > 10 * 1024 * 1024) {
+      alert(t('community.file_too_large', 'A file is too large (max 10MB) and was skipped.'));
+      return false;
+    }
+    return true;
+  });
 
-  const formData = new FormData();
-  formData.append('image', file);
+  if (!validFiles.length) return;
 
   uploadingImage.value = true;
   try {
-    const res = await api.post('/upload/community', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
+    const uploadPromises = validFiles.map(async (file) => {
+      const formData = new FormData();
+      formData.append('image', file);
+      const res = await api.post('/upload/community', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      return res.data;
+    });
+
+    const results = await Promise.all(uploadPromises);
+    results.forEach(res => {
+      if (res.success) {
+        newPost.images.push(res.url);
       }
     });
-    
-    if (res.data.success) {
-      newPost.coverImage = res.data.url;
-    }
   } catch (error) {
     console.error('Image upload error:', error);
-    alert(t('community.upload_failed', 'Failed to upload image. Please try again.'));
+    alert(t('community.upload_failed', 'Failed to upload images. Please try again.'));
   } finally {
     uploadingImage.value = false;
     event.target.value = ''; // Reset input
   }
 };
 
-const removeImage = () => {
-  newPost.coverImage = '';
+const removeImage = (index) => {
+  newPost.images.splice(index, 1);
 };
 
 const submitPost = async () => {
@@ -259,6 +271,12 @@ const submitPost = async () => {
   moderationError.value = '';
   try {
     newPost.summary = newPost.content.substring(0, 100);
+    // Backward compatibility: set coverImage as first image if exists
+    if (newPost.images.length > 0) {
+      newPost.coverImage = newPost.images[0];
+    } else {
+      newPost.coverImage = 'default-post.jpg';
+    }
     const res = await api.post('/posts', newPost);
     if (res.data.success) {
       closeCreateModal();
