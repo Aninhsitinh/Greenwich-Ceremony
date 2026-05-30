@@ -61,16 +61,31 @@
         </div>
 
         <!-- Cover Image & Multiple Images Gallery -->
-        <div v-if="post.images && post.images.length > 0" class="w-full flex gap-1 overflow-x-auto snap-x snap-mandatory no-scrollbar bg-gray-100 dark:bg-gray-900 h-64 sm:h-80 md:h-96 mt-2">
-          <div v-for="(img, idx) in post.images" :key="idx" class="w-full shrink-0 snap-center relative">
-            <img :src="getFileUrl(img)" class="w-full h-full object-cover cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
-            <div v-if="post.images.length > 1" class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-full backdrop-blur-sm">
-              {{ idx + 1 }} / {{ post.images.length }}
+        <div v-if="post.images && post.images.length > 0" class="relative group gallery-wrapper mt-2 bg-black overflow-hidden h-80 sm:h-96 md:h-[500px]">
+          
+          <!-- Prev Button -->
+          <button v-if="post.images.length > 1" @click.stop="scrollGallery($event, -1)" 
+            class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-white/20">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+
+          <!-- Next Button -->
+          <button v-if="post.images.length > 1" @click.stop="scrollGallery($event, 1)" 
+            class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-white/20">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+
+          <div class="gallery-scroll w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
+            <div v-for="(img, idx) in post.images" :key="idx" class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
+              <img :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
+              <div v-if="post.images.length > 1" class="absolute top-4 right-4 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md border border-white/10 z-10">
+                {{ idx + 1 }} / {{ post.images.length }}
+              </div>
             </div>
           </div>
         </div>
-        <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-gray-100 dark:bg-gray-900 flex justify-center mt-2">
-          <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[500px] object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
+        <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-black flex justify-center mt-2 h-80 sm:h-96 md:h-[500px]">
+          <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
         </div>
 
         <!-- Post Content -->
@@ -228,6 +243,17 @@ const postComments = ref({});
 const loadingComments = ref({});
 const newCommentTexts = ref({});
 const deletePrompt = ref({ show: false, postId: null, commentId: null });
+
+const scrollGallery = (event, direction) => {
+  const wrapper = event.currentTarget.closest('.gallery-wrapper');
+  if (wrapper) {
+    const scrollContainer = wrapper.querySelector('.gallery-scroll');
+    if (scrollContainer) {
+      const scrollAmount = scrollContainer.clientWidth;
+      scrollContainer.scrollBy({ left: scrollAmount * direction, behavior: 'smooth' });
+    }
+  }
+};
 
 const loadPosts = async () => {
   loading.value = true;
