@@ -1,46 +1,48 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-gray-950 selection:bg-blue-500/30 text-white overflow-x-hidden font-montserrat">
+  <div class="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950 selection:bg-blue-500/30 text-gray-900 dark:text-white overflow-x-hidden font-montserrat transition-colors duration-500">
     
     <!-- ══════════════════ AMBIENT BACKGROUND ══════════════════ -->
     <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
       <!-- Glow orbs -->
-      <div class="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-blue-600/10 rounded-full blur-[120px] animate-pulse-slow"></div>
-      <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[100px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+      <div class="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-[120px] animate-pulse-slow"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-500/10 dark:bg-indigo-600/10 rounded-full blur-[100px] animate-pulse-slow" style="animation-delay: 2s;"></div>
       <!-- Noise texture overlay -->
-      <div class="absolute inset-0 opacity-[0.03] mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');"></div>
+      <div class="absolute inset-0 opacity-[0.05] dark:opacity-[0.03] mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');"></div>
     </div>
 
     <!-- ══════════════════ HEADER ══════════════════ -->
     <header class="fixed top-0 inset-x-0 z-50 transition-all duration-500"
-      :class="scrolled ? 'bg-gray-950/80 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'">
+      :class="scrolled ? 'bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/5 py-3 shadow-sm' : 'bg-transparent py-5'">
       <div class="max-w-7xl mx-auto flex items-center justify-between px-6">
         <!-- Logo -->
         <div class="flex items-center gap-4 group cursor-pointer">
-          <div class="relative w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm group-hover:border-blue-500/50 transition-colors duration-500">
-            <img src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain" />
-            <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <div class="relative w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm group-hover:border-blue-500/50 transition-colors duration-500 shadow-sm dark:shadow-none">
+            <img src="@/assets/images/Logo Greenwich Light.png" alt="UoG" class="w-8 h-8 object-contain dark:hidden" />
+            <img src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain hidden dark:block" />
+            <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/10 dark:from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
           </div>
           <div>
-            <h1 class="text-sm font-black tracking-wide text-white uppercase">{{ $t('landing.header.title') }}</h1>
-            <p class="text-[10px] text-blue-400 font-semibold tracking-[0.2em] uppercase mt-0.5">{{ $t('landing.header.subtitle') }}</p>
+            <h1 class="text-sm font-black tracking-wide text-gray-900 dark:text-white uppercase">{{ $t('landing.header.title') }}</h1>
+            <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-[0.2em] uppercase mt-0.5">{{ $t('landing.header.subtitle') }}</p>
           </div>
         </div>
         
         <!-- Nav -->
-        <nav class="hidden md:flex items-center gap-1 bg-white/[0.03] border border-white/5 rounded-full px-2 py-1 backdrop-blur-md">
+        <nav class="hidden md:flex items-center gap-1 bg-white/50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/5 rounded-full px-2 py-1 backdrop-blur-md shadow-sm dark:shadow-none">
           <router-link v-for="l in navLinks" :key="l.to" :to="l.to"
-            class="px-5 py-2 text-xs font-bold text-gray-400 hover:text-white rounded-full transition-all duration-300 hover:bg-white/10 uppercase tracking-wider">
+            class="px-5 py-2 text-xs font-bold text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-full transition-all duration-300 hover:bg-gray-100 dark:hover:bg-white/10 uppercase tracking-wider">
             {{ l.label }}
           </router-link>
         </nav>
         
         <!-- Actions -->
         <div class="flex items-center gap-4">
+          <ThemeSwitcher />
           <LanguageSwitcher />
           <router-link to="/login"
-            class="relative group px-6 py-2.5 overflow-hidden rounded-full bg-white/5 border border-white/10 hover:border-blue-500/50 transition-all duration-300">
-            <div class="absolute inset-0 w-0 bg-blue-600 transition-all duration-[250ms] ease-out group-hover:w-full"></div>
-            <span class="relative text-xs font-bold text-white uppercase tracking-wider">{{ $t('auth.sign_in') }}</span>
+            class="relative group px-6 py-2.5 overflow-hidden rounded-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:border-blue-500/50 dark:hover:border-blue-500/50 transition-all duration-300 shadow-sm dark:shadow-none">
+            <div class="absolute inset-0 w-0 bg-blue-600 dark:bg-blue-600 transition-all duration-[250ms] ease-out group-hover:w-full"></div>
+            <span class="relative text-xs font-bold text-gray-700 dark:text-white group-hover:text-white uppercase tracking-wider">{{ $t('auth.sign_in') }}</span>
           </router-link>
         </div>
       </div>
@@ -53,36 +55,36 @@
         <div class="max-w-5xl mx-auto text-center relative z-10 w-full flex flex-col items-center">
           
           <div class="animate-fade-in-up" style="animation-delay: 0.1s;">
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-[0.2em] mb-8 backdrop-blur-sm shadow-[0_0_15px_rgba(59,130,246,0.15)]">
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 text-[#003087] dark:text-blue-400 text-xs font-bold uppercase tracking-[0.2em] mb-8 backdrop-blur-sm shadow-[0_0_15px_rgba(59,130,246,0.15)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#003087] dark:bg-blue-400 animate-pulse"></span>
               {{ $t('landing.hero.badge') }}
             </span>
           </div>
 
           <h2 class="text-5xl sm:text-7xl md:text-[5.5rem] font-black leading-[1.05] tracking-tight mb-8 animate-fade-in-up" style="animation-delay: 0.2s;">
-            <span class="text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400">{{ $t('landing.hero.title_prefix') }}</span>
+            <span class="text-transparent bg-clip-text bg-gradient-to-b from-gray-900 to-gray-500 dark:from-white dark:to-gray-400">{{ $t('landing.hero.title_prefix') }}</span>
             <br />
             <span class="relative inline-block mt-2">
               <span class="absolute inset-0 blur-2xl opacity-40 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600"></span>
-              <span class="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
+              <span class="relative text-transparent bg-clip-text bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#00A3E0] dark:from-blue-400 dark:via-indigo-300 dark:to-purple-400">
                 {{ $t('landing.hero.title_span') }}
               </span>
             </span>
           </h2>
 
-          <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-12 animate-fade-in-up leading-relaxed font-light" style="animation-delay: 0.3s;">
+          <p class="text-base md:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-12 animate-fade-in-up leading-relaxed font-light" style="animation-delay: 0.3s;">
             {{ $t('landing.hero.subtitle') }}
           </p>
 
           <div class="flex flex-col sm:flex-row items-center gap-5 animate-fade-in-up" style="animation-delay: 0.4s;">
             <router-link to="/login"
-              class="relative group flex items-center gap-3 px-8 py-4 rounded-2xl bg-white text-gray-950 font-black text-sm transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.2)]">
+              class="relative group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-950 font-black text-sm transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(0,0,0,0.1)] dark:hover:shadow-[0_0_40px_rgba(255,255,255,0.2)]">
               <span class="uppercase tracking-widest">{{ $t('landing.hero.register_btn') }}</span>
               <span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
             </router-link>
             
             <button @click="scrollToBento"
-              class="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all duration-300 backdrop-blur-sm">
+              class="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-white/50 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-900 dark:text-white font-bold text-sm hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-300 backdrop-blur-sm shadow-sm dark:shadow-none">
               <span class="uppercase tracking-widest">{{ $t('landing.hero.programs_btn') }}</span>
               <span class="material-symbols-outlined text-lg group-hover:translate-y-1 transition-transform">south</span>
             </button>
@@ -101,8 +103,8 @@
         <div class="max-w-7xl mx-auto">
           
           <div class="text-center mb-20 reveal">
-            <h3 class="text-3xl md:text-4xl font-black text-white mb-4">The Ultimate Ceremony Experience</h3>
-            <p class="text-gray-400">Streamlined process designed for your special day.</p>
+            <h3 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mb-4">The Ultimate Ceremony Experience</h3>
+            <p class="text-gray-600 dark:text-gray-400">Streamlined process designed for your special day.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 auto-rows-[250px]">
@@ -111,12 +113,12 @@
             <div class="bento-card md:col-span-2 md:row-span-1 group reveal">
               <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               <div class="relative h-full flex flex-col justify-between p-8">
-                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-blue-400 mb-4 backdrop-blur-md">
+                <div class="w-12 h-12 rounded-2xl bg-white/50 dark:bg-white/10 border border-gray-200 dark:border-white/20 flex items-center justify-center text-[#003087] dark:text-blue-400 mb-4 backdrop-blur-md">
                   <span class="material-symbols-outlined text-2xl">app_registration</span>
                 </div>
                 <div>
-                  <h4 class="text-2xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">Fast Registration</h4>
-                  <p class="text-gray-400 text-sm max-w-sm">Confirm your attendance and guest count in a few simple clicks with our seamless onboarding.</p>
+                  <h4 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-[#003087] dark:group-hover:text-blue-400 transition-colors">Fast Registration</h4>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm max-w-sm">Confirm your attendance and guest count in a few simple clicks with our seamless onboarding.</p>
                 </div>
               </div>
             </div>
@@ -128,14 +130,14 @@
                 <div class="flex-1 flex items-center justify-center w-full">
                   <div class="relative w-32 h-32">
                     <div class="absolute inset-0 bg-purple-500/20 blur-xl rounded-full animate-pulse-slow"></div>
-                    <div class="relative w-full h-full bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center backdrop-blur-md group-hover:scale-105 transition-transform duration-500">
-                      <span class="material-symbols-outlined text-6xl text-purple-400">qr_code_scanner</span>
+                    <div class="relative w-full h-full bg-white/50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-3xl flex items-center justify-center backdrop-blur-md group-hover:scale-105 transition-transform duration-500">
+                      <span class="material-symbols-outlined text-6xl text-purple-600 dark:text-purple-400">qr_code_scanner</span>
                     </div>
                   </div>
                 </div>
                 <div class="mt-6">
-                  <h4 class="text-xl font-bold text-white mb-2">Smart QR Tickets</h4>
-                  <p class="text-gray-400 text-sm">Secure digital passes for you and your guests. Quick scan at the entrance.</p>
+                  <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Smart QR Tickets</h4>
+                  <p class="text-gray-600 dark:text-gray-400 text-sm">Secure digital passes for you and your guests. Quick scan at the entrance.</p>
                 </div>
               </div>
             </div>
@@ -143,12 +145,12 @@
             <!-- Bento Item 3: Gown Collection -->
             <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 200ms;">
               <div class="relative h-full flex flex-col justify-between p-8">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-emerald-400 mb-4 backdrop-blur-md">
+                <div class="w-10 h-10 rounded-xl bg-white/50 dark:bg-white/10 border border-gray-200 dark:border-white/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 backdrop-blur-md">
                   <span class="material-symbols-outlined">checkroom</span>
                 </div>
                 <div>
-                  <h4 class="text-lg font-bold text-white mb-1">Gown Booking</h4>
-                  <p class="text-gray-400 text-xs">Reserve your size and schedule pickup.</p>
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Gown Booking</h4>
+                  <p class="text-gray-600 dark:text-gray-400 text-xs">Reserve your size and schedule pickup.</p>
                 </div>
               </div>
             </div>
@@ -156,15 +158,15 @@
             <!-- Bento Item 4: Seat Mapping -->
             <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 300ms;">
               <div class="relative h-full flex flex-col justify-between p-8 overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
+                <div class="absolute -right-4 -bottom-4 opacity-[0.03] dark:opacity-10 group-hover:opacity-20 transition-opacity duration-500 text-gray-900 dark:text-white">
                   <span class="material-symbols-outlined text-[120px]">event_seat</span>
                 </div>
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-orange-400 mb-4 backdrop-blur-md relative z-10">
+                <div class="w-10 h-10 rounded-xl bg-white/50 dark:bg-white/10 border border-gray-200 dark:border-white/20 flex items-center justify-center text-orange-600 dark:text-orange-400 mb-4 backdrop-blur-md relative z-10">
                   <span class="material-symbols-outlined">airline_seat_recline_normal</span>
                 </div>
                 <div class="relative z-10">
-                  <h4 class="text-lg font-bold text-white mb-1">Seat Assignments</h4>
-                  <p class="text-gray-400 text-xs">Find exactly where you and guests sit.</p>
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Seat Assignments</h4>
+                  <p class="text-gray-600 dark:text-gray-400 text-xs">Find exactly where you and guests sit.</p>
                 </div>
               </div>
             </div>
@@ -174,36 +176,36 @@
       </section>
 
       <!-- ══════════════════ STATS ABOUT SECTION ══════════════════ -->
-      <section class="py-32 px-6 border-y border-white/5 bg-white/[0.02]" ref="aboutSectionRef">
+      <section class="py-32 px-6 border-y border-gray-200 dark:border-white/5 bg-white/50 dark:bg-white/[0.02]" ref="aboutSectionRef">
         <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16 transition-all duration-1000 ease-out"
           :class="hasAnimatedStats ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
           
           <div class="flex-1 space-y-6">
-            <span class="text-xs font-bold tracking-[0.2em] text-blue-400 uppercase">{{ $t('landing.about.badge') }}</span>
-            <h2 class="text-4xl md:text-5xl font-black text-white leading-tight">
-              A Legacy of <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Excellence</span>
+            <span class="text-xs font-bold tracking-[0.2em] text-[#003087] dark:text-blue-400 uppercase">{{ $t('landing.about.badge') }}</span>
+            <h2 class="text-4xl md:text-5xl font-black text-gray-900 dark:text-white leading-tight">
+              A Legacy of <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-[#003087] to-[#0052CC] dark:from-blue-400 dark:to-purple-500">Excellence</span>
             </h2>
-            <p class="text-gray-400 text-lg leading-relaxed max-w-lg font-light">
+            <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed max-w-lg font-light">
               {{ $t('landing.about.desc1') }}
             </p>
-            <div class="flex gap-8 pt-6 border-t border-white/10">
+            <div class="flex gap-8 pt-6 border-t border-gray-200 dark:border-white/10">
               <div>
-                <span class="block text-5xl font-black text-white mb-1">{{ yearsCount }}+</span>
+                <span class="block text-5xl font-black text-gray-900 dark:text-white mb-1">{{ yearsCount }}+</span>
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ $t('landing.about.stats_years') }}</span>
               </div>
               <div>
-                <span class="block text-5xl font-black text-white mb-1">{{ displayAlumniCount }}</span>
+                <span class="block text-5xl font-black text-gray-900 dark:text-white mb-1">{{ displayAlumniCount }}</span>
                 <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ $t('landing.about.stats_alumni') }}</span>
               </div>
             </div>
           </div>
 
           <div class="flex-1 relative w-full aspect-square max-w-md mx-auto">
-            <div class="absolute inset-0 bg-blue-500/20 rounded-full blur-[100px]"></div>
-            <img src="@/assets/images/Picture8.png" class="relative w-full h-full object-cover rounded-full border-4 border-white/10 shadow-2xl" alt="Graduation" />
-            <div class="absolute -right-8 top-1/4 w-32 h-32 bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col items-center justify-center animate-float">
-              <span class="material-symbols-outlined text-4xl text-blue-400 mb-2">school</span>
-              <span class="text-xs font-bold text-white text-center">Class of 2026</span>
+            <div class="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/20 rounded-full blur-[100px]"></div>
+            <img src="@/assets/images/Picture8.png" class="relative w-full h-full object-cover rounded-full border-4 border-white shadow-xl dark:border-white/10 dark:shadow-2xl" alt="Graduation" />
+            <div class="absolute -right-8 top-1/4 w-32 h-32 bg-white/90 dark:bg-white/5 border border-gray-200 dark:border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col items-center justify-center animate-float shadow-lg dark:shadow-none">
+              <span class="material-symbols-outlined text-4xl text-[#003087] dark:text-blue-400 mb-2">school</span>
+              <span class="text-xs font-bold text-gray-900 dark:text-white text-center">Class of 2026</span>
             </div>
           </div>
 
@@ -213,7 +215,7 @@
     </main>
 
     <!-- ══════════════════ FOOTER ══════════════════ -->
-    <LandingFooter :nav-links="navLinks" class="bg-gray-950 border-t border-white/5" />
+    <LandingFooter :nav-links="navLinks" class="bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-white/5" />
 
   </div>
 </template>
@@ -223,6 +225,7 @@ import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 
 const { t } = useI18n();
@@ -321,7 +324,7 @@ onMounted(() => {
 
 /* Bento Box Styles */
 .bento-card {
-  @apply relative overflow-hidden rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-md transition-all duration-500 hover:border-white/10 hover:bg-white/[0.04] shadow-2xl;
+  @apply relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl;
 }
 
 /* Reveal Animation on Scroll */
