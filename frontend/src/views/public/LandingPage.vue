@@ -185,7 +185,7 @@
 
           <div class="columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
             <div v-for="(img, idx) in galleryImages" :key="idx" class="break-inside-avoid reveal" :style="{ transitionDelay: `${idx * 100}ms` }">
-              <div class="relative group overflow-hidden rounded-2xl md:rounded-3xl border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl bg-gray-100 dark:bg-white/5 cursor-pointer">
+              <div @click="openLightbox(img)" class="relative group overflow-hidden rounded-2xl md:rounded-3xl border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl bg-gray-100 dark:bg-white/5 cursor-pointer">
                 <img :src="img.src" :alt="'Greenwich Memory ' + (idx + 1)" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
                   <p class="text-white font-bold text-sm lg:text-base translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{{ img.caption }}</p>
@@ -234,6 +234,28 @@
         </div>
       </section>
 
+      <!-- ══════════════════ LIGHTBOX MODAL ══════════════════ -->
+      <Teleport to="body">
+        <Transition name="fade">
+          <div v-if="isLightboxOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 bg-black/90 backdrop-blur-xl" @click.self="closeLightbox">
+            
+            <!-- Close Button -->
+            <button @click="closeLightbox" class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors duration-300 z-50">
+              <span class="material-symbols-outlined text-3xl">close</span>
+            </button>
+            
+            <!-- Image Container -->
+            <div class="relative max-w-7xl max-h-[90vh] flex flex-col items-center animate-scaleUp pointer-events-none">
+              <img :src="selectedImage?.src" :alt="selectedImage?.caption" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10 pointer-events-auto" />
+              <div class="mt-6 px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+                <p class="text-white font-bold text-lg tracking-wide">{{ selectedImage?.caption }}</p>
+              </div>
+            </div>
+            
+          </div>
+        </Transition>
+      </Teleport>
+
     </main>
 
     <!-- ══════════════════ FOOTER ══════════════════ -->
@@ -259,6 +281,7 @@ import img5 from '@/assets/images/5.jpg';
 import img6 from '@/assets/images/6.png';
 import img7 from '@/assets/images/7.png';
 import img8 from '@/assets/images/8.jpg';
+import img9 from '@/assets/images/9.jpg';
 
 const { t } = useI18n();
 
@@ -268,10 +291,29 @@ const galleryImages = [
   { src: img1, caption: 'Global Opportunities' },
   { src: img2, caption: 'Student Community' },
   { src: img8, caption: 'Graduation Day' },
+  { src: img9, caption: 'Grand Ceremony' },
   { src: img3, caption: 'Modern Facilities' },
   { src: img5, caption: 'Creative Events' },
   { src: img7, caption: 'Proud Alumni' },
 ];
+
+// ── Lightbox State ──
+const isLightboxOpen = ref(false);
+const selectedImage = ref(null);
+
+const openLightbox = (img) => {
+  selectedImage.value = img;
+  isLightboxOpen.value = true;
+  document.body.style.overflow = 'hidden';
+};
+
+const closeLightbox = () => {
+  isLightboxOpen.value = false;
+  setTimeout(() => {
+    selectedImage.value = null;
+    document.body.style.overflow = '';
+  }, 300); // Wait for transition
+};
 
 // ── Nav links ──
 const navLinks = computed(() => [
@@ -376,5 +418,25 @@ onMounted(() => {
 .reveal.revealed {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Lightbox Animations */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@keyframes scaleUp {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-scaleUp {
+  animation: scaleUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 </style>
