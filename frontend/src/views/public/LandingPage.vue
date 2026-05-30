@@ -110,7 +110,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 auto-rows-[250px]">
             
             <!-- Bento Item 1: Registration -->
-            <div class="bento-card md:col-span-2 md:row-span-1 group reveal">
+            <div class="md:col-span-2 md:row-span-1 group reveal relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl">
               <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               <div class="relative h-full flex flex-col justify-between p-8">
                 <div class="w-12 h-12 rounded-2xl bg-white/50 dark:bg-white/10 border border-gray-200 dark:border-white/20 flex items-center justify-center text-[#003087] dark:text-blue-400 mb-4 backdrop-blur-md">
@@ -124,7 +124,7 @@
             </div>
 
             <!-- Bento Item 2: QR Ticket -->
-            <div class="bento-card md:col-span-1 md:row-span-2 group reveal" style="transition-delay: 100ms;">
+            <div class="md:col-span-1 md:row-span-2 group reveal relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl" style="transition-delay: 100ms;">
               <div class="absolute inset-0 bg-gradient-to-b from-purple-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
               <div class="relative h-full flex flex-col items-center text-center p-8">
                 <div class="flex-1 flex items-center justify-center w-full">
@@ -143,7 +143,7 @@
             </div>
 
             <!-- Bento Item 3: Gown Collection -->
-            <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 200ms;">
+            <div class="md:col-span-1 md:row-span-1 group reveal relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl" style="transition-delay: 200ms;">
               <div class="relative h-full flex flex-col justify-between p-8">
                 <div class="w-10 h-10 rounded-xl bg-white/50 dark:bg-white/10 border border-gray-200 dark:border-white/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4 backdrop-blur-md">
                   <span class="material-symbols-outlined">checkroom</span>
@@ -156,7 +156,7 @@
             </div>
 
             <!-- Bento Item 4: Seat Mapping -->
-            <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 300ms;">
+            <div class="md:col-span-1 md:row-span-1 group reveal relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl" style="transition-delay: 300ms;">
               <div class="relative h-full flex flex-col justify-between p-8 overflow-hidden">
                 <div class="absolute -right-4 -bottom-4 opacity-[0.03] dark:opacity-10 group-hover:opacity-20 transition-opacity duration-500 text-gray-900 dark:text-white">
                   <span class="material-symbols-outlined text-[120px]">event_seat</span>
@@ -173,6 +173,7 @@
 
           </div>
         </div>
+      </section>
       <!-- ══════════════════ MARKETING GALLERY (MASONRY) ══════════════════ -->
       <section id="gallery" class="py-24 px-6 relative z-10">
         <div class="max-w-7xl mx-auto">
@@ -221,8 +222,9 @@
           </div>
 
           <div class="flex-1 relative w-full aspect-square max-w-md mx-auto">
-            <div class="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/20 rounded-full blur-[100px]"></div>
-            <img src="@/assets/images/Picture8.png" class="relative w-full h-full object-cover rounded-full border-4 border-white shadow-xl dark:border-white/10 dark:shadow-2xl" alt="Graduation" />
+            <div class="absolute inset-0 bg-gradient-to-tr from-indigo-200 to-purple-200 dark:from-indigo-900/40 dark:to-purple-900/40 rounded-3xl blur-2xl opacity-50 scale-110"></div>
+            <img src="@/assets/images/7.png" alt="Graduation Moment"
+              class="relative rounded-3xl shadow-2xl w-full object-cover aspect-[4/3] hover:scale-[1.02] transition-transform duration-700" />
             <div class="absolute -right-8 top-1/4 w-32 h-32 bg-white/90 dark:bg-white/5 border border-gray-200 dark:border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col items-center justify-center animate-float shadow-lg dark:shadow-none">
               <span class="material-symbols-outlined text-4xl text-[#003087] dark:text-blue-400 mb-2">school</span>
               <span class="text-xs font-bold text-gray-900 dark:text-white text-center">Class of 2026</span>
@@ -361,11 +363,6 @@ onMounted(() => {
 }
 .animate-pulse-slow {
   animation: pulse-slow 8s ease-in-out infinite;
-}
-
-/* Bento Box Styles */
-.bento-card {
-  @apply relative overflow-hidden rounded-[2rem] bg-white dark:bg-white/[0.02] border border-gray-200 dark:border-white/5 backdrop-blur-md transition-all duration-500 hover:border-gray-300 dark:hover:border-white/10 hover:bg-gray-50 dark:hover:bg-white/[0.04] shadow-lg dark:shadow-2xl;
 }
 
 /* Reveal Animation on Scroll */

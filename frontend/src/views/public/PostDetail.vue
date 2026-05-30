@@ -31,7 +31,7 @@
         <!-- Hero Image -->
         <div class="w-full h-[400px] md:h-[500px] rounded-3xl overflow-hidden my-8 shadow-2xl relative">
           <img 
-            :src="post.coverImage || '@/assets/images/Picture4-1.png'" 
+            :src="post.coverImage || '@/assets/images/6.png'" 
             :alt="post.title"
             class="w-full h-full object-cover"
             @error="$event.target.src = 'https://via.placeholder.com/800x600?text=Post+Image'"
