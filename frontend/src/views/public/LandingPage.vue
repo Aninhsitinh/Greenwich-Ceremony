@@ -173,6 +173,26 @@
 
           </div>
         </div>
+      <!-- ══════════════════ MARKETING GALLERY (MASONRY) ══════════════════ -->
+      <section id="gallery" class="py-24 px-6 relative z-10">
+        <div class="max-w-7xl mx-auto">
+          <div class="text-center mb-16 reveal">
+            <span class="text-xs font-bold tracking-[0.2em] text-[#003087] dark:text-blue-400 uppercase">Moments of Glory</span>
+            <h3 class="text-3xl md:text-5xl font-black text-gray-900 dark:text-white mt-2 mb-4">The Greenwich Experience</h3>
+            <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Explore the vibrant campus life, memorable events, and the proud journey of our students.</p>
+          </div>
+
+          <div class="columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
+            <div v-for="(img, idx) in galleryImages" :key="idx" class="break-inside-avoid reveal" :style="{ transitionDelay: `${idx * 100}ms` }">
+              <div class="relative group overflow-hidden rounded-2xl md:rounded-3xl border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl bg-gray-100 dark:bg-white/5 cursor-pointer">
+                <img :src="img.src" :alt="'Greenwich Memory ' + (idx + 1)" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
+                  <p class="text-white font-bold text-sm lg:text-base translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{{ img.caption }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ══════════════════ STATS ABOUT SECTION ══════════════════ -->
@@ -228,7 +248,28 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 
+// Import marketing images
+import img1 from '@/assets/images/1.png';
+import img2 from '@/assets/images/2.png';
+import img3 from '@/assets/images/3.png';
+import img4 from '@/assets/images/4.jpg';
+import img5 from '@/assets/images/5.jpg';
+import img6 from '@/assets/images/6.png';
+import img7 from '@/assets/images/7.png';
+import img8 from '@/assets/images/8.jpg';
+
 const { t } = useI18n();
+
+const galleryImages = [
+  { src: img4, caption: 'Academic Excellence' },
+  { src: img6, caption: 'Vibrant Campus Life' },
+  { src: img1, caption: 'Global Opportunities' },
+  { src: img2, caption: 'Student Community' },
+  { src: img8, caption: 'Graduation Day' },
+  { src: img3, caption: 'Modern Facilities' },
+  { src: img5, caption: 'Creative Events' },
+  { src: img7, caption: 'Proud Alumni' },
+];
 
 // ── Nav links ──
 const navLinks = computed(() => [
