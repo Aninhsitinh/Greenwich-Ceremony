@@ -27,9 +27,8 @@ export function useStaffSettings() {
   const bottomNavigation = computed(() => [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -144,7 +143,7 @@ export function useStaffSettings() {
       const reader = new FileReader();
       reader.onload = async (e) => {
         const base64Image = e.target.result;
-        
+
         try {
           const response = await api.patch('/staff/profile', {
             profilePhoto: base64Image
@@ -186,70 +185,70 @@ export function useStaffSettings() {
 
   // Step 1: Request OTP
   const handleRequestOTP = async () => {
-      changingPassword.value = true;
-      passwordError.value = '';
-      passwordSuccess.value = '';
+    changingPassword.value = true;
+    passwordError.value = '';
+    passwordSuccess.value = '';
 
-      try {
-          await authService.forgotPassword(profile.value.email);
-          passwordSuccess.value = t('staff.otp_sent', 'OTP sent!');
-          setTimeout(() => {
-              passwordStep.value = 2;
-              passwordSuccess.value = '';
-          }, 1000);
-      } catch (error) {
-          passwordError.value = error.response?.data?.message || t('staff.failed_send_otp', 'Failed to send OTP.');
-      } finally {
-          changingPassword.value = false;
-      }
+    try {
+      await authService.forgotPassword(profile.value.email);
+      passwordSuccess.value = t('staff.otp_sent', 'OTP sent!');
+      setTimeout(() => {
+        passwordStep.value = 2;
+        passwordSuccess.value = '';
+      }, 1000);
+    } catch (error) {
+      passwordError.value = error.response?.data?.message || t('staff.failed_send_otp', 'Failed to send OTP.');
+    } finally {
+      changingPassword.value = false;
+    }
   };
 
   // Step 2: Verify OTP
   const handleVerifyOTP = async () => {
-      changingPassword.value = true;
-      passwordError.value = '';
+    changingPassword.value = true;
+    passwordError.value = '';
 
-      try {
-          const response = await authService.verifyOTP(profile.value.email, passwordOtp.value);
-          if (response.data && response.data.resetToken) {
-              resetToken.value = response.data.resetToken;
-              passwordStep.value = 3;
-              passwordSuccess.value = '';
-          } else {
-              throw new Error('Invalid response');
-          }
-      } catch (error) {
-          passwordError.value = error.response?.data?.message || t('staff.invalid_otp', 'Invalid OTP code.');
-      } finally {
-          changingPassword.value = false;
+    try {
+      const response = await authService.verifyOTP(profile.value.email, passwordOtp.value);
+      if (response.data && response.data.resetToken) {
+        resetToken.value = response.data.resetToken;
+        passwordStep.value = 3;
+        passwordSuccess.value = '';
+      } else {
+        throw new Error('Invalid response');
       }
+    } catch (error) {
+      passwordError.value = error.response?.data?.message || t('staff.invalid_otp', 'Invalid OTP code.');
+    } finally {
+      changingPassword.value = false;
+    }
   };
 
   // Step 3: Reset Password
   const handleResetPassword = async () => {
-      passwordError.value = '';
-      
-      if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
-          passwordError.value = t('staff.passwords_not_match', 'Passwords do not match');
-          return;
-      }
+    passwordError.value = '';
 
-      if (passwordForm.value.newPassword.length < 6) {
-          passwordError.value = t('staff.password_min_length', 'Password must be at least 6 characters');
-          return;
-      }
+    if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
+      passwordError.value = t('staff.passwords_not_match', 'Passwords do not match');
+      return;
+    }
 
-      changingPassword.value = true;
+    if (passwordForm.value.newPassword.length < 6) {
+      passwordError.value = t('staff.password_min_length', 'Password must be at least 6 characters');
+      return;
+    }
 
-      try {
-          await authService.resetPassword(profile.value.email, resetToken.value, passwordForm.value.newPassword);
-          showSuccess(t('staff.password_changed', 'Password Changed!'), t('staff.password_changed_desc', 'Your password has been updated successfully'));
-          closePasswordModal();
-      } catch (error) {
-          passwordError.value = error.response?.data?.message || t('staff.failed_change_password', 'Failed to change password');
-      } finally {
-          changingPassword.value = false;
-      }
+    changingPassword.value = true;
+
+    try {
+      await authService.resetPassword(profile.value.email, resetToken.value, passwordForm.value.newPassword);
+      showSuccess(t('staff.password_changed', 'Password Changed!'), t('staff.password_changed_desc', 'Your password has been updated successfully'));
+      closePasswordModal();
+    } catch (error) {
+      passwordError.value = error.response?.data?.message || t('staff.failed_change_password', 'Failed to change password');
+    } finally {
+      changingPassword.value = false;
+    }
   };
 
   const showSuccess = (title, message) => {

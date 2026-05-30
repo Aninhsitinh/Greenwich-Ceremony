@@ -44,8 +44,8 @@ export function useStaffFinance() {
   const bottomNavigation = [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
     { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
@@ -55,21 +55,21 @@ export function useStaffFinance() {
 
   const filteredRefunds = computed(() => {
     let filtered = refundData.value;
-    
+
     if (searchQuery.value) {
       const q = searchQuery.value.toLowerCase();
-      filtered = filtered.filter(r => 
-        r.user?.fullName?.toLowerCase().includes(q) || 
+      filtered = filtered.filter(r =>
+        r.user?.fullName?.toLowerCase().includes(q) ||
         r.user?.studentId?.toLowerCase().includes(q)
       );
     }
-    
+
     if (filterStatus.value === 'pending') {
       filtered = filtered.filter(r => !r.isDepositRefunded);
     } else if (filterStatus.value === 'refunded') {
       filtered = filtered.filter(r => r.isDepositRefunded);
     }
-    
+
     return filtered;
   });
 
@@ -93,7 +93,7 @@ export function useStaffFinance() {
       const response = await api.get('/finance/refunds');
       if (response.data.success) {
         const newData = response.data.data;
-        
+
         // Count pending payments across all students
         const newPendingCount = newData.reduce((total, reg) => {
           return total + (reg.user.payments?.filter(p => p.status === 'pending').length || 0);
@@ -105,7 +105,7 @@ export function useStaffFinance() {
           toast.info(`📥 ${added} ${t('staff.new_payment_receipts_submitted', added > 1 ? 'new payment receipts submitted — review now!' : 'new payment receipt submitted — review now!')}`);
           newSubmissionsAlert.value = true;
         }
-        
+
         pendingPaymentsCount.value = newPendingCount;
         refundData.value = newData;
       }
@@ -157,7 +157,7 @@ export function useStaffFinance() {
       variant: 'danger'
     });
     if (!confirmed) return;
-    
+
     approvingPaymentId.value = payment.id;
     try {
       const response = await api.put(`/payments/${payment.id}`, {
@@ -181,7 +181,7 @@ export function useStaffFinance() {
       const response = await api.patch(`/finance/refund/${reg.id}`, {
         refundAmount: reg.refundableAmount || 0
       });
-      
+
       if (response.data.success) {
         const index = refundData.value.findIndex(r => r.id === reg.id);
         if (index !== -1) {
@@ -203,7 +203,7 @@ export function useStaffFinance() {
       const response = await api.post('/finance/refund/bulk', {
         registrationIds: selectedIds.value
       });
-      
+
       if (response.data.success) {
         toast.success(t('staff.bulk_refund_success', { count: selectedIds.value.length }, `Successfully processed ${selectedIds.value.length} refunds`));
         selectedIds.value = [];
@@ -229,7 +229,7 @@ export function useStaffFinance() {
       const response = await api.post('/import/payments', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      
+
       if (response.data.success) {
         toast.success(response.data.message);
         await loadRefundData();

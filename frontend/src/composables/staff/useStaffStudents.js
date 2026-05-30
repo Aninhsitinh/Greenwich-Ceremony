@@ -24,9 +24,8 @@ export function useStaffStudents() {
   const bottomNavigation = computed(() => [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
@@ -125,7 +124,7 @@ export function useStaffStudents() {
     togglingId.value = studentId;
 
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-    
+
     try {
       const response = await api.patch(`/staff/students/${studentId}/status`, { status: newStatus });
       if (response.data.success) {
@@ -146,10 +145,10 @@ export function useStaffStudents() {
   const toggleRegistrationStatus = async (studentId, currentRegistration) => {
     if (togglingId.value) return;
     if (!currentRegistration || !currentRegistration.id) {
-       toast.warning(t('staff.student_no_valid_registration', 'Student does not have a valid registration to update.'));
-       return;
+      toast.warning(t('staff.student_no_valid_registration', 'Student does not have a valid registration to update.'));
+      return;
     }
-    
+
     togglingId.value = studentId;
     const currentStatus = currentRegistration.attendanceConfirmed ? 'confirmed' : 'pending';
     const newStatus = currentStatus === 'confirmed' ? 'pending' : 'confirmed';
@@ -183,7 +182,7 @@ export function useStaffStudents() {
       const response = await api.post('/import/students', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
-      
+
       if (response.data.success) {
         toast.success(response.data.message);
         loadStudents(1);

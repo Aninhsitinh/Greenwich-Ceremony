@@ -8,24 +8,27 @@ export function useStaffSupportChat() {
   const authStore = useAuthStore();
   const { t } = useI18n();
 
-  const navigation = [
+  const navigation = computed(() => [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
     { path: '/staff/analytics', icon: 'analytics', label: t('staff.nav_analytics') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_qr') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds') },
+    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
+    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') },
     { path: '/staff/monitor', icon: 'monitor_heart', label: t('staff.nav_monitor') },
     { path: '/staff/settings', icon: 'settings', label: t('staff.nav_settings') },
     { path: '/staff/chat', icon: 'support_agent', label: t('staff.nav_chat') }
-  ];
-  const bottomNavigation = [
+  ]);
+
+  const bottomNavigation = computed(() => [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
+    { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
-  ];
+  ]);
 
   const conversations = ref([]);
   const loadingConversations = ref(false);
@@ -70,8 +73,8 @@ export function useStaffSupportChat() {
   const filteredConversations = computed(() => {
     if (!searchQuery.value) return conversations.value;
     const query = searchQuery.value.toLowerCase();
-    return conversations.value.filter(c => 
-      c.student?.fullName?.toLowerCase().includes(query) || 
+    return conversations.value.filter(c =>
+      c.student?.fullName?.toLowerCase().includes(query) ||
       c.student?.studentId?.toLowerCase().includes(query)
     );
   });
@@ -107,7 +110,7 @@ export function useStaffSupportChat() {
     if (!dateString) return '';
     const date = new Date(dateString);
     const now = new Date();
-    
+
     if (date.toDateString() === now.toDateString()) {
       return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     }
@@ -132,14 +135,14 @@ export function useStaffSupportChat() {
     selectedStudent.value = conv.student;
     selectedRoomId.value = conv.roomId;
     messages.value = [];
-    
+
     if (conv.lastMessage) {
       conv.lastMessage.isRead = true;
     }
 
     socketService.joinRoom(selectedRoomId.value);
     checkOnlineStatus();
-    
+
     loadingMessages.value = true;
     try {
       const response = await api.get(`/chat/${selectedRoomId.value}/messages`);
@@ -198,7 +201,7 @@ export function useStaffSupportChat() {
 
     const payload = {
       roomId: selectedRoomId.value,
-      receiverId: selectedStudent.value?.id, 
+      receiverId: selectedStudent.value?.id,
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: newMessage.value.trim()
@@ -224,7 +227,7 @@ export function useStaffSupportChat() {
 
     const payload = {
       roomId: selectedRoomId.value,
-      receiverId: selectedStudent.value?.id, 
+      receiverId: selectedStudent.value?.id,
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: '📸 Sent an image',
@@ -246,7 +249,7 @@ export function useStaffSupportChat() {
 
   const handleTyping = () => {
     if (!selectedRoomId.value) return;
-    
+
     socketService.sendTyping(selectedRoomId.value);
     if (typingTimeout) clearTimeout(typingTimeout);
   };
@@ -256,10 +259,10 @@ export function useStaffSupportChat() {
     if (selectedRoomId.value && msg.roomId === selectedRoomId.value) {
       // Optimistic update replacement for the sender
       if (msg.senderId === authStore.user.id) {
-        const tempIndex = messages.value.findIndex(m => 
-          m.isSending && 
-          ((m.text && msg.text && m.text === msg.text) || 
-           (m.attachments?.[0] && msg.attachments?.[0] && m.attachments[0] === msg.attachments[0]))
+        const tempIndex = messages.value.findIndex(m =>
+          m.isSending &&
+          ((m.text && msg.text && m.text === msg.text) ||
+            (m.attachments?.[0] && msg.attachments?.[0] && m.attachments[0] === msg.attachments[0]))
         );
         if (tempIndex !== -1) {
           messages.value.splice(tempIndex, 1, msg);
@@ -273,13 +276,13 @@ export function useStaffSupportChat() {
       if (!alreadyExists) {
         messages.value.push(msg);
         scrollToBottom();
-        
+
         if (msg.senderId !== authStore.user.id) {
           api.put(`/chat/${selectedRoomId.value}/read`).catch(console.error);
         }
       }
     }
-    
+
     updateConversationList(msg);
   };
 
@@ -295,16 +298,16 @@ export function useStaffSupportChat() {
     } else {
       durationStr = ' - Missed';
     }
-    
+
     const text = isVideo ? `📹 Video Call${durationStr}` : `📞 Audio Call${durationStr}`;
-    
+
     sendMessageText(text);
   };
 
   const sendMessageText = (text) => {
     const payload = {
       roomId: selectedRoomId.value,
-      receiverId: selectedStudent.value?.id, 
+      receiverId: selectedStudent.value?.id,
       senderId: authStore.user.id,
       senderRole: authStore.user.role,
       text: text
@@ -324,7 +327,7 @@ export function useStaffSupportChat() {
 
   const updateConversationList = (msg) => {
     const existingIndex = conversations.value.findIndex(c => c.roomId === msg.roomId);
-    
+
     if (existingIndex !== -1) {
       const conv = conversations.value[existingIndex];
       conv.lastMessage = {
@@ -370,7 +373,7 @@ export function useStaffSupportChat() {
         }
       });
     }
-    
+
     const existingIndex = conversations.value.findIndex(c => c.roomId === data.roomId);
     if (existingIndex !== -1) {
       conversations.value[existingIndex].lastMessage.isRead = true;
@@ -381,9 +384,9 @@ export function useStaffSupportChat() {
     if (!socketService.isConnected()) {
       socketService.connect(authStore.token, authStore.user?.id);
     }
-    
+
     fetchConversations();
-    
+
     socketService.on('chat:message', handleIncomingMessage);
     socketService.on('chat:typing', handleTypingIndicator);
     socketService.on('user:online', handleUserOnline);
@@ -407,7 +410,7 @@ export function useStaffSupportChat() {
   // Helper to trigger custom WebRTC call events
   const initiateCall = (isVideoCall = false) => {
     if (!selectedStudent.value) return;
-    
+
     window.dispatchEvent(new CustomEvent('initiate-call', {
       detail: {
         targetUserId: selectedStudent.value.id,

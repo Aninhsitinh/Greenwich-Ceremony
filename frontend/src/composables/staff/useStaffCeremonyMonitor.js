@@ -22,9 +22,8 @@ export function useStaffCeremonyMonitor() {
   const bottomNavigation = [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics', 'Logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds', 'Refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ];
 
@@ -63,7 +62,7 @@ export function useStaffCeremonyMonitor() {
       const response = await api.get('/mc/queue');
       if (response.data.success) {
         const queue = response.data.data.queue;
-        
+
         const onStage = queue.find(q => q.status === 'on_stage');
         if (onStage) {
           onStageInfo.value = {
@@ -75,7 +74,7 @@ export function useStaffCeremonyMonitor() {
         } else {
           onStageInfo.value = null;
         }
-        
+
         waitingList.value = queue
           .filter(q => q.status === 'waiting' || q.status === 'ready' || q.status === 'holding')
           .map(q => ({
@@ -115,7 +114,7 @@ export function useStaffCeremonyMonitor() {
         waitingList.value = updatedVal;
         return;
       }
-      
+
       const originalFilteredIndices = [];
       waitingList.value.forEach((item, index) => {
         if (item.major === filterMajor.value) {
@@ -127,7 +126,7 @@ export function useStaffCeremonyMonitor() {
       for (let i = 0; i < originalFilteredIndices.length; i++) {
         updatedList[originalFilteredIndices[i]] = updatedVal[i];
       }
-      
+
       // Re-sort the whole queue array consecutively so visual matches db
       updatedList.sort((a, b) => a.queueNumber - b.queueNumber).forEach((item, idx) => {
         item.queueNumber = idx + 1;
