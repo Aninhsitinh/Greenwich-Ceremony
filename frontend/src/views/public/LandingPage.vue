@@ -294,7 +294,6 @@ const galleryImages = [
   { src: img9, caption: 'Grand Ceremony' },
   { src: img3, caption: 'Modern Facilities' },
   { src: img5, caption: 'Creative Events' },
-  { src: img7, caption: 'Proud Alumni' },
 ];
 
 // ── Lightbox State ──
