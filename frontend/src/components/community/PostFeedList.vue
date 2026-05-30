@@ -278,7 +278,7 @@ watch(() => props.refreshTrigger, () => {
 });
 
 const isLikedByUser = (post) => {
-  if (!post.likes) return false;
+  if (!post.likes || !user.value) return false;
   return post.likes.some(like => like.userId === user.value.id);
 };
 
