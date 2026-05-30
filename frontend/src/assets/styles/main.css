@@ -1072,7 +1072,7 @@ body.dark {
 
 /* Selection color */
 ::selection {
-    background: var(--primary);
+    background: theme("colors.primary");
     color: white;
 }
 
