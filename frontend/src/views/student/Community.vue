@@ -187,6 +187,7 @@ const bottomNavigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_home') },
   { path: '/student/ticket', icon: 'qr_code_2', label: t('student.nav_ticket_short') },
   { path: '/student/community', icon: 'forum', label: t('student.nav_community', 'Community') },
+  { path: '/student/seat-booking', icon: 'event_seat', label: t('student.nav_seats_short', 'Seats') },
   { path: '/student/profile', icon: 'person', label: t('student.nav_profile') }
 ]);
 
