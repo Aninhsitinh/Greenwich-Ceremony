@@ -6,13 +6,6 @@
           <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Post Management</h1>
           <p class="text-sm text-gray-500 dark:text-gray-400">Manage news and activity posts</p>
         </div>
-        <button
-          @click="openModal()"
-          class="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
-        >
-          <span class="material-symbols-outlined">add</span>
-          New Post
-        </button>
       </div>
 
       <!-- Posts List -->
@@ -31,8 +24,7 @@
         <div
           v-for="post in posts"
           :key="post.id"
-          class="glass-card overflow-hidden border-transparent hover:shadow-premium transition-shadow group flex flex-col cursor-pointer"
-          @click="openModal(post)"
+          class="glass-card overflow-hidden border-transparent hover:shadow-premium transition-shadow group flex flex-col"
         >
           <!-- Image Cover -->
           <div class="h-48 bg-gray-200 dark:bg-gray-700 relative overflow-hidden">
@@ -47,13 +39,6 @@
             </div>
             
             <div class="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button
-                @click.stop="openModal(post)"
-                class="p-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur rounded-lg hover:text-blue-600 transition-colors"
-                title="Edit"
-              >
-                <span class="material-symbols-outlined text-sm">edit</span>
-              </button>
               <button
                 @click.stop="deletePost(post.id)"
                 class="p-2 bg-white/90 dark:bg-gray-800/90 backdrop-blur rounded-lg hover:text-red-600 transition-colors"
@@ -81,18 +66,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Create/Edit Form Modal -->
-      <PostFormModal
-        v-model="form"
-        :show="showModal"
-        :is-editing="isEditing"
-        :saving="saving"
-        :uploading="uploading"
-        @close="closeModal"
-        @submit="savePost"
-        @upload="handleImageUpload"
-      />
     </div>
   </ResponsiveLayout>
 </template>
@@ -101,7 +74,6 @@
 import { useAdminPosts } from '@/composables/admin/useAdminPosts';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import EmptyState from '@/components/common/EmptyState.vue';
-import PostFormModal from '@/components/admin/PostFormModal.vue';
 
 const navigation = [
   { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
@@ -133,15 +105,6 @@ const formatDate = (dateString) => {
 const {
   posts,
   loading,
-  saving,
-  showModal,
-  isEditing,
-  uploading,
-  form,
-  openModal,
-  closeModal,
-  handleImageUpload,
-  savePost,
   deletePost
 } = useAdminPosts();
 </script>

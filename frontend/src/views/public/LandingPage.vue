@@ -1,241 +1,219 @@
-
 <template>
-  <div class="min-h-screen flex flex-col bg-white dark:bg-gray-950" style="font-family: 'Montserrat', sans-serif;">
+  <div class="min-h-screen flex flex-col bg-gray-950 selection:bg-blue-500/30 text-white overflow-x-hidden font-montserrat">
+    
+    <!-- ══════════════════ AMBIENT BACKGROUND ══════════════════ -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+      <!-- Glow orbs -->
+      <div class="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-blue-600/10 rounded-full blur-[120px] animate-pulse-slow"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[100px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+      <!-- Noise texture overlay -->
+      <div class="absolute inset-0 opacity-[0.03] mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E');"></div>
+    </div>
 
     <!-- ══════════════════ HEADER ══════════════════ -->
-    <header class="sticky top-0 z-50 transition-all duration-300"
-      :class="scrolled
-        ? 'bg-white/95 dark:bg-gray-950/95 backdrop-blur-xl shadow-sm border-b border-gray-100 dark:border-gray-800'
-        : 'bg-transparent'">
-      <div class="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
+    <header class="fixed top-0 inset-x-0 z-50 transition-all duration-500"
+      :class="scrolled ? 'bg-gray-950/80 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'">
+      <div class="max-w-7xl mx-auto flex items-center justify-between px-6">
         <!-- Logo -->
-        <div class="flex items-center gap-3">
-          <img src="@/assets/images/Logo Greenwich Light.png"
-            alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl dark:hidden" />
-          <img src="@/assets/images/logo Greenwich Dark.png"
-            alt="Greenwich Vietnam" class="w-10 h-10 object-contain rounded-xl hidden dark:block" />
+        <div class="flex items-center gap-4 group cursor-pointer">
+          <div class="relative w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm group-hover:border-blue-500/50 transition-colors duration-500">
+            <img src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain" />
+            <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          </div>
           <div>
-            <p class="font-bold text-gray-900 dark:text-white text-sm leading-none">{{ $t('landing.header.title') }}</p>
-            <p class="text-[10px] text-[#003087] dark:text-blue-400 font-semibold tracking-widest uppercase mt-0.5">{{ $t('landing.header.subtitle') }}</p>
+            <h1 class="text-sm font-black tracking-wide text-white uppercase">{{ $t('landing.header.title') }}</h1>
+            <p class="text-[10px] text-blue-400 font-semibold tracking-[0.2em] uppercase mt-0.5">{{ $t('landing.header.subtitle') }}</p>
           </div>
         </div>
+        
         <!-- Nav -->
-        <nav class="hidden md:flex items-center gap-1">
+        <nav class="hidden md:flex items-center gap-1 bg-white/[0.03] border border-white/5 rounded-full px-2 py-1 backdrop-blur-md">
           <router-link v-for="l in navLinks" :key="l.to" :to="l.to"
-            class="px-4 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 rounded-full transition-all">
+            class="px-5 py-2 text-xs font-bold text-gray-400 hover:text-white rounded-full transition-all duration-300 hover:bg-white/10 uppercase tracking-wider">
             {{ l.label }}
           </router-link>
         </nav>
+        
         <!-- Actions -->
-        <div class="flex items-center gap-3">
-          <ThemeSwitcher />
+        <div class="flex items-center gap-4">
           <LanguageSwitcher />
           <router-link to="/login"
-            class="px-3 py-1.5 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold rounded-full bg-[#003087] hover:bg-[#0052CC] text-white shadow-navy dark:shadow-indigo-900/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
-            {{ $t('auth.sign_in') }}
+            class="relative group px-6 py-2.5 overflow-hidden rounded-full bg-white/5 border border-white/10 hover:border-blue-500/50 transition-all duration-300">
+            <div class="absolute inset-0 w-0 bg-blue-600 transition-all duration-[250ms] ease-out group-hover:w-full"></div>
+            <span class="relative text-xs font-bold text-white uppercase tracking-wider">{{ $t('auth.sign_in') }}</span>
           </router-link>
         </div>
       </div>
     </header>
 
-    <main class="flex-1">
+    <main class="flex-1 relative z-10">
 
-      <!-- ══════════════════ HERO ══════════════════ -->
-      <section class="relative pt-20 pb-28 px-6 overflow-hidden bg-white dark:bg-gray-950">
-        <!-- Soft background blobs -->
-        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-100 dark:bg-indigo-950/40 rounded-full blur-[120px] opacity-60 -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
-        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-100 dark:bg-purple-950/30 rounded-full blur-[100px] opacity-50 translate-y-1/2 -translate-x-1/4 pointer-events-none"></div>
-
-        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
-          <!-- Text content -->
-          <div class="animate-fade-in-up">
-            <!-- Badge -->
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 mb-7 rounded-full bg-[#003087]/5 dark:bg-blue-500/10 border border-[#003087]/15 dark:border-blue-500/20 text-[#003087] dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
-              <span class="w-2 h-2 rounded-full bg-[#003087] animate-pulse"></span>
+      <!-- ══════════════════ HERO SECTION ══════════════════ -->
+      <section class="relative min-h-[95vh] flex items-center justify-center px-6 pt-20">
+        <div class="max-w-5xl mx-auto text-center relative z-10 w-full flex flex-col items-center">
+          
+          <div class="animate-fade-in-up" style="animation-delay: 0.1s;">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-bold uppercase tracking-[0.2em] mb-8 backdrop-blur-sm shadow-[0_0_15px_rgba(59,130,246,0.15)]">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
               {{ $t('landing.hero.badge') }}
             </span>
+          </div>
 
-            <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-gray-900 dark:text-white leading-[1.1] mb-5 sm:mb-6 tracking-tight">
-              {{ $t('landing.hero.title_prefix') }}<br />
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#00A3E0]">
+          <h2 class="text-5xl sm:text-7xl md:text-[5.5rem] font-black leading-[1.05] tracking-tight mb-8 animate-fade-in-up" style="animation-delay: 0.2s;">
+            <span class="text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-400">{{ $t('landing.hero.title_prefix') }}</span>
+            <br />
+            <span class="relative inline-block mt-2">
+              <span class="absolute inset-0 blur-2xl opacity-40 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600"></span>
+              <span class="relative text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
                 {{ $t('landing.hero.title_span') }}
               </span>
-            </h2>
+            </span>
+          </h2>
 
-            <p class="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-400 mb-8 sm:mb-10 max-w-lg leading-relaxed">
-              {{ $t('landing.hero.subtitle') }}
-            </p>
+          <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-12 animate-fade-in-up leading-relaxed font-light" style="animation-delay: 0.3s;">
+            {{ $t('landing.hero.subtitle') }}
+          </p>
 
-            <div class="flex flex-wrap gap-4">
-              <router-link to="/login"
-                class="group inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#003087] to-[#0052CC] text-white font-bold text-sm shadow-lg shadow-indigo-200 dark:shadow-indigo-900/40 hover:shadow-xl hover:shadow-indigo-200 dark:hover:shadow-indigo-900/50 hover:-translate-y-1 active:scale-95 transition-all duration-300">
-                {{ $t('landing.hero.register_btn') }}
-                <span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
-              </router-link>
-              <router-link to="/programs"
-                class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl border-2 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 font-semibold text-sm hover:border-[#003087]/30 dark:hover:border-blue-600 hover:text-indigo-700 dark:hover:text-indigo-400 hover:-translate-y-1 transition-all duration-300">
-                {{ $t('landing.hero.programs_btn') }}
-              </router-link>
-            </div>
-
-            <!-- Trust indicators -->
-            <div class="grid grid-cols-3 gap-3 sm:gap-6 mt-8 sm:mt-12 pt-6 sm:pt-10 border-t border-gray-100 dark:border-gray-800">
-              <div v-for="stat in heroStats" :key="stat.label" class="text-center">
-                <p class="text-lg sm:text-2xl font-black text-gray-900 dark:text-white">{{ stat.value }}</p>
-                <p class="text-[10px] sm:text-xs text-gray-500 dark:text-gray-500 font-medium mt-0.5 leading-tight">{{ stat.label }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Image section -->
-          <div class="relative bounce-in mt-12 lg:mt-0">
-            <!-- Glow -->
-            <div class="absolute inset-0 bg-gradient-to-tr from-indigo-200 to-purple-200 dark:from-indigo-900/40 dark:to-purple-900/40 rounded-3xl blur-2xl opacity-50 scale-110"></div>
-            <img src="@/assets/images/Picture8.png" alt="Graduation Moment"
-              class="relative rounded-3xl shadow-2xl w-full object-cover aspect-[4/3] hover:scale-[1.02] transition-transform duration-700" />
+          <div class="flex flex-col sm:flex-row items-center gap-5 animate-fade-in-up" style="animation-delay: 0.4s;">
+            <router-link to="/login"
+              class="relative group flex items-center gap-3 px-8 py-4 rounded-2xl bg-white text-gray-950 font-black text-sm transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.2)]">
+              <span class="uppercase tracking-widest">{{ $t('landing.hero.register_btn') }}</span>
+              <span class="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </router-link>
             
-            <!-- Floating card: Registration Open -->
-            <div class="absolute -bottom-5 -left-4 sm:-left-8 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float">
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600">
-                <span class="material-symbols-outlined text-xl">how_to_reg</span>
-              </div>
-              <div>
-                <p class="text-xs font-black text-gray-900 dark:text-white">{{ $t('landing.hero.floating_reg') }}</p>
-                <p class="text-[10px] text-gray-500">{{ $t('landing.hero.floating_reg_sub') }}</p>
-              </div>
-            </div>
-
-            <!-- Floating card: Alumni -->
-            <div class="absolute -top-5 -right-3 sm:-right-6 flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl px-5 py-3.5 shadow-2xl border border-gray-100 dark:border-gray-800 animate-float" style="animation-delay:0.7s">
-              <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
-                <span class="material-symbols-outlined text-xl">school</span>
-              </div>
-              <div>
-                <p class="text-xs font-black text-gray-900 dark:text-white">{{ $t('landing.hero.floating_alumni') }}</p>
-                <p class="text-[10px] text-gray-500">{{ $t('landing.hero.floating_alumni_sub') }}</p>
-              </div>
-            </div>
+            <button @click="scrollToBento"
+              class="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-white/5 border border-white/10 text-white font-bold text-sm hover:bg-white/10 transition-all duration-300 backdrop-blur-sm">
+              <span class="uppercase tracking-widest">{{ $t('landing.hero.programs_btn') }}</span>
+              <span class="material-symbols-outlined text-lg group-hover:translate-y-1 transition-transform">south</span>
+            </button>
           </div>
+        </div>
+
+        <!-- Decorative Cinematic Elements -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce opacity-50">
+          <span class="text-[10px] uppercase tracking-[0.3em] font-bold text-gray-500">Scroll to Explore</span>
+          <div class="w-0.5 h-12 bg-gradient-to-b from-gray-500 to-transparent"></div>
         </div>
       </section>
 
-      <!-- ══════════════════ HOW IT WORKS ══════════════════ -->
-      <div class="reveal">
-        <LandingSteps />
-      </div>
-
-      <!-- ══════════════════ ABOUT SECTION ══════════════════ -->
-      <section class="py-24 px-6 bg-white dark:bg-gray-950 overflow-hidden" ref="aboutSectionRef">
-        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center transition-all duration-1000 ease-out"
-          :class="hasAnimatedStats ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
-          <!-- Images -->
-          <div class="grid grid-cols-2 gap-4 group">
-            <img src="@/assets/images/Picture3.png" class="rounded-2xl shadow-lg w-full h-64 object-cover transform translate-y-8 group-hover:translate-y-6 transition-transform duration-500" alt="Campus" />
-            <img src="@/assets/images/Picture8.png" class="rounded-2xl shadow-lg w-full h-64 object-cover group-hover:-translate-y-2 transition-transform duration-500" alt="Graduation" />
-          </div>
-          <!-- Text -->
-          <div>
-            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">{{ $t('landing.about.badge') }}</span>
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-6">{{ $t('landing.about.title') }}</h2>
-            <div class="space-y-4 text-gray-600 dark:text-gray-400 leading-relaxed text-[15px]">
-              <p>{{ $t('landing.about.desc1') }}</p>
-              <p>{{ $t('landing.about.desc2') }}</p>
-            </div>
-            <!-- Stats -->
-            <div class="mt-8 grid grid-cols-2 gap-4 p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800">
-              <div class="text-center">
-                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#003087] to-[#0052CC]">{{ yearsCount }}+</span>
-                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">{{ $t('landing.about.stats_years') }}</span>
-              </div>
-              <div class="text-center border-l border-gray-200 dark:border-gray-700">
-                <span class="block text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500">{{ displayAlumniCount }}</span>
-                <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-1 block">{{ $t('landing.about.stats_alumni') }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══════════════════ LATEST ACTIVITIES ══════════════════ -->
-      <section class="py-24 px-6 bg-gray-50 dark:bg-gray-900 reveal">
+      <!-- ══════════════════ BENTO GRID EXPERIENCE ══════════════════ -->
+      <section id="features-bento" class="py-32 px-6 relative z-10">
         <div class="max-w-7xl mx-auto">
-          <div class="text-center mb-14">
-            <span class="text-xs font-bold tracking-widest text-[#003087] dark:text-blue-400 uppercase">{{ $t('landing.news.badge') }}</span>
-            <h2 class="text-3xl md:text-4xl font-black text-gray-900 dark:text-white mt-3 mb-4">{{ $t('landing.news.title') }}</h2>
-            <p class="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">{{ $t('landing.news.subtitle') }}</p>
+          
+          <div class="text-center mb-20 reveal">
+            <h3 class="text-3xl md:text-4xl font-black text-white mb-4">The Ultimate Ceremony Experience</h3>
+            <p class="text-gray-400">Streamlined process designed for your special day.</p>
           </div>
 
-          <!-- Carousel -->
-          <div class="relative group mt-8">
-            <!-- Left Button -->
-            <button @click="scrollLeft"
-              class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 z-10 w-11 h-11 flex items-center justify-center rounded-full shadow-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 hover:border-indigo-300 hidden md:flex">
-              <span class="material-symbols-outlined text-gray-700 dark:text-gray-300">chevron_left</span>
-            </button>
-            <button @click="scrollRight"
-              class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 z-10 w-11 h-11 flex items-center justify-center rounded-full shadow-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 opacity-0 group-hover:opacity-100 transition-all hover:scale-110 hover:border-indigo-300 hidden md:flex">
-              <span class="material-symbols-outlined text-gray-700 dark:text-gray-300">chevron_right</span>
-            </button>
-
-            <div ref="carouselRef" class="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-4 px-2" style="scroll-behavior:smooth;">
-              <!-- Loading -->
-              <div v-if="loading" class="flex gap-6 w-full">
-                <div v-for="n in 3" :key="n" class="min-w-[340px] bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 animate-pulse">
-                   <div class="h-52 bg-gray-200 dark:bg-gray-700"></div>
-                   <div class="p-6 space-y-3">
-                     <div class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full w-1/3"></div>
-                     <div class="h-5 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
-                     <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded-full w-4/5"></div>
-                   </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-4 auto-rows-[250px]">
+            
+            <!-- Bento Item 1: Registration -->
+            <div class="bento-card md:col-span-2 md:row-span-1 group reveal">
+              <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <div class="relative h-full flex flex-col justify-between p-8">
+                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-blue-400 mb-4 backdrop-blur-md">
+                  <span class="material-symbols-outlined text-2xl">app_registration</span>
+                </div>
+                <div>
+                  <h4 class="text-2xl font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">Fast Registration</h4>
+                  <p class="text-gray-400 text-sm max-w-sm">Confirm your attendance and guest count in a few simple clicks with our seamless onboarding.</p>
                 </div>
               </div>
+            </div>
 
-              <!-- Posts -->
-              <template v-else-if="posts.length > 0">
-                <router-link v-for="post in posts" :key="post.id" :to="`/posts/${post.id}`"
-                  class="group/card min-w-[340px] snap-center flex-shrink-0 bg-white dark:bg-gray-800 rounded-3xl overflow-hidden border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-600 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
-                  <div class="h-52 overflow-hidden relative">
-                    <img :src="post.coverImage || 'https://via.placeholder.com/400x300'" :alt="post.title"
-                      class="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-700"
-                      @error="$event.target.src='https://via.placeholder.com/400x300?text=News'" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                    <span class="absolute top-4 left-4 text-[10px] font-bold text-white bg-[#003087] px-3 py-1 rounded-full uppercase tracking-wide">{{ $t('landing.news.news_tag') }}</span>
+            <!-- Bento Item 2: QR Ticket -->
+            <div class="bento-card md:col-span-1 md:row-span-2 group reveal" style="transition-delay: 100ms;">
+              <div class="absolute inset-0 bg-gradient-to-b from-purple-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              <div class="relative h-full flex flex-col items-center text-center p-8">
+                <div class="flex-1 flex items-center justify-center w-full">
+                  <div class="relative w-32 h-32">
+                    <div class="absolute inset-0 bg-purple-500/20 blur-xl rounded-full animate-pulse-slow"></div>
+                    <div class="relative w-full h-full bg-white/5 border border-white/10 rounded-3xl flex items-center justify-center backdrop-blur-md group-hover:scale-105 transition-transform duration-500">
+                      <span class="material-symbols-outlined text-6xl text-purple-400">qr_code_scanner</span>
+                    </div>
                   </div>
-                  <div class="p-6">
-                    <p class="text-xs text-gray-400 mb-3 flex items-center gap-1.5">
-                      <span class="material-symbols-outlined text-[13px]">calendar_today</span>
-                      {{ formatDate(post.createdAt) }}
-                    </p>
-                    <h3 class="font-bold text-gray-900 dark:text-white mb-2 line-clamp-2 text-lg leading-tight group-hover/card:text-[#003087] dark:group-hover/card:text-blue-400 transition-colors">
-                      {{ post.title }}
-                    </h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-5 leading-relaxed">{{ post.summary }}</p>
-                    <span class="text-xs font-bold text-[#003087] dark:text-blue-400 flex items-center gap-1.5 group-hover/card:gap-2.5 transition-all uppercase tracking-wide">
-                      {{ $t('landing.news.read_more') }} <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                    </span>
-                  </div>
-                </router-link>
-              </template>
-
-              <!-- Empty -->
-              <template v-else>
-                <div class="w-full flex flex-col items-center justify-center py-20 text-center">
-                  <div class="w-20 h-20 mb-6 rounded-3xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center">
-                    <span class="material-symbols-outlined text-4xl text-[#003087]/30 dark:text-blue-700">article</span>
-                  </div>
-                  <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ $t('landing.news.empty_title') }}</h3>
-                  <p class="text-gray-400 max-w-md">{{ $t('landing.news.empty_desc') }}</p>
                 </div>
-              </template>
+                <div class="mt-6">
+                  <h4 class="text-xl font-bold text-white mb-2">Smart QR Tickets</h4>
+                  <p class="text-gray-400 text-sm">Secure digital passes for you and your guests. Quick scan at the entrance.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bento Item 3: Gown Collection -->
+            <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 200ms;">
+              <div class="relative h-full flex flex-col justify-between p-8">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-emerald-400 mb-4 backdrop-blur-md">
+                  <span class="material-symbols-outlined">checkroom</span>
+                </div>
+                <div>
+                  <h4 class="text-lg font-bold text-white mb-1">Gown Booking</h4>
+                  <p class="text-gray-400 text-xs">Reserve your size and schedule pickup.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bento Item 4: Seat Mapping -->
+            <div class="bento-card md:col-span-1 md:row-span-1 group reveal" style="transition-delay: 300ms;">
+              <div class="relative h-full flex flex-col justify-between p-8 overflow-hidden">
+                <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
+                  <span class="material-symbols-outlined text-[120px]">event_seat</span>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-orange-400 mb-4 backdrop-blur-md relative z-10">
+                  <span class="material-symbols-outlined">airline_seat_recline_normal</span>
+                </div>
+                <div class="relative z-10">
+                  <h4 class="text-lg font-bold text-white mb-1">Seat Assignments</h4>
+                  <p class="text-gray-400 text-xs">Find exactly where you and guests sit.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════ STATS ABOUT SECTION ══════════════════ -->
+      <section class="py-32 px-6 border-y border-white/5 bg-white/[0.02]" ref="aboutSectionRef">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16 transition-all duration-1000 ease-out"
+          :class="hasAnimatedStats ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'">
+          
+          <div class="flex-1 space-y-6">
+            <span class="text-xs font-bold tracking-[0.2em] text-blue-400 uppercase">{{ $t('landing.about.badge') }}</span>
+            <h2 class="text-4xl md:text-5xl font-black text-white leading-tight">
+              A Legacy of <br/><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Excellence</span>
+            </h2>
+            <p class="text-gray-400 text-lg leading-relaxed max-w-lg font-light">
+              {{ $t('landing.about.desc1') }}
+            </p>
+            <div class="flex gap-8 pt-6 border-t border-white/10">
+              <div>
+                <span class="block text-5xl font-black text-white mb-1">{{ yearsCount }}+</span>
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ $t('landing.about.stats_years') }}</span>
+              </div>
+              <div>
+                <span class="block text-5xl font-black text-white mb-1">{{ displayAlumniCount }}</span>
+                <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">{{ $t('landing.about.stats_alumni') }}</span>
+              </div>
             </div>
           </div>
+
+          <div class="flex-1 relative w-full aspect-square max-w-md mx-auto">
+            <div class="absolute inset-0 bg-blue-500/20 rounded-full blur-[100px]"></div>
+            <img src="@/assets/images/Picture8.png" class="relative w-full h-full object-cover rounded-full border-4 border-white/10 shadow-2xl" alt="Graduation" />
+            <div class="absolute -right-8 top-1/4 w-32 h-32 bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col items-center justify-center animate-float">
+              <span class="material-symbols-outlined text-4xl text-blue-400 mb-2">school</span>
+              <span class="text-xs font-bold text-white text-center">Class of 2026</span>
+            </div>
+          </div>
+
         </div>
       </section>
 
     </main>
 
     <!-- ══════════════════ FOOTER ══════════════════ -->
-    <LandingFooter :nav-links="navLinks" />
+    <LandingFooter :nav-links="navLinks" class="bg-gray-950 border-t border-white/5" />
 
   </div>
 </template>
@@ -244,11 +222,8 @@
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import api from '@/services/api';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
-import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
-import LandingSteps from '@/components/landing/LandingSteps.vue';
 
 const { t } = useI18n();
 
@@ -260,26 +235,16 @@ const navLinks = computed(() => [
   { to: '/contact', label: t('nav.contact') },
 ]);
 
-// ── Hero stats ──
-const heroStats = computed(() => [
-  { value: '15+', label: t('landing.hero.stats.years') },
-  { value: '20k+', label: t('landing.hero.stats.alumni') },
-  { value: '1,200+', label: t('landing.hero.stats.class') },
-]);
-
 // ── Sticky header ──
 const scrolled = ref(false);
-const onScroll = () => { scrolled.value = window.scrollY > 20; };
+const onScroll = () => { scrolled.value = window.scrollY > 50; };
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }));
 onUnmounted(() => window.removeEventListener('scroll', onScroll));
 
-// ── Carousel ──
-const carouselRef = ref(null);
-const posts = ref([]);
-const loading = ref(false);
-const scrollLeft = () => carouselRef.value?.scrollBy({ left: -360, behavior: 'smooth' });
-const scrollRight = () => carouselRef.value?.scrollBy({ left: 360, behavior: 'smooth' });
-const formatDate = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+// ── Scroll to Bento ──
+const scrollToBento = () => {
+  document.getElementById('features-bento')?.scrollIntoView({ behavior: 'smooth' });
+};
 
 // ── Stats animation ──
 const aboutSectionRef = ref(null);
@@ -308,18 +273,7 @@ useIntersectionObserver(aboutSectionRef, ([{ isIntersecting }]) => {
   }
 }, { threshold: 0.3 });
 
-// ── Fetch posts ──
-const fetchPosts = async () => {
-  try {
-    loading.value = true;
-    const res = await api.get('/posts');
-    if (res.data.success) posts.value = res.data.data.posts;
-  } catch (e) { console.error(e); }
-  finally { loading.value = false; }
-};
 onMounted(() => {
-  fetchPosts();
-  
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -336,25 +290,45 @@ onMounted(() => {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&display=swap');
+
+.font-montserrat {
+  font-family: 'Montserrat', sans-serif;
+}
+
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(30px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in-up { animation: fade-in-up 0.9s ease-out forwards; }
+.animate-fade-in-up { 
+  opacity: 0;
+  animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+}
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-8px); }
+  50%       { transform: translateY(-10px); }
 }
-.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-float { animation: float 5s ease-in-out infinite; }
 
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 8s ease-in-out infinite;
+}
 
+/* Bento Box Styles */
+.bento-card {
+  @apply relative overflow-hidden rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-md transition-all duration-500 hover:border-white/10 hover:bg-white/[0.04] shadow-2xl;
+}
+
+/* Reveal Animation on Scroll */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1), transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateY(40px);
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
 
