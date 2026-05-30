@@ -393,7 +393,7 @@ const formatDate = (dateString) => {
 };
 
 const getCategoryLabel = (catVal) => {
-  const cat = categories.find(c => c.value === catVal);
+  const cat = categories.value.find(c => c.value === catVal);
   return cat ? cat.label : catVal;
 };
 
