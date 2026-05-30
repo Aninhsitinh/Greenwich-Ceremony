@@ -26,9 +26,8 @@ export function useStaffDashboard() {
   const bottomNavigation = computed(() => [
     { path: '/staff', icon: 'home', label: t('staff.nav_home') },
     { path: '/staff/qr-scanner', icon: 'qr_code_scanner', label: t('staff.nav_scan') },
+    { path: '/staff/seat-management', icon: 'event_seat', label: t('staff.nav_seat', 'Seats') },
     { path: '/staff/gown-collection', icon: 'checkroom', label: t('staff.nav_gown') },
-    { path: '/staff/logistics', icon: 'inventory_2', label: t('staff.nav_logistics') },
-    { path: '/staff/finance', icon: 'payments', label: t('staff.nav_refunds') },
     { path: '/staff/student-list', icon: 'group', label: t('staff.nav_students') }
   ]);
 
