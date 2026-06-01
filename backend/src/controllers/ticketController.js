@@ -81,6 +81,8 @@ export const generateTicket = async (req, res, next) => {
         // Update user journey status
         await updateJourneyStatus(req.user.id, { ticketGenerated: true });
 
+        await invalidateCache('tickets:');
+
         res.status(201).json(
             formatResponse(true, 'Ticket generated successfully', { ticket })
         );
@@ -94,17 +96,20 @@ export const generateTicket = async (req, res, next) => {
 // @access  Private
 export const getMyTickets = async (req, res, next) => {
     try {
-        const tickets = await prisma.ticket.findMany({
-            where: { userId: req.user.id },
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true, profilePhoto: true }
-                },
-                scannedBy: {
-                    select: { fullName: true }
+        const cacheKey = `tickets:me:${req.user.id}`;
+        const tickets = await withCache(cacheKey, async () => {
+            return await prisma.ticket.findMany({
+                where: { userId: req.user.id },
+                include: {
+                    user: {
+                        select: { fullName: true, email: true, studentId: true, profilePhoto: true }
+                    },
+                    scannedBy: {
+                        select: { fullName: true }
+                    }
                 }
-            }
-        });
+            });
+        }, 60); // 1 minute cache
 
         const mappedTickets = tickets.map(t => ({ ...t, userId: t.user }));
 
@@ -335,6 +340,7 @@ export const scanTicket = async (req, res, next) => {
         // Invalidate dashboard and ceremony statistics cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('tickets:');
 
         res.status(200).json(
             formatResponse(true, 'Ticket scanned successfully', { ticket: ticketObj })
@@ -361,22 +367,28 @@ export const getAllTickets = async (req, res, next) => {
             where.ticketType = ticketType;
         }
 
-        const tickets = await prisma.ticket.findMany({
-            where,
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true }
+        const cacheKey = `tickets:all:p${parsedPage}:l${parsedLimit}:s${isScanned}:t${ticketType || 'all'}`;
+        const cachedData = await withCache(cacheKey, async () => {
+            const raw = await prisma.ticket.findMany({
+                where,
+                include: {
+                    user: {
+                        select: { fullName: true, email: true, studentId: true }
+                    },
+                    scannedBy: {
+                        select: { fullName: true }
+                    }
                 },
-                scannedBy: {
-                    select: { fullName: true }
-                }
-            },
-            take: parsedLimit,
-            skip: (parsedPage - 1) * parsedLimit,
-            orderBy: { createdAt: 'desc' }
-        });
+                take: parsedLimit,
+                skip: (parsedPage - 1) * parsedLimit,
+                orderBy: { createdAt: 'desc' }
+            });
+            const totalCount = await prisma.ticket.count({ where });
+            return { raw, totalCount };
+        }, 60); // 1 min cache
 
-        const count = await prisma.ticket.count({ where });
+        const tickets = cachedData.raw;
+        const count = cachedData.totalCount;
 
         const mappedTickets = tickets.map(t => ({ ...t, userId: t.user }));
 

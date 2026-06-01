@@ -68,6 +68,7 @@ export const createRegistration = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(201).json(
             formatResponse(true, 'Registration created successfully', { registration })
@@ -82,23 +83,26 @@ export const createRegistration = async (req, res, next) => {
 // @access  Private
 export const getMyRegistration = async (req, res, next) => {
     try {
-        const registrationRaw = await prisma.registration.findFirst({
-            where: { userId: req.user.id },
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true, profilePhoto: true }
-                },
-                gownCollections: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 1,
-                    include: {
-                        collectionConfirmedBy: {
-                            select: { fullName: true }
+        const cacheKey = `registration:me:${req.user.id}`;
+        const registrationRaw = await withCache(cacheKey, async () => {
+            return await prisma.registration.findFirst({
+                where: { userId: req.user.id },
+                include: {
+                    user: {
+                        select: { fullName: true, email: true, studentId: true, profilePhoto: true }
+                    },
+                    gownCollections: {
+                        orderBy: { createdAt: 'desc' },
+                        take: 1,
+                        include: {
+                            collectionConfirmedBy: {
+                                select: { fullName: true }
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+        }, 60); // 1 minute cache
 
         if (!registrationRaw) {
             return res.status(200).json(
@@ -275,6 +279,7 @@ export const updateRegistration = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, 'Registration updated successfully', { registration })
@@ -373,6 +378,7 @@ export const cancelRegistration = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, 'Registration and all associated records cancelled successfully')
@@ -399,26 +405,34 @@ export const getAllRegistrations = async (req, res, next) => {
             where.registrationStatus = status;
         }
 
-        const registrationsRaw = await prisma.registration.findMany({
-            where,
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true, major: true, classOf: true }
-                },
-                gownCollections: {
-                    orderBy: { createdAt: 'desc' },
-                    take: 1,
-                    include: {
-                        collectionConfirmedBy: {
-                            select: { fullName: true }
+        const cacheKey = `registrations:all:p${parsedPage}:l${parsedLimit}:s${status || 'all'}`;
+        const cachedData = await withCache(cacheKey, async () => {
+            const raw = await prisma.registration.findMany({
+                where,
+                include: {
+                    user: {
+                        select: { fullName: true, email: true, studentId: true, major: true, classOf: true }
+                    },
+                    gownCollections: {
+                        orderBy: { createdAt: 'desc' },
+                        take: 1,
+                        include: {
+                            collectionConfirmedBy: {
+                                select: { fullName: true }
+                            }
                         }
                     }
-                }
-            },
-            take: parsedLimit,
-            skip: (parsedPage - 1) * parsedLimit,
-            orderBy: { createdAt: 'desc' }
-        });
+                },
+                take: parsedLimit,
+                skip: (parsedPage - 1) * parsedLimit,
+                orderBy: { createdAt: 'desc' }
+            });
+            const totalCount = await prisma.registration.count({ where });
+            return { raw, totalCount };
+        }, 60); // 1 minute cache
+
+        const registrationsRaw = cachedData.raw;
+        const count = cachedData.totalCount;
 
         // Flatten logistics data from gownCollections[0] back to registration object for frontend compatibility
         const registrations = registrationsRaw.map(reg => {
@@ -432,8 +446,6 @@ export const getAllRegistrations = async (req, res, next) => {
                 collectionConfirmedBy: gown.collectionConfirmedBy || null
             };
         });
-
-        const count = await prisma.registration.count({ where });
 
         res.status(200).json(
             formatResponse(true, 'Registrations retrieved successfully', {
@@ -530,6 +542,7 @@ export const toggleRegistrationStatus = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, `Registration status updated to ${status}`, { registration: updatedRegistration })
@@ -575,6 +588,7 @@ export const confirmRegistration = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, 'Registration confirmed successfully', { registration: updatedRegistration })
@@ -671,6 +685,7 @@ export const updateLogisticsStatus = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, 'Logistics status updated successfully', { registration: updatedRegistration })
@@ -764,6 +779,7 @@ export const confirmSelfCollection = async (req, res, next) => {
         // Invalidate stats cache
         await invalidateCache('staff:dashboard_stats');
         await invalidateCache('mc:ceremony_overview');
+        await invalidateCache('registration');
 
         res.status(200).json(
             formatResponse(true, 'Collection status updated successfully', { registration: updatedRegistration })
