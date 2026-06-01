@@ -4,7 +4,7 @@ import { generateQRCode, generateTicketNumber } from '../utils/generateQR.js';
 import { updateJourneyStatus } from '../utils/journeyHelpers.js';
 import { logAuditAction } from '../utils/auditLogger.js';
 import jwt from 'jsonwebtoken';
-import { invalidateCache } from '../utils/cache.js';
+import { invalidateCache, withCache } from '../utils/cache.js';
 
 // @desc    Generate ticket for registered user
 // @route   POST /api/tickets/generate

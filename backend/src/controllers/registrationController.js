@@ -1,6 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse } from '../utils/helpers.js';
-import { invalidateCache } from '../utils/cache.js';
+import { invalidateCache, withCache } from '../utils/cache.js';
 
 // @desc    Create ceremony registration
 // @route   POST /api/registrations
