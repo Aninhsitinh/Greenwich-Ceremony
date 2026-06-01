@@ -17,8 +17,8 @@
         <!-- Logo -->
         <div class="flex items-center gap-4 group cursor-pointer">
           <div class="relative w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm group-hover:border-blue-500/50 transition-colors duration-500 shadow-sm dark:shadow-none">
-            <img src="@/assets/images/Logo Greenwich Light.png" alt="UoG" class="w-8 h-8 object-contain dark:hidden" />
-            <img src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain hidden dark:block" />
+            <img loading="lazy" src="@/assets/images/Logo Greenwich Light.png" alt="UoG" class="w-8 h-8 object-contain dark:hidden" />
+            <img loading="lazy" src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain hidden dark:block" />
             <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/10 dark:from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
           </div>
           <div>
@@ -186,7 +186,7 @@
           <div class="columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
             <div v-for="(img, idx) in galleryImages" :key="idx" class="break-inside-avoid reveal" :style="{ transitionDelay: `${idx * 100}ms` }">
               <div @click="openLightbox(img)" class="relative group overflow-hidden rounded-2xl md:rounded-3xl border border-gray-200 dark:border-white/10 shadow-lg dark:shadow-2xl bg-gray-100 dark:bg-white/5 cursor-pointer">
-                <img :src="img.src" :alt="'Greenwich Memory ' + (idx + 1)" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <img loading="lazy" :src="img.src" :alt="'Greenwich Memory ' + (idx + 1)" class="w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
                   <p class="text-white font-bold text-sm lg:text-base translate-y-4 group-hover:translate-y-0 transition-transform duration-500">{{ img.caption }}</p>
                 </div>
@@ -246,7 +246,7 @@
             
             <!-- Image Container -->
             <div class="relative max-w-7xl max-h-[90vh] flex flex-col items-center animate-scaleUp pointer-events-none">
-              <img :src="selectedImage?.src" :alt="selectedImage?.caption" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10 pointer-events-auto" />
+              <img loading="lazy" :src="selectedImage?.src" :alt="selectedImage?.caption" class="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10 pointer-events-auto" />
               <div class="mt-6 px-6 py-3 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
                 <p class="text-white font-bold text-lg tracking-wide">{{ selectedImage?.caption }}</p>
               </div>

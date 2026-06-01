@@ -102,4 +102,18 @@ export default defineConfig({
       }
     },
   },
+  build: {
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-vue': ['vue', 'vue-router', 'pinia'],
+          'vendor-ui': ['vue-toastification'],
+          'vendor-charts': ['chart.js', 'vue-chartjs', 'apexcharts', 'vue3-apexcharts'],
+          'vendor-qr': ['html5-qrcode', 'qrcode', 'qr-code-styling'],
+          'vendor-utils': ['axios', 'html2canvas', 'socket.io-client', 'canvas-confetti']
+        }
+      }
+    }
+  }
 })

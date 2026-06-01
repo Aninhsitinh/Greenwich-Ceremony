@@ -70,7 +70,7 @@
             <div class="p-4 bg-gray-50/50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden">
-                  <img v-if="post.author?.profilePhoto" :src="getFileUrl(post.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
+                  <img loading="lazy" v-if="post.author?.profilePhoto" :src="getFileUrl(post.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
                   <span v-else>{{ post.author?.fullName?.charAt(0).toUpperCase() }}</span>
                 </div>
                 <div>
@@ -102,7 +102,7 @@
                 <h3 class="font-extrabold text-gray-900 dark:text-white text-base">{{ post.title }}</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">{{ post.content }}</p>
                 <div v-if="post.coverImage" class="w-full rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900 mt-2 flex justify-center">
-                  <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[400px] object-contain" />
+                  <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-auto max-h-[400px] object-contain" />
                 </div>
               </div>
 
@@ -187,7 +187,7 @@
             <label class="text-xs font-bold text-gray-400 uppercase">{{ $t('community.image', 'Cover Image') }}</label>
             
             <div v-if="announcement.coverImage" class="relative rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 max-h-[400px] flex justify-center bg-gray-100 dark:bg-gray-900">
-              <img :src="getFileUrl(announcement.coverImage)" class="w-full h-auto max-h-[400px] object-contain" />
+              <img loading="lazy" :src="getFileUrl(announcement.coverImage)" class="w-full h-auto max-h-[400px] object-contain" />
               <button 
                 type="button"
                 @click="removeImage"

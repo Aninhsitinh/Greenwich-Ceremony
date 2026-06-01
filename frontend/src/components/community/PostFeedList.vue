@@ -38,7 +38,7 @@
         <div class="p-4 flex items-center justify-between border-b border-gray-50 dark:border-gray-700/50">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden">
-              <img v-if="post.author?.profilePhoto" :src="getFileUrl(post.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
+              <img loading="lazy" v-if="post.author?.profilePhoto" :src="getFileUrl(post.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
               <span v-else>{{ post.author?.fullName?.charAt(0).toUpperCase() }}</span>
             </div>
             <div>
@@ -77,7 +77,7 @@
 
           <div class="gallery-scroll w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
             <div v-for="(img, idx) in post.images" :key="idx" class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
-              <img :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
+              <img loading="lazy" :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
               <div v-if="post.images.length > 1" class="absolute top-4 right-4 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md border border-white/10 z-10">
                 {{ idx + 1 }} / {{ post.images.length }}
               </div>
@@ -85,7 +85,7 @@
           </div>
         </div>
         <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-black flex justify-center mt-2 h-80 sm:h-96 md:h-[500px]">
-          <img :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
+          <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
         </div>
 
         <!-- Post Content -->
@@ -153,7 +153,7 @@
               class="flex gap-2.5 items-start"
             >
               <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold overflow-hidden flex-shrink-0 text-xs">
-                <img v-if="comment.author?.profilePhoto" :src="getFileUrl(comment.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
+                <img loading="lazy" v-if="comment.author?.profilePhoto" :src="getFileUrl(comment.author.profilePhoto)" alt="Avatar" class="w-full h-full object-cover" />
                 <span v-else>{{ comment.author?.fullName?.charAt(0).toUpperCase() }}</span>
               </div>
               <div class="flex-1 bg-white dark:bg-gray-800 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700/50 shadow-sm relative group">
