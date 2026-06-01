@@ -19,21 +19,24 @@ export const getPosts = async (req, res, next) => {
             where.category = category;
         }
 
-        const posts = await prisma.post.findMany({
-            where,
-            orderBy: { createdAt: 'desc' },
-            include: {
-                author: {
-                    select: { id: true, fullName: true, role: true, profilePhoto: true }
-                },
-                likes: {
-                    select: { userId: true }
-                },
-                _count: {
-                    select: { comments: true }
+        const cacheKey = `posts:list:${category || 'all'}`;
+        const posts = await withCache(cacheKey, async () => {
+            return await prisma.post.findMany({
+                where,
+                orderBy: { createdAt: 'desc' },
+                include: {
+                    author: {
+                        select: { id: true, fullName: true, role: true, profilePhoto: true }
+                    },
+                    likes: {
+                        select: { userId: true }
+                    },
+                    _count: {
+                        select: { comments: true }
+                    }
                 }
-            }
-        });
+            });
+        }, 120); // 2 minutes cache
 
         res.status(200).json(
             formatResponse(true, 'Posts retrieved successfully', { posts })
@@ -50,28 +53,31 @@ export const getPost = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        const post = await prisma.post.findUnique({
-            where: { id },
-            include: {
-                author: {
-                    select: { id: true, fullName: true, role: true, profilePhoto: true }
-                },
-                likes: {
-                    select: { userId: true }
-                },
-                comments: {
-                    where: {
-                        status: 'approved'
+        const cacheKey = `posts:detail:${id}`;
+        const post = await withCache(cacheKey, async () => {
+            return await prisma.post.findUnique({
+                where: { id },
+                include: {
+                    author: {
+                        select: { id: true, fullName: true, role: true, profilePhoto: true }
                     },
-                    orderBy: { createdAt: 'asc' },
-                    include: {
-                        author: {
-                            select: { id: true, fullName: true, role: true, profilePhoto: true }
+                    likes: {
+                        select: { userId: true }
+                    },
+                    comments: {
+                        where: {
+                            status: 'approved'
+                        },
+                        orderBy: { createdAt: 'asc' },
+                        include: {
+                            author: {
+                                select: { id: true, fullName: true, role: true, profilePhoto: true }
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
+        }, 120); // 2 minutes cache
 
         if (!post) {
             return res.status(404).json(formatResponse(false, 'Post not found'));
