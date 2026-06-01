@@ -80,6 +80,8 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    /* Prevent the 300ms click delay on mobile touch devices */
+    touch-action: manipulation;
 }
 
 html {
@@ -120,6 +122,10 @@ body {
     color: var(--text-primary-light);
     line-height: 1.6;
     overflow-x: hidden;
+    /* Prevent pull-to-refresh on mobile if not explicitly handled */
+    overscroll-behavior-y: none;
+    /* Smooth momentum scrolling for iOS */
+    -webkit-overflow-scrolling: touch;
 }
 
 .dark body,
