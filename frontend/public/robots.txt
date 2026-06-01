@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /programs
+Allow: /contact
+Allow: /faq
+
+Disallow: /admin/
+Disallow: /staff/
+Disallow: /student/
+Disallow: /mc/
+Disallow: /login
+Disallow: /forgot-password
+
+Sitemap: https://greenwich-ceremony-hrae.vercel.app/sitemap.xml
