@@ -8,10 +8,7 @@
 
       <!-- ═══════════════ LEFT PANEL: Student List ═══════════════ -->
       <div 
-        :class="[
-          'flex flex-col h-full overflow-hidden transition-all duration-300',
-          selectedStudent ? 'hidden lg:flex lg:w-1/2 xl:w-[55%] border-r border-gray-200 dark:border-gray-700' : 'flex w-full'
-        ]"
+        class="flex flex-col h-full overflow-hidden w-full transition-all duration-300"
       >
         <!-- Header -->
         <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/20 flex-shrink-0">
@@ -20,10 +17,6 @@
               <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Student Management</h1>
               <p class="text-sm text-gray-500 dark:text-gray-400">Manage all student records and registrations</p>
             </div>
-            <button @click="showAddModal = true" class="btn btn-primary py-2 px-4 text-sm">
-              <span class="material-symbols-outlined text-lg">person_add</span>
-              <span class="hidden sm:inline">Add Student</span>
-            </button>
           </div>
 
           <!-- Stats Row -->
@@ -161,24 +154,19 @@
         </div>
       </div>
 
-      <!-- ═══════════════ RIGHT PANEL: Student Detail ═══════════════ -->
-      <transition name="panel-slide">
-        <StudentDetailPanel
-          v-if="selectedStudent"
-          :student="selectedStudent"
-          @close="selectedStudent = null"
-          @edit="editStudent"
-          @delete="deleteStudent"
-        />
-      </transition>
-
-      <!-- Empty right panel hint (desktop) -->
-      <div v-if="!selectedStudent" class="hidden lg:flex flex-1 items-center justify-center bg-gray-50/50 dark:bg-gray-900/20 border-l border-gray-100 dark:border-gray-800">
-        <div class="text-center text-gray-400 dark:text-gray-600">
-          <span class="material-symbols-outlined text-6xl mb-3 block">person_search</span>
-          <p class="font-semibold text-sm">Select a student to view details</p>
+      <!-- ═══════════════ MODAL: Student Detail ═══════════════ -->
+      <transition name="modal-fade">
+        <div v-if="selectedStudent" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-sm" @click.self="selectedStudent = null">
+          <div class="w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full transform transition-all">
+            <StudentDetailPanel
+              :student="selectedStudent"
+              @close="selectedStudent = null"
+              @edit="editStudent"
+              @delete="deleteStudent"
+            />
+          </div>
         </div>
-      </div>
+      </transition>
     </div>
   </ResponsiveLayout>
 </template>
@@ -233,8 +221,6 @@ const {
 .animate-fade-in { animation: fadeIn 0.3s ease-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-.panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
-.panel-slide-leave-active { transition: all 0.2s ease; }
-.panel-slide-enter-from { transform: translateX(24px); opacity: 0; }
-.panel-slide-leave-to { transform: translateX(24px); opacity: 0; }
+.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.3s ease; }
+.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
 </style>

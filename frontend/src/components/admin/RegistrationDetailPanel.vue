@@ -1,12 +1,9 @@
 <template>
-  <div class="flex flex-col w-full lg:flex-1 h-full overflow-hidden bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
+  <div class="flex flex-col w-full max-h-[90vh] overflow-hidden bg-white dark:bg-gray-900">
     <!-- Panel Header -->
     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 flex-shrink-0">
-      <button @click="$emit('close')" class="lg:hidden p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors">
-        <span class="material-symbols-outlined">arrow_back</span>
-      </button>
       <h2 class="font-bold text-gray-900 dark:text-white text-lg flex-1">Registration Detail</h2>
-      <button @click="$emit('close')" class="hidden lg:flex p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors">
+      <button @click="$emit('close')" class="p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 transition-colors">
         <span class="material-symbols-outlined">close</span>
       </button>
     </div>

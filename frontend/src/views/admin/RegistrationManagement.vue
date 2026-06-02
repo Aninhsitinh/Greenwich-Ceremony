@@ -8,10 +8,7 @@
 
       <!-- ═══ LEFT PANEL: Registration List ═══ -->
       <div
-        :class="[
-          'flex flex-col h-full overflow-hidden transition-all duration-300',
-          selectedReg ? 'hidden lg:flex lg:w-1/2 xl:w-[55%] border-r border-gray-200 dark:border-gray-700' : 'flex w-full'
-        ]"
+        class="flex flex-col h-full overflow-hidden w-full transition-all duration-300"
       >
         <!-- Header & Stats -->
         <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/20 flex-shrink-0">
@@ -137,24 +134,19 @@
         </div>
       </div>
 
-      <!-- ═══ RIGHT PANEL: Registration Detail ═══ -->
-      <transition name="panel-slide">
-        <RegistrationDetailPanel
-          v-if="selectedReg"
-          :reg="selectedReg"
-          @close="selectedReg = null"
-          @approve="approveRegistration"
-          @reject="rejectRegistration"
-        />
-      </transition>
-
-      <!-- Empty right panel hint -->
-      <div v-if="!selectedReg" class="hidden lg:flex flex-1 items-center justify-center bg-gray-50/50 dark:bg-gray-900/20 border-l border-gray-100 dark:border-gray-800">
-        <div class="text-center text-gray-400 dark:text-gray-600">
-          <span class="material-symbols-outlined text-6xl mb-3 block">how_to_reg</span>
-          <p class="font-semibold text-sm">Select a registration to view details</p>
+      <!-- ═══ MODAL: Registration Detail ═══ -->
+      <transition name="modal-fade">
+        <div v-if="selectedReg" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-sm" @click.self="selectedReg = null">
+          <div class="w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full transform transition-all">
+            <RegistrationDetailPanel
+              :reg="selectedReg"
+              @close="selectedReg = null"
+              @approve="approveRegistration"
+              @reject="rejectRegistration"
+            />
+          </div>
         </div>
-      </div>
+      </transition>
     </div>
   </ResponsiveLayout>
 </template>
@@ -214,8 +206,6 @@ const {
 .animate-fade-in { animation: fadeIn 0.3s ease-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-.panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
-.panel-slide-leave-active { transition: all 0.2s ease; }
-.panel-slide-enter-from { transform: translateX(24px); opacity: 0; }
-.panel-slide-leave-to { transform: translateX(24px); opacity: 0; }
+.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.3s ease; }
+.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
 </style>
