@@ -1,35 +1,35 @@
 <template>
-  <div class="h-screen w-screen bg-slate-950 overflow-hidden relative flex flex-col items-center justify-center font-sans text-white">
+  <div class="h-screen w-screen bg-primary-dark overflow-hidden relative flex flex-col items-center justify-center font-sans text-white">
     
-    <!-- Gold Confetti Canvas (60FPS Light-weight Animation) -->
+    <!-- UoG Confetti Canvas (60FPS Light-weight Animation) -->
     <canvas ref="confettiCanvas" class="absolute inset-0 z-10 pointer-events-none opacity-80"></canvas>
 
-    <!-- Royal Gold Border -->
-    <div class="absolute inset-6 border-[3px] border-double border-amber-500/30 rounded-3xl pointer-events-none z-30 shadow-[inset_0_0_20px_rgba(245,158,11,0.05)]">
-      <div class="absolute inset-[-1.5px] border border-amber-500/15 rounded-3xl"></div>
+    <!-- Royal UoG Border -->
+    <div class="absolute inset-6 border-[3px] border-double border-primary/40 rounded-3xl pointer-events-none z-30 shadow-[inset_0_0_20px_rgba(0,94,184,0.15)]">
+      <div class="absolute inset-[-1.5px] border border-primary/20 rounded-3xl"></div>
       
       <!-- Corners decoration -->
-      <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-amber-400 rounded-tl-lg"></div>
-      <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-amber-400 rounded-tr-lg"></div>
-      <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-amber-400 rounded-bl-lg"></div>
-      <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-amber-400 rounded-br-lg"></div>
+      <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-accent-turquoise rounded-tl-lg"></div>
+      <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-accent-turquoise rounded-tr-lg"></div>
+      <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-accent-turquoise rounded-bl-lg"></div>
+      <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-accent-turquoise rounded-br-lg"></div>
       
       <!-- Moving light sweep effect -->
-      <div class="absolute top-0 left-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-amber-300 to-transparent animate-light-sweep-horizontal"></div>
-      <div class="absolute bottom-0 right-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-amber-300 to-transparent animate-light-sweep-horizontal-reverse"></div>
+      <div class="absolute top-0 left-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-primary-light to-transparent animate-light-sweep-horizontal"></div>
+      <div class="absolute bottom-0 right-0 w-32 h-[3px] bg-gradient-to-r from-transparent via-primary-light to-transparent animate-light-sweep-horizontal-reverse"></div>
     </div>
 
     <!-- Dynamic Ambient Background Orbs -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-      <div class="absolute top-[-20%] left-[-20%] w-[1000px] h-[1000px] bg-indigo-600/15 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow"></div>
-      <div class="absolute bottom-[-20%] right-[-20%] w-[1000px] h-[1000px] bg-amber-500/10 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow" style="animation-delay: 4s;"></div>
+      <div class="absolute top-[-20%] left-[-20%] w-[1000px] h-[1000px] bg-primary/20 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow"></div>
+      <div class="absolute bottom-[-20%] right-[-20%] w-[1000px] h-[1000px] bg-accent-turquoise/15 rounded-full blur-[140px] mix-blend-screen animate-pulse-slow" style="animation-delay: 4s;"></div>
     </div>
 
     <!-- Header Logo -->
     <div class="absolute top-16 left-0 right-0 flex justify-center z-20">
       <div class="flex flex-col items-center">
-        <h1 class="text-3xl font-extralight tracking-[0.5em] text-amber-400 uppercase drop-shadow-[0_2px_10px_rgba(245,158,11,0.3)]">Greenwich</h1>
-        <h2 class="text-lg font-light tracking-[0.4em] text-blue-200/70 uppercase mt-2">Graduation Ceremony</h2>
+        <h1 class="text-3xl font-extralight tracking-[0.5em] text-white uppercase drop-shadow-[0_2px_10px_rgba(255,255,255,0.3)]">Greenwich</h1>
+        <h2 class="text-lg font-light tracking-[0.4em] text-primary-light uppercase mt-2">Graduation Ceremony</h2>
       </div>
     </div>
 
@@ -43,34 +43,49 @@
           <!-- Profile Photo with Glowing Ring -->
           <div class="mb-12 relative">
             <!-- Glowing gradient background ring -->
-            <div class="absolute -inset-3 bg-gradient-to-tr from-indigo-500 via-amber-400 to-orange-500 rounded-full blur-lg opacity-85 animate-spin-slow"></div>
+            <div class="absolute -inset-3 bg-gradient-to-tr from-primary via-primary-light to-accent-turquoise rounded-full blur-lg opacity-85 animate-spin-slow"></div>
             
-            <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full p-2.5 bg-slate-900 shadow-[0_0_50px_rgba(0,0,0,0.8)] ring-1 ring-white/10">
+            <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full p-2.5 bg-primary-dark shadow-[0_0_50px_rgba(0,3,61,0.8)] ring-1 ring-white/20">
               <img 
                 :src="getProfilePicture(currentStudent.profilePhoto, currentStudent.studentName || currentStudent.fullName)" 
                 @error="handleImageError"
-                class="w-full h-full object-cover rounded-full border-4 border-slate-950 relative z-10"
+                class="w-full h-full object-cover rounded-full border-4 border-primary-dark relative z-10"
                 alt="Graduate Profile"
               />
             </div>
           </div>
 
           <!-- Student Name (Cinematic Text Gradient & Reveal) -->
-          <h2 class="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-100 to-amber-400 mb-8 tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] uppercase leading-tight cinematic-text">
+          <h2 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-blue-50 to-primary-light mb-8 tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] uppercase leading-tight cinematic-text">
             {{ currentStudent.studentName || currentStudent.fullName }}
           </h2>
           
           <!-- Class & Major Badge Capsule -->
-          <div class="flex flex-col md:flex-row items-center justify-center gap-6 mt-4">
-            <div class="px-8 py-3.5 rounded-2xl border border-indigo-500/30 bg-indigo-950/40 backdrop-blur-md shadow-[0_0_20px_rgba(99,102,241,0.15)]">
-              <span class="text-indigo-200 text-2xl md:text-3xl font-mono tracking-widest">
+          <div class="flex flex-col md:flex-row items-center justify-center gap-5 mt-2">
+            <div class="px-6 py-3 rounded-2xl border border-primary/50 bg-primary/20 backdrop-blur-md shadow-[0_0_20px_rgba(0,94,184,0.15)]">
+              <span class="text-primary-light text-xl md:text-2xl font-mono tracking-widest">
                 {{ currentStudent.studentId }}
               </span>
             </div>
-            <div class="hidden md:block w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.9)] animate-pulse"></div>
-            <div class="px-8 py-3.5 rounded-2xl border border-amber-500/30 bg-amber-950/30 backdrop-blur-md shadow-[0_0_20px_rgba(245,158,11,0.1)]">
-              <span class="text-amber-300 text-2xl md:text-3xl font-medium tracking-wide">
+            <div class="hidden md:block w-3 h-3 rounded-full bg-accent-turquoise shadow-[0_0_15px_rgba(58,221,194,0.8)] animate-pulse"></div>
+            <div class="px-6 py-3 rounded-2xl border border-accent-turquoise/40 bg-accent-turquoise/15 backdrop-blur-md shadow-[0_0_20px_rgba(58,221,194,0.15)]">
+              <span class="text-white text-xl md:text-2xl font-medium tracking-wide">
                 {{ currentStudent.major }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Job Info Badge (if available) -->
+          <div v-if="currentStudent.jobPosition || currentStudent.jobCompany" 
+               class="mt-6 flex items-center justify-center animate-fade-in-up" style="animation-delay: 0.2s">
+            <div class="flex items-center gap-3 px-6 py-3 rounded-full border border-white/10 bg-white/5 backdrop-blur-md shadow-lg shadow-black/20">
+              <span class="material-symbols-outlined text-primary-light text-2xl">work</span>
+              <span v-if="currentStudent.jobPosition" class="text-white/90 text-lg md:text-xl font-medium tracking-wide">
+                {{ currentStudent.jobPosition }}
+              </span>
+              <span v-if="currentStudent.jobPosition && currentStudent.jobCompany" class="text-white/30 mx-1 text-xl">|</span>
+              <span v-if="currentStudent.jobCompany" class="text-accent-turquoise text-lg md:text-xl font-bold tracking-wide">
+                {{ currentStudent.jobCompany }}
               </span>
             </div>
           </div>
@@ -81,32 +96,32 @@
         <div v-else key="idle" class="flex flex-col items-center justify-center text-center">
           <div class="relative mb-10">
             <!-- Giant pulsing background glow -->
-            <div class="absolute -inset-10 bg-indigo-500/15 blur-3xl rounded-full animate-pulse-slow"></div>
-            <div class="material-symbols-outlined text-9xl text-amber-400 drop-shadow-[0_0_35px_rgba(245,158,11,0.5)]">school</div>
+            <div class="absolute -inset-10 bg-primary/20 blur-3xl rounded-full animate-pulse-slow"></div>
+            <div class="material-symbols-outlined text-9xl text-white drop-shadow-[0_0_35px_rgba(255,255,255,0.4)]">school</div>
           </div>
-          <p class="text-3xl md:text-4xl tracking-[0.5em] font-light text-blue-100/90 uppercase animate-pulse">Welcome to the Ceremony</p>
+          <p class="text-3xl md:text-4xl tracking-[0.5em] font-light text-primary-light uppercase animate-pulse">Welcome to the Ceremony</p>
         </div>
       </Transition>
 
     </div>
     
     <!-- Next-up Ticker at bottom -->
-    <div class="absolute bottom-12 left-0 right-0 z-20 bg-slate-950/65 backdrop-blur-md py-3 border-y border-amber-500/20 overflow-hidden select-none">
-      <div class="whitespace-nowrap inline-block animate-marquee text-amber-300/80 font-mono tracking-[0.15em] text-xs uppercase">
-        <span class="mx-8">🎓 Greenwich Graduation Ceremony Class of 2026</span>
+    <div class="absolute bottom-12 left-0 right-0 z-20 bg-primary-dark/90 backdrop-blur-md py-3 border-y border-primary/30 overflow-hidden select-none">
+      <div class="whitespace-nowrap inline-block animate-marquee text-primary-light font-mono tracking-[0.15em] text-xs uppercase">
+        <span class="mx-8">🎓 Greenwich Graduation Ceremony Class of {{ new Date().getFullYear() }}</span>
         <span class="mx-8">•</span>
         <span class="mx-8">Celebrating Academic Excellence and Student Journeys</span>
         <span class="mx-8">•</span>
-        <span v-if="liveTickerMsg" class="mx-8 text-white font-bold bg-amber-500/20 px-3 py-1 rounded border border-amber-400/30 animate-pulse">✨ Presenting: {{ liveTickerMsg }} ✨</span>
+        <span v-if="liveTickerMsg" class="mx-8 text-primary-dark font-bold bg-accent-turquoise px-3 py-1 rounded border border-accent-turquoise/50 animate-pulse">✨ Presenting: {{ liveTickerMsg }} ✨</span>
         <span v-else class="mx-8">Honoring the Graduates of Greenwich Vietnam</span>
         <span class="mx-8">•</span>
-        <span class="mx-8">Greenwich Graduation Ceremony Class of 2026</span>
+        <span class="mx-8">Greenwich Graduation Ceremony Class of {{ new Date().getFullYear() }}</span>
         <span class="mx-8">•</span>
       </div>
     </div>
 
     <!-- Footer Decorative Line -->
-    <div class="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-indigo-700 via-amber-500 to-indigo-700"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-primary-dark via-primary-light to-primary-dark"></div>
   </div>
 </template>
 
@@ -135,7 +150,7 @@ const handleImageError = (e) => {
   e.target.src = createAvatarUrl(currentStudent.value?.studentName || currentStudent.value?.fullName);
 };
 
-// Canvas Gold Confetti Particle Loop
+// Canvas UoG Confetti Particle Loop
 const initConfetti = () => {
   const canvas = confettiCanvas.value;
   if (!canvas) return;
@@ -154,10 +169,10 @@ const initConfetti = () => {
   const particles = [];
 
   const colors = [
-    { front: '#ffd700', back: '#d4af37' }, // Shiny Gold
-    { front: '#f0e68c', back: '#b8860b' }, // Dark Gold
-    { front: '#ffffff', back: '#e0e0e0' }, // Silver
-    { front: '#fff8dc', back: '#cd853f' }  // Bronze-ish Gold
+    { front: '#005EB8', back: '#004A94' }, // UoG Blue
+    { front: '#3ABFF0', back: '#2A9FD0' }, // UoG Light Blue
+    { front: '#3ADDC2', back: '#28BFA5' }, // UoG Turquoise
+    { front: '#ffffff', back: '#e0e0e0' }  // Silver
   ];
 
   for (let i = 0; i < particleCount; i++) {
@@ -273,7 +288,7 @@ onUnmounted(() => {
   animation: spin-slow 20s linear infinite;
 }
 
-/* Gold border running lights */
+/* UoG border running lights */
 @keyframes light-sweep {
   0% { transform: translateX(-100%); }
   50%, 100% { transform: translateX(100vw); }
