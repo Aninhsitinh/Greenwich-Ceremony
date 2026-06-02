@@ -253,7 +253,7 @@ onUnmounted(() => {
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap');
 
 .font-sans {
-  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-family: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 /* Custom Animations */

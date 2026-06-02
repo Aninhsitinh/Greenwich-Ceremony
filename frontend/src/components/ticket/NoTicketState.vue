@@ -4,7 +4,7 @@
       <span class="material-symbols-outlined text-4xl text-primary">confirmation_number</span>
     </div>
     
-    <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white mb-2 font-lexend">No Ticket Found</h2>
+    <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white mb-2 font-display">No Ticket Found</h2>
     <p class="text-gray-500 dark:text-gray-400 mb-8 max-w-md mx-auto">
       Generate your digital graduation ticket to access the ceremony.
     </p>

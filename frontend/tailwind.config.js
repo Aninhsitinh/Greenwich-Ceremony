@@ -21,9 +21,9 @@ export default {
                 'background-dark': '#101622',
             },
             fontFamily: {
-                'display': ['DM Sans', 'Inter', 'sans-serif'],
-                'body': ['DM Sans', 'Inter', 'sans-serif'],
-                'greenwich': ['DM Sans', 'Montserrat', 'sans-serif'],
+                'display': ['Inter', 'Montserrat', 'sans-serif'],
+                'body': ['Montserrat', 'Inter', 'sans-serif'],
+                'greenwich': ['Montserrat', 'Inter', 'sans-serif'],
             },
             boxShadow: {
                 'navy': '0 4px 14px rgba(0, 3, 61, 0.35)', // Navy Blue

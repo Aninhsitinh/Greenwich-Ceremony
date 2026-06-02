@@ -66,7 +66,7 @@
             class="flex-1 accent-white h-0.5 bg-white/20 rounded-lg appearance-none cursor-pointer"
           />
           <span class="material-symbols-outlined text-white/70 text-xs select-none">zoom_in</span>
-          <span class="text-white text-[9px] font-black w-6 text-right select-none font-lexend">{{ parseFloat(zoomValue).toFixed(1) }}x</span>
+          <span class="text-white text-[9px] font-black w-6 text-right select-none font-display">{{ parseFloat(zoomValue).toFixed(1) }}x</span>
         </div>
 
         <!-- Error overlay -->

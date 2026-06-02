@@ -3,7 +3,7 @@
     <!-- Pay Now Button -->
     <div v-if="totalAmount > 0 && !paymentCompleted && !paymentPending" class="glass-card border-transparent p-6 sticky top-24 relative overflow-hidden bg-white dark:bg-black shadow-lg">
       <div class="absolute inset-0 mesh-gradient opacity-10 -z-10"></div>
-      <h3 class="font-extrabold text-black dark:text-white mb-4 font-lexend">{{ $t('student.payment_view.complete_payment') }}</h3>
+      <h3 class="font-extrabold text-black dark:text-white mb-4 font-display">{{ $t('student.payment_view.complete_payment') }}</h3>
       <p class="text-sm text-gray-500 mb-6 font-medium">{{ $t('student.payment_view.pay_desc') }}</p>
       
       <button 

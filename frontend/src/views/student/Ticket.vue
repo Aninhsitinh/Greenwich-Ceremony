@@ -19,7 +19,7 @@
       <!-- Loading State -->
       <div v-if="loading" class="glass-card p-12 text-center border-transparent">
         <div class="spinner spinner-primary mx-auto mb-4"></div>
-        <p class="text-gray-500 dark:text-gray-400 font-medium font-lexend">{{ $t('student.ticket_view.loading_ticket') }}</p>
+        <p class="text-gray-500 dark:text-gray-400 font-medium font-display">{{ $t('student.ticket_view.loading_ticket') }}</p>
       </div>
 
       <!-- No Ticket State -->

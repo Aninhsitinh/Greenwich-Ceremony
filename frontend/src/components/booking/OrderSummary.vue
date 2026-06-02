@@ -2,7 +2,7 @@
   <div class="glass-card border-transparent overflow-hidden bg-white dark:bg-black shadow-sm">
     <div class="p-6 border-b border-gray-100 dark:border-white/10 flex items-center gap-3">
       <span class="material-symbols-outlined text-primary">receipt_long</span>
-      <h2 class="text-xl font-extrabold text-black dark:text-white font-lexend">{{ $t('student.payment_view.booking_summary') }}</h2>
+      <h2 class="text-xl font-extrabold text-black dark:text-white font-display">{{ $t('student.payment_view.booking_summary') }}</h2>
     </div>
 
     <div class="p-6">

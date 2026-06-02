@@ -20,7 +20,7 @@
         
         <!-- Top Mode Header Row -->
         <div class="flex items-center justify-between pt-2">
-          <span class="text-white font-black text-lg tracking-tighter uppercase font-lexend">
+          <span class="text-white font-black text-lg tracking-tighter uppercase font-display">
             {{ $t('staff.qr_scanner_view.workstation_scanner') }}
           </span>
           <span class="px-3 py-1 bg-white/20 rounded-full text-[10px] font-black text-white uppercase tracking-widest border border-white/10">
