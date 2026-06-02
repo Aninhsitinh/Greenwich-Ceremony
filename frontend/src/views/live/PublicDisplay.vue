@@ -26,10 +26,13 @@
     </div>
 
     <!-- Header Logo -->
-    <div class="absolute top-16 left-0 right-0 flex justify-center z-20">
-      <div class="flex flex-col items-center">
-        <h1 class="text-3xl font-extralight tracking-[0.5em] text-white uppercase drop-shadow-[0_2px_10px_rgba(255,255,255,0.3)]">Greenwich</h1>
-        <h2 class="text-lg font-light tracking-[0.4em] text-primary-light uppercase mt-2">Graduation Ceremony</h2>
+    <div class="absolute top-12 left-0 right-0 flex justify-center z-20">
+      <div class="flex items-center gap-6">
+        <img src="@/assets/images/Logo Greenwich Light.png" alt="Greenwich Logo" class="h-16 md:h-20 drop-shadow-[0_0_20px_rgba(255,255,255,0.4)] animate-pulse-slow" />
+        <div class="flex flex-col items-start border-l border-white/20 pl-6">
+          <h1 class="text-3xl md:text-4xl font-extralight tracking-[0.4em] text-white uppercase drop-shadow-[0_2px_10px_rgba(255,255,255,0.3)]">Greenwich</h1>
+          <h2 class="text-base md:text-lg font-light tracking-[0.3em] text-primary-light uppercase mt-2">Graduation Ceremony</h2>
+        </div>
       </div>
     </div>
 
@@ -56,20 +59,20 @@
           </div>
 
           <!-- Student Name (Cinematic Text Gradient & Reveal) -->
-          <h2 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-blue-50 to-primary-light mb-8 tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] uppercase leading-tight cinematic-text">
+          <h2 class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-blue-50 to-primary-light mb-8 tracking-tight drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] uppercase leading-tight cinematic-text">
             {{ currentStudent.studentName || currentStudent.fullName }}
           </h2>
           
           <!-- Class & Major Badge Capsule -->
           <div class="flex flex-col md:flex-row items-center justify-center gap-5 mt-2">
-            <div class="px-6 py-3 rounded-2xl border border-primary/50 bg-primary/20 backdrop-blur-md shadow-[0_0_20px_rgba(0,94,184,0.15)]">
-              <span class="text-primary-light text-xl md:text-2xl font-mono tracking-widest">
+            <div class="px-5 py-2.5 rounded-2xl border border-primary/50 bg-primary/20 backdrop-blur-md shadow-[0_0_20px_rgba(0,94,184,0.15)]">
+              <span class="text-primary-light text-lg md:text-xl font-mono tracking-widest">
                 {{ currentStudent.studentId }}
               </span>
             </div>
-            <div class="hidden md:block w-3 h-3 rounded-full bg-accent-turquoise shadow-[0_0_15px_rgba(58,221,194,0.8)] animate-pulse"></div>
-            <div class="px-6 py-3 rounded-2xl border border-accent-turquoise/40 bg-accent-turquoise/15 backdrop-blur-md shadow-[0_0_20px_rgba(58,221,194,0.15)]">
-              <span class="text-white text-xl md:text-2xl font-medium tracking-wide">
+            <div class="hidden md:block w-2.5 h-2.5 rounded-full bg-accent-turquoise shadow-[0_0_15px_rgba(58,221,194,0.8)] animate-pulse"></div>
+            <div class="px-5 py-2.5 rounded-2xl border border-accent-turquoise/40 bg-accent-turquoise/15 backdrop-blur-md shadow-[0_0_20px_rgba(58,221,194,0.15)]">
+              <span class="text-white text-lg md:text-xl font-medium tracking-wide">
                 {{ currentStudent.major }}
               </span>
             </div>
@@ -78,13 +81,13 @@
           <!-- Job Info Badge (if available) -->
           <div v-if="currentStudent.jobPosition || currentStudent.jobCompany" 
                class="mt-6 flex items-center justify-center animate-fade-in-up" style="animation-delay: 0.2s">
-            <div class="flex items-center gap-3 px-6 py-3 rounded-full border border-white/10 bg-white/5 backdrop-blur-md shadow-lg shadow-black/20">
-              <span class="material-symbols-outlined text-primary-light text-2xl">work</span>
-              <span v-if="currentStudent.jobPosition" class="text-white/90 text-lg md:text-xl font-medium tracking-wide">
+            <div class="flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-md shadow-lg shadow-black/20">
+              <span class="material-symbols-outlined text-primary-light text-xl">work</span>
+              <span v-if="currentStudent.jobPosition" class="text-white/90 text-base md:text-lg font-medium tracking-wide">
                 {{ currentStudent.jobPosition }}
               </span>
-              <span v-if="currentStudent.jobPosition && currentStudent.jobCompany" class="text-white/30 mx-1 text-xl">|</span>
-              <span v-if="currentStudent.jobCompany" class="text-accent-turquoise text-lg md:text-xl font-bold tracking-wide">
+              <span v-if="currentStudent.jobPosition && currentStudent.jobCompany" class="text-white/30 mx-1 text-lg">|</span>
+              <span v-if="currentStudent.jobCompany" class="text-accent-turquoise text-base md:text-lg font-bold tracking-wide">
                 {{ currentStudent.jobCompany }}
               </span>
             </div>
