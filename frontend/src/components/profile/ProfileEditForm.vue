@@ -20,17 +20,15 @@
         />
       </div>
 
-      <!-- Full Name -->
+      <!-- Full Name (Read-only) -->
       <div>
         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase text-xs tracking-wider">
-          Full Name *
+          Full Name
         </label>
         <input
-          :value="formData.fullName"
-          @input="$emit('update:fullName', $event.target.value)"
-          type="text"
-          required
-          class="w-full px-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-lg text-black dark:text-white focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent transition-all"
+          :value="user?.fullName || formData.fullName"
+          disabled
+          class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed"
         />
       </div>
 
@@ -59,18 +57,15 @@
         />
       </div>
 
-      <!-- Class Of -->
+      <!-- Class Of (Read-only) -->
       <div>
         <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 uppercase text-xs tracking-wider">
           Class Of
         </label>
         <input
-          :value="formData.classOf"
-          @input="$emit('update:classOf', Number($event.target.value))"
-          type="number"
-          min="2020"
-          max="2030"
-          class="w-full px-4 py-2.5 bg-white dark:bg-black border border-gray-300 dark:border-white/20 rounded-lg text-black dark:text-white focus:ring-2 focus:ring-black dark:focus:ring-white focus:border-transparent transition-all"
+          :value="user?.classOf || formData.classOf"
+          disabled
+          class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed"
         />
       </div>
 
@@ -99,21 +94,19 @@
           <div>
             <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">Vị trí công việc</label>
             <input
-              :value="formData.jobPosition"
-              @input="$emit('update:jobPosition', $event.target.value)"
-              type="text"
+              :value="user?.jobPosition || formData.jobPosition"
+              disabled
               placeholder="Ví dụ: Software Engineer"
-              class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all text-sm"
+              class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed text-sm"
             />
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">Tên công ty</label>
             <input
-              :value="formData.jobCompany"
-              @input="$emit('update:jobCompany', $event.target.value)"
-              type="text"
+              :value="user?.jobCompany || formData.jobCompany"
+              disabled
               placeholder="Ví dụ: Google Vietnam"
-              class="w-full px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all text-sm"
+              class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed text-sm"
             />
           </div>
         </div>
