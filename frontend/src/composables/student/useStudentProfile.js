@@ -41,7 +41,7 @@ export function useStudentProfile() {
     formData.value = {
       fullName: user.value?.fullName || '',
       phoneNumber: user.value?.phone || '',
-      classOf: user.value?.classOf || 2026,
+      classOf: user.value?.classOf || new Date().getFullYear(),
       jobPosition: user.value?.jobPosition || '',
       jobCompany: user.value?.jobCompany || ''
     };

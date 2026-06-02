@@ -249,6 +249,11 @@ const routes = [
                 component: () => import('@/views/admin/StudentManagement.vue'),
             },
             {
+                path: 'students/:id/edit',
+                name: 'AdminEditStudent',
+                component: () => import('@/views/admin/EditStudent.vue'),
+            },
+            {
                 path: 'registrations',
                 name: 'AdminRegistrations',
                 component: () => import('@/views/admin/RegistrationManagement.vue'),

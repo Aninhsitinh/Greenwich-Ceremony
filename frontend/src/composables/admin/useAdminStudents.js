@@ -68,7 +68,7 @@ export function useAdminStudents() {
     });
     if (confirmed) {
       try {
-        await api.delete(`/users/${student.id}`);
+        await api.delete(`/admin/users/${student.id}`);
         students.value = students.value.filter(s => s.id !== student.id);
         selectedStudent.value = null;
         selectedIds.value = selectedIds.value.filter(id => id !== student.id);

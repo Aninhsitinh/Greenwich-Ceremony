@@ -206,3 +206,105 @@ export const getAuditLogs = async (req, res, next) => {
         next(error);
     }
 };
+
+// @desc    Update a user's details
+// @route   PUT /api/admin/users/:id
+// @access  Private (Admin)
+export const updateUser = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { fullName, email, studentId, phone, major, classOf, status, jobTitle } = req.body;
+
+        const user = await prisma.user.findUnique({
+            where: { id }
+        });
+
+        if (!user) {
+            return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+
+        const updatedUser = await prisma.user.update({
+            where: { id },
+            data: {
+                fullName: fullName || undefined,
+                email: email || undefined,
+                studentId: studentId || undefined,
+                phone: phone !== undefined ? phone : undefined,
+                major: major || undefined,
+                classOf: classOf ? parseInt(classOf) : undefined,
+                status: status || undefined,
+                jobTitle: jobTitle !== undefined ? jobTitle : undefined
+            },
+            select: {
+                id: true,
+                studentId: true,
+                email: true,
+                fullName: true,
+                role: true,
+                phone: true,
+                major: true,
+                classOf: true,
+                status: true,
+                jobTitle: true
+            }
+        });
+
+        res.status(200).json(
+            formatResponse(true, 'User successfully updated.', { user: updatedUser })
+        );
+    } catch (error) {
+        if (error.code === 'P2002') {
+            return res.status(400).json(formatResponse(false, 'Email or Student ID already exists.'));
+        }
+        if (error.code === 'P2025') {
+            return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+        next(error);
+    }
+};
+
+// @desc    Delete a user
+// @route   DELETE /api/admin/users/:id
+// @access  Private (Admin)
+export const deleteUser = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        const user = await prisma.user.findUnique({
+            where: { id }
+        });
+
+        if (!user) {
+            return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+
+        await prisma.$transaction(async (tx) => {
+            // Delete dependent records
+            await tx.chatMessage.deleteMany({ where: { OR: [{ senderId: id }, { receiverId: id }] } });
+            await tx.gownCollection.deleteMany({ where: { userId: id } });
+            await tx.notification.deleteMany({ where: { userId: id } });
+            await tx.payment.deleteMany({ where: { userId: id } });
+            await tx.photoGallery.deleteMany({ where: { uploadedById: id } });
+            await tx.post.deleteMany({ where: { authorId: id } });
+            await tx.processionQueue.deleteMany({ where: { userId: id } });
+            await tx.registration.deleteMany({ where: { userId: id } });
+            await tx.seatBooking.deleteMany({ where: { userId: id } });
+            await tx.ticket.deleteMany({ where: { userId: id } });
+            await tx.announcement.deleteMany({ where: { publishedById: id } });
+
+            // Nullify optional relations
+            await tx.ticket.updateMany({ where: { scannedById: id }, data: { scannedById: null } });
+            await tx.registration.updateMany({ where: { checkedInById: id }, data: { checkedInById: null } });
+
+            // Finally, delete the user
+            await tx.user.delete({ where: { id } });
+        });
+
+        res.status(200).json(formatResponse(true, 'User deleted successfully.'));
+    } catch (error) {
+        if (error.code === 'P2025') {
+            return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+        next(error);
+    }
+};

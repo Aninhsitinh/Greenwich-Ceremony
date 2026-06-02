@@ -32,7 +32,7 @@
         <!-- Badges -->
         <div class="flex flex-wrap justify-center gap-2">
           <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold uppercase tracking-wide">{{ user?.role || $t('student.profile_view.default_student') }}</span>
-          <span class="px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold uppercase tracking-wide">{{ $t('student.profile_view.class_of') }} {{ user?.classOf || '2026' }}</span>
+          <span class="px-3 py-1 rounded-full bg-green-50 text-green-700 border border-green-200 text-xs font-bold uppercase tracking-wide">{{ $t('student.profile_view.class_of') }} {{ user?.classOf || new Date().getFullYear() }}</span>
           <span v-if="user?.major" class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold uppercase tracking-wide">{{ user?.major }}</span>
         </div>
       </div>

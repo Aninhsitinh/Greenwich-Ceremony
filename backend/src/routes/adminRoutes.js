@@ -4,7 +4,9 @@ import {
     getAllUsers,
     updateUserRole,
     createStaffAccount,
-    getAuditLogs
+    getAuditLogs,
+    updateUser,
+    deleteUser
 } from '../controllers/adminController.js';
 
 const router = express.Router();
@@ -17,6 +19,8 @@ router.use(restrictTo('admin'));
 router.get('/users', getAllUsers);
 router.post('/users/staff', createStaffAccount);
 router.patch('/users/:id/role', updateUserRole);
+router.put('/users/:id', updateUser);
+router.delete('/users/:id', deleteUser);
 
 // Audit Logs
 router.get('/audit-logs', getAuditLogs);

@@ -37,7 +37,7 @@ export function useStudentDashboard() {
   const rehearsalMapLink = ref(null);
 
   const ceremonyYear = computed(() => {
-    if (!ceremonyDate.value) return '2026';
+    if (!ceremonyDate.value) return new Date().getFullYear().toString();
     return new Date(ceremonyDate.value).getFullYear();
   });
 
