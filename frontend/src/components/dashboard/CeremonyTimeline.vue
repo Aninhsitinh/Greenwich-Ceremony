@@ -59,8 +59,8 @@
         </div>
         
         <a 
-          v-if="event.mapLink" 
-          :href="event.mapLink" 
+          v-if="getMapUrl(event)" 
+          :href="getMapUrl(event)" 
           target="_blank" 
           class="mt-6 w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-gray-50 hover:bg-indigo-50 dark:bg-gray-900 dark:hover:bg-indigo-900/20 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 text-[10px] font-black uppercase tracking-widest transition-all border border-transparent hover:border-indigo-200 dark:hover:border-indigo-800"
         >
@@ -79,4 +79,27 @@ defineProps({
     required: true
   }
 });
+
+const getMapUrl = (event) => {
+  if (event.mapLink) {
+    if (event.mapLink.includes('google.com/search')) {
+      try {
+        const url = new URL(event.mapLink);
+        const q = url.searchParams.get('q');
+        if (q) {
+          return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+        }
+      } catch (e) {
+        // Silently fail and fallback
+      }
+    }
+    return event.mapLink;
+  }
+  
+  if (event.location && event.location !== 'Online' && event.location !== 'TBA') {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.location)}`;
+  }
+  
+  return null;
+};
 </script>
