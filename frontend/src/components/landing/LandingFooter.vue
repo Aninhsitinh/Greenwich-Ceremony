@@ -43,7 +43,7 @@
           </div>
         </div>
       </div>
-      <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="border-t border-white/10 pt-8 flex flex-col items-center text-center gap-2">
         <p class="text-sm text-gray-500">{{ $t('footer.rights') }}</p>
         <p class="text-xs text-gray-600">{{ $t('footer.made_with') }}</p>
       </div>
