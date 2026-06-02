@@ -28,7 +28,7 @@
     <!-- Header Logo -->
     <div class="absolute top-12 left-0 right-0 flex justify-center z-20">
       <div class="flex items-center gap-6">
-        <img src="@/assets/images/Logo Greenwich Light.png" alt="Greenwich Logo" class="h-16 md:h-20 drop-shadow-[0_0_20px_rgba(255,255,255,0.4)] animate-pulse-slow" />
+        <img src="@/assets/images/logo Greenwich Dark.png" alt="Greenwich Logo" class="h-16 md:h-20 drop-shadow-[0_0_20px_rgba(255,255,255,0.4)] animate-pulse-slow" />
         <div class="flex flex-col items-start border-l border-white/20 pl-6">
           <h1 class="text-3xl md:text-4xl font-extralight tracking-[0.4em] text-white uppercase drop-shadow-[0_2px_10px_rgba(255,255,255,0.3)]">Greenwich</h1>
           <h2 class="text-base md:text-lg font-light tracking-[0.3em] text-primary-light uppercase mt-2">Graduation Ceremony</h2>
