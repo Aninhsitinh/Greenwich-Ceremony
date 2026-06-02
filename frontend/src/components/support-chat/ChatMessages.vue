@@ -119,6 +119,14 @@
          </div>
        </div>
     </div>
+
+    <!-- Image Lightbox Modal -->
+    <div v-if="selectedImage" class="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm" @click="selectedImage = null">
+      <button @click.stop="selectedImage = null" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-10 cursor-pointer">
+        <span class="material-symbols-outlined text-2xl">close</span>
+      </button>
+      <img :src="getFileUrl(selectedImage)" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none" @click.stop />
+    </div>
   </div>
 </template>
 
@@ -154,8 +162,10 @@ const authStore = useAuthStore();
 const currentUserId = computed(() => authStore.user?.id);
 const messagesContainer = ref(null);
 
+const selectedImage = ref(null);
+
 const openImage = (url) => {
-  window.open(getFileUrl(url), '_blank');
+  selectedImage.value = url;
 };
 
 defineExpose({

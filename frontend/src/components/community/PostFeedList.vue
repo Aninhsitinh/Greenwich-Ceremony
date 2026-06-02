@@ -77,7 +77,7 @@
 
           <div class="gallery-scroll w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
             <div v-for="(img, idx) in post.images" :key="idx" class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
-              <img loading="lazy" :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(img), '_blank')" />
+              <img loading="lazy" :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="selectedImage = img" />
               <div v-if="post.images.length > 1" class="absolute top-4 right-4 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md border border-white/10 z-10">
                 {{ idx + 1 }} / {{ post.images.length }}
               </div>
@@ -85,7 +85,7 @@
           </div>
         </div>
         <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-black flex justify-center mt-2 h-80 sm:h-96 md:h-[500px]">
-          <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="window.open(getFileUrl(post.coverImage), '_blank')" />
+          <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="selectedImage = post.coverImage" />
         </div>
 
         <!-- Post Content -->
@@ -206,6 +206,14 @@
         </div>
       </div>
     </div>
+
+    <!-- Image Lightbox Modal -->
+    <div v-if="selectedImage" class="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm" @click="selectedImage = null">
+      <button @click.stop="selectedImage = null" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-10 cursor-pointer">
+        <span class="material-symbols-outlined text-2xl">close</span>
+      </button>
+      <img :src="getFileUrl(selectedImage)" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none" @click.stop />
+    </div>
   </div>
 </template>
 
@@ -243,6 +251,7 @@ const postComments = ref({});
 const loadingComments = ref({});
 const newCommentTexts = ref({});
 const deletePrompt = ref({ show: false, postId: null, commentId: null });
+const selectedImage = ref(null);
 
 const scrollGallery = (event, direction) => {
   const wrapper = event.currentTarget.closest('.gallery-wrapper');
