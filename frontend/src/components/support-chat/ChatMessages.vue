@@ -76,10 +76,9 @@
           </template>
           
           <template v-else>
-            <!-- Attachments -->
             <template v-if="msg.attachments && msg.attachments.length > 0">
               <div v-for="(url, idx) in msg.attachments" :key="idx" class="rounded-xl overflow-hidden max-w-[200px] sm:max-w-[300px]">
-                <img :src="getFileUrl(url)" class="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition-opacity" @click="openImage(url)" />
+                <img :src="getFileUrl(url)" class="w-full h-auto object-cover cursor-pointer hover:opacity-90 transition-opacity" @click="openLightbox(msg.attachments, idx)" />
               </div>
             </template>
             
@@ -120,12 +119,28 @@
        </div>
     </div>
 
-    <!-- Image Lightbox Modal -->
-    <div v-if="selectedImage" class="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm" @click="selectedImage = null">
-      <button @click.stop="selectedImage = null" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-10 cursor-pointer">
+    <!-- Image Lightbox Modal with Carousel -->
+    <div v-if="lightboxState.show" class="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md" @click="closeLightbox">
+      <button @click.stop="closeLightbox" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-20 cursor-pointer">
         <span class="material-symbols-outlined text-2xl">close</span>
       </button>
-      <img :src="getFileUrl(selectedImage)" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none" @click.stop />
+
+      <!-- Carousel Prev Button -->
+      <button v-if="lightboxState.images.length > 1" @click.stop="prevImage" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all border border-white/20 z-20 cursor-pointer backdrop-blur-lg">
+        <span class="material-symbols-outlined text-3xl">chevron_left</span>
+      </button>
+
+      <img :src="getFileUrl(lightboxState.images[lightboxState.currentIndex])" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none relative z-10" @click.stop />
+
+      <!-- Carousel Next Button -->
+      <button v-if="lightboxState.images.length > 1" @click.stop="nextImage" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all border border-white/20 z-20 cursor-pointer backdrop-blur-lg">
+        <span class="material-symbols-outlined text-3xl">chevron_right</span>
+      </button>
+      
+      <!-- Counter -->
+      <div v-if="lightboxState.images.length > 1" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/60 text-white text-sm font-bold px-5 py-2 rounded-full backdrop-blur-md border border-white/10 z-20 shadow-lg">
+        {{ lightboxState.currentIndex + 1 }} / {{ lightboxState.images.length }}
+      </div>
     </div>
   </div>
 </template>
@@ -162,10 +177,38 @@ const authStore = useAuthStore();
 const currentUserId = computed(() => authStore.user?.id);
 const messagesContainer = ref(null);
 
-const selectedImage = ref(null);
+const lightboxState = ref({
+  images: [],
+  currentIndex: 0,
+  show: false
+});
 
-const openImage = (url) => {
-  selectedImage.value = url;
+const openLightbox = (images, index = 0) => {
+  lightboxState.value = {
+    images,
+    currentIndex: index,
+    show: true
+  };
+};
+
+const closeLightbox = () => {
+  lightboxState.value.show = false;
+};
+
+const nextImage = () => {
+  if (lightboxState.value.currentIndex < lightboxState.value.images.length - 1) {
+    lightboxState.value.currentIndex++;
+  } else {
+    lightboxState.value.currentIndex = 0;
+  }
+};
+
+const prevImage = () => {
+  if (lightboxState.value.currentIndex > 0) {
+    lightboxState.value.currentIndex--;
+  } else {
+    lightboxState.value.currentIndex = lightboxState.value.images.length - 1;
+  }
 };
 
 defineExpose({

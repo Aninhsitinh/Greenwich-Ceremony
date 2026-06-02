@@ -77,7 +77,7 @@
 
           <div class="gallery-scroll w-full h-full flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth">
             <div v-for="(img, idx) in post.images" :key="idx" class="w-full h-full shrink-0 snap-center relative flex items-center justify-center">
-              <img loading="lazy" :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="selectedImage = img" />
+              <img loading="lazy" :src="getFileUrl(img)" class="w-full h-full object-contain cursor-pointer" @click="openLightbox(post.images, idx)" />
               <div v-if="post.images.length > 1" class="absolute top-4 right-4 bg-black/60 text-white text-xs font-bold px-3 py-1 rounded-full backdrop-blur-md border border-white/10 z-10">
                 {{ idx + 1 }} / {{ post.images.length }}
               </div>
@@ -85,7 +85,7 @@
           </div>
         </div>
         <div v-else-if="post.coverImage && post.coverImage !== 'default-post.jpg'" class="w-full overflow-hidden bg-black flex justify-center mt-2 h-80 sm:h-96 md:h-[500px]">
-          <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="selectedImage = post.coverImage" />
+          <img loading="lazy" :src="getFileUrl(post.coverImage)" alt="Cover" class="w-full h-full object-contain cursor-pointer" @click="openLightbox([post.coverImage], 0)" />
         </div>
 
         <!-- Post Content -->
@@ -207,12 +207,28 @@
       </div>
     </div>
 
-    <!-- Image Lightbox Modal -->
-    <div v-if="selectedImage" class="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4 backdrop-blur-sm" @click="selectedImage = null">
-      <button @click.stop="selectedImage = null" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-10 cursor-pointer">
+    <!-- Image Lightbox Modal with Carousel -->
+    <div v-if="lightboxState.show" class="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center p-4 backdrop-blur-md" @click="closeLightbox">
+      <button @click.stop="closeLightbox" class="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-colors border border-white/20 z-20 cursor-pointer">
         <span class="material-symbols-outlined text-2xl">close</span>
       </button>
-      <img :src="getFileUrl(selectedImage)" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none" @click.stop />
+
+      <!-- Carousel Prev Button -->
+      <button v-if="lightboxState.images.length > 1" @click.stop="prevImage" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all border border-white/20 z-20 cursor-pointer backdrop-blur-lg">
+        <span class="material-symbols-outlined text-3xl">chevron_left</span>
+      </button>
+
+      <img :src="getFileUrl(lightboxState.images[lightboxState.currentIndex])" class="max-w-full max-h-[95vh] object-contain rounded-lg shadow-2xl select-none relative z-10" @click.stop />
+
+      <!-- Carousel Next Button -->
+      <button v-if="lightboxState.images.length > 1" @click.stop="nextImage" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all border border-white/20 z-20 cursor-pointer backdrop-blur-lg">
+        <span class="material-symbols-outlined text-3xl">chevron_right</span>
+      </button>
+      
+      <!-- Counter -->
+      <div v-if="lightboxState.images.length > 1" class="absolute bottom-6 left-1/2 -translate-x-1/2 bg-black/60 text-white text-sm font-bold px-5 py-2 rounded-full backdrop-blur-md border border-white/10 z-20 shadow-lg">
+        {{ lightboxState.currentIndex + 1 }} / {{ lightboxState.images.length }}
+      </div>
     </div>
   </div>
 </template>
@@ -251,7 +267,40 @@ const postComments = ref({});
 const loadingComments = ref({});
 const newCommentTexts = ref({});
 const deletePrompt = ref({ show: false, postId: null, commentId: null });
-const selectedImage = ref(null);
+
+const lightboxState = ref({
+  images: [],
+  currentIndex: 0,
+  show: false
+});
+
+const openLightbox = (images, index = 0) => {
+  lightboxState.value = {
+    images,
+    currentIndex: index,
+    show: true
+  };
+};
+
+const closeLightbox = () => {
+  lightboxState.value.show = false;
+};
+
+const nextImage = () => {
+  if (lightboxState.value.currentIndex < lightboxState.value.images.length - 1) {
+    lightboxState.value.currentIndex++;
+  } else {
+    lightboxState.value.currentIndex = 0;
+  }
+};
+
+const prevImage = () => {
+  if (lightboxState.value.currentIndex > 0) {
+    lightboxState.value.currentIndex--;
+  } else {
+    lightboxState.value.currentIndex = lightboxState.value.images.length - 1;
+  }
+};
 
 const scrollGallery = (event, direction) => {
   const wrapper = event.currentTarget.closest('.gallery-wrapper');
