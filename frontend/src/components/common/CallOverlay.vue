@@ -10,7 +10,7 @@
     <!-- Hidden audio element for audio-only calls -->
     <audio ref="remoteAudioRef" autoplay playsinline class="hidden"></audio>
 
-    <div class="relative w-full h-full md:w-[400px] md:h-[700px] md:rounded-[40px] bg-gray-900 shadow-2xl overflow-hidden flex flex-col border border-gray-700/50">
+    <div class="relative w-full h-[100dvh] bg-gray-900 overflow-hidden flex flex-col">
       
       <!-- Outgoing/Incoming Ringing UI -->
       <div v-if="callState === 'ringing_outgoing' || callState === 'ringing_incoming'" class="flex-1 flex flex-col justify-between p-8 relative">
