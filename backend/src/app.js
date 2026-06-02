@@ -44,15 +44,17 @@ app.set('trust proxy', 1);
 // Setup CORS options
 const corsOptions = {
     origin: function (origin, callback) {
+        // Allow all origins in development or no-origin (like Postman/mobile apps)
+        if (!origin || process.env.NODE_ENV !== 'production') {
+            return callback(null, true);
+        }
+
         const allowedOrigins = [
             process.env.FRONTEND_URL,
-            'https://greenwich-ceremony-hrae.vercel.app',
-            'https://greenwich-ceremony.vercel.app',
             'https://greenwich-ceremony.onrender.com'
         ].filter(Boolean);
 
-        // Allow all origins in development or no-origin (like Postman)
-        if (!origin || process.env.NODE_ENV !== 'production' || allowedOrigins.includes(origin)) {
+        if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
             callback(null, true);
         } else {
             console.warn(`⚠️ [CORS] Rejected origin: ${origin}`);
@@ -60,6 +62,8 @@ const corsOptions = {
         }
     },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin', 'Access-Control-Allow-Origin']
 };
 
 // Initialize Socket.io with optimized settings for 1000 concurrent users
