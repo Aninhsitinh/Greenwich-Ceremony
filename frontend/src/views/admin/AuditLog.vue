@@ -152,30 +152,19 @@
   </ResponsiveLayout>
 </template>
 
-<script setup>
+<script setup>import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
+
 import { ref, onMounted, watch } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
 import { formatDate } from '@/utils/helpers';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
-const navigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
-  { label: 'Students', path: '/admin/students', icon: 'group' },
-  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
-  { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
-  { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
-  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
-  { label: 'Posts', path: '/admin/posts', icon: 'article' },
-  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
-];
 
-const bottomNavigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
-  { label: 'Students', path: '/admin/students', icon: 'group' },
-  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
-  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
-];
+
+
 
 const toast = useToast();
 

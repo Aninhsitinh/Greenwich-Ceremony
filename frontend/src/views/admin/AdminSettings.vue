@@ -168,6 +168,9 @@
 </template>
 
 <script setup>
+import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
 import { useAdminSettings } from '@/composables/admin/useAdminSettings';
 import SystemSettings from '@/components/admin/SystemSettings.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
@@ -177,24 +180,6 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-
-const navigation = computed(() => [
-  { label: t('admin.user_management'), path: '/admin/users', icon: 'manage_accounts' },
-  { label: t('admin.student_management'), path: '/admin/students', icon: 'group' },
-  { label: t('admin.registration_management'), path: '/admin/registrations', icon: 'how_to_reg' },
-  { label: t('admin.ticket_management'), path: '/admin/tickets', icon: 'confirmation_number' },
-  { label: t('admin.seat_management'), path: '/admin/seats', icon: 'event_seat' },
-  { label: t('admin.post_management'), path: '/admin/posts', icon: 'article' },
-  { label: t('admin.audit_logs', 'Audit Logs'), path: '/admin/audit-logs', icon: 'policy' },
-  { label: t('admin.settings'), path: '/admin/settings', icon: 'settings' },
-]);
-
-const bottomNavigation = computed(() => [
-  { label: t('admin.user_management'), path: '/admin/users', icon: 'manage_accounts' },
-  { label: t('admin.student_management'), path: '/admin/students', icon: 'group' },
-  { label: t('admin.audit_logs', 'Audit Logs'), path: '/admin/audit-logs', icon: 'policy' },
-  { label: t('admin.settings'), path: '/admin/settings', icon: 'settings' },
-]);
 
 const {
   loading,

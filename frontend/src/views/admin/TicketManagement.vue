@@ -154,27 +154,12 @@
 </template>
 
 <script setup>
+import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
 import { useAdminTickets } from '@/composables/admin/useAdminTickets';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import TicketDetailPanel from '@/components/admin/TicketDetailPanel.vue';
-
-const navigation = [
-  { path: '/admin', icon: 'dashboard', label: 'Dashboard' },
-  { path: '/admin/students', icon: 'group', label: 'Student Management' },
-  { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
-  { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
-  { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-  { path: '/admin/audit-logs', icon: 'policy', label: 'Audit Logs' },
-  { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
-];
-
-const bottomNavigation = [
-  { path: '/admin', icon: 'home', label: 'Home' },
-  { path: '/admin/students', icon: 'group', label: 'Students' },
-  { path: '/admin/registrations', icon: 'how_to_reg', label: 'Register' },
-  { path: '/admin/audit-logs', icon: 'policy', label: 'Audit Logs' },
-  { path: '/admin/settings', icon: 'settings', label: 'Settings' }
-];
 
 const {
   tickets,

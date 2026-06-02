@@ -132,6 +132,9 @@
 </template>
 
 <script setup>
+import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
 import { ref, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/services/api';
@@ -155,24 +158,6 @@ const formData = ref({
   classOf: new Date().getFullYear(),
   status: 'active'
 });
-
-const navigation = [
-  { path: '/admin', icon: 'dashboard', label: 'Dashboard' },
-  { path: '/admin/students', icon: 'group', label: 'Student Management' },
-  { path: '/admin/registrations', icon: 'how_to_reg', label: 'Registrations' },
-  { path: '/admin/tickets', icon: 'confirmation_number', label: 'Ticket Management' },
-  { path: '/admin/seats', icon: 'event_seat', label: 'Seat Management' },
-  { path: '/admin/audit-logs', icon: 'policy', label: 'Audit Logs' },
-  { path: '/admin/settings', icon: 'settings', label: 'System Settings' }
-];
-
-const bottomNavigation = [
-  { path: '/admin', icon: 'home', label: 'Home' },
-  { path: '/admin/students', icon: 'group', label: 'Students' },
-  { path: '/admin/registrations', icon: 'how_to_reg', label: 'Register' },
-  { path: '/admin/audit-logs', icon: 'policy', label: 'Audit Logs' },
-  { path: '/admin/settings', icon: 'settings', label: 'Settings' }
-];
 
 const fetchStudent = async () => {
   try {

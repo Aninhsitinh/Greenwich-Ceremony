@@ -216,30 +216,14 @@
 </template>
 
 <script setup>
+import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
 import { useAdminUsers } from '@/composables/admin/useAdminUsers';
 import { formatDate } from '@/utils/helpers';
 import Loading from '@/components/common/Loading.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import AddStaffModal from '@/components/admin/AddStaffModal.vue';
-
-const navigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
-  { label: 'Students', path: '/admin/students', icon: 'group' },
-  { label: 'Registrations', path: '/admin/registrations', icon: 'how_to_reg' },
-  { label: 'Tickets', path: '/admin/tickets', icon: 'confirmation_number' },
-  { label: 'Seats', path: '/admin/seats', icon: 'event_seat' },
-  { label: 'Posts', path: '/admin/posts', icon: 'article' },
-  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
-  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
-];
-
-const bottomNavigation = [
-  { label: 'Accounts', path: '/admin/users', icon: 'manage_accounts' },
-  { label: 'Students', path: '/admin/students', icon: 'group' },
-  { label: 'Posts', path: '/admin/posts', icon: 'article' },
-  { label: 'Audit Logs', path: '/admin/audit-logs', icon: 'policy' },
-  { label: 'Settings', path: '/admin/settings', icon: 'settings' },
-];
 
 const {
   users,
