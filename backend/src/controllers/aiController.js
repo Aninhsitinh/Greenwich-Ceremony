@@ -65,22 +65,6 @@ function getOrCreateSession(userId) {
     return chat;
 }
 
-function getQuickResponse(query) {
-    if (!query) return null;
-    const q = query.toLowerCase();
-    if (q.includes('register') || q.includes('đăng ký'))
-        return "📝 To register: Go to the Registration page, fill your details, and submit. Check your email for confirmation!";
-    if (q.includes('ticket') || q.includes('vé') || q.includes('qr'))
-        return "🎫 Your ticket is in the 'My Ticket' section. Save the QR code for entry!";
-    if (q.includes('locat') || q.includes('where') || q.includes('đâu'))
-        return "📍 The ceremony is at the Main Hall on June 15, 2026.";
-    if (q.includes('time') || q.includes('when') || q.includes('giờ'))
-        return "⏰ Ceremony starts at 2:00 PM. Please arrive by 1:00 PM.";
-    if (q.includes('gown') || q.includes('áo'))
-        return "👔 Collect gowns from May 20-June 10 at the Student Services office.";
-
-    return null;
-}
 
 // Cleanup expired sessions every 10 minutes
 setInterval(() => {
