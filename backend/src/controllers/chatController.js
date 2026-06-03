@@ -253,8 +253,8 @@ export const getMessages = async (req, res) => {
             }
         });
 
-        // Allow staff/admin to read any room even if not explicit member
-        if (!membership && req.user.role !== 'staff' && req.user.role !== 'admin') {
+        // Allow staff/admin/mc to read any internal room even if not explicit member
+        if (!membership && req.user.role !== 'staff' && req.user.role !== 'admin' && req.user.role !== 'mc') {
             return res.status(403).json({
                 success: false,
                 message: 'Not authorized to view this chat room'
