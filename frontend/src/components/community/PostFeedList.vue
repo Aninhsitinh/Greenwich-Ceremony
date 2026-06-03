@@ -438,9 +438,16 @@ const submitComment = async (postId) => {
     }
   } catch (error) {
     console.error('Submit comment error:', error);
+    let msg = error.response?.data?.message || t('community.moderation_error_default', 'Bình luận của bạn bị từ chối do vi phạm tiêu chuẩn cộng đồng.');
+    
+    if (msg === 'MODERATION_REJECTED') {
+      const label = error.response?.data?.data?.label || 'default';
+      msg = t(`community.moderation_error_${label}`, t('community.moderation_error_default'));
+    }
+    
     warningPrompt.value = {
       show: true,
-      message: error.response?.data?.message || 'Bình luận của bạn bị từ chối do vi phạm tiêu chuẩn cộng đồng.'
+      message: msg
     };
   }
 };

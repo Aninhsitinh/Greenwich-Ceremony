@@ -286,9 +286,14 @@ const submitPost = async () => {
   } catch (error) {
     console.error('Create post error:', error);
     if (error.response?.data?.message) {
-      moderationError.value = error.response.data.message;
+      let msg = error.response.data.message;
+      if (msg === 'MODERATION_REJECTED') {
+        const label = error.response.data.data?.label || 'default';
+        msg = t(`community.moderation_error_${label}`, t('community.moderation_error_default'));
+      }
+      moderationError.value = msg;
     } else {
-      moderationError.value = 'Failed to submit post. Please try again.';
+      moderationError.value = t('community.moderation_error_default', 'Failed to submit post. Please try again.');
     }
   } finally {
     submittingPost.value = false;

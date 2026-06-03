@@ -1132,7 +1132,14 @@
         "image_placeholder": "Image URL (optional)...",
         "moderation_failed": "Content Warning",
         "analyzing": "Analyzing...",
-        "publish": "Publish"
+        "publish": "Publish",
+        "moderation_error_toxicity": "Your content was rejected by the AI system due to toxic language. Please use polite language!",
+        "moderation_error_hate_speech": "Your content was rejected by the AI system due to hate speech. Please use polite language!",
+        "moderation_error_harassment": "Your content was rejected by the AI system due to harassment. Please use polite language!",
+        "moderation_error_threat": "Your content was rejected by the AI system due to threats. Please use polite language!",
+        "moderation_error_sexual_explicit": "Your content was rejected by the AI system due to explicit/sensitive content. Please use polite language!",
+        "moderation_error_spam": "Your content was rejected by the AI system due to spam. Please use polite language!",
+        "moderation_error_default": "Your content was rejected by the AI system due to community guideline violations. Please use polite language!"
     },
     "moderation": {
         "queue": "Moderation Queue",

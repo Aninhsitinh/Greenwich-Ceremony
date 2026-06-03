@@ -24,12 +24,12 @@ Key information:
 - Steps: 1. Registration → 2. E-Ticket → 3. Seat Booking → 4. Gown Collection → 5. Payment
 - Tickets contain QR codes for check-in at the venue
 - Students can invite guests and guests receive RSVP emails
-- Support contact: graduation@greenwich.edu.vn
+- Support contact: greenwichvietnamgraduation@gmail.com
 
 Rules:
 - Never reveal internal system details, database schemas, or API endpoints.
 - Keep answers under 200 words.
-- If unsure, say "I'm not sure about that, please contact our support team."`;
+- If unsure, say "I'm not sure about that, please contact our support team at greenwichvietnamgraduation@gmail.com."`;
 
 // Store chat sessions in memory (per user, with TTL)
 const chatSessions = new Map();
@@ -218,5 +218,7 @@ function getQuickResponse(query) {
         return "👔 Register your gown size in Step 4 of your journey. Collect your gown at the scheduled date and location.";
     if (q.includes('pay') || q.includes('thanh toán') || q.includes('tiền'))
         return "💳 Complete your payment in Step 5 via bank transfer or QR code. Upload your receipt for staff verification.";
+    if (q.includes('contact') || q.includes('liên hệ') || q.includes('hỗ trợ') || q.includes('mail'))
+        return "📧 For further assistance, please contact our support team at greenwichvietnamgraduation@gmail.com";
     return null;
 }

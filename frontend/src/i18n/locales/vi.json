@@ -1132,7 +1132,14 @@
         "image_placeholder": "Đường dẫn ảnh bìa (tùy chọn)...",
         "moderation_failed": "Cảnh báo nội dung",
         "analyzing": "Đang phân tích...",
-        "publish": "Đăng tải"
+        "publish": "Đăng tải",
+        "moderation_error_toxicity": "Nội dung của bạn bị từ chối do chứa ngôn từ thô tục. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_hate_speech": "Nội dung của bạn bị từ chối do chứa ngôn từ kích động thù địch. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_harassment": "Nội dung của bạn bị từ chối do chứa nội dung quấy rối. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_threat": "Nội dung của bạn bị từ chối do mang tính chất đe dọa. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_sexual_explicit": "Nội dung của bạn bị từ chối do chứa nội dung nhạy cảm/18+. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_spam": "Nội dung của bạn bị từ chối do chứa nội dung spam/rác. Vui lòng sử dụng ngôn từ lịch sự hơn!",
+        "moderation_error_default": "Nội dung của bạn bị từ chối do vi phạm tiêu chuẩn cộng đồng. Vui lòng sử dụng ngôn từ lịch sự hơn!"
     },
     "moderation": {
         "queue": "Hàng đợi kiểm duyệt",
