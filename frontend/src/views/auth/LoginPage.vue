@@ -59,6 +59,7 @@
               type="password" 
               id="password" 
               required
+              autocomplete="current-password"
               class="w-full px-4 py-2.5 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 dark:text-white outline-none transition-all"
               placeholder="Enter your password"
             >

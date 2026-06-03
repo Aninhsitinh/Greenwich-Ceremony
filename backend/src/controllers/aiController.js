@@ -1,6 +1,12 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+let genAIInstance = null;
+function getGenAI() {
+    if (!genAIInstance && process.env.GEMINI_API_KEY) {
+        genAIInstance = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    }
+    return genAIInstance;
+}
 
 const SYSTEM_PROMPT = `You are a helpful AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026.
 
@@ -36,8 +42,10 @@ function getOrCreateSession(userId) {
         return existing.chat;
     }
 
+    const genAI = getGenAI();
+    if (!genAI) throw new Error('AI service not configured');
     const model = genAI.getGenerativeModel({
-        model: 'gemini-1.5-flash',
+        model: 'gemini-pro',
         safetySettings: [
             { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
             { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
@@ -163,7 +171,9 @@ export const moderateContent = async (text) => {
     }
 
     try {
-        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        const genAI = getGenAI();
+        if (!genAI) throw new Error('AI service not configured');
+        const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
 
         const prompt = `Analyze the following text for content moderation. Check for: toxicity, hate speech, harassment, threats, sexual content, spam, and profanity.
 

@@ -287,10 +287,7 @@ watch(messages, () => {
 }, { deep: true });
 
 onMounted(() => {
-  // Test if Gemini is initialized
-  if (!geminiService.genAI) {
-    console.warn('Gemini AI not initialized. Check API key.');
-  }
+  // Chat initialized via backend
 });
 </script>
 
