@@ -136,14 +136,12 @@ export function useStaffCeremonyMonitor() {
     }
   });
 
-  const onQueueReorder = async () => {
-    try {
-      const orderedIds = waitingList.value.map(s => s.id);
-      await api.patch('/mc/queue/reorder', { orderedIds });
-    } catch (error) {
+  const onQueueReorder = () => {
+    const orderedIds = waitingList.value.map(s => s.id);
+    api.patch('/mc/queue/reorder', { orderedIds }).catch((error) => {
       console.error('Failed to update queue order', error);
       fetchQueue();
-    }
+    });
   };
 
   // Initial Fetch Recent Check-ins

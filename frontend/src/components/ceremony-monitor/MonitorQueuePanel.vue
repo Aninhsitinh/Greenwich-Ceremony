@@ -181,30 +181,22 @@ const holdingList = computed({
   }
 });
 
-const onActiveListChange = async (evt) => {
+const onActiveListChange = (evt) => {
   if (evt.added) {
     const student = evt.added.element;
-    try {
-      await api.patch(`/mc/queue/${student.id}/status`, { status: 'ready' });
-      emit('reorder');
-    } catch (e) {
-      console.error(e);
-    }
-  } else if (evt.moved) {
+    api.patch(`/mc/queue/${student.id}/status`, { status: 'ready' }).catch(console.error);
+  }
+  if (evt.added || evt.moved) {
     emit('reorder');
   }
 };
 
-const onHoldingListChange = async (evt) => {
+const onHoldingListChange = (evt) => {
   if (evt.added) {
     const student = evt.added.element;
-    try {
-      await api.patch(`/mc/queue/${student.id}/status`, { status: 'holding' });
-      emit('reorder');
-    } catch (e) {
-      console.error(e);
-    }
-  } else if (evt.moved) {
+    api.patch(`/mc/queue/${student.id}/status`, { status: 'holding' }).catch(console.error);
+  }
+  if (evt.added || evt.moved) {
     emit('reorder');
   }
 };

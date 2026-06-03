@@ -260,7 +260,33 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
         }
 
         const updateData = { status };
-        if (status === 'on_stage') updateData.callTime = new Date();
+        if (status === 'on_stage') {
+            updateData.callTime = new Date();
+            
+            // Auto-complete the currently on-stage student if someone else is called
+            const existingOnStage = await prisma.processionQueue.findFirst({
+                where: { status: 'on_stage' },
+                include: { user: true }
+            });
+            if (existingOnStage && existingOnStage.id !== id) {
+                const completedTime = new Date();
+                await prisma.processionQueue.update({
+                    where: { id: existingOnStage.id },
+                    data: { status: 'completed', completedTime }
+                });
+                
+                const io = req.app.get('io');
+                if (io) {
+                    io.to('ceremony').emit('ceremony:student_updated', {
+                        queueId: existingOnStage.id,
+                        status: 'completed',
+                        completedTime,
+                        studentName: existingOnStage.user.fullName,
+                        updatedBy: 'System Auto'
+                    });
+                }
+            }
+        }
         if (status === 'completed') updateData.completedTime = new Date();
 
         let queueEntry;

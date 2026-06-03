@@ -48,34 +48,45 @@ export function useCeremonyControl() {
     } catch (e) { /* silent */ }
   };
 
-  const updateStatus = async (item, newStatus) => {
-    try {
-      await api.patch(`/mc/queue/${item.id}/status`, { status: newStatus });
-      const idx = queue.value.findIndex(q => q.id === item.id);
-      if (idx !== -1) {
-        queue.value[idx] = {
-          ...queue.value[idx], status: newStatus,
-          callTime: newStatus === 'on_stage' ? new Date() : queue.value[idx].callTime,
-          completedTime: newStatus === 'completed' ? new Date() : queue.value[idx].completedTime
-        };
+  const updateStatus = (item, newStatus) => {
+    // 1. Save original state for rollback
+    const originalQueue = JSON.parse(JSON.stringify(queue.value));
+    const idx = queue.value.findIndex(q => q.id === item.id);
+    
+    // 2. Optimistic Update (Zero Latency UI)
+    if (idx !== -1) {
+      if (newStatus === 'on_stage') {
+        const currentOnStageIdx = queue.value.findIndex(q => q.status === 'on_stage');
+        if (currentOnStageIdx !== -1 && currentOnStageIdx !== idx) {
+          queue.value[currentOnStageIdx].status = 'completed';
+          queue.value[currentOnStageIdx].completedTime = new Date();
+        }
       }
-      showToast(`${item.user?.fullName} → ${statusLabel(newStatus)}`);
-    } catch (e) {
-      showToast('Error updating status');
+      
+      queue.value[idx] = {
+        ...queue.value[idx], status: newStatus,
+        callTime: newStatus === 'on_stage' ? new Date() : queue.value[idx].callTime,
+        completedTime: newStatus === 'completed' ? new Date() : queue.value[idx].completedTime
+      };
     }
+
+    // 3. Fire API asynchronously (Non-blocking)
+    api.patch(`/mc/queue/${item.id}/status`, { status: newStatus })
+      .catch((e) => {
+        queue.value = originalQueue;
+        showToast('⚠️ Network error, reverted changes');
+      });
   };
 
-  const onQueueReorder = async () => {
-    try {
-      const allOrdered = [...waitingList.value, ...readyList.value, ...holdingList.value];
-      allOrdered.forEach((item, index) => { item.queueNumber = index + 1; });
-      const orderedIds = allOrdered.map(q => q.id);
-      await api.patch('/mc/queue/reorder', { orderedIds });
-      showToast('Queue reordered automatically');
-    } catch (error) {
-      showToast('Failed to save queue order');
+  const onQueueReorder = () => {
+    const allOrdered = [...waitingList.value, ...readyList.value, ...holdingList.value];
+    allOrdered.forEach((item, index) => { item.queueNumber = index + 1; });
+    const orderedIds = allOrdered.map(q => q.id);
+    
+    api.patch('/mc/queue/reorder', { orderedIds }).catch(() => {
+      showToast('⚠️ Failed to save queue order');
       fetchQueue();
-    }
+    });
   };
 
   const sortQueueBySeat = async () => {
