@@ -378,6 +378,17 @@ Một trang web riêng biệt được thiết kế để chiếu lên **màn h�
 
 ---
 
+## 🤖 Các tính năng Trí tuệ nhân tạo (AI Features)
+
+Dự án tích hợp sâu **Google Gemini API** nhằm tự động hóa và nâng cao trải nghiệm người dùng:
+
+- 💬 **Trợ lý ảo AI (Floating Chatbot)**: Hỗ trợ sinh viên 24/7 giải đáp các thắc mắc về buổi lễ (đăng ký, lấy vé, đặt chỗ, thuê lễ phục, thanh toán). Hỗ trợ song ngữ tự nhiên (Anh/Việt) và tự động chuyển sang chế độ dự phòng (Offline Mode) nếu máy chủ AI gặp sự cố.
+- 🛡️ **Kiểm duyệt Nội dung tự động (AI Content Moderation)**: Sử dụng khả năng phân tích ngữ nghĩa của Gemini để tự động phát hiện và chặn các bài viết/bình luận tiêu cực (thô tục, kích động thù địch, đe dọa, nội dung 18+, spam).
+- 🚦 **Tối ưu Trải nghiệm khi hệ thống Quá tải (Graceful Degradation)**: Xử lý thông minh lỗi giới hạn truy cập (Rate Limit - Lỗi 429) của API Miễn phí. Chatbot sẽ thông báo chờ lịch sự thay vì văng lỗi kỹ thuật, đồng thời tính năng kiểm duyệt sẽ tự động bỏ qua để đảm bảo sinh viên luôn có thể đăng bài mượt mà ngay cả khi dịch vụ bên thứ 3 bị gián đoạn.
+- 🌍 **Cảnh báo Đa ngôn ngữ (i18n Integration)**: Hệ thống bắt mã lỗi từ AI và liên kết với thư viện Vue-i18n để hiển thị cảnh báo bằng ngôn ngữ mà sinh viên đang sử dụng trên Frontend.
+
+---
+
 ## ⚡ Luồng công việc & Quy trình
 
 ### 1. Luồng đăng ký & chuẩn bị (Trước buổi lễ)
