@@ -74,13 +74,13 @@
           </div>
           
           <div class="p-6 space-y-4">
-            <a href="mailto:graduation@greenwich.edu.vn" class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
+            <a href="mailto:greenwichvietnamgraduation@gmail.com" class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 hover:border-black dark:hover:border-white transition-colors group">
               <div class="w-10 h-10 rounded-full bg-white dark:bg-black border border-gray-100 dark:border-white/10 flex items-center justify-center shadow-sm">
                 <span class="material-symbols-outlined text-black dark:text-white">mail</span>
               </div>
               <div>
                 <p class="font-bold text-black dark:text-white text-sm">{{ $t('student.help_view.email_support') }}</p>
-                <p class="text-xs text-blue-600 dark:text-blue-400">graduation@greenwich.edu.vn</p>
+                <p class="text-xs text-blue-600 dark:text-blue-400">greenwichvietnamgraduation@gmail.com</p>
               </div>
             </a>
             

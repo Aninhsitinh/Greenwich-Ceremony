@@ -251,7 +251,7 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
       <p style="font-size:13px;color:#9ca3af;margin:0;">
         <strong style="color:#374151;">Đại học Greenwich Vietnam</strong><br>
         20 Cộng Hòa, Phường Bảy Hiền, Quận Tân Bình, TP.HCM<br>
-        📞 (028) 7300 6789 | 📧 graduation@greenwich.edu.vn
+        📞 (028) 7300 6789 | 📧 greenwichvietnamgraduation@gmail.com
       </p>
     </div>
   </div>

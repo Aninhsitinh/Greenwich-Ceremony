@@ -312,7 +312,7 @@ export const generateReceipt = async (req, res, next) => {
                 name: 'FPT Greenwich Vietnam',
                 address: '590 Vo Van Kiet, District 1, HCMC',
                 phone: '(028) 7300 6789',
-                email: 'graduation@greenwich.edu.vn'
+                email: 'greenwichvietnamgraduation@gmail.com'
             }
         };
 

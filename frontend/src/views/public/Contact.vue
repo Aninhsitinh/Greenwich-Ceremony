@@ -64,7 +64,7 @@
                 </div>
                 <div>
                   <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.email_title') }}</h3>
-                  <a href="mailto:graduation@greenwich.edu.vn" class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white">
+                  <a href="mailto:greenwichvietnamgraduation@gmail.com" class="text-gray-600 dark:text-gray-400 text-sm hover:text-gray-900 dark:hover:text-white">
                     greenwichvietnamgraduation@gmail.com
                   </a>
                 </div>
