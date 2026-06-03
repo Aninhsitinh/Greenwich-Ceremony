@@ -5,8 +5,8 @@
         <!-- Brand -->
         <div>
           <div class="flex items-center gap-3 mb-5">
-            <img src="@/assets/images/Logo Greenwich Light.png" alt="Logo" class="w-9 h-9 object-contain rounded-lg dark:hidden" />
-            <img src="@/assets/images/logo Greenwich Dark.png" alt="Logo" class="w-9 h-9 object-contain rounded-lg hidden dark:block" />
+            <img src="@/assets/images/Logo Greenwich Light.webp" alt="Logo" class="w-9 h-9 object-contain rounded-lg dark:hidden" />
+            <img src="@/assets/images/logo Greenwich Dark.webp" alt="Logo" class="w-9 h-9 object-contain rounded-lg hidden dark:block" />
             <span class="font-bold text-gray-900 dark:text-white">Greenwich Vietnam</span>
           </div>
           <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-6">{{ $t('footer.address') }}</p>
@@ -52,10 +52,10 @@
 </template>
 
 <script setup>
-import fbImg from '@/assets/images/facebook.png';
-import ytImg from '@/assets/images/youtube.png';
-import ttImg from '@/assets/images/tik-tok.png';
-import igImg from '@/assets/images/instagram.png';
+import fbImg from '@/assets/images/facebook.webp';
+import ytImg from '@/assets/images/youtube.webp';
+import ttImg from '@/assets/images/tik-tok.webp';
+import igImg from '@/assets/images/instagram.webp';
 
 defineProps({
   navLinks: { type: Array, required: true }

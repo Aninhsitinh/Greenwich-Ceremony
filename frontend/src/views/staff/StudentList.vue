@@ -72,11 +72,11 @@ const {
   initListeners
 } = useStaffStudents();
 
-import { useDebounceFn } from '@vueuse/core';
+import { debounce } from '@/utils/helpers';
 
 let cleanup = null;
 
-const debouncedLoadStudents = useDebounceFn(() => {
+const debouncedLoadStudents = debounce(() => {
   loadStudents(1);
 }, 500);
 

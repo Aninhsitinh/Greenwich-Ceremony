@@ -42,9 +42,17 @@
         </div>
       </div>
 
-      <!-- Loading State -->
-      <div v-if="loading" class="flex justify-center items-center py-20">
-        <Loading />
+      <!-- Loading State (Skeleton) -->
+      <div v-if="loading" class="glass-card shadow-premium border-transparent overflow-hidden p-6 space-y-4">
+        <div v-for="i in 5" :key="i" class="flex items-center gap-4">
+          <SkeletonLoader variant="circle" width="40px" height="40px" class="opacity-70" />
+          <div class="flex-1 space-y-2">
+            <SkeletonLoader variant="rect" width="30%" height="16px" class="opacity-70" />
+            <SkeletonLoader variant="rect" width="20%" height="12px" class="opacity-50" />
+          </div>
+          <SkeletonLoader variant="rect" width="10%" height="24px" class="opacity-60 hidden md:block" />
+          <SkeletonLoader variant="rect" width="15%" height="24px" class="opacity-60 hidden md:block" />
+        </div>
       </div>
 
       <!-- Users Table -->
@@ -222,6 +230,7 @@ const { navigation, bottomNavigation } = useAdminNavigation();
 import { useAdminUsers } from '@/composables/admin/useAdminUsers';
 import { formatDate } from '@/utils/helpers';
 import Loading from '@/components/common/Loading.vue';
+import SkeletonLoader from '@/components/common/SkeletonLoader.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import AddStaffModal from '@/components/admin/AddStaffModal.vue';
 

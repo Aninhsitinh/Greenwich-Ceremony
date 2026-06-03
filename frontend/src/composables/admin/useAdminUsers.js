@@ -1,6 +1,7 @@
 import { ref, onMounted, watch } from 'vue';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
+import { debounce } from '@/utils/helpers';
 
 export function useAdminUsers() {
   const toast = useToast();
@@ -90,9 +91,13 @@ export function useAdminUsers() {
     }
   };
 
+  const debouncedSearch = debounce(() => {
+    loadUsers(1);
+  }, 350);
+
   // Watchers
   watch([searchQuery, filterRole], () => {
-    loadUsers(1);
+    debouncedSearch();
   });
 
   onMounted(() => {

@@ -62,7 +62,7 @@ import PaymentGatewayLeftPanel from '@/components/payment-gateway/PaymentGateway
 import PaymentGatewaySuccess from '@/components/payment-gateway/PaymentGatewaySuccess.vue';
 import PaymentGatewayQrStep from '@/components/payment-gateway/PaymentGatewayQrStep.vue';
 import PaymentGatewayUploadStep from '@/components/payment-gateway/PaymentGatewayUploadStep.vue';
-import tpbankLogo from '@/assets/images/thebank_logotpbank_1588408748.jpg';
+import tpbankLogo from '@/assets/images/thebank_logotpbank_1588408748.webp';
 
 const {
   currentStep,

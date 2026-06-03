@@ -11,12 +11,12 @@
       <!-- Logo -->
       <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <img 
-              src="@/assets/images/Logo Greenwich Light.png" 
+              src="@/assets/images/Logo Greenwich Light.webp" 
               alt="University of Greenwich" 
               class="h-9 w-auto object-contain dark:hidden"
             />
             <img 
-              src="@/assets/images/logo Greenwich Dark.png" 
+              src="@/assets/images/logo Greenwich Dark.webp" 
               alt="University of Greenwich" 
               class="h-9 w-auto object-contain hidden dark:block"
             />
@@ -95,12 +95,12 @@
         </button>
         <div class="flex items-center gap-2.5 flex-1 min-w-0">
             <img 
-              src="@/assets/images/Logo Greenwich Light.png" 
+              src="@/assets/images/Logo Greenwich Light.webp" 
               alt="Greenwich" 
               class="h-7 w-auto object-contain flex-shrink-0 dark:hidden"
             />
             <img 
-              src="@/assets/images/logo Greenwich Dark.png" 
+              src="@/assets/images/logo Greenwich Dark.webp" 
               alt="Greenwich" 
               class="h-7 w-auto object-contain flex-shrink-0 hidden dark:block"
             />

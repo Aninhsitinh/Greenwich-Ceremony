@@ -5,12 +5,12 @@
       <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
         <router-link to="/" class="flex items-center gap-3">
           <img 
-            src="@/assets/images/Logo Greenwich Light.png" 
+            src="@/assets/images/Logo Greenwich Light.webp" 
             alt="Greenwich Vietnam" 
             class="w-10 h-10 object-contain dark:hidden"
           />
           <img 
-            src="@/assets/images/logo Greenwich Dark.png" 
+            src="@/assets/images/logo Greenwich Dark.webp" 
             alt="Greenwich Vietnam" 
             class="w-10 h-10 object-contain hidden dark:block"
           />
@@ -114,17 +114,17 @@
             </p>
             <div class="flex flex-wrap items-center gap-8">
               <img 
-                src="@/assets/images/FPT_Education_logo.svg.png" 
+                src="@/assets/images/FPT_Education_logo.svg.webp" 
                 alt="FPT Education" 
                 class="h-12 object-contain p-2 rounded-lg bg-white dark:bg-black"
               />
               <img 
-                src="@/assets/images/Logo Greenwich Light.png" 
+                src="@/assets/images/Logo Greenwich Light.webp" 
                 alt="University of Greenwich" 
                 class="h-12 object-contain p-2 rounded-lg bg-white dark:bg-black dark:hidden"
               />
               <img 
-                src="@/assets/images/logo Greenwich Dark.png" 
+                src="@/assets/images/logo Greenwich Dark.webp" 
                 alt="University of Greenwich" 
                 class="h-12 object-contain p-2 rounded-lg bg-white dark:bg-black hidden dark:block"
               />

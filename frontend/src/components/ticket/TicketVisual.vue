@@ -85,7 +85,7 @@
           <div class="royal-badge-3d w-16 h-16 sm:w-24 sm:h-24 select-none shrink-0 flex items-center justify-center relative">
             <div class="badge-body">
               <div class="badge-specular-glow" :style="badgeGlowStyle"></div>
-              <img src="@/assets/images/Logo Greenwich Light.png" alt="Logo" class="badge-logo" />
+              <img src="@/assets/images/Logo Greenwich Light.webp" alt="Logo" class="badge-logo" />
             </div>
           </div>
         </div>

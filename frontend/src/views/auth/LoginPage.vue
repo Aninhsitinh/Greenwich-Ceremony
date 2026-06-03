@@ -14,12 +14,12 @@
       <div class="text-center mb-8">
         <router-link to="/" class="inline-flex items-center gap-3 mb-6 hover:scale-105 active:scale-95 transition-all">
           <img 
-            src="@/assets/images/Logo Greenwich Light.png" 
+            src="@/assets/images/Logo Greenwich Light.webp" 
             alt="University of Greenwich" 
             class="h-12 w-auto object-contain dark:hidden"
           />
           <img 
-            src="@/assets/images/logo Greenwich Dark.png" 
+            src="@/assets/images/logo Greenwich Dark.webp" 
             alt="University of Greenwich" 
             class="h-12 w-auto object-contain hidden dark:block"
           />

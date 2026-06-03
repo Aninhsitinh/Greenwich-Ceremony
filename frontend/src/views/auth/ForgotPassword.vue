@@ -13,8 +13,8 @@
       <!-- Logo/Header -->
       <div class="text-center mb-8">
         <router-link to="/" class="inline-flex items-center gap-2 mb-4 hover:scale-105 active:scale-95 transition-all">
-          <img src="@/assets/images/Logo Greenwich Light.png" alt="University of Greenwich" class="h-14 w-auto object-contain dark:hidden" />
-          <img src="@/assets/images/logo Greenwich Dark.png" alt="University of Greenwich" class="h-14 w-auto object-contain hidden dark:block" />
+          <img src="@/assets/images/Logo Greenwich Light.webp" alt="University of Greenwich" class="h-14 w-auto object-contain dark:hidden" />
+          <img src="@/assets/images/logo Greenwich Dark.webp" alt="University of Greenwich" class="h-14 w-auto object-contain hidden dark:block" />
         </router-link>
         <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">Reset Password</h1>
         <p class="text-sm text-gray-500 dark:text-gray-400">Follow the steps to recover your account</p>

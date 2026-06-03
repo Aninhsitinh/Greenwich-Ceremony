@@ -17,8 +17,8 @@
         <!-- Logo -->
         <div class="flex items-center gap-4 group cursor-pointer">
           <div class="relative w-12 h-12 flex items-center justify-center bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm group-hover:border-blue-500/50 transition-colors duration-500 shadow-sm dark:shadow-none">
-            <img loading="lazy" src="@/assets/images/Logo Greenwich Light.png" alt="UoG" class="w-8 h-8 object-contain dark:hidden" />
-            <img loading="lazy" src="@/assets/images/logo Greenwich Dark.png" alt="UoG" class="w-8 h-8 object-contain hidden dark:block" />
+            <img loading="lazy" src="@/assets/images/Logo Greenwich Light.webp" alt="UoG" class="w-8 h-8 object-contain dark:hidden" />
+            <img loading="lazy" src="@/assets/images/logo Greenwich Dark.webp" alt="UoG" class="w-8 h-8 object-contain hidden dark:block" />
             <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/10 dark:from-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
           </div>
           <div>
@@ -223,7 +223,7 @@
 
           <div class="flex-1 relative w-full aspect-square max-w-md mx-auto">
             <div class="absolute inset-0 bg-gradient-to-tr from-indigo-200 to-purple-200 dark:from-indigo-900/40 dark:to-purple-900/40 rounded-3xl blur-2xl opacity-50 scale-110"></div>
-            <img src="@/assets/images/7.png" alt="Graduation Moment"
+            <img src="@/assets/images/7.webp" alt="Graduation Moment"
               class="relative rounded-3xl shadow-2xl w-full object-cover aspect-[4/3] hover:scale-[1.02] transition-transform duration-700" />
             <div class="absolute -right-8 top-1/4 w-32 h-32 bg-white/90 dark:bg-white/5 border border-gray-200 dark:border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col items-center justify-center animate-float shadow-lg dark:shadow-none">
               <span class="material-symbols-outlined text-4xl text-[#003087] dark:text-blue-400 mb-2">school</span>
@@ -273,15 +273,15 @@ import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 
 // Import marketing images
-import img1 from '@/assets/images/1.png';
-import img2 from '@/assets/images/2.png';
-import img3 from '@/assets/images/3.png';
-import img4 from '@/assets/images/4.jpg';
-import img5 from '@/assets/images/5.jpg';
-import img6 from '@/assets/images/6.png';
-import img7 from '@/assets/images/7.png';
-import img8 from '@/assets/images/8.jpg';
-import img9 from '@/assets/images/9.jpg';
+import img1 from '@/assets/images/1.webp';
+import img2 from '@/assets/images/2.webp';
+import img3 from '@/assets/images/3.webp';
+import img4 from '@/assets/images/4.webp';
+import img5 from '@/assets/images/5.webp';
+import img6 from '@/assets/images/6.webp';
+import img7 from '@/assets/images/7.webp';
+import img8 from '@/assets/images/8.webp';
+import img9 from '@/assets/images/9.webp';
 
 const { t } = useI18n();
 
