@@ -141,8 +141,18 @@ export const createPost = async (req, res, next) => {
         if (status === 'flagged') {
             message = 'Post submitted, but held for moderation review.';
         } else if (status === 'rejected') {
+            const labelMap = {
+                'toxicity': 'thô tục',
+                'hate_speech': 'ngôn từ kích động thù địch',
+                'harassment': 'quấy rối',
+                'threat': 'đe doạ',
+                'sexual_explicit': 'nhạy cảm/18+',
+                'spam': 'spam'
+            };
+            const reason = labelMap[analysis.dominantLabel] || 'nội dung vi phạm tiêu chuẩn cộng đồng';
+            
             return res.status(400).json(
-                formatResponse(false, 'Post was rejected by AI content moderation filters due to inappropriate language.', {
+                formatResponse(false, `Bài viết của bạn bị từ chối do hệ thống AI phát hiện chứa ${reason}. Vui lòng sử dụng ngôn từ lịch sự hơn!`, {
                     status,
                     analysis
                 })
@@ -303,8 +313,19 @@ export const addComment = async (req, res, next) => {
         if (analysis.isToxic && analysis.maxProbability >= 0.7) {
             // Comments are stricter - auto-reject or flag if probability is >= 0.7
             status = 'rejected';
+            
+            const labelMap = {
+                'toxicity': 'thô tục',
+                'hate_speech': 'ngôn từ kích động thù địch',
+                'harassment': 'quấy rối',
+                'threat': 'đe doạ',
+                'sexual_explicit': 'nhạy cảm/18+',
+                'spam': 'spam'
+            };
+            const reason = labelMap[analysis.dominantLabel] || 'nội dung vi phạm tiêu chuẩn cộng đồng';
+            
             return res.status(400).json(
-                formatResponse(false, 'Comment was rejected by AI content moderation filters due to toxic content.')
+                formatResponse(false, `Bình luận của bạn bị từ chối do hệ thống AI phát hiện chứa ${reason}. Vui lòng sử dụng ngôn từ lịch sự hơn!`)
             );
         }
 

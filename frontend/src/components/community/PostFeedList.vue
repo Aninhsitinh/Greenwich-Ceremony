@@ -232,6 +232,27 @@
         </div>
       </div>
     </Teleport>
+
+    <!-- AI Moderation Warning Modal -->
+    <div v-if="warningPrompt.show" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-2xl max-w-sm w-full transform transition-all border border-red-100 dark:border-red-900/30 text-center relative overflow-hidden">
+        <!-- Decorative bg -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-orange-500"></div>
+        
+        <div class="w-16 h-16 bg-red-50 dark:bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mb-5 mx-auto">
+          <span class="material-symbols-outlined text-4xl">warning</span>
+        </div>
+        
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Cảnh báo vi phạm</h3>
+        <p class="text-gray-600 dark:text-gray-300 mb-8 text-[15px] leading-relaxed">
+          {{ warningPrompt.message }}
+        </p>
+        
+        <button @click="closeWarning" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all border-none cursor-pointer active:scale-95">
+          Tôi đã hiểu
+        </button>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -269,6 +290,11 @@ const postComments = ref({});
 const loadingComments = ref({});
 const newCommentTexts = ref({});
 const deletePrompt = ref({ show: false, postId: null, commentId: null });
+const warningPrompt = ref({ show: false, message: '' });
+
+const closeWarning = () => {
+  warningPrompt.value = { show: false, message: '' };
+};
 
 const lightboxState = ref({
   images: [],
@@ -412,7 +438,10 @@ const submitComment = async (postId) => {
     }
   } catch (error) {
     console.error('Submit comment error:', error);
-    alert(error.response?.data?.message || 'Comment rejected due to content guidelines.');
+    warningPrompt.value = {
+      show: true,
+      message: error.response?.data?.message || 'Bình luận của bạn bị từ chối do vi phạm tiêu chuẩn cộng đồng.'
+    };
   }
 };
 
