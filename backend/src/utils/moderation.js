@@ -27,7 +27,7 @@ export const analyzeText = async (text) => {
             genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
         }
 
-        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+        const model = genAI.getGenerativeModel({ model: 'gemini-flash-latest' });
 
         const prompt = `Analyze the following text for content moderation. Check for: toxicity, hate speech, harassment, threats, sexual content, spam, and profanity.
 
