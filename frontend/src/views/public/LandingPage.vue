@@ -261,6 +261,8 @@
     <!-- ══════════════════ FOOTER ══════════════════ -->
     <LandingFooter :nav-links="navLinks" class="bg-gray-100 dark:bg-gray-950 border-t border-gray-200 dark:border-white/5" />
 
+    <!-- AI Chatbot -->
+    <FloatingChat />
   </div>
 </template>
 
@@ -270,6 +272,7 @@ import { useIntersectionObserver } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
+import FloatingChat from '@/components/common/FloatingChat.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
 
 // Import marketing images

@@ -3,11 +3,25 @@ import api from './api';
 class GeminiService {
     constructor() {
         this.isInitialized = true;
+        this.guestSessionId = this.getGuestSessionId();
+    }
+
+    getGuestSessionId() {
+        let id = localStorage.getItem('guest_ai_session');
+        if (!id) {
+            id = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            localStorage.setItem('guest_ai_session', id);
+        }
+        return id;
     }
 
     async sendMessage(message) {
         try {
-            const response = await api.post('/ai/chat', { message });
+            const hasToken = !!localStorage.getItem('token');
+            const endpoint = hasToken ? '/ai/chat' : '/ai/public-chat';
+            const payload = hasToken ? { message } : { message, sessionId: this.guestSessionId };
+
+            const response = await api.post(endpoint, payload);
             
             if (response.data.success) {
                 return { success: true, message: response.data.data.message };
@@ -35,7 +49,11 @@ class GeminiService {
 
     async resetChat() {
         try {
-            await api.post('/ai/chat/reset');
+            const hasToken = !!localStorage.getItem('token');
+            const endpoint = hasToken ? '/ai/chat/reset' : '/ai/public-chat/reset';
+            const payload = hasToken ? {} : { sessionId: this.guestSessionId };
+            
+            await api.post(endpoint, payload);
         } catch (error) {
             console.error('Failed to reset chat session:', error);
         }

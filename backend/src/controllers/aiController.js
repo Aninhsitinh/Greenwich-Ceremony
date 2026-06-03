@@ -170,6 +170,71 @@ export const aiChatReset = async (req, res) => {
 };
 
 /**
+ * @desc    AI Chatbot for public guests
+ * @route   POST /api/ai/public-chat
+ * @access  Public
+ */
+export const aiPublicChat = async (req, res) => {
+    try {
+        const { message, sessionId } = req.body;
+        const guestId = sessionId || req.ip;
+
+        if (!message || typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({ success: false, message: 'Message is required' });
+        }
+
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(500).json({ success: false, message: 'AI service not configured' });
+        }
+
+        const chat = getOrCreateSession(`guest_${guestId}`);
+        const result = await chat.sendMessage(message.trim());
+        const response = await result.response;
+        const text = response.text();
+
+        res.json({
+            success: true,
+            data: { message: text }
+        });
+    } catch (error) {
+        console.error('[AI Public Chat] Error:', error.message);
+
+        const fallback = getQuickResponse(req.body.message);
+        if (fallback) {
+            return res.json({
+                success: true,
+                data: { message: fallback + '\n\n_(Offline mode — AI temporarily unavailable)_' }
+            });
+        }
+
+        if (error.message && error.message.includes('429')) {
+            return res.json({
+                success: true,
+                data: { message: "Dạ hiện tại hệ thống AI đang quá tải do có nhiều người cùng sử dụng (vượt quá giới hạn của gói Miễn phí). Bạn vui lòng đợi khoảng vài phút rồi thử lại nhé! ⏳\n\n*(The AI system is currently overloaded. Please wait a few minutes and try again!)*" }
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: 'AI service temporarily unavailable. Please try again later.'
+        });
+    }
+};
+
+/**
+ * @desc    Reset the public chat session
+ * @route   POST /api/ai/public-chat/reset
+ * @access  Public
+ */
+export const aiPublicChatReset = async (req, res) => {
+    const { sessionId } = req.body;
+    const guestId = sessionId || req.ip;
+    chatSessions.delete(`guest_${guestId}`);
+    res.json({ success: true, message: 'Chat session reset' });
+};
+
+
+/**
  * Moderate content using Gemini AI (replaces TensorFlow.js)
  * Used internally by postController.js
  */

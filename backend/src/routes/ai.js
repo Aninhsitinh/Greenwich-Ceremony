@@ -1,11 +1,15 @@
 import express from 'express';
 import { protect } from '../middleware/auth.js';
-import { aiChat, aiChatReset, aiModerate } from '../controllers/aiController.js';
+import { aiChat, aiChatReset, aiModerate, aiPublicChat, aiPublicChatReset } from '../controllers/aiController.js';
 import { authorize } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All AI routes require authentication
+// Public AI Chatbot (unauthenticated)
+router.post('/public-chat', aiPublicChat);
+router.post('/public-chat/reset', aiPublicChatReset);
+
+// All subsequent AI routes require authentication
 router.use(protect);
 
 // AI Chatbot (all authenticated users)
