@@ -115,6 +115,14 @@ export const aiChat = async (req, res) => {
             });
         }
 
+        // If it's a rate limit error, return a friendly message directly
+        if (error.message && error.message.includes('429')) {
+            return res.json({
+                success: true,
+                data: { message: "Dạ hiện tại hệ thống AI đang quá tải do có nhiều người cùng sử dụng (vượt quá giới hạn của gói Miễn phí). Bạn vui lòng đợi khoảng vài phút rồi thử lại nhé! ⏳\n\n*(The AI system is currently overloaded. Please wait a few minutes and try again!)*" }
+            });
+        }
+
         res.status(500).json({
             success: false,
             message: 'AI service temporarily unavailable. Please try again later.'
