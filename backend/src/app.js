@@ -29,6 +29,7 @@ import chatRoutes from './routes/chatRoutes.js';
 import importRoutes from './routes/import.js';
 import financeRoutes from './routes/finance.js';
 import scanRoutes from './routes/scanRoutes.js';
+import aiRoutes from './routes/ai.js';
 
 
 // Load environment variables
@@ -250,6 +251,9 @@ app.use('/api/invitations', invitationRoutes);
 // MC routes
 import mcRoutes from './routes/mc.js';
 app.use('/api/mc', mcRoutes);
+
+// AI routes
+app.use('/api/ai', aiRoutes);
 
 // Socket.io connection handling
 import prisma from './prisma.js';

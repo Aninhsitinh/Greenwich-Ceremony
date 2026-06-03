@@ -264,7 +264,7 @@ Hệ thống áp dụng mô hình **Role-Based Access Control** với 4 vai trò
 | 🎓 **Student** | Student Portal | Đăng ký, nhận vé, chọn ghế, thuê áo, thanh toán, chat hỗ trợ |
 | 👔 **Staff** | Staff Portal | Quét QR, quản lý logistics, giám sát lễ, hỗ trợ sinh viên, analytics |
 | 🎤 **MC** | MC Console | Điều khiển sân khấu, gọi sinh viên, quản lý hàng đợi, chat nội bộ |
-| 🛡️ **Admin** | Admin Dashboard + Staff Portal | Quản lý toàn bộ: users, registrations, tickets, seats, settings, audit logs |
+| 🛡️ **Admin** | Admin Dashboard | Quản lý toàn bộ: users, registrations, tickets, seats, settings, audit logs |
 
 ### Cơ chế phân quyền:
 - **Middleware `protect`**: Xác thực JWT token trên mọi API route.

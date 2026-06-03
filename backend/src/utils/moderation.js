@@ -1,41 +1,14 @@
-import '@tensorflow/tfjs';
-import toxicity from '@tensorflow-models/toxicity';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const threshold = 0.6;
-let model = null;
-let isLoaded = false;
-let isFailed = false;
+let genAI = null;
 
-// Preload model on startup
 export const loadModel = async () => {
-    if (model) return model;
-    
-    console.log('[TensorFlow] Loading toxicity model in background...');
-    try {
-        model = await toxicity.load(threshold, [
-            'toxicity',
-            'severe_toxicity',
-            'obscene',
-            'identity_attack',
-            'insult',
-            'threat',
-            'sexual_explicit'
-        ]);
-        isLoaded = true;
-        console.log('[TensorFlow] Toxicity model loaded successfully!');
-        return model;
-    } catch (error) {
-        console.error('[TensorFlow] Failed to load toxicity model:', error);
-        isFailed = true;
-        throw error;
-    }
+    // No-op for compatibility with any existing callers
+    return true;
 };
 
-// Trigger async loading immediately on module import
-loadModel().catch(() => {});
-
 /**
- * Analyzes text and returns toxicity scores
+ * Analyzes text and returns toxicity scores using Google Gemini
  * @param {string} text - Text to analyze
  * @returns {Promise<{isToxic: boolean, maxProbability: number, dominantLabel: string|null, scores: Object}>}
  */
@@ -44,46 +17,44 @@ export const analyzeText = async (text) => {
         return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {} };
     }
 
-    // Fail-safe if model failed to load
-    if (isFailed) {
-        console.warn('[TensorFlow] Model is not available due to load failure. Bypassing moderation.');
-        return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {}, error: 'Model failed to load' };
+    if (!process.env.GEMINI_API_KEY) {
+        console.warn('[AI Moderate] No API key, bypassing moderation');
+        return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {}, error: 'No API key' };
     }
 
     try {
-        const activeModel = await loadModel();
-        const predictions = await activeModel.classify([text]);
-
-        let isToxic = false;
-        const scores = {};
-        let maxProbability = 0;
-        let dominantLabel = null;
-
-        for (const prediction of predictions) {
-            const label = prediction.label;
-            const prob = prediction.results[0].probabilities[1]; // Probability of "toxic" match
-            const match = prediction.results[0].match; // boolean or null
-
-            scores[label] = parseFloat(prob.toFixed(4));
-            
-            if (prob > maxProbability) {
-                maxProbability = prob;
-                dominantLabel = label;
-            }
-
-            if (match === true) {
-                isToxic = true;
-            }
+        if (!genAI) {
+            genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
         }
 
+        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+        const prompt = `Analyze the following text for content moderation. Check for: toxicity, hate speech, harassment, threats, sexual content, spam, and profanity.
+
+Return ONLY a valid JSON object (no markdown, no code blocks) with this exact structure:
+{"isToxic": boolean, "maxProbability": number between 0-1, "dominantLabel": "toxicity"|"hate_speech"|"harassment"|"threat"|"sexual_explicit"|"spam"|"safe", "scores": {"toxicity": 0.0, "hate_speech": 0.0, "harassment": 0.0, "threat": 0.0, "sexual_explicit": 0.0, "spam": 0.0}}
+
+Text to analyze: "${text.replace(/"/g, '\\"').substring(0, 2000)}"`;
+
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        let responseText = response.text().trim();
+
+        // Strip markdown code blocks if present
+        responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+        const parsed = JSON.parse(responseText);
+
         return {
-            isToxic,
-            maxProbability: parseFloat(maxProbability.toFixed(4)),
-            dominantLabel,
-            scores
+            isToxic: parsed.isToxic === true,
+            maxProbability: typeof parsed.maxProbability === 'number' ? parsed.maxProbability : 0,
+            dominantLabel: parsed.dominantLabel || null,
+            scores: parsed.scores || {}
         };
     } catch (error) {
-        console.error('[TensorFlow] Text classification error:', error);
+        console.error('[AI Moderate] Gemini moderation failed:', error.message);
+        // Fail-safe: allow content through if AI is unavailable
         return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {}, error: error.message };
     }
 };
+

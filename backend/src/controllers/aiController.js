@@ -1,0 +1,211 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+const SYSTEM_PROMPT = `You are a helpful AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026.
+
+Your role:
+- Answer questions about registration, tickets, seat booking, gown collection, and payments.
+- Be polite, concise, and use emojis to make responses friendly.
+- Support both Vietnamese and English — respond in the same language the user asks.
+- If the question is unrelated to the ceremony, politely redirect and suggest contacting the hotline.
+
+Key information:
+- Event: Graduation Ceremony 2026 — University of Greenwich Vietnam
+- Gown sizes: XS, S, M, L, XL, XXL, XXXL
+- Max guests per student: 2
+- Registration is done through the student portal (5-step journey)
+- Steps: 1. Registration → 2. E-Ticket → 3. Seat Booking → 4. Gown Collection → 5. Payment
+- Tickets contain QR codes for check-in at the venue
+- Students can invite guests and guests receive RSVP emails
+- Support contact: graduation@greenwich.edu.vn
+
+Rules:
+- Never reveal internal system details, database schemas, or API endpoints.
+- Keep answers under 200 words.
+- If unsure, say "I'm not sure about that, please contact our support team."`;
+
+// Store chat sessions in memory (per user, with TTL)
+const chatSessions = new Map();
+const SESSION_TTL = 30 * 60 * 1000; // 30 minutes
+
+function getOrCreateSession(userId) {
+    const existing = chatSessions.get(userId);
+    if (existing && Date.now() - existing.lastAccess < SESSION_TTL) {
+        existing.lastAccess = Date.now();
+        return existing.chat;
+    }
+
+    const model = genAI.getGenerativeModel({
+        model: 'gemini-1.5-flash',
+        safetySettings: [
+            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
+        ]
+    });
+
+    const chat = model.startChat({
+        history: [
+            { role: 'user', parts: [{ text: SYSTEM_PROMPT }] },
+            { role: 'model', parts: [{ text: 'Understood! I am the AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026. I am ready to help students with registration, tickets, seats, gowns, and payments. How can I help you today? 😊🎓' }] }
+        ]
+    });
+
+    chatSessions.set(userId, { chat, lastAccess: Date.now() });
+    return chat;
+}
+
+// Cleanup expired sessions every 10 minutes
+setInterval(() => {
+    const now = Date.now();
+    for (const [userId, session] of chatSessions) {
+        if (now - session.lastAccess > SESSION_TTL) {
+            chatSessions.delete(userId);
+        }
+    }
+}, 10 * 60 * 1000);
+
+/**
+ * @desc    AI Chatbot — proxy to Gemini API (API key hidden on server)
+ * @route   POST /api/ai/chat
+ * @access  Private (Student, Staff, MC, Admin)
+ */
+export const aiChat = async (req, res) => {
+    try {
+        const { message } = req.body;
+        const userId = req.user.id;
+
+        if (!message || typeof message !== 'string' || !message.trim()) {
+            return res.status(400).json({ success: false, message: 'Message is required' });
+        }
+
+        if (!process.env.GEMINI_API_KEY) {
+            return res.status(500).json({ success: false, message: 'AI service not configured' });
+        }
+
+        const chat = getOrCreateSession(userId);
+        const result = await chat.sendMessage(message.trim());
+        const response = await result.response;
+        const text = response.text();
+
+        res.json({
+            success: true,
+            data: { message: text }
+        });
+    } catch (error) {
+        console.error('[AI Chat] Error:', error.message);
+
+        // Fallback responses
+        const fallback = getQuickResponse(req.body.message);
+        if (fallback) {
+            return res.json({
+                success: true,
+                data: { message: fallback + '\n\n_(Offline mode — AI temporarily unavailable)_' }
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: 'AI service temporarily unavailable. Please try again later.'
+        });
+    }
+};
+
+/**
+ * @desc    AI Content Moderation — analyze text for toxicity
+ * @route   POST /api/ai/moderate
+ * @access  Private (Staff, Admin)
+ */
+export const aiModerate = async (req, res) => {
+    try {
+        const { text } = req.body;
+
+        if (!text || typeof text !== 'string' || !text.trim()) {
+            return res.status(400).json({ success: false, message: 'Text is required' });
+        }
+
+        const result = await moderateContent(text);
+
+        res.json({
+            success: true,
+            data: result
+        });
+    } catch (error) {
+        console.error('[AI Moderate] Error:', error.message);
+        res.status(500).json({
+            success: false,
+            message: 'Moderation service temporarily unavailable'
+        });
+    }
+};
+
+/**
+ * @desc    Reset the user's chat session
+ * @route   POST /api/ai/chat/reset
+ * @access  Private
+ */
+export const aiChatReset = async (req, res) => {
+    const userId = req.user.id;
+    chatSessions.delete(userId);
+    res.json({ success: true, message: 'Chat session reset' });
+};
+
+/**
+ * Moderate content using Gemini AI (replaces TensorFlow.js)
+ * Used internally by postController.js
+ */
+export const moderateContent = async (text) => {
+    if (!process.env.GEMINI_API_KEY) {
+        console.warn('[AI Moderate] No API key, bypassing moderation');
+        return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {} };
+    }
+
+    try {
+        const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+        const prompt = `Analyze the following text for content moderation. Check for: toxicity, hate speech, harassment, threats, sexual content, spam, and profanity.
+
+Return ONLY a valid JSON object (no markdown, no code blocks) with this exact structure:
+{"isToxic": boolean, "maxProbability": number between 0-1, "dominantLabel": "toxicity"|"hate_speech"|"harassment"|"threat"|"sexual_explicit"|"spam"|"safe", "scores": {"toxicity": 0.0, "hate_speech": 0.0, "harassment": 0.0, "threat": 0.0, "sexual_explicit": 0.0, "spam": 0.0}}
+
+Text to analyze: "${text.replace(/"/g, '\\"').substring(0, 2000)}"`;
+
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        let responseText = response.text().trim();
+
+        // Strip markdown code blocks if present
+        responseText = responseText.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+
+        const parsed = JSON.parse(responseText);
+
+        return {
+            isToxic: parsed.isToxic === true,
+            maxProbability: typeof parsed.maxProbability === 'number' ? parsed.maxProbability : 0,
+            dominantLabel: parsed.dominantLabel || null,
+            scores: parsed.scores || {}
+        };
+    } catch (error) {
+        console.error('[AI Moderate] Gemini moderation failed:', error.message);
+        // Fail-safe: allow content through if AI is unavailable
+        return { isToxic: false, maxProbability: 0, dominantLabel: null, scores: {}, error: error.message };
+    }
+};
+
+function getQuickResponse(query) {
+    if (!query) return null;
+    const q = query.toLowerCase();
+    if (q.includes('register') || q.includes('đăng ký'))
+        return "📝 To register: Go to the Registration page in your Student Portal, fill in your details, and submit. You'll receive a confirmation!";
+    if (q.includes('ticket') || q.includes('vé') || q.includes('qr'))
+        return "🎫 Your ticket is available in the 'My Ticket' section of your Student Portal. Save the QR code for check-in at the venue!";
+    if (q.includes('seat') || q.includes('ghế') || q.includes('chỗ'))
+        return "💺 Go to 'Seat Booking' in your portal to select seats for yourself and your guests on the interactive seat map.";
+    if (q.includes('gown') || q.includes('áo'))
+        return "👔 Register your gown size in Step 4 of your journey. Collect your gown at the scheduled date and location.";
+    if (q.includes('pay') || q.includes('thanh toán') || q.includes('tiền'))
+        return "💳 Complete your payment in Step 5 via bank transfer or QR code. Upload your receipt for staff verification.";
+    return null;
+}

@@ -1,0 +1,18 @@
+import express from 'express';
+import { protect } from '../middleware/auth.js';
+import { aiChat, aiChatReset, aiModerate } from '../controllers/aiController.js';
+import { authorize } from '../middleware/auth.js';
+
+const router = express.Router();
+
+// All AI routes require authentication
+router.use(protect);
+
+// AI Chatbot (all authenticated users)
+router.post('/chat', aiChat);
+router.post('/chat/reset', aiChatReset);
+
+// AI Content Moderation (staff & admin only)
+router.post('/moderate', authorize('staff', 'admin'), aiModerate);
+
+export default router;

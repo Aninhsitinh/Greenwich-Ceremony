@@ -239,6 +239,9 @@
 
     <!-- Internal Chat Widget -->
     <InternalChatWidget v-if="['admin', 'staff', 'mc'].includes(userRole)" />
+
+    <!-- Student AI Chatbot -->
+    <FloatingChat v-if="userRole === 'student'" />
     
     <!-- WebRTC Audio/Video Calling -->
     <CallOverlay />
@@ -252,6 +255,8 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import NotificationBell from './NotificationBell.vue';
 import InternalChatWidget from './InternalChatWidget.vue';
+import FloatingChat from './FloatingChat.vue';
+
 import LanguageSwitcher from './LanguageSwitcher.vue';
 import ThemeSwitcher from './ThemeSwitcher.vue';
 import CallOverlay from './CallOverlay.vue';
