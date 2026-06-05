@@ -17,8 +17,7 @@
   <Transition name="slide-up">
     <div
       v-if="isOpen"
-      class="fixed bottom-6 right-6 z-50 w-full sm:w-96 h-[600px] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-      style="max-width: calc(100vw - 3rem)"
+      class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[420px] h-[600px] max-h-[calc(100vh-5rem)] bg-white dark:bg-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
     >
       <!-- Chat Header -->
       <div class="bg-gradient-to-r from-primary to-primary-light p-4 text-white flex items-center justify-between">
@@ -88,10 +87,10 @@
           </div>
 
           <!-- Message Bubble -->
-          <div :class="['max-w-[80%]', message.isUser ? 'items-end' : 'items-start']">
+          <div :class="['max-w-[90%]', message.isUser ? 'items-end' : 'items-start']">
             <div
               :class="[
-                'px-4 py-3 rounded-2xl',
+                'px-3.5 py-2.5 rounded-2xl',
                 message.isUser
                   ? 'bg-primary text-white rounded-br-none'
                   : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none'
