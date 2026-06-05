@@ -26,7 +26,7 @@
         />
 
         <!-- Seat Map -->
-        <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-lg overflow-hidden">
+        <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2rem] border border-gray-200/50 dark:border-white/5 shadow-sm overflow-hidden">
           <!-- Legend -->
           <SeatLegend />
 
@@ -39,8 +39,8 @@
 
                 <!-- Stage -->
                 <div class="flex justify-center gap-16 pt-6 pb-3 px-6">
-                  <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">{{ $t('staff.stage', 'Stage') }}</div>
-                  <div class="w-36 h-7 bg-orange-400 rounded-md text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md">{{ $t('staff.stage', 'Stage') }}</div>
+                  <div class="w-36 h-8 bg-gradient-to-r from-[#003087] to-[#0052CC] rounded-xl text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md shadow-blue-900/20">{{ $t('staff.stage', 'Stage') }}</div>
+                  <div class="w-36 h-8 bg-gradient-to-r from-[#003087] to-[#0052CC] rounded-xl text-white text-[10px] font-black tracking-widest uppercase flex items-center justify-center shadow-md shadow-blue-900/20">{{ $t('staff.stage', 'Stage') }}</div>
                 </div>
 
                 <!-- Sections -->

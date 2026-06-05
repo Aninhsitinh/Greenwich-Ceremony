@@ -29,7 +29,7 @@
           <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-white rounded-bl-lg"></div>
           <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-white rounded-br-lg"></div>
           <!-- Scan line -->
-          <div class="absolute left-6 right-6 h-0.5 bg-gradient-to-r from-transparent via-white to-transparent scan-line"></div>
+          <div class="absolute left-6 right-6 h-0.5 bg-gradient-to-r from-transparent via-[#4da6ff] to-transparent scan-line shadow-[0_0_8px_#4da6ff]"></div>
         </div>
 
         <!-- Processing flash -->
@@ -87,7 +87,7 @@
 
       <div class="flex gap-2">
         <button v-if="!isScanningCamera" @click="$emit('start-camera')"
-          class="flex-1 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold transition-colors flex items-center justify-center gap-2 border border-white/20">
+          class="flex-1 py-3 rounded-xl bg-[#003087]/80 hover:bg-[#0052CC] text-white font-bold transition-colors flex items-center justify-center gap-2 border border-blue-400/30 backdrop-blur-md shadow-lg shadow-blue-900/20">
           <span class="material-symbols-outlined text-base">play_arrow</span> {{ $t('staff.qr_scanner_view.start_camera') }}
         </button>
         <button v-else @click="$emit('stop-camera')"
@@ -113,8 +113,8 @@
           />
         </div>
         <button type="submit" :disabled="scanning || !manualInput.trim()"
-          class="w-full py-3.5 rounded-xl font-black text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg"
-          :class="scanning ? 'bg-white/20 text-white' : 'bg-white text-gray-900 hover:bg-white/90'">
+          class="w-full py-3.5 rounded-xl font-black text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20 border border-blue-400/20"
+          :class="scanning ? 'bg-blue-900/50 text-white border-blue-800' : 'bg-gradient-to-r from-[#003087] to-[#0052CC] text-white hover:brightness-110'">
           <div v-if="scanning" class="w-5 h-5 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
           <template v-else>
             <span class="material-symbols-outlined">qr_code_scanner</span>

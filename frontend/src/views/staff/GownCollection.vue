@@ -8,7 +8,7 @@
     <!-- Main Content Flow -->
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
       <!-- Ultra Modern Hero -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 p-6 sm:p-8 lg:p-10 shadow-2xl">
+      <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-[#003087] via-blue-700 to-indigo-800 p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/10">
         <div class="absolute inset-0">
           <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -33,7 +33,7 @@
         <div 
           v-for="(stat, index) in statCards"
           :key="index"
-          class="group relative overflow-hidden rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 cursor-pointer"
+          class="group relative overflow-hidden rounded-3xl bg-white/60 dark:bg-white/[0.03] backdrop-blur-xl p-6 border border-gray-200/50 dark:border-white/5 shadow-sm hover:shadow-xl dark:shadow-none transition-all duration-500 transform hover:-translate-y-2 cursor-pointer"
         >
           <div :class="`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${stat.gradient}`"></div>
           <div class="relative z-10">
@@ -47,9 +47,9 @@
       </div>
 
       <!-- Size Distribution Visualization -->
-      <div v-if="statistics?.sizeDistribution?.length" class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg overflow-x-auto">
-        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-          <span class="material-symbols-outlined text-violet-600">bar_chart</span>
+      <div v-if="statistics?.sizeDistribution?.length" class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-xl rounded-[2rem] p-8 border border-gray-200/50 dark:border-white/5 shadow-sm overflow-x-auto">
+        <h2 class="text-xl font-black text-gray-900 dark:text-white mb-8 flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">bar_chart</span>
           {{ $t('staff.size_distribution_analytics', 'Size Distribution Analytics') }}
         </h2>
         <div class="flex gap-4 min-w-[600px] justify-between pb-4">
@@ -66,7 +66,7 @@
                   width: '60px'
                 }"
               >
-                <div class="relative h-full bg-gradient-to-t from-violet-600 to-fuchsia-500">
+                <div class="relative h-full bg-gradient-to-t from-[#003087] to-[#0052CC] shadow-[inset_0_2px_10px_rgba(255,255,255,0.2)]">
                   <div 
                     class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-emerald-500 to-teal-400 transition-all duration-700"
                     :style="{ height: `${(size.collected / size.total) * 100}%` }"
@@ -84,8 +84,8 @@
         </div>
         <div class="flex items-center justify-center gap-8 mt-4 border-t border-gray-100 dark:border-gray-700 pt-4">
           <div class="flex items-center gap-2">
-            <div class="w-4 h-4 rounded bg-gradient-to-br from-violet-600 to-fuchsia-500"></div>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('staff.total', 'Total') }}</span>
+            <div class="w-4 h-4 rounded bg-gradient-to-br from-[#003087] to-[#0052CC]"></div>
+            <span class="text-sm font-black text-gray-700 dark:text-gray-300 uppercase tracking-widest">{{ $t('staff.total', 'Total') }}</span>
           </div>
           <div class="flex items-center gap-2">
             <div class="w-4 h-4 rounded bg-gradient-to-br from-emerald-500 to-teal-400"></div>
@@ -95,10 +95,10 @@
       </div>
 
       <!-- Gown Collection List -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.all_gown_collections', 'All Gown Collections') }}</h2>
-          <span class="px-4 py-2 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full text-sm font-bold">
+      <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] p-8 border border-gray-200/50 dark:border-white/5 shadow-sm">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-2xl font-black text-gray-900 dark:text-white">{{ $t('staff.all_gown_collections', 'All Gown Collections') }}</h2>
+          <span class="px-4 py-2 bg-blue-100/50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-[#003087] dark:text-blue-300 rounded-full text-sm font-black uppercase tracking-widest shadow-sm">
             {{ gownCollections.length }} {{ $t('staff.records', 'records') }}
           </span>
         </div>
@@ -117,19 +117,19 @@
           <div 
             v-for="gc in gownCollections" 
             :key="gc.id"
-            class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 p-6 border-2 border-gray-200 dark:border-gray-600 hover:border-violet-400 dark:hover:border-violet-500 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6"
+            class="group relative overflow-hidden rounded-[2rem] bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm p-6 border border-gray-200/50 dark:border-white/5 hover:border-[#003087]/50 dark:hover:border-[#0052CC]/50 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 shadow-sm hover:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
           >
             <!-- Student Info -->
             <div class="flex items-start gap-4 flex-1 min-w-0">
-              <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center text-white font-black text-lg md:text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-lg">
+              <div class="w-14 h-14 md:w-16 md:h-16 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-black text-lg md:text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-[0_8px_20px_rgba(0,48,135,0.3)]">
                 {{ getInitials(gc.userId?.fullName) }}
               </div>
               <div class="flex-1 min-w-0">
                 <h3 class="font-black text-lg text-gray-900 dark:text-white truncate">{{ gc.userId?.fullName || 'N/A' }}</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-400 font-mono">{{ gc.userId?.studentId || 'N/A' }}</p>
                 <div class="flex items-center gap-4 mt-2">
-                  <span class="text-xs text-gray-500">{{ $t('staff.size', 'Size:') }}</span>
-                  <span class="px-3 py-1 bg-fuchsia-100 dark:bg-fuchsia-900/30 text-fuchsia-700 dark:text-fuchsia-300 rounded-lg font-bold text-xs md:text-sm">
+                  <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">{{ $t('staff.size', 'Size:') }}</span>
+                  <span class="px-3 py-1 bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg font-black text-xs md:text-sm">
                     {{ gc.size }}
                   </span>
                 </div>
@@ -159,7 +159,7 @@
               <!-- Status Change Button -->
               <button
                 @click.stop="changeStatus(gc)"
-                class="px-4 py-2 md:px-6 md:py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-xl font-bold hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 text-xs md:text-base flex-shrink-0"
+                class="px-4 py-2 md:px-6 md:py-3 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-[1.25rem] font-black hover:shadow-[0_10px_20px_rgba(0,48,135,0.4)] transition-all transform hover:-translate-y-1 hover:brightness-110 flex items-center justify-center gap-2 text-xs md:text-base flex-shrink-0"
               >
                 <span class="material-symbols-outlined text-[20px] md:text-[24px]">sync</span>
                 <span class="hidden md:inline">{{ $t('staff.change_status', 'Change Status') }}</span>
