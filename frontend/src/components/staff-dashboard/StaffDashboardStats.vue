@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
     <template v-if="loading">
-      <div v-for="i in 4" :key="i" class="glass-card p-6 h-40 flex flex-col justify-between border-transparent bg-white dark:bg-slate-900 shadow-sm">
+      <div v-for="i in 4" :key="i" class="p-6 h-40 flex flex-col justify-between rounded-3xl border border-gray-200/50 dark:border-white/5 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl shadow-sm">
         <SkeletonLoader width="40px" height="40px" variant="circle" />
         <SkeletonLoader width="60%" height="24px" />
         <SkeletonLoader width="100%" height="8px" />
@@ -11,7 +11,7 @@
       <div 
         v-for="(stat, index) in stats" 
         :key="index"
-        class="glass-card p-6 relative overflow-hidden transition-all duration-350 hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] border border-slate-200/60 dark:border-white/5 bg-white dark:bg-slate-900 group"
+        class="rounded-[2rem] p-6 relative overflow-hidden transition-all duration-350 hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] border border-gray-200/50 dark:border-white/5 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl group"
         :class="getCardThemeClass(index)"
       >
         <!-- Dynamic colored background glow on hover -->
@@ -72,7 +72,7 @@ defineProps({
 const getCardThemeClass = (index) => {
   const themes = [
     'hover:border-blue-500/30 dark:hover:border-blue-400/30',
-    'hover:border-emerald-500/30 dark:hover:border-emerald-400/30',
+    'hover:border-[#003087]/30 dark:hover:border-[#0052CC]/30',
     'hover:border-purple-500/30 dark:hover:border-purple-400/30',
     'hover:border-orange-500/30 dark:hover:border-orange-400/30'
   ];
@@ -81,10 +81,10 @@ const getCardThemeClass = (index) => {
 
 const getGradientClass = (index) => {
   const gradients = [
-    'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/20',
-    'bg-gradient-to-br from-emerald-400 to-teal-600 shadow-emerald-500/20',
-    'bg-gradient-to-br from-purple-500 to-indigo-600 shadow-purple-500/20',
-    'bg-gradient-to-br from-orange-400 to-amber-500 shadow-orange-500/20'
+    'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-[0_4px_15px_rgba(59,130,246,0.3)]',
+    'bg-gradient-to-br from-[#003087] to-[#0052CC] shadow-[0_4px_15px_rgba(0,48,135,0.3)]',
+    'bg-gradient-to-br from-purple-500 to-indigo-600 shadow-[0_4px_15px_rgba(168,85,247,0.3)]',
+    'bg-gradient-to-br from-orange-400 to-amber-500 shadow-[0_4px_15px_rgba(251,146,60,0.3)]'
   ];
   return gradients[index] || 'bg-gradient-to-br from-indigo-500 to-purple-600';
 };
@@ -92,7 +92,7 @@ const getGradientClass = (index) => {
 const getGlowBgClass = (index) => {
   const bgClasses = [
     'bg-blue-500',
-    'bg-emerald-500',
+    'bg-[#003087]',
     'bg-purple-500',
     'bg-orange-500'
   ];

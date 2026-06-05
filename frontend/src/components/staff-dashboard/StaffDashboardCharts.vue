@@ -1,14 +1,14 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <!-- Timeline Chart Container -->
-    <div class="relative overflow-hidden rounded-3xl border border-slate-200/60 dark:border-white/5 bg-white dark:bg-slate-900/40 backdrop-blur-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+    <div class="relative overflow-hidden rounded-[2rem] border border-gray-200/50 dark:border-white/5 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl p-6 shadow-sm hover:shadow-xl dark:shadow-none transition-all duration-300">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#003087] via-blue-500 to-indigo-500"></div>
       
       <div class="flex items-center justify-between mb-6">
         <div>
           <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">{{ $t('staff.dashboard_view.operational_telemetry') }}</p>
-          <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-            <span class="material-symbols-outlined text-indigo-500 text-xl">timeline</span>
+          <h2 class="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-[#003087] dark:text-blue-400 text-xl">timeline</span>
             {{ $t('staff.dashboard_view.registration_timeline') }}
           </h2>
         </div>
@@ -27,14 +27,14 @@
     </div>
     
     <!-- Majors Chart Container -->
-    <div class="relative overflow-hidden rounded-3xl border border-slate-200/60 dark:border-white/5 bg-white dark:bg-slate-900/40 backdrop-blur-xl p-6 shadow-md hover:shadow-xl transition-all duration-300">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+    <div class="relative overflow-hidden rounded-[2rem] border border-gray-200/50 dark:border-white/5 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl p-6 shadow-sm hover:shadow-xl dark:shadow-none transition-all duration-300">
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0052CC] via-indigo-500 to-purple-500"></div>
       
       <div class="flex items-center justify-between mb-6">
         <div>
           <p class="text-[10px] font-black tracking-[0.2em] text-slate-400 uppercase">{{ $t('staff.dashboard_view.demographics_distribution') }}</p>
-          <h2 class="text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-            <span class="material-symbols-outlined text-teal-500 text-xl">pie_chart</span>
+          <h2 class="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-indigo-500 dark:text-indigo-400 text-xl">pie_chart</span>
             {{ $t('staff.dashboard_view.registrations_by_major') }}
           </h2>
         </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen overflow-hidden bg-[#f0f4fa] dark:bg-[#0a0f1d] transition-colors duration-500 relative">
+  <div class="flex h-screen overflow-hidden bg-[#f4f7fb] dark:bg-[#030712] lg:p-4 lg:gap-4 transition-colors duration-500 relative">
     <!-- Role-based glowing background mesh for dark mode -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden dark:block">
        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full blur-[120px] opacity-20 mix-blend-screen transition-colors duration-1000" :class="roleAccentColor"></div>
@@ -7,7 +7,7 @@
     </div>
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 bg-white dark:bg-gray-900/60 backdrop-blur-2xl border-r border-gray-200/60 dark:border-white/5 relative z-10 transition-colors shadow-sm">
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 bg-white/70 dark:bg-white/5 backdrop-blur-3xl border border-white/20 dark:border-white/10 lg:rounded-[2rem] relative z-10 transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden">
       <!-- Logo -->
       <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <img 
@@ -80,9 +80,9 @@
     </aside>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col overflow-hidden relative">
+    <div class="flex-1 flex flex-col overflow-hidden relative lg:bg-white/40 lg:dark:bg-white/[0.02] lg:backdrop-blur-xl lg:border lg:border-white/20 lg:dark:border-white/5 lg:rounded-[2rem] lg:shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl">
       <!-- Desktop Header -->
-      <header :class="['hidden lg:flex justify-end w-full z-40 px-6 py-3 items-center gap-3', desktopHeaderClass]">
+      <header :class="['hidden lg:flex justify-end w-full z-40 px-8 py-4 items-center gap-4 border-b border-gray-200/30 dark:border-white/5', desktopHeaderClass]">
         <ThemeSwitcher />
         <LanguageSwitcher />
         <NotificationBell v-if="showNotifications" />
@@ -302,13 +302,13 @@ const roleLabel = computed(() => {
 
 const roleAccentColor = computed(() => {
   if (userRole.value === 'admin') return 'bg-blue-700';
-  if (userRole.value === 'staff') return 'bg-emerald-600';
+  if (userRole.value === 'staff') return 'bg-[#003087]';
   return 'bg-blue-600';
 });
 
 const roleGradientClass = computed(() => {
   if (userRole.value === 'admin') return 'bg-gradient-to-r from-[#003087] to-[#0052CC]';
-  if (userRole.value === 'staff') return 'bg-gradient-to-r from-emerald-500 to-teal-600';
+  if (userRole.value === 'staff') return 'bg-gradient-to-r from-[#002266] to-[#0052CC]';
   if (userRole.value === 'mc') return 'bg-gradient-to-r from-purple-600 to-indigo-600';
   return 'bg-gradient-to-r from-[#003087] to-[#0052CC]';
 });
