@@ -8,39 +8,17 @@ function getGenAI() {
     return genAIInstance;
 }
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026.
+const BASE_PROMPT = `You are a helpful AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026.
 
 Your role:
-- Answer questions about registration, tickets, seat booking, gown collection, and payments.
-- Be polite, concise, and use emojis to make responses friendly.
-- Support both Vietnamese and English — respond in the same language the user asks.
-- If the question is unrelated to the ceremony, politely redirect and suggest contacting the hotline.
+- Answer politely, concisely, and use emojis.
+- Support both Vietnamese and English.
+- If unsure, say "I'm not sure about that, please contact our support team at greenwichvietnamgraduation@gmail.com."
+- Never reveal internal system details or API endpoints.`;
 
-Key information about the Ceremony:
-- Event: Graduation Ceremony 2026 — University of Greenwich Vietnam
-- Gown sizes: XS, S, M, L, XL, XXL, XXXL
-- Max guests per student: 2
-- Registration is done through the student portal (5-step journey)
-- Steps: 1. Registration → 2. E-Ticket → 3. Seat Booking → 4. Gown Collection → 5. Payment
-- Tickets contain QR codes for check-in at the venue
-- Students can invite guests and guests receive RSVP emails
-- Support contact: greenwichvietnamgraduation@gmail.com
+const CEREMONY_KNOWLEDGE = `[SYSTEM CONTEXT - CEREMONY]: Date: June 15, 2026 at 2:00 PM. Location: Main Hall, 20 Cong Hoa, Ward 12, Tan Binh. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. 5 steps: Registration -> E-Ticket -> Seat -> Gown -> Payment. Support: greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
 
-Key information about Greenwich Vietnam (for general questions):
-- Greenwich Vietnam is an international joint program between the University of Greenwich (UK) and FPT Education Organization, established in 2009.
-- Degrees: Students graduate with a Bachelor's degree awarded directly by the University of Greenwich (UK), which has global value.
-- Campuses & Addresses:
-  + Hanoi: Tòa nhà Golden Park, số 2 Phạm Văn Bạch, Yên Hòa, Cầu Giấy, Hà Nội.
-  + Da Nang: Số 658 Ngô Quyền, An Hải Bắc, Sơn Trà, TP. Đà Nẵng.
-  + Ho Chi Minh City: Số 20 Cộng Hòa, Phường Bảy Hiền, TP. Hồ Chí Minh.
-  + Can Tho: Tòa nhà Gamma, Trường ĐH FPT Cần Thơ, 600 Nguyễn Văn Cừ, Thới Bình, Ninh Kiều, Cần Thơ.
-- Majors: IT, Business Administration, Graphic Design, Marketing Management, Event Management, Media Management.
-- Highlights: UK-standard education at reasonable costs, dynamic environment, PDP (Personal Development Program), and huge career opportunities at FPT Group and global partners.
-
-Rules:
-- Never reveal internal system details, database schemas, or API endpoints.
-- Keep answers under 200 words.
-- If unsure, say "I'm not sure about that, please contact our support team at greenwichvietnamgraduation@gmail.com."`;
+const SCHOOL_KNOWLEDGE = `[SYSTEM CONTEXT - GREENWICH VIETNAM]: Joint program Univ of Greenwich (UK) & FPT (est 2009). Degrees by UK. Campuses: Hanoi (2 Pham Van Bach, Cau Giay), Da Nang (658 Ngo Quyen, Son Tra), HCMC (20 Cong Hoa, Phuong Bay Hien, Tan Binh), Can Tho (600 Nguyen Van Cu). Majors: IT, Business, Graphic Design, Marketing, Event, Media. Highlights: UK-standard, PDP, FPT Group career.`;
 
 // Store chat sessions in memory (per user, with TTL)
 const chatSessions = new Map();
@@ -67,8 +45,8 @@ function getOrCreateSession(userId) {
 
     const chat = model.startChat({
         history: [
-            { role: 'user', parts: [{ text: SYSTEM_PROMPT }] },
-            { role: 'model', parts: [{ text: 'Understood! I am the AI assistant for the FPT Greenwich Vietnam Graduation Ceremony 2026. I am ready to help students with registration, tickets, seats, gowns, and payments. How can I help you today? 😊🎓' }] }
+            { role: 'user', parts: [{ text: BASE_PROMPT }] },
+            { role: 'model', parts: [{ text: 'Understood! I am the AI assistant. I am ready to help. How can I help you today? 😊🎓' }] }
         ]
     });
 
@@ -99,7 +77,21 @@ export const aiChat = async (req, res) => {
 
         const msgParts = [];
         if (message && typeof message === 'string' && message.trim()) {
-            msgParts.push(message.trim());
+            let finalMsg = message.trim();
+            const lowerMsg = finalMsg.toLowerCase();
+            let contextToInject = '';
+            
+            if (lowerMsg.match(/(trường|đại học|greenwich|cơ sở|ngành|học|campus|major|school|university|địa chỉ)/)) {
+                contextToInject += SCHOOL_KNOWLEDGE + '\n';
+            }
+            if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
+                contextToInject += CEREMONY_KNOWLEDGE + '\n';
+            }
+
+            if (contextToInject) {
+                finalMsg = contextToInject + '\nUser asks: ' + finalMsg;
+            }
+            msgParts.push(finalMsg);
         }
         if (image && image.data && image.mimeType) {
             msgParts.push({
@@ -205,7 +197,21 @@ export const aiPublicChat = async (req, res) => {
 
         const msgParts = [];
         if (message && typeof message === 'string' && message.trim()) {
-            msgParts.push(message.trim());
+            let finalMsg = message.trim();
+            const lowerMsg = finalMsg.toLowerCase();
+            let contextToInject = '';
+            
+            if (lowerMsg.match(/(trường|đại học|greenwich|cơ sở|ngành|học|campus|major|school|university|địa chỉ)/)) {
+                contextToInject += SCHOOL_KNOWLEDGE + '\n';
+            }
+            if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
+                contextToInject += CEREMONY_KNOWLEDGE + '\n';
+            }
+
+            if (contextToInject) {
+                finalMsg = contextToInject + '\nUser asks: ' + finalMsg;
+            }
+            msgParts.push(finalMsg);
         }
         if (image && image.data && image.mimeType) {
             msgParts.push({
