@@ -8,7 +8,7 @@
     <!-- Main Content Flow -->
     <div class="w-full max-w-7xl mx-auto px-4 py-8 space-y-10">
       <!-- Hero Section -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-orange-600 via-rose-600 to-pink-600 p-6 sm:p-8 lg:p-10 shadow-2xl text-white">
+      <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-[#003087] via-blue-600 to-[#0052CC] p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/10 text-white">
         <div class="absolute inset-0">
           <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
           <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
@@ -29,23 +29,23 @@
       </div>
 
       <!-- Search & Filters -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-6 shadow-lg border border-gray-100 dark:border-gray-700">
+      <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2rem] p-4 md:p-6 shadow-sm border border-gray-200/50 dark:border-white/5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="relative">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-              <span class="material-symbols-outlined text-rose-500">search</span>
+              <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">search</span>
             </div>
             <input
               v-model="searchQuery"
               type="text"
               :placeholder="$t('staff.search_student_id_name', 'Search by student ID or name...')"
-              class="w-full pl-12 pr-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-rose-500 focus:bg-white transition-all text-gray-900 dark:text-white"
+              class="w-full pl-12 pr-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:border-[#003087] dark:focus:border-blue-500 focus:bg-white dark:focus:bg-black/40 transition-all text-gray-900 dark:text-white backdrop-blur-sm"
             />
           </div>
           <div class="flex gap-2">
             <select 
               v-model="filterStatus"
-              class="flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-700 border-2 border-transparent rounded-xl focus:border-rose-500 transition-all text-gray-900 dark:text-white"
+              class="flex-1 px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:border-[#003087] dark:focus:border-blue-500 transition-all text-gray-900 dark:text-white backdrop-blur-sm"
             >
               <option value="all">{{ $t('staff.all_collection_status', 'All Collection Status') }}</option>
               <option value="pending">{{ $t('staff.pending_any', 'Pending Any') }}</option>
@@ -56,11 +56,11 @@
       </div>
 
       <!-- Student List -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+      <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] shadow-sm overflow-hidden border border-gray-200/50 dark:border-white/5">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse hidden md:table">
             <thead>
-              <tr class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
+              <tr class="bg-white/40 dark:bg-white/5 border-b border-gray-200/50 dark:border-white/5 backdrop-blur-sm">
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.student', 'Student') }}</th>
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.invitation', 'Invitation') }}</th>
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.wristband', 'Wristband') }}</th>
@@ -76,12 +76,12 @@
                 v-else 
                 v-for="reg in filteredRegistrations" 
                 :key="reg.id"
-                class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors"
+                class="hover:bg-white/50 dark:hover:bg-white/5 transition-colors"
                 :class="{'opacity-50': processingId === reg.id}"
               >
                 <td class="px-6 py-4">
                   <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                    <div class="w-10 h-10 rounded-full bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-400 flex items-center justify-center font-black shadow-sm">
                       {{ reg.user?.fullName?.charAt(0) || '?' }}
                     </div>
                     <div>
@@ -163,12 +163,12 @@
               <div 
                 v-for="reg in filteredRegistrations" 
                 :key="reg.id"
-                class="p-4 space-y-4 hover:bg-gray-50/50 dark:hover:bg-gray-700/10 transition-colors"
+                class="p-4 space-y-4 hover:bg-white/50 dark:hover:bg-white/5 transition-colors"
                 :class="{'opacity-50': processingId === reg.id}"
               >
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                    <div class="w-10 h-10 rounded-full bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-400 flex items-center justify-center font-black shadow-sm">
                       {{ reg.user?.fullName?.charAt(0) || '?' }}
                     </div>
                     <div>

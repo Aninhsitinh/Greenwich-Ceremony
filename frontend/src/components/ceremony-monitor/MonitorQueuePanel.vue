@@ -1,23 +1,23 @@
 <template>
-  <div class="glass-card p-6 border-transparent flex flex-col min-h-[400px] md:min-h-[500px] bg-white dark:bg-gray-800 shadow-sm transition-all duration-700" 
-       :class="isFocusMode ? 'lg:col-span-1 border-primary/20 neon-glow-info' : ''">
+  <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2rem] p-6 border border-gray-200/50 dark:border-white/5 flex flex-col min-h-[400px] md:min-h-[500px] shadow-sm transition-all duration-700" 
+       :class="isFocusMode ? 'lg:col-span-1 border-[#003087]/20 shadow-[0_0_15px_rgba(0,48,135,0.3)]' : ''">
     
     <!-- Header controls -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 shrink-0">
       <h3 class="text-gray-500 dark:text-gray-400 text-[10px] font-black tracking-[0.2em] uppercase flex items-center gap-2">
-        <span class="material-symbols-outlined text-primary text-sm">groups</span>
+        <span class="material-symbols-outlined text-[#003087] dark:text-blue-400 text-sm">groups</span>
         {{ $t('staff.ceremony_queue_manager', 'Ceremony Queue Manager') }}
       </h3>
       <div class="flex items-center gap-2">
         <select 
           :value="filterMajor"
           @change="$emit('update:filterMajor', $event.target.value)"
-          class="text-[10px] font-black uppercase tracking-widest bg-gray-50/50 dark:bg-gray-700/50 border-none rounded-full px-4 py-2 focus:ring-1 focus:ring-primary text-gray-600 dark:text-gray-300 cursor-pointer"
+          class="text-[10px] font-black uppercase tracking-widest bg-white/50 dark:bg-black/20 border-none rounded-full px-4 py-2 focus:ring-1 focus:ring-[#003087] text-gray-600 dark:text-gray-300 cursor-pointer backdrop-blur-sm"
         >
           <option value="">{{ $t('staff.all_majors', 'All Majors') }}</option>
           <option v-for="m in uniqueMajors" :key="m" :value="m">{{ m }}</option>
         </select>
-        <button @click="$emit('sync')" :disabled="loadingQueue" class="text-primary hover:text-white hover:bg-primary transition-all p-2 rounded-full glass-card border-none disabled:opacity-50 press-feedback shadow-lg">
+        <button @click="$emit('sync')" :disabled="loadingQueue" class="text-[#003087] dark:text-blue-400 hover:text-white hover:bg-[#003087] dark:hover:bg-blue-600 transition-all p-2 rounded-full bg-white/50 dark:bg-white/5 backdrop-blur-sm disabled:opacity-50 press-feedback shadow-sm">
           <span class="material-symbols-outlined text-sm font-bold block" :class="{'animate-spin': loadingQueue}">sync</span>
         </button>
       </div>
@@ -33,7 +33,7 @@
       <!-- Column 1: Active Queue -->
       <div class="flex flex-col bg-gray-50/30 dark:bg-gray-800/30 rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
         <h4 class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          <span class="w-2 h-2 rounded-full bg-[#003087] dark:bg-blue-500 animate-pulse"></span>
           {{ $t('staff.active_queue', 'Active Queue') }} ({{ activeList.length }})
         </h4>
         
@@ -47,10 +47,10 @@
         >
           <template #item="{ element: student }">
             <div 
-              class="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-700/40 transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move"
+              class="flex items-center gap-3 p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-gray-200/50 dark:border-white/5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
               :class="student.status === 'ready' ? 'neon-glow-warning bg-yellow-500/5' : ''">
               
-              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-primary transition-colors">drag_indicator</span>
+              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-[#003087] dark:group-hover:text-blue-400 transition-colors">drag_indicator</span>
               
               <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xs font-black shrink-0 shadow-sm"
                    :class="student.status === 'ready' ? 'bg-gradient-to-br from-yellow-400 to-orange-500' : 'bg-gradient-to-br from-gray-400 to-gray-500'">
@@ -89,7 +89,7 @@
         >
           <template #item="{ element: student }">
             <div 
-              class="flex items-center gap-3 p-3 rounded-2xl bg-white dark:bg-gray-900 border border-purple-100/20 dark:border-purple-500/10 transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move"
+              class="flex items-center gap-3 p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-purple-100/20 dark:border-purple-500/10 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
             >
               <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-purple-500 transition-colors">drag_indicator</span>
               

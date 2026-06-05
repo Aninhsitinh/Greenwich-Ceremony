@@ -10,19 +10,19 @@
         panel 1 = chat window        (shown when  selectedStudent on mobile)
       Desktop: both panels side-by-side always
     -->
-    <div class="flex h-[calc(100dvh-var(--header-h,3.5rem)-env(safe-area-inset-bottom)-4.5rem)] lg:h-[calc(100vh-3.5rem)] bg-white dark:bg-gray-800/80 lg:rounded-2xl lg:mx-6 lg:mb-6 lg:shadow-sm lg:border lg:border-gray-200 lg:dark:border-gray-700 overflow-hidden">
+    <div class="flex h-[calc(100dvh-var(--header-h,3.5rem)-env(safe-area-inset-bottom)-4.5rem)] lg:h-[calc(100vh-3.5rem)] bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl lg:rounded-[2.5rem] lg:mx-6 lg:mb-6 lg:shadow-sm lg:border lg:border-gray-200/50 lg:dark:border-white/5 overflow-hidden">
 
       <!-- ── PANEL 1: Conversation List ──────────────────────────── -->
       <div
         :class="[
-          'flex flex-col bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300',
+          'flex flex-col bg-white/40 dark:bg-white/5 backdrop-blur-md border-r border-gray-200/50 dark:border-white/5 transition-all duration-300',
           // Mobile: full width when no chat open, hidden when chat open
           'w-full lg:w-80 xl:w-96',
           selectedStudent ? 'hidden lg:flex' : 'flex'
         ]"
       >
         <!-- Header -->
-        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+        <div class="p-4 border-b border-gray-200/50 dark:border-white/5 flex-shrink-0">
           <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3">{{ $t('staff.chat_view.active_chats') }}</h2>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
@@ -30,7 +30,7 @@
               v-model="searchQuery"
               type="text"
               :placeholder="$t('staff.chat_view.search_students')"
-              class="w-full pl-9 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-gray-600 focus:ring-2 focus:ring-primary focus:border-transparent transition-colors text-gray-900 dark:text-white placeholder-gray-400"
+              class="w-full pl-9 pr-4 py-2 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl text-sm focus:bg-white dark:focus:bg-black/40 focus:border-[#003087] dark:focus:border-blue-500 focus:ring-0 transition-colors text-gray-900 dark:text-white placeholder-gray-400 backdrop-blur-sm"
             />
           </div>
         </div>
@@ -38,12 +38,12 @@
         <!-- List -->
         <div class="flex-1 overflow-y-auto">
           <div v-if="loadingConversations" class="flex justify-center p-10">
-            <div class="w-8 h-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
+            <div class="w-8 h-8 rounded-full border-4 border-[#003087] dark:border-blue-500 border-t-transparent animate-spin"></div>
           </div>
 
           <div v-else>
             <!-- Search Results (Search contacts to start new chat) -->
-            <div v-if="searchQuery.trim() && searchResults.length > 0" class="border-b border-gray-200 dark:border-gray-700 pb-2">
+            <div v-if="searchQuery.trim() && searchResults.length > 0" class="border-b border-gray-200/50 dark:border-white/5 pb-2">
               <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 px-4 py-2 uppercase tracking-wider">
                 {{ $t('chat.new_contacts', 'Start New Chat') }}
               </h3>
@@ -51,9 +51,9 @@
                 v-for="user in searchResults"
                 :key="user.id"
                 @click="startNewChat(user)"
-                class="w-full text-left p-3 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-none bg-transparent flex items-center gap-3 cursor-pointer"
+                class="w-full text-left p-3 hover:bg-white/50 dark:hover:bg-white/5 transition-colors border-none bg-transparent flex items-center gap-3 cursor-pointer"
               >
-                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs overflow-hidden flex-shrink-0">
+                <div class="w-8 h-8 rounded-full bg-[#003087]/10 dark:bg-blue-900/30 flex items-center justify-center text-[#003087] dark:text-blue-400 font-bold text-xs overflow-hidden flex-shrink-0">
                   <img v-if="user.profilePhoto" :src="getFileUrl(user.profilePhoto)" class="w-full h-full object-cover" />
                   <span v-else>{{ user.fullName?.charAt(0).toUpperCase() }}</span>
                 </div>
@@ -80,15 +80,15 @@
                 :key="conv.student.id"
               @click="handleSelectConversation(conv)"
               :class="[
-                'w-full text-left p-4 border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-l-4',
+                'w-full text-left p-4 border-b border-gray-200/50 dark:border-white/5 hover:bg-white/50 dark:hover:bg-white/5 transition-colors border-l-4',
                 selectedStudent?.id === conv.student.id
-                  ? 'bg-blue-50 dark:bg-blue-900/20 border-l-primary'
+                  ? 'bg-blue-50/50 dark:bg-blue-900/20 border-l-[#003087] dark:border-l-blue-500'
                   : 'border-l-transparent'
               ]"
             >
               <div class="flex items-start gap-3">
                 <!-- Avatar -->
-                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-[#003087]/10 dark:bg-blue-900/30 flex items-center justify-center text-[#003087] dark:text-blue-400 font-bold text-sm flex-shrink-0">
                   <img
                     v-if="conv.student.profilePhoto"
                     :src="getFileUrl(conv.student.profilePhoto)"
@@ -110,7 +110,7 @@
                       <span v-if="conv.lastMessage.senderRole !== 'student'" class="font-semibold mr-0.5">{{ $t('staff.chat_view.you') }}:</span>
                       {{ conv.lastMessage.message }}
                     </p>
-                    <div v-if="!conv.lastMessage.isRead && conv.lastMessage.senderRole === 'student'" class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+                    <div v-if="!conv.lastMessage.isRead && conv.lastMessage.senderRole === 'student'" class="w-2 h-2 rounded-full bg-[#003087] dark:bg-blue-500 flex-shrink-0"></div>
                   </div>
                 </div>
               </div>
@@ -123,18 +123,18 @@
       <!-- ── PANEL 2: Chat Window ─────────────────────────────────── -->
       <div
         :class="[
-          'flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 min-w-0',
+          'flex-1 flex flex-col bg-white/20 dark:bg-black/10 min-w-0 backdrop-blur-md',
           // Mobile: full width when chat open, hidden when showing list
           selectedStudent ? 'flex' : 'hidden lg:flex'
         ]"
       >
         <template v-if="selectedStudent">
           <!-- Mobile back button + chat header -->
-          <div class="flex items-center bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm z-10 flex-shrink-0">
+          <div class="flex items-center bg-white/40 dark:bg-white/5 backdrop-blur-md border-b border-gray-200/50 dark:border-white/5 shadow-sm z-10 flex-shrink-0">
             <!-- Back button (mobile only) -->
             <button
               @click="clearSelection"
-              class="lg:hidden flex items-center justify-center w-10 h-10 ml-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors flex-shrink-0"
+              class="lg:hidden flex items-center justify-center w-10 h-10 ml-2 rounded-xl text-gray-500 hover:bg-white/50 dark:hover:bg-white/10 transition-colors flex-shrink-0"
               aria-label="Back to conversations"
             >
               <span class="material-symbols-outlined text-xl">arrow_back</span>
@@ -143,7 +143,7 @@
             <!-- Student info -->
             <div class="flex items-center gap-3 px-3 py-3 flex-1 min-w-0">
               <div class="relative flex-shrink-0">
-                <div class="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm overflow-hidden">
+                <div class="w-9 h-9 rounded-full bg-[#003087]/10 dark:bg-blue-900/30 flex items-center justify-center text-[#003087] dark:text-blue-400 font-bold text-sm overflow-hidden">
                   <img
                     v-if="selectedStudent.profilePhoto"
                     :src="getFileUrl(selectedStudent.profilePhoto)"
@@ -169,14 +169,14 @@
               <div class="flex items-center gap-1 px-2">
                 <button 
                   @click="initiateCall(false)" 
-                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-white/50 dark:hover:bg-white/10 cursor-pointer border-none bg-transparent transition-colors"
                   title="Audio Call"
                 >
                   <span class="material-symbols-outlined text-[20px]">call</span>
                 </button>
                 <button 
                   @click="initiateCall(true)" 
-                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer border-none bg-transparent transition-colors"
+                  class="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:bg-white/50 dark:hover:bg-white/10 cursor-pointer border-none bg-transparent transition-colors"
                   title="Video Call"
                 >
                   <span class="material-symbols-outlined text-[20px]">videocam</span>

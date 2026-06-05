@@ -1,5 +1,5 @@
 <template>
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-6 sm:p-8 lg:p-10 shadow-2xl">
+  <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-[#003087] via-[#0052CC] to-blue-600 p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/10">
     <div class="absolute inset-0">
       <div class="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
       <div class="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>

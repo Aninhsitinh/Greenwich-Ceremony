@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 md:p-6 shadow-lg">
+  <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] p-4 md:p-6 shadow-sm border border-gray-200/50 dark:border-white/5">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('staff.all_students', 'All Students') }}</h2>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -7,7 +7,7 @@
         <button 
           @click="$emit('export')"
           :disabled="exporting"
-          class="px-4 py-2 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600 rounded-xl font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
+          class="px-4 py-2 bg-white/50 dark:bg-black/20 text-gray-700 dark:text-gray-200 border border-gray-200/50 dark:border-white/5 rounded-xl font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center gap-2 disabled:opacity-50 whitespace-nowrap backdrop-blur-sm"
         >
           <span v-if="exporting" class="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span>
           <span class="material-symbols-outlined text-lg" v-else>download</span>
@@ -16,20 +16,20 @@
         <button 
           @click="studentImportInput.click()"
           :disabled="importing"
-          class="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-indigo-500/30 transition-all flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
+          class="px-4 py-2 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-xl font-bold text-sm shadow-[0_4px_10px_rgba(0,48,135,0.3)] hover:shadow-[0_8px_20px_rgba(0,48,135,0.4)] transition-all flex items-center gap-2 disabled:opacity-50 whitespace-nowrap"
         >
           <span v-if="importing" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           <span class="material-symbols-outlined text-lg" v-else>upload_file</span>
           {{ $t('staff.import_excel', 'Import Excel') }}
         </button>
-        <span class="px-4 py-2 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 rounded-full text-sm font-bold w-fit whitespace-nowrap">
+        <span class="px-4 py-2 bg-blue-100/50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 text-[#003087] dark:text-blue-300 rounded-full text-sm font-black tracking-widest uppercase w-fit whitespace-nowrap">
           {{ students.length }} {{ $t('staff.students', 'students') }}
         </span>
       </div>
     </div>
 
     <div v-if="loading" class="text-center py-16">
-      <div class="inline-block w-16 h-16 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
+      <div class="inline-block w-16 h-16 border-4 border-[#003087]/20 border-t-[#003087] rounded-full animate-spin mb-4"></div>
       <p class="text-gray-500 font-medium">{{ $t('staff.loading_students', 'Loading students...') }}</p>
     </div>
 
@@ -44,16 +44,16 @@
         <div 
           v-for="student in students" 
           :key="student.id"
-          class="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-50 to-white dark:from-gray-700 dark:to-gray-800 p-6 border-2 border-gray-200 dark:border-gray-600 hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-300 hover:shadow-xl cursor-pointer"
+          class="group relative overflow-hidden rounded-[2rem] bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm p-6 border border-gray-200/50 dark:border-white/5 hover:border-[#003087]/50 dark:hover:border-[#0052CC]/50 transition-all duration-300 shadow-sm hover:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer"
         >
           <!-- Gradient Overlay on Hover -->
-          <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/0 to-teal-500/0 group-hover:from-emerald-500/5 group-hover:to-teal-500/5 transition-all duration-300"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#003087]/0 to-blue-500/0 group-hover:from-[#003087]/5 group-hover:to-blue-500/5 transition-all duration-300"></div>
           
           <div class="relative z-10">
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 mb-4">
               <div class="flex items-start gap-4 flex-1 min-w-0 w-full">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-lg animate-pulse">
+                <div class="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-black text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-[0_8px_20px_rgba(0,48,135,0.3)]">
                   {{ getInitials(student.fullName) }}
                 </div>
                 <div class="flex-1 min-w-0">
@@ -70,8 +70,8 @@
                   'px-3 py-1 rounded-lg font-bold text-xs self-start w-fit flex items-center gap-1 transition-all',
                   togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
                   student.status === 'active'
-                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600'
+                    ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800'
+                    : 'bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 border border-gray-200/50 dark:border-gray-600'
                 ]"
                 :title="$t('staff.toggle_account_status', 'Click to toggle Account Status')"
               >
@@ -106,8 +106,8 @@
                   'px-3 py-1 rounded-full text-xs font-bold w-fit flex items-center gap-1 transition-all',
                   togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
                   student.registration.attendanceConfirmed
-                    ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/50'
-                    : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/50'
+                    ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800'
+                    : 'bg-orange-100/50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 hover:bg-orange-200/50 dark:hover:bg-orange-900/50 border border-orange-200 dark:border-orange-800'
                 ]"
                 :title="$t('staff.toggle_registration_status', 'Click to toggle Registration Status')"
               >
@@ -145,17 +145,17 @@
         <button
           @click="$emit('load-page', pagination.current - 1)"
           :disabled="pagination.current === 1"
-          class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
+          class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
         >
           {{ $t('common.previous', 'Previous') }}
         </button>
-        <span class="w-full sm:w-auto text-center px-6 py-3 bg-gray-100 dark:bg-gray-700 rounded-xl font-bold text-gray-900 dark:text-white">
+        <span class="w-full sm:w-auto text-center px-6 py-3 bg-white/50 dark:bg-white/5 backdrop-blur-md rounded-xl font-bold text-gray-900 dark:text-white border border-gray-200/50 dark:border-white/5 shadow-sm">
           {{ pagination.current }} / {{ pagination.total }}
         </span>
         <button
           @click="$emit('load-page', pagination.current + 1)"
           :disabled="pagination.current >= pagination.total"
-          class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
+          class="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all"
         >
           {{ $t('common.next', 'Next') }}
         </button>

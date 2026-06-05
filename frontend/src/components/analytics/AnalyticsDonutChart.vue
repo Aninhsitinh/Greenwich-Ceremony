@@ -1,12 +1,12 @@
 <template>
-  <div class="rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl flex flex-col justify-between">
+  <div class="rounded-[2.5rem] p-8 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl border border-gray-200/50 dark:border-white/5 shadow-sm flex flex-col justify-between">
     <div>
       <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.major_distribution', 'Major Distribution') }}</h3>
       <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.major_distribution_desc', 'Visual breakdown of registered academic courses') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
-      <div class="w-10 h-10 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin"></div>
+      <div class="w-10 h-10 border-4 border-[#003087]/20 border-t-[#003087] rounded-full animate-spin"></div>
     </div>
     <div v-else class="flex flex-col sm:flex-row items-center gap-8 py-4">
 
@@ -51,7 +51,7 @@
           v-for="(seg, i) in donutSegments" 
           :key="i"
           class="flex items-center justify-between p-2 rounded-xl border border-transparent transition-all duration-300"
-          :class="hoveredSegment === i ? 'bg-white/80 dark:bg-white/5 border-slate-200/50 dark:border-white/10 scale-[1.03]' : ''"
+          :class="hoveredSegment === i ? 'bg-white/80 dark:bg-white/5 border-gray-200/50 dark:border-white/10 scale-[1.03]' : ''"
           @mouseenter="$emit('update:hoveredSegment', i)"
           @mouseleave="$emit('update:hoveredSegment', null)"
         >

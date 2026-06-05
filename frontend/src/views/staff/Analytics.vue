@@ -34,7 +34,7 @@
           <button 
             @click="loadData" 
             :disabled="loading"
-            class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/40 dark:bg-white/5 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-800 dark:text-white font-bold text-sm transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
+            class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/60 dark:bg-white/[0.03] border border-gray-200/50 dark:border-white/5 backdrop-blur-2xl hover:bg-white/80 dark:hover:bg-white/10 text-slate-800 dark:text-white font-black text-sm transition-all shadow-sm active:scale-[0.98] disabled:opacity-50"
           >
             <span :class="['material-symbols-outlined text-sm', loading && 'animate-spin']">refresh</span>
             {{ $t('staff.refresh_intelligence', 'Refresh Intelligence') }}
@@ -47,7 +47,7 @@
         <div 
           v-for="stat in quickStats" 
           :key="stat.label" 
-          class="relative overflow-hidden group rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5"
+          class="relative overflow-hidden group rounded-[2rem] p-6 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl border border-gray-200/50 dark:border-white/5 shadow-sm hover:shadow-lg dark:hover:shadow-none transition-all duration-300 hover:-translate-y-1.5"
         >
           <div class="flex items-center justify-between mb-4">
             <div :class="`w-12 h-12 rounded-2xl ${stat.color} flex items-center justify-center text-white shadow-lg`">

@@ -1,7 +1,7 @@
 <template>
   <div ref="messagesContainer" class="flex-1 overflow-y-auto p-4 space-y-4">
     <div v-if="loadingMessages" class="flex justify-center p-4">
-      <div class="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+      <div class="w-6 h-6 rounded-full border-2 border-[#003087] dark:border-blue-500 border-t-transparent animate-spin"></div>
     </div>
     
     <div
@@ -13,7 +13,7 @@
       <!-- Avatar -->
       <div 
         class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-bold overflow-hidden"
-        :class="msg.senderId === currentUserId ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300'"
+        :class="msg.senderId === currentUserId ? 'bg-[#003087] dark:bg-blue-600 text-white shadow-sm' : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 shadow-sm'"
       >
         <!-- If it's me -->
         <template v-if="msg.senderId === currentUserId">
@@ -48,8 +48,8 @@
             'px-4 py-2 rounded-2xl flex flex-col gap-2 transition-opacity',
             msg.isSending ? 'opacity-70' : '',
             msg.senderId === currentUserId
-              ? 'bg-primary text-white rounded-br-none'
-              : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
+              ? 'bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-br-none shadow-md'
+              : 'bg-white/60 dark:bg-white/[0.03] backdrop-blur-md border border-gray-200/50 dark:border-white/5 text-gray-900 dark:text-white rounded-bl-none shadow-sm'
           ]"
         >
           <!-- Call History Messenger Style UI -->
@@ -110,7 +110,7 @@
            {{ selectedStudent?.fullName?.charAt(0).toUpperCase() }}
          </span>
        </div>
-       <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-4 py-3 rounded-2xl rounded-bl-none shadow-sm">
+       <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-md border border-gray-200/50 dark:border-white/5 px-4 py-3 rounded-2xl rounded-bl-none shadow-sm">
          <div class="flex gap-1">
            <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
            <div class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>

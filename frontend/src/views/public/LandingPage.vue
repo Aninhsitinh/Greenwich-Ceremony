@@ -189,8 +189,8 @@
 
       <!-- ══════════════════ STATS SECTION (MASSIVE TYPOGRAPHY) ══════════════════ -->
       <section class="w-full py-40 px-6 relative z-10 flex flex-col items-center overflow-hidden" ref="aboutSectionRef">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl flex justify-center pointer-events-none select-none opacity-80 dark:opacity-20">
-          <span class="text-[12rem] md:text-[20rem] font-black leading-none text-gray-200 dark:text-white tracking-tighter whitespace-nowrap">LEGACY</span>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl flex justify-center pointer-events-none select-none opacity-100 dark:opacity-20">
+          <span class="text-[10rem] md:text-[16rem] font-black leading-none text-gray-300 dark:text-white tracking-tighter whitespace-nowrap">LEGACY</span>
         </div>
 
         <div class="w-full max-w-6xl flex flex-col lg:flex-row items-center gap-16 relative z-10 transition-all duration-1000 ease-out"

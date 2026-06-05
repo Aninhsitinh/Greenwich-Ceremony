@@ -1,17 +1,17 @@
 <template>
-  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+  <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] shadow-sm overflow-hidden border border-gray-200/50 dark:border-white/5">
     
     <!-- Desktop Table (hidden on mobile) -->
     <div class="hidden md:block overflow-x-auto">
       <table class="w-full text-left border-collapse">
         <thead>
-          <tr class="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
+          <tr class="bg-white/40 dark:bg-white/5 border-b border-gray-200/50 dark:border-white/5 backdrop-blur-sm">
             <th class="px-6 py-4 w-12">
               <input 
                 type="checkbox" 
                 @change="$emit('toggle-select-all', $event)"
                 :checked="isAllSelected"
-                class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                class="w-5 h-5 rounded border-gray-300 text-[#003087] focus:ring-[#003087]"
               />
             </th>
             <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('common.status', 'Status') }}</th>
@@ -25,7 +25,7 @@
           <tr 
             v-for="reg in filteredRefunds" 
             :key="reg.id"
-            class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors"
+            class="hover:bg-white/50 dark:hover:bg-white/5 transition-colors"
             :class="{'opacity-50': processingId === reg.id}"
           >
             <td class="px-6 py-4">
@@ -34,7 +34,7 @@
                 type="checkbox" 
                 :checked="selectedIds.includes(reg.id)"
                 @change="onCheckboxChange(reg.id, $event)"
-                class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                class="w-5 h-5 rounded border-gray-300 text-[#003087] focus:ring-[#003087]"
               />
             </td>
             <td class="px-6 py-4 text-center">
@@ -70,7 +70,7 @@
               <div class="flex items-center justify-end gap-2">
                 <button 
                   @click="$emit('view-invoice', reg)"
-                  class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                  class="p-2 text-[#003087] hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
                   :title="$t('staff.view_invoice', 'View Invoice')"
                 >
                   <span class="material-symbols-outlined">receipt_long</span>
@@ -94,13 +94,13 @@
     <!-- Mobile Card Layout (hidden on desktop) -->
     <div class="md:hidden">
       <!-- Mobile Select All Header -->
-      <div class="flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between px-4 py-3 bg-white/40 dark:bg-white/5 backdrop-blur-sm border-b border-gray-200/50 dark:border-white/5">
         <div class="flex items-center gap-3">
           <input 
             type="checkbox" 
             @change="$emit('toggle-select-all', $event)"
             :checked="isAllSelected"
-            class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+            class="w-5 h-5 rounded border-gray-300 text-[#003087] focus:ring-[#003087]"
           />
           <span class="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">{{ $t('staff.select_all', 'Select All') }}</span>
         </div>
@@ -112,7 +112,7 @@
         <div 
           v-for="reg in filteredRefunds" 
           :key="reg.id"
-          class="p-4 transition-colors active:bg-gray-50 dark:active:bg-gray-700/30"
+          class="p-4 transition-colors active:bg-white/50 dark:active:bg-white/5 hover:bg-white/50 dark:hover:bg-white/5"
           :class="{'opacity-50': processingId === reg.id}"
         >
           <!-- Row 1: Checkbox + Student Info + Status Badge -->
@@ -122,7 +122,7 @@
               type="checkbox" 
               :checked="selectedIds.includes(reg.id)"
               @change="onCheckboxChange(reg.id, $event)"
-              class="w-5 h-5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 mt-0.5 flex-shrink-0"
+              class="w-5 h-5 rounded border-gray-300 text-[#003087] focus:ring-[#003087] mt-0.5 flex-shrink-0"
             />
             <div v-else class="w-5 flex-shrink-0"></div>
 
@@ -164,7 +164,7 @@
           <div class="flex items-center justify-end gap-2 ml-8">
             <button 
               @click="$emit('view-invoice', reg)"
-              class="flex items-center gap-1.5 px-3 py-1.5 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-xs font-bold transition-colors active:bg-indigo-100"
+              class="flex items-center gap-1.5 px-3 py-1.5 text-[#003087] dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-xs font-bold transition-colors active:bg-blue-100"
             >
               <span class="material-symbols-outlined text-base">receipt_long</span>
               {{ $t('staff.invoice', 'Invoice') }}

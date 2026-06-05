@@ -3,7 +3,7 @@
     <div 
       v-for="(stat, index) in statCards"
       :key="index"
-      class="group relative overflow-hidden rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 cursor-pointer"
+      class="group relative overflow-hidden rounded-[2rem] bg-white/60 dark:bg-white/[0.03] p-6 shadow-sm border border-gray-200/50 dark:border-white/5 backdrop-blur-2xl hover:shadow-lg dark:hover:shadow-none transition-all duration-500 transform hover:-translate-y-2 cursor-pointer"
     >
       <div :class="`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${stat.gradient}`"></div>
       <div class="relative z-10">

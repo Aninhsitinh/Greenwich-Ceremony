@@ -1,6 +1,6 @@
 <template>
-  <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700 animate-fade-in">
-    <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
+  <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] p-8 shadow-sm border border-gray-200/50 dark:border-white/5 animate-fade-in">
+    <div class="flex items-center gap-3 mb-6 border-b border-gray-200/50 dark:border-white/5 pb-4">
       <span class="material-symbols-outlined text-gray-900 dark:text-white">edit_square</span>
       <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('staff.settings_view.edit_information', 'Edit Information') }}</h2>
     </div>
@@ -14,7 +14,7 @@
             @input="$emit('update:fullName', $event.target.value)"
             type="text"
             required
-            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all text-gray-900 dark:text-white"
+            class="w-full px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:bg-white dark:focus:bg-black/40 focus:border-[#003087] dark:focus:border-blue-500 focus:ring-0 outline-none transition-all text-gray-900 dark:text-white backdrop-blur-sm"
           />
         </div>
         <div>
@@ -23,7 +23,7 @@
             :value="editForm.jobTitle"
             @input="$emit('update:jobTitle', $event.target.value)"
             type="text"
-            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all text-gray-900 dark:text-white"
+            class="w-full px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:bg-white dark:focus:bg-black/40 focus:border-[#003087] dark:focus:border-blue-500 focus:ring-0 outline-none transition-all text-gray-900 dark:text-white backdrop-blur-sm"
           />
         </div>
         <div>
@@ -32,7 +32,7 @@
             :value="editForm.phone"
             @input="$emit('update:phone', $event.target.value)"
             type="tel"
-            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all text-gray-900 dark:text-white"
+            class="w-full px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:bg-white dark:focus:bg-black/40 focus:border-[#003087] dark:focus:border-blue-500 focus:ring-0 outline-none transition-all text-gray-900 dark:text-white backdrop-blur-sm"
           />
         </div>
         <div class="md:col-span-2">
@@ -42,7 +42,7 @@
             @input="$emit('update:email', $event.target.value)"
             type="email"
             required
-            class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-gray-900 dark:focus:ring-white outline-none transition-all text-gray-900 dark:text-white"
+            class="w-full px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:bg-white dark:focus:bg-black/40 focus:border-[#003087] dark:focus:border-blue-500 focus:ring-0 outline-none transition-all text-gray-900 dark:text-white backdrop-blur-sm"
           />
         </div>
       </div>
@@ -51,7 +51,7 @@
         <button
           type="submit"
           :disabled="saving"
-          class="flex-1 px-6 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2"
+          class="flex-1 px-6 py-3 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-xl font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2 shadow-md"
         >
           <div v-if="saving" class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
           <span v-else>{{ $t('staff.settings_view.save_changes', 'Save Changes') }}</span>
@@ -60,7 +60,7 @@
           type="button"
           @click="$emit('cancel')"
           :disabled="saving"
-          class="px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
+          class="px-6 py-3 border-2 border-[#003087]/20 dark:border-blue-500/20 text-[#003087] dark:text-blue-400 rounded-xl font-bold hover:bg-white/50 dark:hover:bg-white/5 backdrop-blur-sm transition-all"
         >
           {{ $t('common.cancel', 'Cancel') }}
         </button>

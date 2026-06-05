@@ -1,30 +1,30 @@
 <template>
-  <div class="lg:col-span-2 flex flex-col justify-between rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl">
+  <div class="lg:col-span-2 flex flex-col justify-between rounded-[2.5rem] p-8 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl border border-gray-200/50 dark:border-white/5 shadow-sm">
     <div>
       <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.registration_growth', 'Registration Growth') }}</h3>
       <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.registration_growth_desc', 'Chronological registration frequency timeline') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
-      <div class="w-10 h-10 border-4 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin"></div>
+      <div class="w-10 h-10 border-4 border-[#003087]/20 border-t-[#003087] rounded-full animate-spin"></div>
     </div>
     <div v-else class="relative w-full py-2">
       <!-- Smooth Interactive SVG Curve -->
       <svg 
-        class="w-full h-56 overflow-visible filter drop-shadow-[0_0_10px_rgba(6,182,212,0.15)]"
+        class="w-full h-56 overflow-visible filter drop-shadow-[0_0_10px_rgba(0,48,135,0.15)]"
         viewBox="0 0 500 200" 
         preserveAspectRatio="none"
         @mouseleave="$emit('update:hoveredPoint', null)"
       >
         <defs>
           <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.4" />
-            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
+            <stop offset="0%" stop-color="#0052CC" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#0052CC" stop-opacity="0.0" />
           </linearGradient>
           <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#06b6d4" />
-            <stop offset="50%" stop-color="#3b82f6" />
-            <stop offset="100%" stop-color="#6366f1" />
+            <stop offset="0%" stop-color="#0052CC" />
+            <stop offset="50%" stop-color="#003087" />
+            <stop offset="100%" stop-color="#1e3a8a" />
           </linearGradient>
         </defs>
 
@@ -52,7 +52,7 @@
         <g v-for="(p, i) in splineCoordinates" :key="i">
           <circle 
             :cx="p.x" :cy="p.y" r="6" 
-            fill="#06b6d4" stroke="white" stroke-width="2.5"
+            fill="#0052CC" stroke="white" stroke-width="2.5"
             class="transition-all duration-300 drop-shadow-[0_2px_5px_rgba(0,0,0,0.2)] cursor-pointer"
             :class="hoveredPoint?.index === i ? 'scale-150 r-[9]' : ''"
             @mouseenter="$emit('update:hoveredPoint', { ...p, index: i })"
@@ -87,7 +87,7 @@
           v-for="(p, i) in splineCoordinates" 
           :key="i"
           class="text-[10px] font-black tracking-wider uppercase"
-          :class="hoveredPoint?.index === i ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-slate-500'"
+          :class="hoveredPoint?.index === i ? 'text-[#003087] dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'"
         >
           {{ p.label }}
         </span>

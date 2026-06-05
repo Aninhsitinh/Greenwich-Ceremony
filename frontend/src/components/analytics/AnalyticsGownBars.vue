@@ -1,12 +1,12 @@
 <template>
-  <div class="rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl flex flex-col justify-between">
+  <div class="rounded-[2.5rem] p-8 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl border border-gray-200/50 dark:border-white/5 shadow-sm flex flex-col justify-between">
     <div>
       <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.gown_size_distribution', 'Gown Size Distribution') }}</h3>
       <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.gown_size_distribution_desc', 'Stock preps and inventory size distribution') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
-      <div class="w-10 h-10 border-4 border-rose-500/20 border-t-rose-500 rounded-full animate-spin"></div>
+      <div class="w-10 h-10 border-4 border-[#003087]/20 border-t-[#003087] rounded-full animate-spin"></div>
     </div>
     <div v-else class="space-y-4 py-2">
       <div 
@@ -32,7 +32,7 @@
         <!-- Interactive Progress Track -->
         <div class="h-3.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden relative border border-slate-200/20 dark:border-white/5">
           <div 
-            class="h-full rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-violet-500 transition-all duration-1000 ease-out filter group-hover:brightness-110"
+            class="h-full rounded-full bg-gradient-to-r from-[#003087] via-blue-600 to-[#0052CC] transition-all duration-1000 ease-out filter group-hover:brightness-110"
             :style="{ width: `${size.percent}%` }"
           ></div>
           <div class="absolute inset-0 flex justify-between pointer-events-none px-4">

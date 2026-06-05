@@ -1,12 +1,12 @@
 <template>
-  <div class="lg:col-span-1 flex flex-col justify-between rounded-3xl p-6 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/20 dark:border-white/5 shadow-xl">
+  <div class="lg:col-span-1 flex flex-col justify-between rounded-[2.5rem] p-8 bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl border border-gray-200/50 dark:border-white/5 shadow-sm">
     <div>
       <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight mb-1">{{ $t('staff.check_in_status', 'Check-in Status') }}</h3>
       <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">{{ $t('staff.check_in_status_desc', 'Proportion of scanned entry ticket arrivals') }}</p>
     </div>
 
     <div v-if="loading" class="h-64 flex items-center justify-center">
-      <div class="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+      <div class="w-10 h-10 border-4 border-[#003087]/20 border-t-[#003087] rounded-full animate-spin"></div>
     </div>
     <div v-else class="relative flex flex-col items-center justify-center py-4">
       <!-- Semicircle SVG Gauge -->
@@ -34,8 +34,8 @@
         />
         <defs>
           <linearGradient id="radialGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#6366f1" />
-            <stop offset="100%" stop-color="#ec4899" />
+            <stop offset="0%" stop-color="#003087" />
+            <stop offset="100%" stop-color="#0052CC" />
           </linearGradient>
         </defs>
       </svg>
