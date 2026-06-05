@@ -94,11 +94,24 @@ setInterval(() => {
  */
 export const aiChat = async (req, res) => {
     try {
-        const { message } = req.body;
+        const { message, image } = req.body;
         const userId = req.user.id;
 
-        if (!message || typeof message !== 'string' || !message.trim()) {
-            return res.status(400).json({ success: false, message: 'Message is required' });
+        const msgParts = [];
+        if (message && typeof message === 'string' && message.trim()) {
+            msgParts.push(message.trim());
+        }
+        if (image && image.data && image.mimeType) {
+            msgParts.push({
+                inlineData: {
+                    data: image.data,
+                    mimeType: image.mimeType
+                }
+            });
+        }
+
+        if (msgParts.length === 0) {
+            return res.status(400).json({ success: false, message: 'Message or image is required' });
         }
 
         if (!process.env.GEMINI_API_KEY) {
@@ -106,7 +119,7 @@ export const aiChat = async (req, res) => {
         }
 
         const chat = getOrCreateSession(userId);
-        const result = await chat.sendMessage(message.trim());
+        const result = await chat.sendMessage(msgParts);
         const response = await result.response;
         const text = response.text();
 
@@ -187,11 +200,24 @@ export const aiChatReset = async (req, res) => {
  */
 export const aiPublicChat = async (req, res) => {
     try {
-        const { message, sessionId } = req.body;
+        const { message, sessionId, image } = req.body;
         const guestId = sessionId || req.ip;
 
-        if (!message || typeof message !== 'string' || !message.trim()) {
-            return res.status(400).json({ success: false, message: 'Message is required' });
+        const msgParts = [];
+        if (message && typeof message === 'string' && message.trim()) {
+            msgParts.push(message.trim());
+        }
+        if (image && image.data && image.mimeType) {
+            msgParts.push({
+                inlineData: {
+                    data: image.data,
+                    mimeType: image.mimeType
+                }
+            });
+        }
+
+        if (msgParts.length === 0) {
+            return res.status(400).json({ success: false, message: 'Message or image is required' });
         }
 
         if (!process.env.GEMINI_API_KEY) {
@@ -199,7 +225,7 @@ export const aiPublicChat = async (req, res) => {
         }
 
         const chat = getOrCreateSession(`guest_${guestId}`);
-        const result = await chat.sendMessage(message.trim());
+        const result = await chat.sendMessage(msgParts);
         const response = await result.response;
         const text = response.text();
 

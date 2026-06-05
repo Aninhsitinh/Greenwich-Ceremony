@@ -97,7 +97,8 @@
                   : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white rounded-bl-none'
               ]"
             >
-              <p class="text-sm leading-relaxed whitespace-pre-wrap">{{ message.text }}</p>
+              <img v-if="message.imageUrl" :src="message.imageUrl" class="max-w-full h-auto rounded-lg mb-2 object-cover" alt="Uploaded image" />
+              <p v-if="message.text" class="text-sm leading-relaxed whitespace-pre-wrap">{{ message.text }}</p>
             </div>
             <p class="text-xs text-gray-400 mt-1 px-2">{{ formatTime(message.timestamp) }}</p>
           </div>
@@ -131,7 +132,28 @@
 
       <!-- Input Area -->
       <div class="p-4 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-        <form @submit.prevent="sendMessage" class="flex gap-3">
+        
+        <!-- Image Preview -->
+        <div v-if="selectedImage" class="mb-3 relative inline-block">
+          <img :src="selectedImage.dataUrl" class="h-20 w-auto rounded-lg border border-gray-200 dark:border-gray-700 object-cover" />
+          <button @click="clearImage" type="button" class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 shadow-md">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+
+        <form @submit.prevent="sendMessage" class="flex gap-3 items-end">
+          <input type="file" ref="fileInput" accept="image/*" class="hidden" @change="handleFileUpload" />
+          
+          <button 
+            type="button" 
+            @click="triggerFileInput" 
+            :disabled="aiTyping"
+            class="p-3 text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary transition-colors disabled:opacity-50"
+            title="Upload Image"
+          >
+            <span class="material-symbols-outlined">image</span>
+          </button>
+
           <input
             v-model="newMessage"
             type="text"
@@ -141,7 +163,7 @@
           />
           <button
             type="submit"
-            :disabled="!newMessage.trim() || aiTyping"
+            :disabled="(!newMessage.trim() && !selectedImage) || aiTyping"
             class="px-6 py-3 bg-primary text-white rounded-xl font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
             <span class="material-symbols-outlined">{{ aiTyping ? 'hourglass_empty' : 'send' }}</span>
@@ -173,6 +195,8 @@ const aiTyping = ref(false);
 const unreadCount = ref(0);
 const messagesContainer = ref(null);
 const errorMessage = ref('');
+const fileInput = ref(null);
+const selectedImage = ref(null);
 
 const quickSuggestions = [
   '📋 How do I register for the ceremony?',
@@ -209,6 +233,35 @@ const scrollToBottom = () => {
   });
 };
 
+const triggerFileInput = () => {
+  if (fileInput.value) fileInput.value.click();
+};
+
+const handleFileUpload = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    errorMessage.value = "Image is too large (max 5MB).";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    selectedImage.value = {
+      dataUrl: e.target.result,
+      mimeType: file.type,
+      data: e.target.result.split(',')[1] // extract base64 data
+    };
+  };
+  reader.readAsDataURL(file);
+  event.target.value = ''; // Reset input
+};
+
+const clearImage = () => {
+  selectedImage.value = null;
+};
+
 const formatTime = (timestamp) => {
   return new Date(timestamp).toLocaleTimeString('en-US', {
     hour: '2-digit',
@@ -217,19 +270,22 @@ const formatTime = (timestamp) => {
 };
 
 const sendMessage = async () => {
-  if (!newMessage.value.trim() || aiTyping.value) return;
+  if ((!newMessage.value.trim() && !selectedImage.value) || aiTyping.value) return;
 
   const userMessage = newMessage.value.trim();
+  const imageToSend = selectedImage.value;
   
   // Add user message
   messages.value.push({
     id: Date.now(),
     text: userMessage,
+    imageUrl: imageToSend ? imageToSend.dataUrl : null,
     timestamp: new Date(),
     isUser: true
   });
 
   newMessage.value = '';
+  selectedImage.value = null;
   errorMessage.value = '';
   scrollToBottom();
 
@@ -238,7 +294,8 @@ const sendMessage = async () => {
 
   try {
     // Send to Gemini AI
-    const result = await geminiService.sendMessage(userMessage);
+    const payloadImage = imageToSend ? { data: imageToSend.data, mimeType: imageToSend.mimeType } : null;
+    const result = await geminiService.sendMessage(userMessage, payloadImage);
     
     aiTyping.value = false;
 

@@ -15,11 +15,14 @@ class GeminiService {
         return id;
     }
 
-    async sendMessage(message) {
+    async sendMessage(message, image = null) {
         try {
             const hasToken = !!localStorage.getItem('token');
             const endpoint = hasToken ? '/ai/chat' : '/ai/public-chat';
-            const payload = hasToken ? { message } : { message, sessionId: this.guestSessionId };
+            
+            const payload = { message };
+            if (image) payload.image = image;
+            if (!hasToken) payload.sessionId = this.guestSessionId;
 
             const response = await api.post(endpoint, payload);
             
