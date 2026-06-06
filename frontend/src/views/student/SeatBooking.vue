@@ -41,32 +41,45 @@
         <div v-if="myBookings.length > 0" class="space-y-6">
 
           <!-- Interactive Floor Plan -->
-          <div class="bg-white dark:bg-black rounded-3xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-premium">
-            <div class="px-5 py-4 border-b border-gray-100 dark:border-white/10 flex justify-between items-center bg-gray-50/50 dark:bg-white/5">
-               <h3 class="text-sm font-black text-black dark:text-white uppercase tracking-widest">{{ $t('student.seat_booking_view.interactive_floor_plan') }}</h3>
-               <span class="text-[10px] font-bold text-indigo-500 uppercase">{{ $t('student.seat_booking_view.live_view') }}</span>
+          <div class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden transition-all duration-500 hover:shadow-[0_12px_40px_rgb(0,0,0,0.08)] dark:hover:shadow-[0_25px_60px_rgba(0,0,0,0.4)]">
+            <div class="px-6 py-5 border-b border-gray-200/50 dark:border-white/10 flex justify-between items-center bg-white/40 dark:bg-white/5 backdrop-blur-xl relative overflow-hidden">
+               <!-- Subtle glow line at top -->
+               <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500/30 to-transparent"></div>
+               <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-[0.2em] flex items-center gap-2">
+                 <span class="material-symbols-outlined text-[#003087] dark:text-blue-400 text-lg">dashboard</span>
+                 {{ $t('student.seat_booking_view.interactive_floor_plan') }}
+               </h3>
+               <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 shadow-inner">
+                 <span class="w-1.5 h-1.5 rounded-full bg-[#003087] dark:bg-blue-400 animate-ping absolute"></span>
+                 <span class="w-1.5 h-1.5 rounded-full bg-[#003087] dark:bg-blue-400 relative"></span>
+                 <span class="text-[9px] font-black text-[#003087] dark:text-blue-300 uppercase tracking-widest">{{ $t('student.seat_booking_view.live_view') }}</span>
+               </div>
             </div>
-            <InteractiveFloorPlan :my-seats="myBookings" />
+            <div class="p-2 sm:p-4 bg-white/30 dark:bg-black/20">
+              <InteractiveFloorPlan :my-seats="myBookings" />
+            </div>
           </div>
 
           <!-- Student Seat -->
-          <div v-if="studentSeat" class="bg-white dark:bg-black rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
-            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 px-5 py-3 flex items-center gap-2">
-              <span class="material-symbols-outlined text-white text-lg">school</span>
-              <span class="text-white font-bold text-sm">{{ $t('student.student_seat') }}</span>
+          <div v-if="studentSeat" class="bg-white/50 dark:bg-white/5 border border-gray-200/50 dark:border-white/10 rounded-[2rem] overflow-hidden backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-500 hover:border-blue-500/30 hover:bg-white/70 dark:hover:bg-white/[0.08] hover:-translate-y-1 group">
+            <div class="bg-gradient-to-r from-[#003087] to-indigo-600 px-6 py-4 flex items-center gap-3 relative overflow-hidden">
+              <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <span class="material-symbols-outlined text-white text-xl animate-pulse-slow">school</span>
+              <span class="text-white font-black text-sm tracking-widest uppercase">{{ $t('student.student_seat') }}</span>
             </div>
-            <div class="px-5 py-4">
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border-2 border-indigo-200 dark:border-indigo-700 flex flex-col items-center justify-center">
-                  <span class="text-lg font-black text-indigo-700 dark:text-indigo-300 leading-none">{{ studentSeat.seatNumber.split('-')[0] }}</span>
-                  <span class="text-xs font-bold text-indigo-500">{{ studentSeat.seatNumber.split('-')[1] }}</span>
+            <div class="px-6 py-5 relative">
+              <div class="absolute right-0 top-0 w-32 h-32 bg-[#003087]/5 dark:bg-blue-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
+              <div class="flex items-center gap-5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-[1.25rem] bg-blue-50 dark:bg-blue-900/20 border-2 border-blue-200 dark:border-blue-700/50 flex flex-col items-center justify-center shadow-inner group-hover:border-blue-400 dark:group-hover:border-blue-500 transition-colors">
+                  <span class="text-xl sm:text-2xl font-black text-[#003087] dark:text-blue-300 leading-none">{{ studentSeat.seatNumber.split('-')[0] }}</span>
+                  <span class="text-xs sm:text-sm font-bold text-blue-500 dark:text-blue-400 mt-1">{{ studentSeat.seatNumber.split('-')[1] }}</span>
                 </div>
                 <div>
-                  <p class="text-2xl font-black text-black dark:text-white">{{ studentSeat.seatNumber }}</p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ sectionLabel(studentSeat.seatNumber) }}</p>
-                  <div class="flex items-center gap-1.5 mt-2">
-                    <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
-                    <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">{{ $t('student.student_zone') }}</span>
+                  <p class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ studentSeat.seatNumber }}</p>
+                  <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-widest font-bold">{{ sectionLabel(studentSeat.seatNumber) }}</p>
+                  <div class="flex items-center gap-2 mt-3 bg-blue-50/50 dark:bg-blue-900/10 w-fit px-3 py-1 rounded-lg border border-blue-100/50 dark:border-blue-800/30">
+                    <div class="w-2 h-2 rounded-full bg-[#003087] dark:bg-blue-500 shadow-[0_0_8px_rgba(0,48,135,0.5)]"></div>
+                    <span class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-[#003087] dark:text-blue-400">{{ $t('student.student_zone') }}</span>
                   </div>
                 </div>
               </div>
@@ -75,27 +88,29 @@
 
           <!-- Parent Seats -->
           <div v-for="(seat, i) in parentSeats" :key="seat.id"
-            class="bg-white dark:bg-black rounded-2xl border border-gray-100 dark:border-white/10 overflow-hidden shadow-sm">
-            <div class="bg-gradient-to-r from-purple-600 to-violet-600 px-5 py-3 flex items-center gap-2">
-              <span class="material-symbols-outlined text-white text-lg">group</span>
-              <span class="text-white font-bold text-sm">{{ $t('student.parent_seat') }} {{ i + 1 }}</span>
+            class="bg-white/50 dark:bg-white/5 border border-gray-200/50 dark:border-white/10 rounded-[2rem] overflow-hidden backdrop-blur-xl shadow-lg hover:shadow-xl transition-all duration-500 hover:border-purple-500/30 hover:bg-white/70 dark:hover:bg-white/[0.08] hover:-translate-y-1 group">
+            <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 px-6 py-4 flex items-center gap-3 relative overflow-hidden">
+              <div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <span class="material-symbols-outlined text-white text-xl">group</span>
+              <span class="text-white font-black text-sm tracking-widest uppercase">{{ $t('student.parent_seat') }} {{ i + 1 }}</span>
             </div>
-            <div class="px-5 py-4">
-              <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-900/30 border-2 border-purple-200 dark:border-purple-700 flex flex-col items-center justify-center">
-                  <span class="text-lg font-black text-purple-700 dark:text-purple-300 leading-none">{{ seat.seatNumber.split('-')[0] }}</span>
-                  <span class="text-xs font-bold text-purple-500">{{ seat.seatNumber.split('-')[1] }}</span>
+            <div class="px-6 py-5 relative">
+              <div class="absolute right-0 top-0 w-32 h-32 bg-purple-500/5 rounded-bl-full pointer-events-none group-hover:scale-110 transition-transform duration-500"></div>
+              <div class="flex items-center gap-5">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-[1.25rem] bg-purple-50 dark:bg-purple-900/20 border-2 border-purple-200 dark:border-purple-700/50 flex flex-col items-center justify-center shadow-inner group-hover:border-purple-400 dark:group-hover:border-purple-500 transition-colors">
+                  <span class="text-xl sm:text-2xl font-black text-purple-700 dark:text-purple-300 leading-none">{{ seat.seatNumber.split('-')[0] }}</span>
+                  <span class="text-xs sm:text-sm font-bold text-purple-500 dark:text-purple-400 mt-1">{{ seat.seatNumber.split('-')[1] }}</span>
                 </div>
                 <div>
-                  <p class="text-2xl font-black text-black dark:text-white">{{ seat.seatNumber }}</p>
-                  <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ sectionLabel(seat.seatNumber) }}</p>
-                  <p v-if="seat.guestName" class="text-sm font-semibold text-purple-600 dark:text-purple-400 mt-1">
+                  <p class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{{ seat.seatNumber }}</p>
+                  <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1 uppercase tracking-widest font-bold">{{ sectionLabel(seat.seatNumber) }}</p>
+                  <p v-if="seat.guestName" class="text-sm font-black text-purple-600 dark:text-purple-400 mt-2">
                     {{ seat.guestName }}
-                    <span v-if="seat.guestRelation" class="text-xs font-normal text-gray-400 capitalize ml-1">({{ relationLabel(seat.guestRelation) }})</span>
+                    <span v-if="seat.guestRelation" class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest ml-2 bg-gray-100 dark:bg-white/5 px-2 py-0.5 rounded-full">{{ relationLabel(seat.guestRelation) }}</span>
                   </p>
-                  <div class="flex items-center gap-1.5 mt-2">
-                    <div class="w-2 h-2 rounded-full bg-purple-500"></div>
-                    <span class="text-xs font-semibold text-purple-600 dark:text-purple-400">{{ $t('student.parent_zone') }}</span>
+                  <div class="flex items-center gap-2 mt-3 bg-purple-50/50 dark:bg-purple-900/10 w-fit px-3 py-1 rounded-lg border border-purple-100/50 dark:border-purple-800/30">
+                    <div class="w-2 h-2 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.5)]"></div>
+                    <span class="text-[10px] sm:text-xs font-black uppercase tracking-widest text-purple-600 dark:text-purple-400">{{ $t('student.parent_zone') }}</span>
                   </div>
                 </div>
               </div>
@@ -103,12 +118,16 @@
           </div>
 
           <!-- Unassigned parents info -->
-          <div v-if="unassignedParents.length > 0" class="p-4 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
-            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{ $t('student.parents_unassigned') }}</p>
-            <div class="space-y-2">
-              <div v-for="p in unassignedParents" :key="p.name" class="flex items-center justify-between">
-                <span class="text-sm font-bold text-gray-700 dark:text-gray-300">{{ p.name }}</span>
-                <span class="text-[10px] font-black text-gray-400 uppercase tracking-tighter italic">{{ $t('student.will_be_assigned_soon') }}</span>
+          <div v-if="unassignedParents.length > 0" class="p-6 bg-white/40 dark:bg-white/[0.02] border-2 border-dashed border-gray-300 dark:border-white/10 rounded-[2rem] backdrop-blur-xl relative overflow-hidden group hover:border-gray-400 dark:hover:border-white/20 transition-colors">
+            <div class="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(0,0,0,0.02)_10px,rgba(0,0,0,0.02)_20px)] dark:bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(255,255,255,0.02)_10px,rgba(255,255,255,0.02)_20px)] pointer-events-none"></div>
+            <p class="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2 relative z-10">
+              <span class="material-symbols-outlined text-sm">hourglass_empty</span>
+              {{ $t('student.parents_unassigned') }}
+            </p>
+            <div class="space-y-3 relative z-10">
+              <div v-for="p in unassignedParents" :key="p.name" class="flex items-center justify-between bg-white/50 dark:bg-black/20 p-3 rounded-xl border border-gray-100 dark:border-white/5">
+                <span class="text-sm font-black text-gray-800 dark:text-gray-200">{{ p.name }}</span>
+                <span class="text-[9px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-100 dark:border-indigo-500/20">{{ $t('student.will_be_assigned_soon') }}</span>
               </div>
             </div>
           </div>

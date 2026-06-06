@@ -1,5 +1,5 @@
 <template>
-  <div v-if="data && data.isDepositRefunded" class="glass-card p-8 border-none shadow-premium relative overflow-hidden group">
+  <div v-if="data && data.isDepositRefunded" class="p-8 rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] relative overflow-hidden group transition-all duration-500">
     <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-emerald-500/5 rounded-full mix-blend-multiply filter blur-3xl"></div>
     
     <div class="mb-8">

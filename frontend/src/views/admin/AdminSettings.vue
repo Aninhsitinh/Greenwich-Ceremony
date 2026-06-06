@@ -3,14 +3,14 @@
     <div class="w-full max-w-4xl mx-auto px-4 py-6 space-y-6 pb-24">
       
       <!-- Profile Header / Hero -->
-      <div class="glass-card rounded-3xl p-8 border-transparent shadow-sm">
+      <div class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-8 transition-all duration-500">
         <div class="flex flex-col md:flex-row items-center gap-8">
           
           <!-- Avatar Section -->
           <div class="relative group">
-            <div class="w-32 h-32 rounded-full p-1 bg-gradient-to-tr from-blue-500 to-orange-500">
+            <div class="w-32 h-32 rounded-[1.5rem] p-1 bg-gradient-to-br from-[#003087] to-[#0052CC] shadow-[0_8px_20px_rgba(0,48,135,0.2)]">
               <div 
-                class="w-full h-full rounded-full bg-cover bg-center border-4 border-white dark:border-gray-800"
+                class="w-full h-full rounded-[1.25rem] bg-cover bg-center border-4 border-white dark:border-gray-800"
                 :style="avatarStyle"
               ></div>
             </div>
@@ -67,10 +67,10 @@
       </div>
 
       <!-- Edit Mode - Form -->
-      <div v-if="isEditing" class="glass-card rounded-3xl p-8 shadow-sm border-transparent animate-fade-in relative">
-        <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-700 pb-4">
-          <span class="material-symbols-outlined text-gray-900 dark:text-white">edit_square</span>
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ $t('staff.settings_view.edit_information') }}</h2>
+      <div v-if="isEditing" class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-8 transition-all duration-500 animate-fade-in relative mt-6">
+        <div class="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-white/10 pb-4">
+          <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">edit_square</span>
+          <h2 class="text-lg font-black text-gray-900 dark:text-white uppercase tracking-widest">{{ $t('staff.settings_view.edit_information') }}</h2>
         </div>
 
         <form @submit.prevent="saveProfile" class="space-y-6">
@@ -109,7 +109,7 @@
       <!-- Floating Action Bar for Edit Mode -->
       <transition name="slide-up">
         <div v-if="isEditing" class="fixed bottom-0 sm:bottom-6 left-0 sm:left-1/2 sm:ml-40 lg:ml-0 sm:-translate-x-1/2 w-full sm:w-auto z-[60] px-4">
-          <div class="glass-card shadow-[0_-10px_40px_rgba(0,0,0,0.1)] dark:shadow-glow p-4 border-transparent flex flex-col sm:flex-row items-center justify-between gap-4 rounded-t-3xl sm:rounded-full bg-white/95 dark:bg-gray-900/95 backdrop-blur-2xl w-full">
+          <div class="border border-gray-200/60 dark:border-white/10 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] p-4 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-t-[2.5rem] sm:rounded-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-3xl w-full">
               <span class="text-sm font-bold text-gray-700 dark:text-gray-300 hidden sm:block whitespace-nowrap pl-4">{{ $t('staff.settings_view.unsaved_changes') }}</span>
               <div class="flex items-center gap-3 w-full sm:w-auto">
                 <button
@@ -123,7 +123,7 @@
                 <button
                   @click="saveProfile"
                   :disabled="saving"
-                  class="flex-1 sm:flex-none px-8 py-2.5 bg-gradient-to-r from-blue-600 to-orange-500 text-white rounded-full font-bold shadow-glow hover:shadow-glow-strong hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm"
+                  class="flex-1 sm:flex-none px-8 py-2.5 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-full font-bold shadow-[0_4px_15px_rgba(0,48,135,0.4)] hover:shadow-[0_6px_20px_rgba(0,48,135,0.6)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 text-sm"
                 >
                   <div v-if="saving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   <span v-else>{{ $t('staff.settings_view.save_changes') }}</span>

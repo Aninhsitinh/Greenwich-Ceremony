@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg mt-6">
+  <div class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-8 transition-all duration-500 mt-6">
     <div class="flex items-center justify-between mb-8">
       <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+        <div class="w-12 h-12 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center shadow-[0_4px_10px_rgba(0,48,135,0.3)]">
           <span class="material-symbols-outlined text-white text-2xl">settings_system_daydream</span>
         </div>
         {{ $t('admin.settings') }}
@@ -181,7 +181,7 @@
         <button
           type="submit"
           :disabled="saving"
-          class="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-black text-lg hover:shadow-xl transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          class="px-8 py-4 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-xl font-black text-lg shadow-[0_4px_15px_rgba(0,48,135,0.4)] hover:shadow-[0_6px_20px_rgba(0,48,135,0.6)] hover:scale-105 transition-all transform disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <span class="material-symbols-outlined" v-if="!saving">save</span>
           <div v-else class="w-6 h-6 border-3 border-white border-t-transparent rounded-full animate-spin"></div>

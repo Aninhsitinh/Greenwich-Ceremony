@@ -16,7 +16,7 @@
       </div>
 
       <!-- Filters and Search -->
-      <div class="glass-card p-4 border-transparent shadow-sm">
+      <div class="rounded-[2rem] p-4 border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.2)]">
         <div class="flex flex-col sm:flex-row gap-4">
           <div class="flex-1 relative">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
@@ -43,7 +43,7 @@
       </div>
 
       <!-- Loading State (Skeleton) -->
-      <div v-if="loading" class="glass-card shadow-premium border-transparent overflow-hidden p-6 space-y-4">
+      <div v-if="loading" class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden p-6 space-y-4">
         <div v-for="i in 5" :key="i" class="flex items-center gap-4">
           <SkeletonLoader variant="circle" width="40px" height="40px" class="opacity-70" />
           <div class="flex-1 space-y-2">
@@ -56,10 +56,10 @@
       </div>
 
       <!-- Users Table -->
-      <div v-else class="glass-card shadow-premium border-transparent overflow-hidden">
+      <div v-else class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm whitespace-nowrap hidden md:table">
-            <thead class="bg-gray-50/50 dark:bg-gray-900/30 text-gray-600 dark:text-gray-400 font-medium border-b border-gray-100 dark:border-gray-800/50">
+            <thead class="bg-white/40 dark:bg-white/5 backdrop-blur-md text-[#003087] dark:text-blue-300 font-black uppercase tracking-widest text-[10px] border-b border-gray-200/50 dark:border-white/10">
               <tr>
                 <th class="px-6 py-4">User</th>
                 <th class="px-6 py-4">Student ID</th>

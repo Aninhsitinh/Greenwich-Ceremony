@@ -1,5 +1,5 @@
 <template>
-  <div class="glass-card p-4 sm:p-6 lg:p-8 border-none shadow-premium relative overflow-hidden group">
+  <div class="p-6 sm:p-8 rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] relative overflow-hidden group transition-all duration-500">
     <!-- Top Header of Checklist -->
     <div class="flex items-center justify-between mb-4 sm:mb-8">
       <div class="space-y-1">

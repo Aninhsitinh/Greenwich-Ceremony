@@ -25,4 +25,9 @@ router.delete('/users/:id', deleteUser);
 // Audit Logs
 router.get('/audit-logs', getAuditLogs);
 
+// Export Reports
+import { exportUnreturnedGowns, exportFinancialReport } from '../controllers/exportController.js';
+router.get('/export/gowns', exportUnreturnedGowns);
+router.get('/export/finance', exportFinancialReport);
+
 export default router;

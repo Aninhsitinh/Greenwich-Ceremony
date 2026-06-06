@@ -448,32 +448,33 @@ export const getSeatManagementData = async (req, res, next) => {
 
         const skip = (parsedPage - 1) * parsedLimit;
 
-        // Get seat bookings with user details
-        const seats = await prisma.seatBooking.findMany({
-            where,
-            include: {
-                user: {
-                    select: { fullName: true, email: true, studentId: true, phone: true }
-                }
-            },
-            orderBy: { seatNumber: 'asc' },
-            skip,
-            take: parsedLimit
-        });
+        const cacheKey = `staff:seat_management:p${parsedPage}:l${parsedLimit}:t${seatType || 'all'}`;
+        const result = await withCache(cacheKey, async () => {
+            // Get seat bookings with user details
+            const seats = await prisma.seatBooking.findMany({
+                where,
+                include: {
+                    user: {
+                        select: { fullName: true, email: true, studentId: true, phone: true }
+                    }
+                },
+                orderBy: { seatNumber: 'asc' },
+                skip,
+                take: parsedLimit
+            });
 
-        const total = await prisma.seatBooking.count({ where });
+            const total = await prisma.seatBooking.count({ where });
 
-        // Statistics
-        const totalCapacity = 500;
+            // Statistics
+            const totalCapacity = 500;
 
-        const totalBooked = await prisma.seatBooking.count({ where: { status: { not: 'cancelled' } } });
-        const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' } } });
-        const studentSeats = await prisma.seatBooking.count({ where: { seatType: 'student', status: { not: 'cancelled' } } });
+            const totalBooked = await prisma.seatBooking.count({ where: { status: { not: 'cancelled' } } });
+            const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' } } });
+            const studentSeats = await prisma.seatBooking.count({ where: { seatType: 'student', status: { not: 'cancelled' } } });
 
-        const mappedSeats = seats.map(s => ({ ...s, userId: s.user }));
+            const mappedSeats = seats.map(s => ({ ...s, userId: s.user }));
 
-        res.status(200).json(
-            formatResponse(true, 'Seat management data retrieved', {
+            return {
                 seats: mappedSeats,
                 statistics: {
                     totalCapacity,
@@ -489,7 +490,11 @@ export const getSeatManagementData = async (req, res, next) => {
                     count: seats.length,
                     totalItems: total
                 }
-            })
+            };
+        }, TTL.SEATS);
+
+        res.status(200).json(
+            formatResponse(true, 'Seat management data retrieved', result)
         );
     } catch (error) {
         next(error);
