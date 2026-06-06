@@ -6,6 +6,10 @@ const routes = [
         path: '/',
         name: 'Landing',
         component: () => import('@/views/public/LandingPage.vue'),
+        meta: { 
+            title: 'Trang Chủ | Greenwich Ceremony', 
+            description: 'Chào mừng bạn đến với cổng đăng ký Lễ Tốt Nghiệp Đại học Greenwich. Đăng ký tham gia, đặt chỗ và nhận vé điện tử ngay.' 
+        }
     },
     {
         path: '/login',
@@ -27,21 +31,37 @@ const routes = [
         path: '/about',
         name: 'About',
         component: () => import('@/views/public/About.vue'),
+        meta: { 
+            title: 'Giới Thiệu | Greenwich Ceremony', 
+            description: 'Tìm hiểu về quy trình tổ chức và thông tin chi tiết về Lễ Tốt Nghiệp Đại học Greenwich.' 
+        }
     },
     {
         path: '/programs',
         name: 'Programs',
         component: () => import('@/views/public/Programs.vue'),
+        meta: { 
+            title: 'Chương Trình Lễ | Greenwich Ceremony', 
+            description: 'Khám phá chi tiết chương trình Lễ Tốt Nghiệp, timeline sự kiện và các hoạt động vinh danh sinh viên xuất sắc.' 
+        }
     },
     {
         path: '/contact',
         name: 'Contact',
         component: () => import('@/views/public/Contact.vue'),
+        meta: { 
+            title: 'Liên Hệ | Greenwich Ceremony', 
+            description: 'Liên hệ với Ban Tổ Chức Lễ Tốt Nghiệp Đại học Greenwich để được hỗ trợ giải đáp thắc mắc.' 
+        }
     },
     {
         path: '/faq',
         name: 'FAQ',
         component: () => import('@/views/public/FAQ.vue'),
+        meta: { 
+            title: 'Câu Hỏi Thường Gặp | Greenwich Ceremony', 
+            description: 'Giải đáp những thắc mắc phổ biến về Lễ Tốt Nghiệp: thủ tục nhận áo, mua thêm vé, quy định tham dự.' 
+        }
     },
     // Public RSVP page (no auth required)
     {
@@ -392,6 +412,26 @@ router.beforeEach((to, from, next) => {
     } else {
         next();
     }
+});
+
+// Update title and meta description dynamically for SEO
+router.afterEach((to) => {
+    // Determine the title
+    const defaultTitle = 'Greenwich Ceremony';
+    document.title = to.meta.title || defaultTitle;
+
+    // Determine the description
+    const defaultDescription = 'Official portal for Greenwich University graduation ceremony. Register, book seats, and manage your ceremony journey.';
+    const description = to.meta.description || defaultDescription;
+    
+    // Find or create meta description tag
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (!metaDescription) {
+        metaDescription = document.createElement('meta');
+        metaDescription.name = 'description';
+        document.head.appendChild(metaDescription);
+    }
+    metaDescription.content = description;
 });
 
 export default router;
