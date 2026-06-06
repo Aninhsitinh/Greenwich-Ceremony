@@ -12,7 +12,6 @@ export function useAdminNavigation() {
     { label: t('admin.seat_management', 'Seat Management'), path: '/admin/seats', icon: 'event_seat' },
     { label: t('admin.post_management', 'Post Management'), path: '/admin/posts', icon: 'article' },
     { label: t('admin.audit_logs', 'Audit Logs'), path: '/admin/audit-logs', icon: 'policy' },
-    { label: t('admin.system_settings', 'System Settings'), path: '/admin/system-settings', icon: 'build' },
     { label: t('admin.settings', 'Settings'), path: '/admin/settings', icon: 'settings' }
   ]);
 
@@ -20,7 +19,6 @@ export function useAdminNavigation() {
     { label: t('admin.user_management', 'Users'), path: '/admin/users', icon: 'manage_accounts' },
     { label: t('admin.student_management', 'Students'), path: '/admin/students', icon: 'group' },
     { label: t('admin.registration_management', 'Register'), path: '/admin/registrations', icon: 'how_to_reg' },
-    { label: t('admin.system_settings', 'System'), path: '/admin/system-settings', icon: 'build' },
     { label: t('admin.settings', 'Settings'), path: '/admin/settings', icon: 'settings' }
   ]);
 

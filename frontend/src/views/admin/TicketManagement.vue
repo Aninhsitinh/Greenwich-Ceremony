@@ -8,10 +8,7 @@
 
       <!-- ═══ LEFT PANEL: Ticket List ═══ -->
       <div
-        :class="[
-          'flex flex-col h-full overflow-hidden transition-all duration-300',
-          selectedTicket ? 'hidden lg:flex lg:w-1/2 xl:w-[55%] border-r border-gray-200 dark:border-gray-700' : 'flex w-full'
-        ]"
+        class="flex flex-col h-full overflow-hidden w-full transition-all duration-300"
       >
         <!-- Header -->
         <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900/20 flex-shrink-0">
@@ -131,24 +128,19 @@
         </div>
       </div>
 
-      <!-- ═══ RIGHT PANEL: Ticket Detail ═══ -->
-      <transition name="panel-slide">
-        <TicketDetailPanel
-          v-if="selectedTicket"
-          :ticket="selectedTicket"
-          @close="selectedTicket = null"
-          @download="downloadTicket"
-          @invalidate="invalidateTicket"
-        />
-      </transition>
-
-      <!-- Empty right panel hint -->
-      <div v-if="!selectedTicket" class="hidden lg:flex flex-1 items-center justify-center bg-gray-50/50 dark:bg-gray-900/20 border-l border-gray-100 dark:border-gray-800">
-        <div class="text-center text-gray-400 dark:text-gray-600">
-          <span class="material-symbols-outlined text-6xl mb-3 block">qr_code_2</span>
-          <p class="font-semibold text-sm">Select a ticket to view QR code</p>
+      <!-- ═══ MODAL: Ticket Detail ═══ -->
+      <transition name="modal-fade">
+        <div v-if="selectedTicket" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/50 backdrop-blur-sm" @click.self="selectedTicket = null">
+          <div class="w-full max-w-2xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full transform transition-all">
+            <TicketDetailPanel
+              :ticket="selectedTicket"
+              @close="selectedTicket = null"
+              @download="downloadTicket"
+              @invalidate="invalidateTicket"
+            />
+          </div>
         </div>
-      </div>
+      </transition>
     </div>
   </ResponsiveLayout>
 </template>
@@ -181,10 +173,8 @@ const {
 </script>
 
 <style scoped>
-.panel-slide-enter-active { transition: all 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
-.panel-slide-leave-active { transition: all 0.2s ease; }
-.panel-slide-enter-from { transform: translateX(24px); opacity: 0; }
-.panel-slide-leave-to { transform: translateX(24px); opacity: 0; }
+.modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.3s ease; }
+.modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
 
 .fade-scale-enter-active { transition: all 0.25s ease; }
 .fade-scale-leave-active { transition: all 0.2s ease; }

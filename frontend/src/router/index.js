@@ -283,11 +283,7 @@ const routes = [
                 name: 'AdminAuditLogs',
                 component: () => import('@/views/admin/AuditLog.vue'),
             },
-            {
-                path: 'system-settings',
-                name: 'AdminSystemSettings',
-                component: () => import('@/views/admin/SystemSettings.vue'),
-            },
+
         ],
     },
     // MC Routes
