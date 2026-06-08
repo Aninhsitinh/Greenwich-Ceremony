@@ -302,7 +302,7 @@ const sendMessage = async () => {
       // Add AI response
       messages.value.push({
         id: Date.now(),
-        text: result.message,
+        text: result.message.replace(/\*/g, ''),
         timestamp: new Date(),
         isUser: false
       });
@@ -314,7 +314,7 @@ const sendMessage = async () => {
       if (fallback) {
         messages.value.push({
           id: Date.now(),
-          text: fallback,
+          text: fallback.replace(/\*/g, ''),
           timestamp: new Date(),
           isUser: false
         });
