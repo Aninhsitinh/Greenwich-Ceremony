@@ -161,8 +161,8 @@ export const aiChat = async (req, res) => {
             });
         }
 
-        // If it's a rate limit error, return a friendly message directly
-        if (error.message && error.message.includes('429')) {
+        // If it's a rate limit error or 503 service unavailable, return a friendly message directly
+        if (error.message && (error.message.includes('429') || error.message.includes('503'))) {
             return res.json({
                 success: true,
                 data: { message: "Dạ hiện tại hệ thống AI đang quá tải do có nhiều người cùng sử dụng (vượt quá giới hạn của gói Miễn phí). Bạn vui lòng đợi khoảng vài phút rồi thử lại nhé! ⏳\n\n*(The AI system is currently overloaded. Please wait a few minutes and try again!)*" }
@@ -280,7 +280,8 @@ export const aiPublicChat = async (req, res) => {
             });
         }
 
-        if (error.message && error.message.includes('429')) {
+        // If it's a rate limit error or 503 service unavailable, return a friendly message directly
+        if (error.message && (error.message.includes('429') || error.message.includes('503'))) {
             return res.json({
                 success: true,
                 data: { message: "Dạ hiện tại hệ thống AI đang quá tải do có nhiều người cùng sử dụng (vượt quá giới hạn của gói Miễn phí). Bạn vui lòng đợi khoảng vài phút rồi thử lại nhé! ⏳\n\n*(The AI system is currently overloaded. Please wait a few minutes and try again!)*" }
