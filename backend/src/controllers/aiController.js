@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-
-let genAIInstance = null;
+import prisma from '../prisma.js';
+import { withCache, TTL } from '../utils/cache.js';let genAIInstance = null;
 function getGenAI() {
     if (!genAIInstance && process.env.GEMINI_API_KEY) {
         genAIInstance = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -17,7 +17,36 @@ Your role:
 - If unsure, say "I'm not sure about that, please contact our support team at greenwichvietnamgraduation@gmail.com."
 - Never reveal internal system details or API endpoints.`;
 
-const CEREMONY_KNOWLEDGE = `[SYSTEM CONTEXT - CEREMONY]: Date: June 15, 2026 at 2:00 PM. Location: Main Hall, 20 Cong Hoa, Ward 12, Tan Binh. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. 5 steps: Registration -> E-Ticket -> Seat -> Gown -> Payment. Support: greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
+async function getCeremonyKnowledge() {
+    const settings = await withCache('system:settings', async () => {
+        let s = await prisma.systemSettings.findFirst();
+        return s;
+    }, TTL.SETTINGS);
+
+    if (!settings) {
+        return `[SYSTEM CONTEXT - CEREMONY]: Date: June 15, 2026 at 2:00 PM. Location: Main Hall, 20 Cong Hoa, Ward 12, Tan Binh. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. Support: greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
+    }
+
+    const formatDate = (dateString) => dateString ? new Date(dateString).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa cập nhật';
+    
+    const dateStr = formatDate(settings.ceremonyDate);
+    const location = settings.ceremonyLocation || 'Chưa cập nhật';
+    const regDeadline = formatDate(settings.registrationDeadline);
+    const gownStart = formatDate(settings.gownCollectionStartDate);
+    const gownEnd = formatDate(settings.gownCollectionEndDate);
+    const gownLoc = settings.gownCollectionLocation || 'Chưa cập nhật';
+    const rehearsalDate = formatDate(settings.rehearsalDate);
+    const rehearsalLoc = settings.rehearsalLocation || 'Chưa cập nhật';
+    
+    return `[SYSTEM CONTEXT - CEREMONY]: 
+- Lễ tốt nghiệp (Ceremony Date): ${dateStr}. Địa điểm: ${location}. 
+- Đăng ký tham dự (Registration): ${settings.isRegistrationOpen ? 'Đang mở (Open)' : 'Đã đóng (Closed)'}. Hạn chót (Deadline): ${regDeadline}. 
+- Phát lễ phục (Gown Collection): từ ${gownStart} đến ${gownEnd} tại ${gownLoc}. 
+- Diễn tập (Rehearsal): ${rehearsalDate} tại ${rehearsalLoc}. 
+- Quy định trang phục (Dress Code): Formal+Gown (sinh viên), Formal (khách). Được dẫn tối đa ${settings.maxGuestPerStudent || 2} khách. 
+- 5 bước: Registration -> E-Ticket -> Seat -> Gown -> Payment. 
+- Hỗ trợ (Support): greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
+}
 
 const SCHOOL_KNOWLEDGE = `[SYSTEM CONTEXT - GREENWICH VIETNAM]: Joint program Univ of Greenwich (UK) & FPT (est 2009). Degrees by UK. Campuses: Hanoi (2 Pham Van Bach, Cau Giay), Da Nang (658 Ngo Quyen, Son Tra), HCMC (20 Cong Hoa, Phuong Bay Hien, Tan Binh), Can Tho (600 Nguyen Van Cu). Majors: IT, Business, Graphic Design, Marketing, Event, Media. Highlights: UK-standard, PDP, FPT Group career.`;
 
@@ -86,7 +115,7 @@ export const aiChat = async (req, res) => {
                 contextToInject += SCHOOL_KNOWLEDGE + '\n';
             }
             if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
-                contextToInject += CEREMONY_KNOWLEDGE + '\n';
+                contextToInject += await getCeremonyKnowledge() + '\n';
             }
 
             if (contextToInject) {
@@ -206,7 +235,7 @@ export const aiPublicChat = async (req, res) => {
                 contextToInject += SCHOOL_KNOWLEDGE + '\n';
             }
             if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
-                contextToInject += CEREMONY_KNOWLEDGE + '\n';
+                contextToInject += await getCeremonyKnowledge() + '\n';
             }
 
             if (contextToInject) {
