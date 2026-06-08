@@ -6,9 +6,9 @@ const routes = [
         path: '/',
         name: 'Landing',
         component: () => import('@/views/public/LandingPage.vue'),
-        meta: { 
-            title: 'Trang Chủ | Greenwich Ceremony', 
-            description: 'Chào mừng bạn đến với cổng đăng ký Lễ Tốt Nghiệp Đại học Greenwich. Đăng ký tham gia, đặt chỗ và nhận vé điện tử ngay.' 
+        meta: {
+            title: 'Home Page | Greenwich Graduation Ceremony',
+            description: 'Welcome to the official registration portal for the Greenwich Graduation Ceremony. Register now to secure your spot and receive your e-ticket.'
         }
     },
     {
@@ -31,36 +31,36 @@ const routes = [
         path: '/about',
         name: 'About',
         component: () => import('@/views/public/About.vue'),
-        meta: { 
-            title: 'Giới Thiệu | Greenwich Ceremony', 
-            description: 'Tìm hiểu về quy trình tổ chức và thông tin chi tiết về Lễ Tốt Nghiệp Đại học Greenwich.' 
+        meta: {
+            title: 'About Us | Greenwich Graduation Ceremony',
+            description: 'Learn about the organization process and detailed information about the Greenwich University Graduation Ceremony.'
         }
     },
     {
         path: '/programs',
         name: 'Programs',
         component: () => import('@/views/public/Programs.vue'),
-        meta: { 
-            title: 'Chương Trình Lễ | Greenwich Ceremony', 
-            description: 'Khám phá chi tiết chương trình Lễ Tốt Nghiệp, timeline sự kiện và các hoạt động vinh danh sinh viên xuất sắc.' 
+        meta: {
+            title: 'Programs | Greenwich Graduation Ceremony',
+            description: 'Explore the detailed program for the Graduation Ceremony, including event timelines and activities honoring outstanding students.'
         }
     },
     {
         path: '/contact',
         name: 'Contact',
         component: () => import('@/views/public/Contact.vue'),
-        meta: { 
-            title: 'Liên Hệ | Greenwich Ceremony', 
-            description: 'Liên hệ với Ban Tổ Chức Lễ Tốt Nghiệp Đại học Greenwich để được hỗ trợ giải đáp thắc mắc.' 
+        meta: {
+            title: 'Contact Us | Greenwich Graduation Ceremony',
+            description: 'Contact the Greenwich University Graduation Ceremony Organizing Committee for assistance with inquiries.'
         }
     },
     {
         path: '/faq',
         name: 'FAQ',
         component: () => import('@/views/public/FAQ.vue'),
-        meta: { 
-            title: 'Câu Hỏi Thường Gặp | Greenwich Ceremony', 
-            description: 'Giải đáp những thắc mắc phổ biến về Lễ Tốt Nghiệp: thủ tục nhận áo, mua thêm vé, quy định tham dự.' 
+        meta: {
+            title: 'FAQ | Greenwich Graduation Ceremony',
+            description: 'Frequently asked questions about the Graduation Ceremony: gown collection procedures, purchasing additional tickets, and attendance regulations.'
         }
     },
     // Public RSVP page (no auth required)
@@ -423,7 +423,7 @@ router.afterEach((to) => {
     // Determine the description
     const defaultDescription = 'Official portal for Greenwich University graduation ceremony. Register, book seats, and manage your ceremony journey.';
     const description = to.meta.description || defaultDescription;
-    
+
     // Find or create meta description tag
     let metaDescription = document.querySelector('meta[name="description"]');
     if (!metaDescription) {
