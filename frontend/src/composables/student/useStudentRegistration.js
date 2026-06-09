@@ -103,7 +103,7 @@ export function useStudentRegistration() {
 
     try {
       const data = {
-        ceremonyDate: settings.value?.ceremonyDate || '2026-06-15',
+        ceremonyDate: settings.value?.ceremonyDate || new Date().toISOString(),
         specialNeeds: form.value.specialNeeds,
         parentName: form.value.parentName || null,
         parentRelation: form.value.parentRelation || null,

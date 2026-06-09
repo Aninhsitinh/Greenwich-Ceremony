@@ -42,7 +42,8 @@ export function useStudentDashboard() {
   });
 
   const updateCountdown = () => {
-    const targetDate = ceremonyDate.value ? new Date(ceremonyDate.value) : new Date('2026-03-13T09:00:00');
+    if (!ceremonyDate.value) return;
+    const targetDate = new Date(ceremonyDate.value);
     const now = new Date();
     const diff = targetDate - now;
 
@@ -52,6 +53,8 @@ export function useStudentDashboard() {
         hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
         mins: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
       };
+    } else {
+      countdown.value = { days: 0, hours: 0, mins: 0 };
     }
   };
 
