@@ -195,10 +195,13 @@ export const sendPaymentOTP = async ({ email, otp, amount, provider }) => {
 // Send Digital Invitation Email to Guest
 export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, rsvpToken, ceremonyDate, ceremonyLocation, mapLink }) => {
     try {
-        const FRONTEND_URL = process.env.FRONTEND_URL || 'https://greenwich-ceremony-hrae.vercel.app';
+        const isProd = process.env.NODE_ENV === 'production';
+        const FRONTEND_URL = process.env.FRONTEND_URL || (isProd ? 'https://greenwich-ceremony-hrae.vercel.app' : 'http://localhost:5173');
+        const BACKEND_URL = process.env.BACKEND_URL || (isProd ? 'https://stitch-ceremony-api.onrender.com' : 'http://localhost:5000');
+        
         const confirmUrl = `${FRONTEND_URL}/rsvp/${rsvpToken}?status=confirmed`;
         const declineUrl = `${FRONTEND_URL}/rsvp/${rsvpToken}?status=declined`;
-        const calendarUrl = `${process.env.BACKEND_URL || 'https://stitch-ceremony-api.onrender.com'}/api/invitations/calendar.ics`;
+        const calendarUrl = `${BACKEND_URL}/api/invitations/calendar.ics`;
 
         const formattedDate = ceremonyDate
             ? new Date(ceremonyDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })

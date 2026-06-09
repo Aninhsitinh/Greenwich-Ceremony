@@ -86,8 +86,8 @@ const rsvpStatus = ref('');
 const guestName = ref('');
 const previousStatus = ref('');
 
-const API_BASE = import.meta.env.VITE_API_URL || 'https://stitch-ceremony-api.onrender.com/api';
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'https://stitch-ceremony-api.onrender.com';
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : 'https://stitch-ceremony-api.onrender.com/api');
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || (import.meta.env.DEV ? 'http://localhost:5000' : 'https://stitch-ceremony-api.onrender.com');
 const calendarUrl = `${BACKEND_URL}/api/invitations/calendar.ics`;
 
 onMounted(async () => {
