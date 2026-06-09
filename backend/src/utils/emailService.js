@@ -382,18 +382,21 @@ export const sendScheduleChangeEmail = async ({ email, fullName, settings }) => 
                             <span style="display:block;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Gown Collection</span>
                             <span style="font-weight:600;color:#111827;font-size:15px;">${gownDates}</span><br>
                             <span style="color:#4b5563;font-size:14px;line-height:1.5;">Location: ${settings.gownCollectionLocation || 'TBA'}</span>
+                            ${settings.gownCollectionMapLink ? `<br><a href="${settings.gownCollectionMapLink}" style="font-size:13px;color:#0052CC;text-decoration:none;font-weight:600;display:inline-block;margin-top:4px;">View on map &rarr;</a>` : ''}
                         </div>
 
                         <div style="margin-bottom:16px;">
                             <span style="display:block;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Rehearsal</span>
                             <span style="font-weight:600;color:#111827;font-size:15px;">${formatDate(settings.rehearsalDate)}</span><br>
                             <span style="color:#4b5563;font-size:14px;line-height:1.5;">Location: ${settings.rehearsalLocation || 'TBA'}</span>
+                            ${settings.rehearsalMapLink ? `<br><a href="${settings.rehearsalMapLink}" style="font-size:13px;color:#0052CC;text-decoration:none;font-weight:600;display:inline-block;margin-top:4px;">View on map &rarr;</a>` : ''}
                         </div>
 
                         <div>
                             <span style="display:block;color:#0052CC;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Graduation Ceremony</span>
                             <span style="font-weight:700;color:#111827;font-size:16px;">${formatDate(settings.ceremonyDate)}</span><br>
                             <span style="color:#111827;font-weight:600;font-size:14px;line-height:1.5;">Location: ${settings.ceremonyLocation || 'TBA'}</span>
+                            ${settings.ceremonyMapLink ? `<br><a href="${settings.ceremonyMapLink}" style="font-size:13px;color:#0052CC;text-decoration:none;font-weight:600;display:inline-block;margin-top:4px;">View on map &rarr;</a>` : ''}
                         </div>
                     </div>
                     
