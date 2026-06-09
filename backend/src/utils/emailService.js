@@ -59,6 +59,39 @@ async function sendRawEmailViaGmailAPI(mailOptions) {
     }
 }
 
+// Common Email Template Builder
+const buildEmailTemplate = ({ headerTitle = 'Graduation Ceremony 2026', contentHtml }) => {
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;">
+  <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.06);">
+    
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#003087 0%,#0052CC 100%);padding:48px 32px;text-align:center;">
+      <h1 style="color:#fff;font-size:28px;font-weight:700;margin:0 0 10px;letter-spacing:0.02em;">${headerTitle}</h1>
+      <p style="color:rgba(255,255,255,0.85);font-size:14px;margin:0;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;">University of Greenwich Vietnam</p>
+    </div>
+
+    <!-- Body -->
+    <div style="padding:40px 32px;">
+      ${contentHtml}
+    </div>
+
+    <!-- Footer -->
+    <div style="background:#f8fafc;padding:32px;text-align:center;border-top:1px solid #e5e7eb;">
+      <p style="font-size:13px;color:#6b7280;margin:0;line-height:1.8;">
+        <strong style="color:#374151;font-size:14px;">Greenwich Vietnam</strong><br>
+        20 Cong Hoa Street, Bay Hien Ward, Ho Chi Minh City<br>
+        Tel: (028) 7300 6789 | Email: greenwichvietnamgraduation@gmail.com
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+};
+
 // Send contact form email
 export const sendContactEmail = async ({ name, email, subject, message }) => {
     try {
@@ -68,22 +101,17 @@ export const sendContactEmail = async ({ name, email, subject, message }) => {
             to: 'greenwichvietnamgraduation@gmail.com',
             replyTo: email,
             subject: `Contact Form: ${subject}`,
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #333; border-bottom: 2px solid #4F46E5; padding-bottom: 10px;">
-                        New Contact Form Submission
-                    </h2>
-                    <div style="margin: 20px 0;">
-                        <p style="margin: 10px 0;"><strong>From:</strong> ${name}</p>
-                        <p style="margin: 10px 0;"><strong>Email:</strong> ${email}</p>
-                        <p style="margin: 10px 0;"><strong>Subject:</strong> ${subject}</p>
+            html: buildEmailTemplate({
+                headerTitle: 'New Contact Form',
+                contentHtml: `
+                    <p style="font-size:15px;color:#374151;margin:0 0 12px;"><strong>From:</strong> ${name} (${email})</p>
+                    <p style="font-size:15px;color:#374151;margin:0 0 24px;"><strong>Subject:</strong> ${subject}</p>
+                    <div style="background:#f8fafc;border-left:4px solid #0052CC;padding:20px;margin-top:10px;">
+                        <p style="font-size:13px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 10px;">Message</p>
+                        <p style="font-size:15px;color:#1f2937;white-space:pre-wrap;margin:0;line-height:1.6;">${message}</p>
                     </div>
-                    <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
-                        <p style="margin: 0;"><strong>Message:</strong></p>
-                        <p style="margin: 10px 0; white-space: pre-wrap;">${message}</p>
-                    </div>
-                </div>
-            `
+                `
+            })
         });
 
         // Email confirmation to sender
@@ -91,17 +119,15 @@ export const sendContactEmail = async ({ name, email, subject, message }) => {
             from: FROM_EMAIL,
             to: email,
             subject: 'Thank you for contacting us - Greenwich Vietnam',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #333; border-bottom: 2px solid #4F46E5; padding-bottom: 10px;">
-                        Thank You for Contacting Us
-                    </h2>
-                    <p style="margin: 20px 0;">Dear ${name},</p>
-                    <p style="margin: 20px 0;">
-                        Thank you for reaching out to Greenwich Vietnam. We have received your message and will get back to you as soon as possible.
+            html: buildEmailTemplate({
+                headerTitle: 'Thank You',
+                contentHtml: `
+                    <p style="font-size:16px;color:#374151;margin:0 0 16px;">Dear <strong>${name}</strong>,</p>
+                    <p style="font-size:15px;color:#6b7280;line-height:1.7;">
+                        Thank you for reaching out to Greenwich Vietnam. We have received your message and our support team will get back to you as soon as possible.
                     </p>
-                </div>
-            `
+                `
+            })
         });
 
         return { success: true };
@@ -118,20 +144,22 @@ export const sendOTPEmail = async ({ email, otp }) => {
             from: FROM_EMAIL,
             to: email,
             subject: 'Password Reset OTP - Greenwich Vietnam Graduation',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #333; border-bottom: 2px solid #4F46E5; padding-bottom: 10px;">
-                        Password Reset
-                    </h2>
-                    <p style="margin: 20px 0;">Please use the following OTP code: <strong>${otp}</strong></p>
-                </div>
-            `
+            html: buildEmailTemplate({
+                headerTitle: 'Password Reset',
+                contentHtml: `
+                    <p style="font-size:15px;color:#374151;margin:0 0 24px;text-align:center;line-height:1.6;">You have requested to reset your password. Please use the following OTP code to proceed:</p>
+                    <div style="background:#f4f6f8;border:1px solid #e2e8f0;border-radius:8px;padding:32px;text-align:center;margin-bottom:24px;">
+                        <span style="font-size:36px;font-weight:800;color:#003087;letter-spacing:0.25em;">${otp}</span>
+                    </div>
+                    <p style="font-size:13px;color:#9ca3af;text-align:center;margin:0;">This code will expire in 10 minutes. If you did not request this change, please ignore this email.</p>
+                `
+            })
         });
         return { success: true };
     } catch (error) {
         console.error('Gmail API OTP Error:', error);
         if (process.env.NODE_ENV === 'development') {
-            console.log(`🔑 DEV MODE OTP: ${otp}`);
+            console.log(`DEV MODE OTP: ${otp}`);
             return { success: true };
         }
         throw new Error('Failed to send OTP email');
@@ -145,14 +173,17 @@ export const sendPaymentOTP = async ({ email, otp, amount, provider }) => {
             from: FROM_EMAIL,
             to: email,
             subject: 'Payment Verification Code - Greenwich Vietnam',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                    <h2 style="color: #333; border-bottom: 2px solid #005ba3; padding-bottom: 10px;">
-                        Payment Verification
-                    </h2>
-                    <p>OTP: <strong>${otp}</strong> for amount ${amount}</p>
-                </div>
-            `
+            html: buildEmailTemplate({
+                headerTitle: 'Payment Verification',
+                contentHtml: `
+                    <p style="font-size:15px;color:#374151;margin:0 0 12px;text-align:center;">You are about to make a payment of <strong style="color:#111827;">${amount}</strong>.</p>
+                    <p style="font-size:15px;color:#6b7280;text-align:center;margin:0 0 24px;">Please use the following OTP code to verify this transaction:</p>
+                    <div style="background:#f4f6f8;border:1px solid #e2e8f0;border-radius:8px;padding:32px;text-align:center;margin-bottom:24px;">
+                        <span style="font-size:36px;font-weight:800;color:#003087;letter-spacing:0.25em;">${otp}</span>
+                    </div>
+                    <p style="font-size:13px;color:#9ca3af;text-align:center;margin:0;">If you did not initiate this payment, please secure your account immediately.</p>
+                `
+            })
         });
         return { success: true };
     } catch (error) {
@@ -170,93 +201,63 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
         const calendarUrl = `${process.env.BACKEND_URL || 'https://stitch-ceremony-api.onrender.com'}/api/invitations/calendar.ics`;
 
         const formattedDate = ceremonyDate
-            ? new Date(ceremonyDate).toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-            : 'Ngày sẽ được thông báo';
+            ? new Date(ceremonyDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : 'Date to be announced';
+
+        const contentHtml = `
+            <p style="font-size:16px;color:#374151;margin:0 0 16px;">Dear <strong>${guestName}</strong>,</p>
+            <p style="font-size:15px;color:#4b5563;line-height:1.7;margin:0 0 32px;">
+                You have received a special invitation from our student, <strong>${studentName}</strong>. 
+                Greenwich Vietnam cordially invites you to the 2026 Graduation Ceremony. Your presence is highly valued on this momentous occasion.
+            </p>
+
+            <!-- Event Info Card -->
+            <div style="background:#f8fafc;border-left:4px solid #0052CC;padding:24px;margin-bottom:32px;">
+                <div style="margin-bottom:20px;">
+                    <p style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;font-weight:600;">Time</p>
+                    <p style="font-size:15px;font-weight:600;color:#111827;margin:0;">${formattedDate}</p>
+                </div>
+                <div>
+                    <p style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;font-weight:600;">Location</p>
+                    <p style="font-size:15px;font-weight:600;color:#111827;margin:0 0 8px;">${ceremonyLocation || 'Greenwich Vietnam'}</p>
+                    ${mapLink ? `<a href="${mapLink}" style="font-size:13px;color:#0052CC;text-decoration:none;font-weight:600;">View on map &rarr;</a>` : ''}
+                </div>
+            </div>
+
+            <!-- RSVP Buttons -->
+            <div style="text-align:center;margin-bottom:36px;padding-top:12px;">
+                <p style="font-size:14px;font-weight:600;color:#374151;margin-bottom:20px;text-transform:uppercase;letter-spacing:0.05em;">Please RSVP</p>
+                <a href="${confirmUrl}" style="display:inline-block;background:#0052CC;color:#fff;padding:14px 36px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;margin:0 8px 12px;letter-spacing:0.02em;">ACCEPT INVITATION</a>
+                <a href="${declineUrl}" style="display:inline-block;background:#e5e7eb;color:#374151;padding:14px 36px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;margin:0 8px 12px;letter-spacing:0.02em;">DECLINE</a>
+            </div>
+
+            <!-- Add to Calendar -->
+            <div style="text-align:center;margin-bottom:40px;">
+                <a href="${calendarUrl}" style="display:inline-block;color:#0052CC;font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid #0052CC;padding-bottom:2px;">
+                    Add to Calendar (.ics)
+                </a>
+            </div>
+
+            <!-- Agenda -->
+            <div style="border-top:1px solid #e5e7eb;padding-top:32px;">
+                <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 20px;text-transform:uppercase;letter-spacing:0.05em;">Agenda Overview</p>
+                <div style="font-size:14px;color:#4b5563;line-height:2.4;">
+                    <div style="display:flex;"><span style="width:80px;font-weight:600;color:#111827;">07:30</span><span>Guest Arrival & Check-in</span></div>
+                    <div style="display:flex;"><span style="width:80px;font-weight:600;color:#111827;">08:00</span><span>Opening Ceremony & Speeches</span></div>
+                    <div style="display:flex;"><span style="width:80px;font-weight:600;color:#111827;">08:30</span><span>Degree Awarding Ceremony</span></div>
+                    <div style="display:flex;"><span style="width:80px;font-weight:600;color:#111827;">10:30</span><span>Photo Session & Light Refreshments</span></div>
+                </div>
+            </div>
+        `;
 
         const mailOptions = {
             from: FROM_EMAIL,
             to: guestEmail,
-            subject: `🎓 Lời mời tham dự Lễ Tốt nghiệp từ ${studentName} - Greenwich Vietnam`,
-            html: `
-<!DOCTYPE html>
-<html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;">
-  <div style="max-width:600px;margin:40px auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.1);">
-    
-    <!-- Header -->
-    <div style="background:linear-gradient(135deg,#1e3a5f 0%,#2d6a4f 100%);padding:40px 32px;text-align:center;">
-      <div style="width:70px;height:70px;background:rgba(255,255,255,0.15);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
-        <span style="font-size:36px;">🎓</span>
-      </div>
-      <h1 style="color:#fff;font-size:26px;font-weight:700;margin:0 0 8px;">Lễ Tốt Nghiệp 2026</h1>
-      <p style="color:rgba(255,255,255,0.8);font-size:15px;margin:0;">University of Greenwich Vietnam</p>
-    </div>
-
-    <!-- Body -->
-    <div style="padding:36px 32px;">
-      <p style="font-size:16px;color:#374151;margin:0 0 8px;">Kính gửi <strong>${guestName}</strong>,</p>
-      <p style="font-size:15px;color:#6b7280;line-height:1.7;margin:0 0 28px;">
-        Bạn đang nhận được lời mời đặc biệt này từ <strong>${studentName}</strong> — sinh viên của Đại học Greenwich Vietnam. 
-        Chúng tôi trân trọng kính mời bạn tham dự Lễ Tốt Nghiệp năm 2026 của chúng tôi.
-      </p>
-
-      <!-- Event Info Card -->
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-bottom:28px;">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-          <span style="font-size:22px;">📅</span>
-          <div>
-            <p style="font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin:0;">Thời gian</p>
-            <p style="font-size:15px;font-weight:600;color:#1f2937;margin:4px 0 0;">${formattedDate}</p>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <span style="font-size:22px;">📍</span>
-          <div>
-            <p style="font-size:12px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.05em;margin:0;">Địa điểm</p>
-            <p style="font-size:15px;font-weight:600;color:#1f2937;margin:4px 0 0;">${ceremonyLocation || 'FPT Greenwich University'}</p>
-            ${mapLink ? `<a href="${mapLink}" style="font-size:13px;color:#2563eb;text-decoration:none;">🗺️ Xem bản đồ đường đi →</a>` : ''}
-          </div>
-        </div>
-      </div>
-
-      <!-- RSVP Buttons -->
-      <p style="font-size:14px;font-weight:600;color:#374151;text-align:center;margin-bottom:16px;">Xin vui lòng xác nhận sự tham dự của bạn:</p>
-      <div style="text-align:center;margin-bottom:28px;">
-        <a href="${confirmUrl}" style="display:inline-block;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:700;text-decoration:none;margin:0 8px 12px;">✅ Tôi sẽ tham dự</a>
-        <a href="${declineUrl}" style="display:inline-block;background:#f3f4f6;color:#6b7280;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:700;text-decoration:none;margin:0 8px 12px;">❌ Tôi không thể tham dự</a>
-      </div>
-
-      <!-- Add to Calendar -->
-      <div style="text-align:center;margin-bottom:32px;">
-        <a href="${calendarUrl}" style="display:inline-flex;align-items:center;gap:8px;background:#eff6ff;color:#2563eb;padding:12px 24px;border-radius:50px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid #bfdbfe;">
-          📆 Thêm vào Lịch điện thoại (.ics)
-        </a>
-      </div>
-
-      <!-- Agenda -->
-      <div style="background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:20px;margin-bottom:28px;">
-        <p style="font-size:14px;font-weight:700;color:#92400e;margin:0 0 12px;">📋 Lịch trình sơ bộ</p>
-        <div style="font-size:13px;color:#78350f;line-height:2;">
-          <div>🕗 07:30 — Đón khách & check-in tại sảnh</div>
-          <div>🕗 08:00 — Khai mạc & diễn văn</div>
-          <div>🎓 08:30 — Lễ trao bằng tốt nghiệp</div>
-          <div>📸 10:30 — Chụp ảnh lưu niệm & tiệc nhẹ</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div style="background:#f8fafc;padding:24px 32px;text-align:center;border-top:1px solid #e5e7eb;">
-      <p style="font-size:13px;color:#9ca3af;margin:0;">
-        <strong style="color:#374151;">Đại học Greenwich Vietnam</strong><br>
-        20 Cộng Hòa, Phường Bảy Hiền, Quận Tân Bình, TP.HCM<br>
-        📞 (028) 7300 6789 | 📧 greenwichvietnamgraduation@gmail.com
-      </p>
-    </div>
-  </div>
-</body>
-</html>`
+            subject: `Graduation Ceremony Invitation from ${studentName} - Greenwich Vietnam`,
+            html: buildEmailTemplate({
+                headerTitle: 'Event Invitation',
+                contentHtml
+            })
         };
 
         const result = await sendRawEmailViaGmailAPI(mailOptions);
@@ -274,21 +275,32 @@ export const sendPaymentReceiptEmail = async ({ email, fullName, amount, payment
             from: FROM_EMAIL,
             to: email,
             subject: 'Payment Receipt - Greenwich Vietnam Graduation',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 10px;">
-                    <h2 style="color: #059669; border-bottom: 2px solid #10b981; padding-bottom: 10px;">
-                        Payment Successful
-                    </h2>
-                    <p style="margin: 20px 0;">Dear ${fullName},</p>
-                    <p>Your payment has been successfully processed and approved.</p>
-                    <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;">
-                        <p><strong>Amount:</strong> ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount)}</p>
-                        <p><strong>Type:</strong> ${paymentType}</p>
-                        <p><strong>Transaction ID:</strong> ${transactionId || 'N/A'}</p>
+            html: buildEmailTemplate({
+                headerTitle: 'Payment Receipt',
+                contentHtml: `
+                    <div style="text-align:center;margin-bottom:32px;">
+                        <h2 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 8px;">Payment Processed Successfully</h2>
+                        <p style="font-size:15px;color:#6b7280;margin:0;">Dear ${fullName}, your transaction has been completed.</p>
                     </div>
-                    <p>Thank you for completing your graduation registration!</p>
-                </div>
-            `
+                    
+                    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:24px;margin-bottom:32px;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e7eb;">
+                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Amount Paid</span>
+                            <span style="font-weight:700;color:#111827;font-size:15px;">${Number(amount).toLocaleString('en-US')} VND</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e7eb;">
+                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Payment Type</span>
+                            <span style="font-weight:600;color:#374151;font-size:15px;">${paymentType}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;">
+                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Transaction ID</span>
+                            <span style="font-weight:500;color:#4b5563;font-family:monospace;font-size:14px;">${transactionId || 'N/A'}</span>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size:14px;color:#6b7280;text-align:center;margin:0;">Thank you for completing your graduation registration process.</p>
+                `
+            })
         });
         return { success: true };
     } catch (error) {
@@ -303,19 +315,30 @@ export const sendCeremonyReminderEmail = async ({ email, fullName, ceremonyDate,
         await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
-            subject: 'Reminder: Graduation Ceremony in 3 Days! - Greenwich Vietnam',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #4F46E5;">Graduation Ceremony Reminder</h2>
-                    <p>Dear ${fullName},</p>
-                    <p>This is a friendly reminder that your graduation ceremony is coming up in just <strong>3 days</strong>!</p>
-                    <p><strong>Date:</strong> ${new Date(ceremonyDate).toLocaleDateString('vi-VN')}</p>
-                    <p><strong>Location:</strong> ${location}</p>
-                    <p>Please remember to check your student dashboard for any last-minute instructions, gown collection details, and tickets.</p>
-                    <br/>
-                    <p>We look forward to celebrating with you!</p>
-                </div>
-            `
+            subject: 'Reminder: Graduation Ceremony in 3 Days - Greenwich Vietnam',
+            html: buildEmailTemplate({
+                headerTitle: 'Ceremony Reminder',
+                contentHtml: `
+                    <p style="font-size:16px;color:#374151;margin:0 0 16px;">Dear <strong>${fullName}</strong>,</p>
+                    <p style="font-size:15px;color:#4b5563;line-height:1.7;margin:0 0 32px;">
+                        This is a formal reminder that the Greenwich Vietnam Graduation Ceremony is approaching in exactly <strong>3 days</strong>.
+                    </p>
+                    
+                    <div style="background:#f8fafc;border-left:4px solid #0052CC;padding:24px;margin-bottom:32px;">
+                        <div style="margin-bottom:20px;">
+                            <p style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;font-weight:600;">Date</p>
+                            <p style="font-size:15px;font-weight:600;color:#111827;margin:0;">${new Date(ceremonyDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        </div>
+                        <div>
+                            <p style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 6px;font-weight:600;">Location</p>
+                            <p style="font-size:15px;font-weight:600;color:#111827;margin:0;line-height:1.5;">${location}</p>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size:14px;color:#6b7280;line-height:1.6;margin:0 0 24px;">Please ensure you review your student dashboard for any final instructions regarding gown collection and event guidelines.</p>
+                    <p style="font-size:15px;font-weight:600;color:#111827;margin:0;">We look forward to celebrating this significant milestone with you.</p>
+                `
+            })
         });
         return { success: true };
     } catch (error) {
@@ -330,20 +353,33 @@ export const sendScheduleChangeEmail = async ({ email, fullName, oldDate, newDat
         await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
-            subject: 'Important: Graduation Ceremony Schedule Change - Greenwich Vietnam',
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #DC2626;">Important Schedule Change</h2>
-                    <p>Dear ${fullName},</p>
-                    <p>Please be informed that there has been a change in the graduation ceremony schedule.</p>
-                    <p><strong>Old Date:</strong> <strike>${new Date(oldDate).toLocaleDateString('vi-VN')}</strike></p>
-                    <p><strong>New Date:</strong> <span style="color: #059669; font-weight: bold;">${new Date(newDate).toLocaleDateString('vi-VN')}</span></p>
-                    <p><strong>Location:</strong> ${location}</p>
-                    <p>We apologize for any inconvenience this may cause and appreciate your understanding.</p>
-                    <br/>
-                    <p>Best regards,<br/>Greenwich Vietnam</p>
-                </div>
-            `
+            subject: 'Important: Graduation Ceremony Schedule Update - Greenwich Vietnam',
+            html: buildEmailTemplate({
+                headerTitle: 'Schedule Update',
+                contentHtml: `
+                    <div style="margin-bottom:32px;">
+                        <h2 style="font-size:20px;font-weight:700;color:#111827;margin:0 0 12px;">Important Schedule Update</h2>
+                        <p style="font-size:15px;color:#4b5563;margin:0;line-height:1.6;">Dear ${fullName}, please be informed of an important update regarding the upcoming graduation ceremony schedule.</p>
+                    </div>
+                    
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;padding:24px;margin-bottom:32px;">
+                        <div style="display:flex;flex-direction:column;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e5e7eb;">
+                            <span style="color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Previous Date</span>
+                            <span style="font-weight:500;color:#9ca3af;text-decoration:line-through;font-size:15px;">${new Date(oldDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e5e7eb;">
+                            <span style="color:#0052CC;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">New Date</span>
+                            <span style="font-weight:700;color:#111827;font-size:16px;">${new Date(newDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;">
+                            <span style="color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Location</span>
+                            <span style="font-weight:600;color:#111827;font-size:15px;line-height:1.5;">${location}</span>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size:14px;color:#6b7280;line-height:1.6;margin:0;">We apologize for any inconvenience this schedule adjustment may cause and greatly appreciate your understanding.</p>
+                `
+            })
         });
         return { success: true };
     } catch (error) {
