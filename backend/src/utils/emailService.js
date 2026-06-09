@@ -348,8 +348,13 @@ export const sendCeremonyReminderEmail = async ({ email, fullName, ceremonyDate,
 };
 
 // Send Schedule Change Email
-export const sendScheduleChangeEmail = async ({ email, fullName, oldDate, newDate, location }) => {
+export const sendScheduleChangeEmail = async ({ email, fullName, settings }) => {
     try {
+        const formatDate = (date) => date ? new Date(date).toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'TBA';
+        const gownDates = (settings.gownCollectionStartDate && settings.gownCollectionEndDate) 
+            ? `${formatDate(settings.gownCollectionStartDate)} - ${formatDate(settings.gownCollectionEndDate)}`
+            : 'TBA';
+
         await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
@@ -362,22 +367,34 @@ export const sendScheduleChangeEmail = async ({ email, fullName, oldDate, newDat
                         <p style="font-size:15px;color:#4b5563;margin:0;line-height:1.6;">Dear ${fullName}, please be informed of an important update regarding the upcoming graduation ceremony schedule.</p>
                     </div>
                     
-                    <div style="border:1px solid #e5e7eb;border-radius:8px;padding:24px;margin-bottom:32px;">
-                        <div style="display:flex;flex-direction:column;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e5e7eb;">
-                            <span style="color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Previous Date</span>
-                            <span style="font-weight:500;color:#9ca3af;text-decoration:line-through;font-size:15px;">${new Date(oldDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;padding:24px;margin-bottom:32px;background:#f8fafc;">
+                        <h3 style="font-size:16px;font-weight:700;color:#0052CC;margin:0 0 16px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e5e7eb;padding-bottom:12px;">Full Updated Timeline</h3>
+                        
+                        <div style="margin-bottom:16px;">
+                            <span style="display:block;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Registration Deadline</span>
+                            <span style="font-weight:600;color:#111827;font-size:15px;">${formatDate(settings.registrationDeadline)}</span>
                         </div>
-                        <div style="display:flex;flex-direction:column;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e5e7eb;">
-                            <span style="color:#0052CC;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">New Date</span>
-                            <span style="font-weight:700;color:#111827;font-size:16px;">${new Date(newDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+
+                        <div style="margin-bottom:16px;">
+                            <span style="display:block;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Gown Collection</span>
+                            <span style="font-weight:600;color:#111827;font-size:15px;">${gownDates}</span><br>
+                            <span style="color:#4b5563;font-size:14px;line-height:1.5;">Location: ${settings.gownCollectionLocation || 'TBA'}</span>
                         </div>
-                        <div style="display:flex;flex-direction:column;">
-                            <span style="color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Location</span>
-                            <span style="font-weight:600;color:#111827;font-size:15px;line-height:1.5;">${location}</span>
+
+                        <div style="margin-bottom:16px;">
+                            <span style="display:block;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Rehearsal</span>
+                            <span style="font-weight:600;color:#111827;font-size:15px;">${formatDate(settings.rehearsalDate)}</span><br>
+                            <span style="color:#4b5563;font-size:14px;line-height:1.5;">Location: ${settings.rehearsalLocation || 'TBA'}</span>
+                        </div>
+
+                        <div>
+                            <span style="display:block;color:#0052CC;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Graduation Ceremony</span>
+                            <span style="font-weight:700;color:#111827;font-size:16px;">${formatDate(settings.ceremonyDate)}</span><br>
+                            <span style="color:#111827;font-weight:600;font-size:14px;line-height:1.5;">Location: ${settings.ceremonyLocation || 'TBA'}</span>
                         </div>
                     </div>
                     
-                    <p style="font-size:14px;color:#6b7280;line-height:1.6;margin:0;">We apologize for any inconvenience this schedule adjustment may cause and greatly appreciate your understanding.</p>
+                    <p style="font-size:14px;color:#6b7280;line-height:1.6;margin:0;">Please note these dates in your calendar. We apologize for any inconvenience this schedule adjustment may cause and greatly appreciate your understanding.</p>
                 `
             })
         });

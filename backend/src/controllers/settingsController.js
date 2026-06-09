@@ -55,21 +55,37 @@ export const updateSettings = async (req, res) => {
             if (payload[field] !== undefined) updates[field] = String(payload[field]);
         });
 
-        let settings = await prisma.systemSettings.findFirst();
-        let oldDate = null;
-        if (settings) {
-            oldDate = settings.ceremonyDate;
-            settings = await prisma.systemSettings.update({ where: { id: settings.id }, data: updates });
+        let oldSettings = await prisma.systemSettings.findFirst();
+        let settings = null;
+        if (oldSettings) {
+            settings = await prisma.systemSettings.update({ where: { id: oldSettings.id }, data: updates });
         } else {
             settings = await prisma.systemSettings.create({ data: updates });
         }
 
-        // If ceremonyDate changed, notify users asynchronously
-        if (oldDate && updates.ceremonyDate && oldDate.getTime() !== updates.ceremonyDate.getTime()) {
+        // Check if any schedule-related fields changed
+        let scheduleChanged = false;
+        if (oldSettings) {
+            const dateFields = ['ceremonyDate', 'registrationDeadline', 'gownCollectionStartDate', 'gownCollectionEndDate', 'rehearsalDate'];
+            for (const field of dateFields) {
+                if (updates[field] && oldSettings[field] && updates[field].getTime() !== oldSettings[field].getTime()) {
+                    scheduleChanged = true;
+                    break;
+                }
+            }
+            const stringFields = ['ceremonyLocation', 'rehearsalLocation', 'gownCollectionLocation'];
+            for (const field of stringFields) {
+                if (updates[field] && updates[field] !== oldSettings[field]) {
+                    scheduleChanged = true;
+                    break;
+                }
+            }
+        }
+
+        if (scheduleChanged) {
             const usersToNotify = await prisma.user.findMany({
                 where: { role: 'student', journeyRegistrationCompleted: true }
             });
-            const location = settings.ceremonyLocation || 'TBA';
             
             // Run in background
             setTimeout(async () => {
@@ -79,9 +95,7 @@ export const updateSettings = async (req, res) => {
                     await sendScheduleChangeEmail({
                         email: user.email,
                         fullName: user.fullName,
-                        oldDate,
-                        newDate: updates.ceremonyDate,
-                        location
+                        settings: settings
                     });
                 }
                 console.log('Finished sending schedule change emails.');
