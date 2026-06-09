@@ -84,7 +84,7 @@ const buildEmailTemplate = ({ headerTitle = 'Graduation Ceremony 2026', contentH
       <p style="font-size:13px;color:#6b7280;margin:0;line-height:1.8;">
         <strong style="color:#374151;font-size:14px;">Greenwich Vietnam</strong><br>
         20 Cong Hoa Street, Bay Hien Ward, Ho Chi Minh City<br>
-        Tel: (028) 7300 6789 | Email: greenwichvietnamgraduation@gmail.com
+        Hotline: 0933108554 - 0971294545 | Phone: 02873002266 | Email: greenwichvietnamgraduation@gmail.com
       </p>
     </div>
   </div>
