@@ -12,6 +12,8 @@ import { createAdapter } from '@socket.io/redis-adapter';
 import Redis from 'ioredis';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { verifyToken } from './config/jwt.js';
+import { startCronJobs } from './utils/cronJobs.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -260,6 +262,20 @@ import prisma from './prisma.js';
 
 // Track user online status: Map<userId, Set<socketId>>
 const connectedUsers = new Map();
+
+// Socket Authentication Middleware
+io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if (!token) {
+        return next(new Error('Authentication error: Token missing'));
+    }
+    const decoded = verifyToken(token);
+    if (!decoded) {
+        return next(new Error('Authentication error: Invalid token'));
+    }
+    socket.decodedUser = decoded;
+    next();
+});
 
 io.on('connection', (socket) => {
     // ✅ FIX: Không log mỗi connection — với 1000 users sẽ spam console & waste CPU
@@ -527,6 +543,9 @@ app.use((req, res) => {
         message: 'Route not found',
     });
 });
+
+// Initialize Background Tasks (Cron Jobs)
+startCronJobs();
 
 // Start server
 const PORT = process.env.PORT || 5000;

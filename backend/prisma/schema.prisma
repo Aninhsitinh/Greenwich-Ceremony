@@ -51,7 +51,6 @@ model User {
   gownCollections     GownCollection[]
   notifications       Notification[]
   payments            Payment[]
-  photoGalleries      PhotoGallery[]
   posts               Post[]
   processionQueues    ProcessionQueue[]
   registrations       Registration[]
@@ -194,22 +193,6 @@ model Payment {
   @@index([transactionId])
 }
 
-model PhotoGallery {
-  id           String   @id @default(uuid())
-  title        String
-  description  String?
-  imageUrl     String
-  uploadedById String
-  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
-  tags         String[]
-  ceremonyDate DateTime
-  likes        Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@index([ceremonyDate(sort: Desc)])
-  @@index([tags])
-}
 
 model Post {
   id           String      @id @default(uuid())

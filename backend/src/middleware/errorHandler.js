@@ -3,7 +3,15 @@ export const errorHandler = (err, req, res, next) => {
     error.message = err.message;
 
     // Log error for debugging
-    console.error('Error:', err);
+    if (process.env.NODE_ENV !== 'production') {
+        console.error('Error:', err);
+    } else {
+        console.error(`[Error] ${err.statusCode || 500} - ${err.message}`);
+        // Obfuscate message in production if it looks like a DB error
+        if (err.message && (err.message.includes('Prisma') || err.message.includes('SQL') || err.message.includes('database'))) {
+            error.message = 'Internal Server Error';
+        }
+    }
 
     // Prisma Not Found Error (usually when trying to findUnique or update with non-existent ID)
     if (err.code === 'P2025') {

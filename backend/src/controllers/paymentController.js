@@ -1,6 +1,6 @@
 import prisma from '../prisma.js';
 import { formatResponse, generateOTP } from '../utils/helpers.js';
-import { sendPaymentOTP } from '../utils/emailService.js';
+import { sendPaymentOTP, sendPaymentReceiptEmail } from '../utils/emailService.js';
 import { invalidateCache } from '../utils/cache.js';
 
 // @desc    Create a new payment
@@ -152,7 +152,8 @@ export const updatePaymentStatus = async (req, res, next) => {
         const { status, transactionId, receiptUrl } = req.body;
 
         const payment = await prisma.payment.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { user: true }
         });
 
         if (!payment) {
@@ -185,11 +186,22 @@ export const updatePaymentStatus = async (req, res, next) => {
         }
 
         // ✅ Nếu status chuyển sang 'completed', cập nhật journeyPaymentCompleted cho User
-        if (status === 'completed') {
+        if (status === 'completed' && payment.status !== 'completed') {
             await prisma.user.update({
                 where: { id: payment.userId },
                 data: { journeyPaymentCompleted: true }
             });
+
+            // Send Email Notification
+            if (payment.user && payment.user.email) {
+                await sendPaymentReceiptEmail({
+                    email: payment.user.email,
+                    fullName: payment.user.fullName,
+                    amount: payment.amount,
+                    paymentType: payment.paymentType,
+                    transactionId: transactionId || payment.transactionId
+                });
+            }
         }
 
         // Invalidate dashboard/mc overview stats cache

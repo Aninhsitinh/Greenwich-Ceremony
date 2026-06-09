@@ -266,3 +266,88 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
         throw new Error('Failed to send invitation email');
     }
 };
+
+// Send Payment Receipt Email
+export const sendPaymentReceiptEmail = async ({ email, fullName, amount, paymentType, transactionId }) => {
+    try {
+        await sendRawEmailViaGmailAPI({
+            from: FROM_EMAIL,
+            to: email,
+            subject: 'Payment Receipt - Greenwich Vietnam Graduation',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 10px;">
+                    <h2 style="color: #059669; border-bottom: 2px solid #10b981; padding-bottom: 10px;">
+                        Payment Successful
+                    </h2>
+                    <p style="margin: 20px 0;">Dear ${fullName},</p>
+                    <p>Your payment has been successfully processed and approved.</p>
+                    <div style="background-color: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <p><strong>Amount:</strong> ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount)}</p>
+                        <p><strong>Type:</strong> ${paymentType}</p>
+                        <p><strong>Transaction ID:</strong> ${transactionId || 'N/A'}</p>
+                    </div>
+                    <p>Thank you for completing your graduation registration!</p>
+                </div>
+            `
+        });
+        return { success: true };
+    } catch (error) {
+        console.error('Gmail API Payment Receipt Error:', error);
+        return { success: false };
+    }
+};
+
+// Send Ceremony Reminder Email
+export const sendCeremonyReminderEmail = async ({ email, fullName, ceremonyDate, location }) => {
+    try {
+        await sendRawEmailViaGmailAPI({
+            from: FROM_EMAIL,
+            to: email,
+            subject: 'Reminder: Graduation Ceremony in 3 Days! - Greenwich Vietnam',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #4F46E5;">Graduation Ceremony Reminder</h2>
+                    <p>Dear ${fullName},</p>
+                    <p>This is a friendly reminder that your graduation ceremony is coming up in just <strong>3 days</strong>!</p>
+                    <p><strong>Date:</strong> ${new Date(ceremonyDate).toLocaleDateString('vi-VN')}</p>
+                    <p><strong>Location:</strong> ${location}</p>
+                    <p>Please remember to check your student dashboard for any last-minute instructions, gown collection details, and tickets.</p>
+                    <br/>
+                    <p>We look forward to celebrating with you!</p>
+                </div>
+            `
+        });
+        return { success: true };
+    } catch (error) {
+        console.error('Gmail API Reminder Error:', error);
+        return { success: false };
+    }
+};
+
+// Send Schedule Change Email
+export const sendScheduleChangeEmail = async ({ email, fullName, oldDate, newDate, location }) => {
+    try {
+        await sendRawEmailViaGmailAPI({
+            from: FROM_EMAIL,
+            to: email,
+            subject: 'Important: Graduation Ceremony Schedule Change - Greenwich Vietnam',
+            html: `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #DC2626;">Important Schedule Change</h2>
+                    <p>Dear ${fullName},</p>
+                    <p>Please be informed that there has been a change in the graduation ceremony schedule.</p>
+                    <p><strong>Old Date:</strong> <strike>${new Date(oldDate).toLocaleDateString('vi-VN')}</strike></p>
+                    <p><strong>New Date:</strong> <span style="color: #059669; font-weight: bold;">${new Date(newDate).toLocaleDateString('vi-VN')}</span></p>
+                    <p><strong>Location:</strong> ${location}</p>
+                    <p>We apologize for any inconvenience this may cause and appreciate your understanding.</p>
+                    <br/>
+                    <p>Best regards,<br/>Greenwich Vietnam</p>
+                </div>
+            `
+        });
+        return { success: true };
+    } catch (error) {
+        console.error('Gmail API Schedule Change Error:', error);
+        return { success: false };
+    }
+};

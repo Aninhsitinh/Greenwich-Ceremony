@@ -1,5 +1,6 @@
 import { verifyToken } from '../config/jwt.js';
 import prisma from '../prisma.js';
+import { withCache, TTL } from '../utils/cache.js';
 
 export const protect = async (req, res, next) => {
     let token;
@@ -28,10 +29,13 @@ export const protect = async (req, res, next) => {
             });
         }
 
-        // Get user from token
-        req.user = await prisma.user.findUnique({
-            where: { id: decoded.id }
-        });
+        // Get user from token, cached for 5 minutes (TTL.SETTINGS) to prevent DB overload
+        const cacheKey = `auth:user:${decoded.id}`;
+        req.user = await withCache(cacheKey, async () => {
+            return await prisma.user.findUnique({
+                where: { id: decoded.id }
+            });
+        }, TTL.SETTINGS);
 
         if (!req.user) {
             return res.status(404).json({
