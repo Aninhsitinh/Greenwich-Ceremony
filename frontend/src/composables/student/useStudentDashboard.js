@@ -168,10 +168,13 @@ export function useStudentDashboard() {
       // Load registration
       try {
         const regRes = await api.get('/registrations/me');
-        if (regRes.data.success) {
+        if (regRes.data.success && regRes.data.data.registration) {
           registrationData.value = regRes.data.data.registration;
+        } else {
+          registrationData.value = null;
         }
       } catch (err) {
+        registrationData.value = null;
         if (err.response?.status !== 404) {
           console.error('Error loading registration:', err);
         }
@@ -180,10 +183,13 @@ export function useStudentDashboard() {
       // Load ticket
       try {
         const ticketRes = await api.get('/tickets/me');
-        if (ticketRes.data.success && ticketRes.data.data.tickets.length > 0) {
+        if (ticketRes.data.success && ticketRes.data.data.tickets && ticketRes.data.data.tickets.length > 0) {
           ticketData.value = ticketRes.data.data.tickets[0];
+        } else {
+          ticketData.value = null;
         }
       } catch (err) {
+        ticketData.value = null;
         if (err.response?.status !== 404) {
           console.error('Error loading ticket:', err);
         }
@@ -192,10 +198,13 @@ export function useStudentDashboard() {
       // Load seats
       try {
         const seatsRes = await api.get('/seats/my-bookings');
-        if (seatsRes.data.success) {
-          seatData.value = seatsRes.data.data.bookings || [];
+        if (seatsRes.data.success && seatsRes.data.data.bookings) {
+          seatData.value = seatsRes.data.data.bookings;
+        } else {
+          seatData.value = null;
         }
       } catch (err) {
+        seatData.value = null;
         if (err.response?.status !== 404) {
           console.error('Error loading seats:', err);
         }
@@ -206,8 +215,11 @@ export function useStudentDashboard() {
         const gownRes = await api.get('/gown-collection/my-collection');
         if (gownRes.data.success && gownRes.data.data.gownCollection) {
           gownCollectionData.value = gownRes.data.data.gownCollection;
+        } else {
+          gownCollectionData.value = null;
         }
       } catch (err) {
+        gownCollectionData.value = null;
         if (err.response?.status !== 404) {
           console.error('Error loading gown collection:', err);
         }
@@ -216,10 +228,13 @@ export function useStudentDashboard() {
       // Load payments
       try {
         const paymentRes = await api.get('/payments/my-payments');
-        if (paymentRes.data.success) {
+        if (paymentRes.data.success && paymentRes.data.data.payments) {
           paymentData.value = paymentRes.data.data.payments;
+        } else {
+          paymentData.value = null;
         }
       } catch (error) {
+        paymentData.value = null;
         console.error('Error loading payments:', error);
       }
 
