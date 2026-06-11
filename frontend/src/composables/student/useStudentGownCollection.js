@@ -143,7 +143,12 @@ export function useStudentGownCollection() {
         }
       }
     } catch (error) {
-      console.log('No existing gown request');
+      console.log('No existing gown request found on server, clearing cache.');
+      gownRequest.value = null;
+      selectedSize.value = null;
+      scheduledDate.value = '';
+      notes.value = '';
+      localStorage.removeItem('offline_gown_collection');
     }
   };
 
