@@ -26,10 +26,16 @@
             {{ settings?.gownCollectionLocation || 'Campus Main Hall' }}
           </p>
        </div>
-       <div class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/30 flex items-center gap-3">
+       <div v-if="gownRequest?.invitationCollected && gownRequest?.wristbandCollected" class="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/30 flex items-center gap-3">
           <span class="material-symbols-outlined text-emerald-600">verified</span>
           <p class="text-[10px] font-black text-emerald-800 dark:text-emerald-400 uppercase leading-tight">
             {{ $t('student.gown_view.items_verified') }}
+          </p>
+       </div>
+       <div v-else class="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-2xl border border-amber-100 dark:border-amber-800/30 flex items-center gap-3">
+          <span class="material-symbols-outlined text-amber-600 dark:text-amber-400">hourglass_top</span>
+          <p class="text-[10px] font-black text-amber-800 dark:text-amber-400 uppercase leading-tight">
+            Pending Staff Verification
           </p>
        </div>
     </div>
@@ -41,6 +47,10 @@ import { ref } from 'vue';
 
 defineProps({
   settings: {
+    type: Object,
+    default: null
+  },
+  gownRequest: {
     type: Object,
     default: null
   }

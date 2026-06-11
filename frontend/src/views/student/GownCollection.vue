@@ -24,6 +24,7 @@
           v-if="selectedSize"
           ref="qrDisplayComponent"
           :settings="settings"
+          :gown-request="gownRequest"
         />
 
         <!-- Logistics Tracker (Always visible if not collected) -->
