@@ -245,7 +245,7 @@ const fetchData = async () => {
   try {
     const [bookingRes, regRes, userRes] = await Promise.all([
       api.get('/seats/my-bookings'),
-      api.get('/registrations/me').catch(() => null),
+      api.get('/registrations/me').catch(e => e.response?.status === 404 ? { is404: true } : null),
       api.get('/auth/me').catch(() => null),
     ]);
 
@@ -273,9 +273,26 @@ const fetchData = async () => {
         cache.registration = registration.value;
         localStorage.setItem('offline_dashboard', JSON.stringify(cache));
       }
+    } else if (regRes?.is404) {
+      registration.value = null;
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.registration = null;
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
     }
   } catch (error) {
-    console.error('Error fetching seating data:', error);
+    if (error.response?.status === 404) {
+      myBookings.value = [];
+      const cachedDashboard = localStorage.getItem('offline_dashboard');
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.seats = [];
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
+    } else {
+      console.error('Error fetching seating data:', error);
+    }
   } finally {
     loading.value = false;
   }

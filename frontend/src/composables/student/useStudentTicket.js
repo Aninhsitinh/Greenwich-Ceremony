@@ -286,10 +286,15 @@ export function useStudentTicket() {
         }
       }
     } catch (error) {
-      console.log('No ticket found or offline error:', error);
-      const cached = localStorage.getItem('offline_ticket');
-      if (cached) {
-        ticket.value = JSON.parse(cached);
+      if (error.response?.status === 404) {
+        ticket.value = null;
+        localStorage.removeItem('offline_ticket');
+      } else {
+        console.log('No ticket found or offline error:', error);
+        const cached = localStorage.getItem('offline_ticket');
+        if (cached) {
+          ticket.value = JSON.parse(cached);
+        }
       }
     } finally {
       loading.value = false;
