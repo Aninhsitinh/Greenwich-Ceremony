@@ -141,6 +141,13 @@ export function useStudentGownCollection() {
         if (gownRequest.value.status === 'scheduled' && containerEl) {
           setTimeout(() => initQr(containerEl), 100);
         }
+      } else {
+        // API returned success but no gownCollection → data was deleted
+        gownRequest.value = null;
+        selectedSize.value = null;
+        scheduledDate.value = '';
+        notes.value = '';
+        localStorage.removeItem('offline_gown_collection');
       }
     } catch (error) {
       console.log('No existing gown request found on server, clearing cache.');
