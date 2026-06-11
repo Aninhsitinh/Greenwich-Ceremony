@@ -427,7 +427,7 @@ export function useStudentTicket() {
   };
 
   const fetchDynamicToken = async () => {
-    if (!isOnline.value) {
+    if (!isOnline.value || !ticket.value) {
       dynamicToken.value = null;
       return;
     }
@@ -437,7 +437,10 @@ export function useStudentTicket() {
         dynamicToken.value = response.data.data.token;
       }
     } catch (error) {
-      console.error('Error fetching dynamic token:', error);
+      // Silently handle 404 (no ticket on server) - not a real error
+      if (error.response?.status !== 404) {
+        console.error('Error fetching dynamic token:', error);
+      }
       dynamicToken.value = null;
     }
   };

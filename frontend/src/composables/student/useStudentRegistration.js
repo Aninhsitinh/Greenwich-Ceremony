@@ -112,11 +112,26 @@ export function useStudentRegistration() {
         guestCount: [form.value.parentName, form.value.parentName2].filter(Boolean).length,
       };
 
-      if (editing.value) {
-        await api.put(`/registrations/${registration.value.id}`, data);
-        successMessage.value = 'Registration updated successfully!';
-        editing.value = false;
-        await loadRegistration();
+      if (editing.value && registration.value?.id) {
+        try {
+          await api.put(`/registrations/${registration.value.id}`, data);
+          successMessage.value = 'Registration updated successfully!';
+          editing.value = false;
+          await loadRegistration();
+        } catch (putErr) {
+          // If the old registration was deleted (404), create a new one instead
+          if (putErr.response?.status === 404) {
+            registration.value = null;
+            localStorage.removeItem('offline_registration');
+            await api.post('/registrations', data);
+            await authStore.refreshUser();
+            successMessage.value = 'Registration created successfully!';
+            editing.value = false;
+            await loadRegistration();
+          } else {
+            throw putErr;
+          }
+        }
       } else {
         await api.post('/registrations', data);
         await authStore.refreshUser();
