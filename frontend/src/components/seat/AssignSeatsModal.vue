@@ -64,6 +64,14 @@
 
           <!-- Seat inputs -->
           <div v-if="assignTarget" class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider">{{ $t('staff.seat_view.seat_assignments', 'Seat Assignments') }}</h4>
+              <button @click="$emit('auto-fill')" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                {{ $t('staff.seat_view.auto_fill', 'Auto Fill Empty') }}
+              </button>
+            </div>
+            
             <!-- Student seat -->
             <div>
               <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">
@@ -156,7 +164,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['update:assignSearch', 'update:assignForm', 'close', 'select-student', 'clear-student', 'submit']);
+const emit = defineEmits(['update:assignSearch', 'update:assignForm', 'close', 'select-student', 'clear-student', 'submit', 'auto-fill']);
 
 const onInput = (key, event) => {
   const updatedForm = { ...props.assignForm, [key]: event.target.value.toUpperCase() };

@@ -270,6 +270,67 @@ export function useStaffSeats() {
     setTimeout(() => { notification.value = null; }, 4000);
   };
 
+  // Smart Seat Suggestion
+  const suggestNextAvailableSeats = (type, count = 1, ignoreSeats = []) => {
+    const rowLabels = 'ABCDEFGHIJKLMNOPQRST'.split('');
+    const foundSeats = [];
+    
+    let sections;
+    let maxRows;
+    if (type === 'student') {
+      sections = [{ p: 'CL-', c: 13 }, { p: 'CR-', c: 13 }];
+      maxRows = 12;
+    } else {
+      // Prioritize inner parent seats first (L2, R1) then outer (L1, R2) for better view
+      sections = [{ p: 'L2-', c: 14 }, { p: 'R1-', c: 14 }, { p: 'L1-', c: 14 }, { p: 'R2-', c: 14 }];
+      maxRows = 10;
+    }
+
+    for (let rIndex = 0; rIndex < maxRows; rIndex++) {
+      for (const sec of sections) {
+        for (let col = 1; col <= sec.c; col++) {
+          const seatId = `${sec.p}${rowLabels[rIndex]}${col}`;
+          if (!bookedSeatsMap.value[seatId] && !foundSeats.includes(seatId) && !ignoreSeats.includes(seatId)) {
+            foundSeats.push(seatId);
+            if (foundSeats.length === count) return foundSeats;
+          }
+        }
+      }
+    }
+    return foundSeats;
+  };
+
+  const autoFillSeats = () => {
+    if (!assignTarget.value) return;
+    
+    // Fill Student Seat
+    if (!assignForm.value.studentSeat) {
+      const suggestedStudent = suggestNextAvailableSeats('student', 1);
+      if (suggestedStudent.length > 0) assignForm.value.studentSeat = suggestedStudent[0];
+    }
+    
+    // Fill Parent Seats
+    const parentCountNeeded = (assignTarget.value.parentName ? 1 : 0) + (assignTarget.value.parentName2 ? 1 : 0) || 1; // Default suggest 1 if no info
+    const ignoreSeats = [];
+    if (assignForm.value.parent1Seat) ignoreSeats.push(assignForm.value.parent1Seat);
+    if (assignForm.value.parent2Seat) ignoreSeats.push(assignForm.value.parent2Seat);
+    
+    if (!assignForm.value.parent1Seat || (parentCountNeeded > 1 && !assignForm.value.parent2Seat)) {
+      const needed = (!assignForm.value.parent1Seat ? 1 : 0) + (parentCountNeeded > 1 && !assignForm.value.parent2Seat ? 1 : 0);
+      const suggestedParents = suggestNextAvailableSeats('parent', needed, ignoreSeats);
+      
+      let pIdx = 0;
+      if (!assignForm.value.parent1Seat && suggestedParents[pIdx]) {
+        assignForm.value.parent1Seat = suggestedParents[pIdx++];
+      }
+      if (parentCountNeeded > 1 && !assignForm.value.parent2Seat && suggestedParents[pIdx]) {
+        assignForm.value.parent2Seat = suggestedParents[pIdx];
+      }
+    }
+    
+    showNotification('success', t('staff.seat_view.auto_filled', 'Auto-filled next available seats!'));
+  };
+
   const refreshData = async () => {
     isLoading.value = true;
     try {
@@ -349,6 +410,7 @@ export function useStaffSeats() {
     openSeatModal,
     closeModal,
     refreshData,
-    initListeners
+    initListeners,
+    autoFillSeats
   };
 }

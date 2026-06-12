@@ -86,6 +86,7 @@
         @select-student="selectAssignStudent"
         @clear-student="assignTarget = null; assignSearch = ''"
         @submit="submitAssign"
+        @auto-fill="autoFillSeats"
       />
 
       <!-- ══ Seat Detail Modal ══ -->
@@ -169,7 +170,8 @@ const {
   openSeatModal,
   closeModal,
   refreshData,
-  initListeners
+  initListeners,
+  autoFillSeats
 } = useStaffSeats();
 
 let cleanup = null;
