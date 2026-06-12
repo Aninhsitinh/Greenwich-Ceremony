@@ -306,24 +306,26 @@ export const sendPaymentReceiptEmail = async ({ email, fullName, amount, payment
                 headerTitle: 'Payment Receipt',
                 contentHtml: `
                     <div style="text-align:center;margin-bottom:32px;">
-                        <div style="width:56px;height:56px;margin:0 auto 16px;background:#ecfdf5;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                            <span style="font-size:28px;color:#059669;">&#10003;</span>
+                        <div style="width:56px;height:56px;margin:0 auto 16px;background:#ecfdf5;border-radius:50%;line-height:56px;text-align:center;">
+                            <span style="font-size:28px;color:#059669;vertical-align:middle;">&#10003;</span>
                         </div>
                         <h2 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 8px;">Payment Confirmed</h2>
                         <p style="font-size:14px;color:#6b7280;margin:0;">Your payment has been verified and approved by our team.</p>
                     </div>
 
                     <!-- Receipt Info Bar -->
-                    <div style="display:flex;justify-content:space-between;background:#f0f4f8;border-radius:8px;padding:14px 20px;margin-bottom:24px;font-size:13px;">
-                        <div>
-                            <span style="color:#6b7280;font-weight:600;">RECEIPT NO.</span><br>
-                            <span style="color:#111827;font-weight:700;font-family:monospace;font-size:14px;">${receiptNo}</span>
-                        </div>
-                        <div style="text-align:right;">
-                            <span style="color:#6b7280;font-weight:600;">DATE</span><br>
-                            <span style="color:#111827;font-weight:700;font-size:14px;">${formattedDate}</span>
-                        </div>
-                    </div>
+                    <table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f4f8;border-radius:8px;margin-bottom:24px;font-size:13px;">
+                        <tr>
+                            <td style="padding:14px 20px;">
+                                <span style="color:#6b7280;font-weight:600;">RECEIPT NO.</span><br>
+                                <span style="color:#111827;font-weight:700;font-family:monospace;font-size:14px;">${receiptNo}</span>
+                            </td>
+                            <td style="padding:14px 20px;text-align:right;">
+                                <span style="color:#6b7280;font-weight:600;">DATE</span><br>
+                                <span style="color:#111827;font-weight:700;font-size:14px;">${formattedDate}</span>
+                            </td>
+                        </tr>
+                    </table>
 
                     <!-- Student Info -->
                     <div style="border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:24px;">
