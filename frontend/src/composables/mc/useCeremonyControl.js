@@ -83,6 +83,8 @@ export function useCeremonyControl() {
     allOrdered.forEach((item, index) => { item.queueNumber = index + 1; });
     const orderedIds = allOrdered.map(q => q.id);
     
+    if (!orderedIds || orderedIds.length === 0) return; // Prevent 400 Bad Request
+    
     api.patch('/mc/queue/reorder', { orderedIds }).catch(() => {
       showToast('⚠️ Failed to save queue order');
       fetchQueue();

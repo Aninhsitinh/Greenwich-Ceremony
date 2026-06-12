@@ -103,7 +103,7 @@
           <draggable 
             v-else
             v-model="readyList" 
-            group="queueGroup" 
+            group="readyQueue" 
             item-key="id" 
             @end="onQueueReorder"
             ghost-class="opacity-40"
@@ -147,7 +147,7 @@
           <draggable 
             v-else
             v-model="waitingList" 
-            group="queueGroup" 
+            group="waitingQueue" 
             item-key="id" 
             @end="onQueueReorder"
             ghost-class="opacity-40"
@@ -191,7 +191,7 @@
           <draggable 
             v-else
             v-model="holdingList" 
-            group="queueGroup" 
+            group="holdingQueue" 
             item-key="id" 
             @end="onQueueReorder"
             ghost-class="opacity-40"

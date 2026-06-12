@@ -409,8 +409,12 @@ export const reorderProcessionQueue = async (req, res, next) => {
     try {
         const { orderedIds } = req.body;
 
-        if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+        if (!Array.isArray(orderedIds)) {
             return res.status(400).json(formatResponse(false, 'orderedIds array is required'));
+        }
+        
+        if (orderedIds.length === 0) {
+            return res.status(200).json(formatResponse(true, 'Queue reordered successfully (empty)', { updatedCount: 0 }));
         }
 
         // We update the queue numbers sequentially based on the array order.
