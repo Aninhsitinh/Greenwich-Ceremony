@@ -2,6 +2,7 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { io } from 'socket.io-client';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 
 export function useStaffCeremonyMonitor() {
   const { t } = useI18n();

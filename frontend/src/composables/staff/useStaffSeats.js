@@ -2,6 +2,7 @@ import { ref, computed } from 'vue';
 import api from '@/services/api';
 import { io } from 'socket.io-client';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 
 const PARENT_SECTIONS = new Set(['L1', 'L2', 'R1', 'R2']);
 const isParentSeatId = (seatId) => {
