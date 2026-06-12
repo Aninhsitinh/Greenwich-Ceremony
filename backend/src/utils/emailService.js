@@ -272,36 +272,111 @@ export const sendInvitationEmail = async ({ guestName, guestEmail, studentName, 
 };
 
 // Send Payment Receipt Email
-export const sendPaymentReceiptEmail = async ({ email, fullName, amount, paymentType, transactionId }) => {
+export const sendPaymentReceiptEmail = async ({ email, fullName, amount, paymentType, transactionId, paymentMethod, studentId }) => {
     try {
+        const paymentTypeLabels = {
+            gown_rental: 'Gown Rental Deposit',
+            photo_package: 'Photo Package',
+            additional_guest: 'Additional Guest Fee',
+            graduation_package: 'Graduation Package',
+            other: 'Other Fee'
+        };
+
+        const paymentMethodLabels = {
+            bank_transfer: 'Bank Transfer',
+            cash: 'Cash',
+            online: 'Online Payment',
+            qr: 'QR Code Payment',
+            card: 'Card Payment'
+        };
+
+        const typeLabel = paymentTypeLabels[paymentType] || paymentType || 'N/A';
+        const methodLabel = paymentMethodLabels[paymentMethod] || paymentMethod || 'N/A';
+        const formattedAmount = Number(amount).toLocaleString('en-US');
+        const receiptNo = `RCP-${(transactionId || Date.now().toString()).slice(-8).toUpperCase()}`;
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const formattedTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
         await sendRawEmailViaGmailAPI({
             from: FROM_EMAIL,
             to: email,
-            subject: 'Payment Receipt - Greenwich Vietnam Graduation',
+            subject: `Payment Receipt #${receiptNo} - Greenwich Vietnam Graduation`,
             html: buildEmailTemplate({
                 headerTitle: 'Payment Receipt',
                 contentHtml: `
                     <div style="text-align:center;margin-bottom:32px;">
-                        <h2 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 8px;">Payment Processed Successfully</h2>
-                        <p style="font-size:15px;color:#6b7280;margin:0;">Dear ${fullName}, your transaction has been completed.</p>
+                        <div style="width:56px;height:56px;margin:0 auto 16px;background:#ecfdf5;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                            <span style="font-size:28px;color:#059669;">&#10003;</span>
+                        </div>
+                        <h2 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 8px;">Payment Confirmed</h2>
+                        <p style="font-size:14px;color:#6b7280;margin:0;">Your payment has been verified and approved by our team.</p>
                     </div>
-                    
-                    <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:24px;margin-bottom:32px;">
-                        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e7eb;">
-                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Amount Paid</span>
-                            <span style="font-weight:700;color:#111827;font-size:15px;">${Number(amount).toLocaleString('en-US')} VND</span>
+
+                    <!-- Receipt Info Bar -->
+                    <div style="display:flex;justify-content:space-between;background:#f0f4f8;border-radius:8px;padding:14px 20px;margin-bottom:24px;font-size:13px;">
+                        <div>
+                            <span style="color:#6b7280;font-weight:600;">RECEIPT NO.</span><br>
+                            <span style="color:#111827;font-weight:700;font-family:monospace;font-size:14px;">${receiptNo}</span>
                         </div>
-                        <div style="display:flex;justify-content:space-between;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e7eb;">
-                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Payment Type</span>
-                            <span style="font-weight:600;color:#374151;font-size:15px;">${paymentType}</span>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;">
-                            <span style="color:#6b7280;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Transaction ID</span>
-                            <span style="font-weight:500;color:#4b5563;font-family:monospace;font-size:14px;">${transactionId || 'N/A'}</span>
+                        <div style="text-align:right;">
+                            <span style="color:#6b7280;font-weight:600;">DATE</span><br>
+                            <span style="color:#111827;font-weight:700;font-size:14px;">${formattedDate}</span>
                         </div>
                     </div>
-                    
-                    <p style="font-size:14px;color:#6b7280;text-align:center;margin:0;">Thank you for completing your graduation registration process.</p>
+
+                    <!-- Student Info -->
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:24px;">
+                        <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 10px;">Billed To</p>
+                        <p style="font-size:16px;font-weight:700;color:#111827;margin:0 0 4px;">${fullName}</p>
+                        ${studentId ? `<p style="font-size:13px;color:#6b7280;margin:0 0 2px;">Student ID: ${studentId}</p>` : ''}
+                        <p style="font-size:13px;color:#6b7280;margin:0;">${email}</p>
+                    </div>
+
+                    <!-- Payment Details Table -->
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:24px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                            <tr style="background:#f8fafc;">
+                                <td style="padding:14px 20px;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e5e7eb;">Description</td>
+                                <td style="padding:14px 20px;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-bottom:1px solid #e5e7eb;">Amount</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:16px 20px;font-size:15px;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;">${typeLabel}</td>
+                                <td style="padding:16px 20px;font-size:15px;font-weight:600;color:#111827;text-align:right;border-bottom:1px solid #f3f4f6;">${formattedAmount} VND</td>
+                            </tr>
+                            <tr style="background:#f0fdf4;">
+                                <td style="padding:16px 20px;font-size:14px;font-weight:700;color:#059669;">Total Paid</td>
+                                <td style="padding:16px 20px;font-size:18px;font-weight:800;color:#059669;text-align:right;">${formattedAmount} VND</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Transaction Details -->
+                    <div style="background:#f8fafc;border-radius:8px;padding:20px;margin-bottom:32px;">
+                        <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 14px;">Transaction Details</p>
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                            <tr>
+                                <td style="padding:6px 0;font-size:13px;color:#6b7280;font-weight:600;">Payment Method</td>
+                                <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:600;text-align:right;">${methodLabel}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:6px 0;font-size:13px;color:#6b7280;font-weight:600;">Transaction ID</td>
+                                <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:600;font-family:monospace;text-align:right;">${transactionId || 'N/A'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:6px 0;font-size:13px;color:#6b7280;font-weight:600;">Status</td>
+                                <td style="padding:6px 0;text-align:right;">
+                                    <span style="display:inline-block;background:#ecfdf5;color:#059669;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:4px 10px;border-radius:20px;">Completed</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding:6px 0;font-size:13px;color:#6b7280;font-weight:600;">Time</td>
+                                <td style="padding:6px 0;font-size:13px;color:#111827;font-weight:600;text-align:right;">${formattedTime}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p style="font-size:13px;color:#6b7280;text-align:center;line-height:1.6;margin:0;">This is an automated receipt. Please keep it for your records.<br>If you have any questions, contact us at <a href="mailto:greenwichvietnamgraduation@gmail.com" style="color:#0052CC;text-decoration:none;font-weight:600;">greenwichvietnamgraduation@gmail.com</a></p>
                 `
             })
         });

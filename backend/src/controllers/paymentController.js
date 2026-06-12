@@ -199,7 +199,9 @@ export const updatePaymentStatus = async (req, res, next) => {
                     fullName: payment.user.fullName,
                     amount: payment.amount,
                     paymentType: payment.paymentType,
-                    transactionId: transactionId || payment.transactionId
+                    paymentMethod: payment.paymentMethod,
+                    transactionId: transactionId || payment.transactionId,
+                    studentId: payment.user.studentId
                 });
             }
         }
