@@ -62,7 +62,10 @@ onMounted(() => {
   if (backendUrl === '/api') backendUrl = 'http://127.0.0.1:5000';
   else backendUrl = backendUrl.replace('/api', '');
 
-  socket = io(backendUrl, { transports: ['websocket', 'polling'] });
+  socket = io(backendUrl, { 
+    transports: ['websocket', 'polling'],
+    auth: { token: authStore.token }
+  });
 
   socket.on('connect', () => {
     socketConnected.value = true;

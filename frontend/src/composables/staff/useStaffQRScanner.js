@@ -363,7 +363,10 @@ export function useStaffQRScanner(fixedMode = 'entry') {
   let ceremonySocket = null;
   const initSocket = () => {
     const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-    ceremonySocket = io(base, { transports: ['websocket', 'polling'] });
+    ceremonySocket = io(base, { 
+      transports: ['websocket', 'polling'],
+      auth: { token: authStore.token }
+    });
     ceremonySocket.on('connect', () => {
       ceremonySocket.emit('join', { userId: user.value?.id, role: 'staff' });
       ceremonySocket.emit('ceremony:join', { role: 'staff', name: user.value?.fullName });

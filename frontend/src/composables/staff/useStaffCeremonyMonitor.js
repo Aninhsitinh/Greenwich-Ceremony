@@ -174,7 +174,10 @@ export function useStaffCeremonyMonitor() {
     if (backendUrl === '/api') backendUrl = 'http://127.0.0.1:5000';
     else backendUrl = backendUrl.replace('/api', '');
 
-    socket = io(backendUrl, { transports: ['websocket', 'polling'] });
+    socket = io(backendUrl, { 
+      transports: ['websocket', 'polling'],
+      auth: { token: useAuthStore().token }
+    });
 
     socket.on('connect', () => {
       ceremonyConnected.value = true;

@@ -284,7 +284,10 @@ export function useStaffSeats() {
   let socket = null;
   const initSocket = () => {
     const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-    socket = io(BACKEND, { transports: ['websocket', 'polling'] });
+    socket = io(BACKEND, { 
+      transports: ['websocket', 'polling'],
+      auth: { token: useAuthStore().token }
+    });
     socket.on('connect', () => {
       isConnected.value = true;
       socket.emit('seats:join');

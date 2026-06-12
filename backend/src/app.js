@@ -267,6 +267,9 @@ const connectedUsers = new Map();
 io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) {
+        if (socket.handshake.auth?.public === true) {
+            return next();
+        }
         return next(new Error('Authentication error: Token missing'));
     }
     const decoded = verifyToken(token);

@@ -233,7 +233,10 @@ onMounted(() => {
   if (backendUrl === '/api') backendUrl = 'http://127.0.0.1:5000';
   else backendUrl = backendUrl.replace('/api', '');
 
-  socket = io(backendUrl, { transports: ['websocket', 'polling'] });
+  socket = io(backendUrl, { 
+    transports: ['websocket', 'polling'],
+    auth: { public: true }
+  });
 
   socket.on('connect', () => {
     socket.emit('ceremony:join', { role: 'display', name: 'Public Screen' });
