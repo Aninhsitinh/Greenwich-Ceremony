@@ -80,19 +80,19 @@
             "label": "Hoàn tất đăng ký",
             "desc": "Điền thông diễn và nguyện vọng tốt nghiệp",
             "action": "Bắt đầu",
-            "help": "Đây là bước đầu tiên. Bạn cần điền thông tin cá nhân, thông tin phụ huynh và chọn cỡ áo. Nhà trường sẽ duyệt hồ sơ đăng ký của bạn sau khi nộp."
+            "help": "Chỉ cần điền đầy đủ thông tin cá nhân và thông tin phụ huynh đi cùng để hoàn tất quá trình đăng ký."
         },
         "ticket": {
             "label": "Nhận vé điện tử",
             "desc": "Nhận mã QR để vào cổng buổi lễ",
             "action": "Nhận vé",
-            "help": "Vé điện tử của bạn là bắt buộc để quét mã QR vào cổng và để nhận áo tốt nghiệp. Bạn cũng có thể gửi thiệp mời trực tuyến kèm bản đồ cho phụ huynh từ đây."
+            "help": "Tạo E-ticket của bạn và gửi thiệp mời trực tuyến kèm bản đồ cho người thân và bạn bè."
         },
         "gown": {
             "label": "Nhận lễ phục tốt nghiệp",
             "desc": "Đăng ký và lên lịch nhận lễ phục",
             "action": "Đăng ký",
-            "help": "Đặt lịch hẹn đến trường để nhận lễ phục tốt nghiệp. Hãy nhớ mang theo Thẻ sinh viên và mã QR Vé điện tử của bạn."
+            "help": "Chọn size đồ lễ và trình mã QR cho Staff quét để xác nhận. Bạn sẽ nhận được đồ lễ, vòng tay và thiệp mời giấy."
         },
         "payment": {
             "label": "Đặt cọc lễ phục",
@@ -310,6 +310,7 @@
         "gown_return_desc": "Hoàn trả lễ phục tại điểm thu hồi sau buổi lễ",
         "gown_return_action": "Mã QR trả đồ",
         "gown_return_help": "Đưa mã QR trả đồ của bạn cho nhân viên quét. Tiền cọc 500k của bạn sẽ được hoàn trả 100% vào tài khoản ban đầu trong vòng vài giờ.",
+        "gown_return_help_locked": "Hiện tại phần này chưa được mở, hãy đợi đến sau khi lễ tốt nghiệp kết thúc mới hoàn trả được đồ lễ.",
         "gown_view": {
             "available_sizes": "Các kích cỡ",
             "size_ref_chart": "Bảng tham khảo kích cỡ",

@@ -363,7 +363,9 @@ export function useStudentDashboard() {
         action: t('student.gown_return_action'),
         icon: 'assignment_return',
         locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected',
-        helpText: t('student.gown_return_help')
+        helpText: (!isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected') 
+                  ? t('student.gown_return_help_locked') 
+                  : t('student.gown_return_help')
       }
     ];
   });

@@ -78,19 +78,19 @@
             "label": "Complete Registration",
             "desc": "Fill in your graduation details and preferences",
             "action": "Start",
-            "help": "This is the first step. Submit your personal details, parent info, and gown size. The school will verify your eligibility."
+            "help": "Simply fill in your personal details and accompanying parent information to complete the registration process."
         },
         "ticket": {
             "label": "Generate E-Ticket",
             "desc": "Get your digital entry pass with QR code",
             "action": "Generate",
-            "help": "Your E-Ticket is required for entry to the ceremony and for collecting your gown. You can also send digital invitations with GPS maps from here."
+            "help": "Generate your E-ticket and send online digital invitations with GPS maps to your relatives and friends."
         },
         "gown": {
             "label": "Collect Graduation Gown",
             "desc": "Request and schedule gown collection",
             "action": "Request",
-            "help": "Schedule an appointment to pick up your graduation gown from the university. Bring your Student ID and your E-Ticket QR code."
+            "help": "Choose your gown size and present your E-Ticket QR code to the Staff for scanning. You will then receive your gown, wristbands, and physical invitations."
         },
         "payment": {
             "label": "Gown Deposit",
@@ -310,6 +310,7 @@
         "gown_return_desc": "Return your gown at the collection point after the ceremony",
         "gown_return_action": "Show Return QR",
         "gown_return_help": "Present your Return QR to the staff. Your 500k deposit will be refunded 100% back to your original payment method within a few hours.",
+        "gown_return_help_locked": "This section is not currently open. Please wait until after the graduation ceremony ends to return your gown.",
         "gown_view": {
             "available_sizes": "Available Sizes",
             "size_ref_chart": "Size Reference Chart",
