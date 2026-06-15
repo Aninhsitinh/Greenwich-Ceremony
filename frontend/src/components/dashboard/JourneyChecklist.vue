@@ -58,7 +58,7 @@
             </div>
 
             <!-- Text Content -->
-            <div class="flex-1 min-w-0">
+            <div class="flex-1 min-w-0 py-1">
               <p class="font-black text-sm sm:text-lg tracking-tight mb-0.5" :class="{
                 'text-slate-800 dark:text-white': !item.locked && !item.completed,
                 'text-gray-400 dark:text-gray-600': item.locked,
@@ -66,7 +66,13 @@
               }">
                 {{ item.label }}
               </p>
-              <p class="text-xs text-gray-500 dark:text-slate-400 font-medium tracking-tight truncate">{{ item.description }}</p>
+              <p class="text-xs text-gray-500 dark:text-slate-400 font-medium tracking-tight">{{ item.description }}</p>
+              
+              <!-- Help Info Box -->
+              <div v-if="item.helpText" class="mt-2 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 bg-slate-50/80 dark:bg-slate-800/50 p-2.5 sm:p-3 rounded-xl border border-slate-100 dark:border-slate-700/50 leading-relaxed whitespace-normal relative transition-colors group-hover:border-indigo-100 dark:group-hover:border-indigo-900/30 group-hover:bg-indigo-50/30 dark:group-hover:bg-indigo-900/10">
+                <span class="material-symbols-outlined text-[14px] float-left mr-1.5 text-indigo-400 dark:text-indigo-500 mt-0.5">info</span>
+                {{ item.helpText }}
+              </div>
             </div>
           </div>
 

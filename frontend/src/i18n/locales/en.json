@@ -68,7 +68,8 @@
         "optional": "optional",
         "refresh": "Refresh",
         "previous": "Previous",
-        "done": "Done"
+        "done": "Done",
+        "got_it": "Got it"
     },
     "journey": {
         "title": "Your Journey",
@@ -76,27 +77,32 @@
         "registration": {
             "label": "Complete Registration",
             "desc": "Fill in your graduation details and preferences",
-            "action": "Start"
+            "action": "Start",
+            "help": "This is the first step. Submit your personal details, parent info, and gown size. The school will verify your eligibility."
         },
         "ticket": {
             "label": "Generate E-Ticket",
             "desc": "Get your digital entry pass with QR code",
-            "action": "Generate"
+            "action": "Generate",
+            "help": "Your E-Ticket is required for entry to the ceremony and for collecting your gown. You can also send digital invitations with GPS maps from here."
         },
         "gown": {
             "label": "Collect Graduation Gown",
             "desc": "Request and schedule gown collection",
-            "action": "Request"
+            "action": "Request",
+            "help": "Schedule an appointment to pick up your graduation gown from the university. Bring your Student ID and your E-Ticket QR code."
         },
         "payment": {
             "label": "Gown Deposit",
             "desc": "Pay refundable deposit for your graduation gown",
-            "action": "Pay Deposit"
+            "action": "Pay Deposit",
+            "help": "A 500k VND security deposit is required. It is 100% refundable upon returning the gown after the ceremony."
         },
         "seats": {
             "label": "View My Seats",
             "desc": "View assigned seats for you and parents",
-            "action": "View Now"
+            "action": "View Now",
+            "help": "After deposit payment, staff will assign seats for you and your parents based on your faculty. Check your exact seat numbers here."
         }
     },
     "home": {
@@ -303,6 +309,7 @@
         "gown_return_label": "Gown Return",
         "gown_return_desc": "Return your gown at the collection point after the ceremony",
         "gown_return_action": "Show Return QR",
+        "gown_return_help": "Present your Return QR to the staff. Your 500k deposit will be refunded 100% back to your original payment method within a few hours.",
         "gown_view": {
             "available_sizes": "Available Sizes",
             "size_ref_chart": "Size Reference Chart",

@@ -70,35 +70,41 @@
         "optional": "không bắt buộc",
         "refresh": "Làm mới",
         "previous": "Trước",
-        "done": "Xong"
+        "done": "Xong",
+        "got_it": "Tôi đã hiểu"
     },
     "journey": {
         "title": "Hành trình của bạn",
         "subtitle": "Các cột mốc tốt nghiệp",
         "registration": {
             "label": "Hoàn tất đăng ký",
-            "desc": "Điền thông tin và nguyện vọng tốt nghiệp",
-            "action": "Bắt đầu"
+            "desc": "Điền thông diễn và nguyện vọng tốt nghiệp",
+            "action": "Bắt đầu",
+            "help": "Đây là bước đầu tiên. Bạn cần điền thông tin cá nhân, thông tin phụ huynh và chọn cỡ áo. Nhà trường sẽ duyệt hồ sơ đăng ký của bạn sau khi nộp."
         },
         "ticket": {
             "label": "Nhận vé điện tử",
             "desc": "Nhận mã QR để vào cổng buổi lễ",
-            "action": "Nhận vé"
+            "action": "Nhận vé",
+            "help": "Vé điện tử của bạn là bắt buộc để quét mã QR vào cổng và để nhận áo tốt nghiệp. Bạn cũng có thể gửi thiệp mời trực tuyến kèm bản đồ cho phụ huynh từ đây."
         },
         "gown": {
             "label": "Nhận lễ phục tốt nghiệp",
             "desc": "Đăng ký và lên lịch nhận lễ phục",
-            "action": "Đăng ký"
+            "action": "Đăng ký",
+            "help": "Đặt lịch hẹn đến trường để nhận lễ phục tốt nghiệp. Hãy nhớ mang theo Thẻ sinh viên và mã QR Vé điện tử của bạn."
         },
         "payment": {
             "label": "Đặt cọc lễ phục",
             "desc": "Đóng tiền đặt cọc để nhận lễ phục (hoàn trả 100%)",
-            "action": "Đóng tiền cọc"
+            "action": "Đóng tiền cọc",
+            "help": "Bạn cần đóng khoản tiền cọc 500k VNĐ. Số tiền này sẽ được hoàn trả 100% vào tài khoản của bạn ngay sau khi bạn trả lại áo tốt nghiệp sau buổi lễ."
         },
         "seats": {
             "label": "Xem chỗ ngồi của tôi",
             "desc": "Xem vị trí ghế của bạn và phụ huynh",
-            "action": "Xem ngay"
+            "action": "Xem ngay",
+            "help": "Sau khi thanh toán tiền cọc thành công, nhân viên nhà trường sẽ sắp xếp số ghế cụ thể cho bạn và phụ huynh theo khoa. Bạn có thể kiểm tra vị trí chính xác tại đây."
         }
     },
     "home": {
@@ -303,6 +309,7 @@
         "gown_return_label": "Trả lễ phục",
         "gown_return_desc": "Hoàn trả lễ phục tại điểm thu hồi sau buổi lễ",
         "gown_return_action": "Mã QR trả đồ",
+        "gown_return_help": "Đưa mã QR trả đồ của bạn cho nhân viên quét. Tiền cọc 500k của bạn sẽ được hoàn trả 100% vào tài khoản ban đầu trong vòng vài giờ.",
         "gown_view": {
             "available_sizes": "Các kích cỡ",
             "size_ref_chart": "Bảng tham khảo kích cỡ",

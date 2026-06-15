@@ -312,7 +312,8 @@ export function useStudentDashboard() {
         path: '/student/registration',
         action: t('journey.registration.action'),
         icon: 'edit_document',
-        locked: false
+        locked: false,
+        helpText: t('journey.registration.help')
       },
       {
         label: t('journey.ticket.label'),
@@ -321,7 +322,8 @@ export function useStudentDashboard() {
         path: '/student/ticket',
         action: t('journey.ticket.action'),
         icon: 'qr_code_2',
-        locked: !registrationData.value
+        locked: !registrationData.value,
+        helpText: t('journey.ticket.help')
       },
       {
         label: t('journey.gown.label'),
@@ -330,7 +332,8 @@ export function useStudentDashboard() {
         path: '/student/gown-collection',
         action: t('journey.gown.action'),
         icon: 'checkroom',
-        locked: !ticketData.value
+        locked: !ticketData.value,
+        helpText: t('journey.gown.help')
       },
       {
         label: t('journey.payment.label'),
@@ -339,7 +342,8 @@ export function useStudentDashboard() {
         path: '/student/booking-confirmation',
         action: t('journey.payment.action'),
         icon: 'payments',
-        locked: !gownCollectionData.value
+        locked: !gownCollectionData.value,
+        helpText: t('journey.payment.help')
       },
       {
         label: t('journey.seats.label'),
@@ -348,7 +352,8 @@ export function useStudentDashboard() {
         path: '/student/seat-booking',
         action: t('journey.seats.action'),
         icon: 'event_seat',
-        locked: !user.value?.journeyPaymentCompleted
+        locked: !user.value?.journeyPaymentCompleted,
+        helpText: t('journey.seats.help')
       },
       {
         label: t('student.gown_return_label'),
@@ -357,7 +362,8 @@ export function useStudentDashboard() {
         path: '/student/gown-return',
         action: t('student.gown_return_action'),
         icon: 'assignment_return',
-        locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected'
+        locked: !isCeremonyEnded.value || gownCollectionData.value?.status !== 'collected',
+        helpText: t('student.gown_return_help')
       }
     ];
   });

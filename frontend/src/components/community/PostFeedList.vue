@@ -243,13 +243,13 @@
           <span class="material-symbols-outlined text-4xl">warning</span>
         </div>
         
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Cảnh báo vi phạm</h3>
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">{{ $t('community.moderation_failed', 'Content Warning') }}</h3>
         <p class="text-gray-600 dark:text-gray-300 mb-8 text-[15px] leading-relaxed">
           {{ warningPrompt.message }}
         </p>
         
         <button @click="closeWarning" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-all border-none cursor-pointer active:scale-95">
-          Tôi đã hiểu
+          {{ $t('common.got_it', 'Got it') }}
         </button>
       </div>
     </div>
