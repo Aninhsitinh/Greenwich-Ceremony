@@ -4,7 +4,7 @@
     <button
       v-if="!isOpen"
       @click="toggleChat"
-      class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-gradient-to-br from-primary to-primary-light text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center"
+      class="fixed right-4 lg:right-6 z-50 w-14 h-14 bg-gradient-to-br from-primary to-primary-light text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all flex items-center justify-center chat-floating-btn"
     >
       <span class="material-symbols-outlined text-2xl">chat</span>
       <div v-if="unreadCount > 0" class="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
@@ -384,5 +384,17 @@ onMounted(() => {
 
 .animate-bounce {
   animation: bounce 1.4s infinite;
+}
+
+.chat-floating-btn {
+  /* On mobile, place it above the bottom navigation bar */
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .chat-floating-btn {
+    /* On desktop, restore to original position (bottom-6) */
+    bottom: 1.5rem;
+  }
 }
 </style>
