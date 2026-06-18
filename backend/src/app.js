@@ -478,15 +478,8 @@ io.on('connection', (socket) => {
         socket.to('ceremony').emit('ceremony:user_joined', { name, role, socketId: socket.id });
     });
 
-    // Legacy: Staff emits this after successfully scanning a ticket
-    // We keep this as a fallback but the primary emission happens in ticketController.js
-    socket.on('ceremony:ticket_scanned', (data) => {
-        socket.to('ceremony').emit('ceremony:ticket_scanned', {
-            ...data,
-            timestamp: new Date()
-        });
-        console.log(`🎫 Client-Triggered Ticket scanned: ${data.studentName}`);
-    });
+    // NOTE: ceremony:ticket_scanned is now ONLY emitted server-side from ticketController.js
+    // The legacy client-relay was removed to prevent duplicate events in the ceremony room
 
     // Staff emits this after confirming a student is seated → MC sees it
     socket.on('ceremony:seat_confirmed', (data) => {

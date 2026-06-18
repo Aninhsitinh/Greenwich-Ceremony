@@ -167,6 +167,10 @@ export function useStaffCeremonyMonitor() {
     }
   };
 
+  // Deduplication: Track recently processed ticket scan event IDs to prevent duplicates
+  // This handles cases where multiple socket connections exist in the 'ceremony' room
+  const recentlyProcessedScans = new Set();
+
   const initListeners = () => {
     fetchQueue();
     fetchRecentCheckins();
@@ -221,6 +225,18 @@ export function useStaffCeremonyMonitor() {
 
     socket.on('ceremony:ticket_scanned', (data) => {
       console.log('[Staff/Monitor] Received ceremony:ticket_scanned via Socket:', data);
+      
+      // Deduplication: Create a unique key from the ticket scan data
+      const dedupeKey = `${data.id || ''}_${data.studentName || ''}_${data.seatNumber || ''}`;
+      if (recentlyProcessedScans.has(dedupeKey)) {
+        console.log('[Staff/Monitor] Duplicate ticket_scanned event ignored:', dedupeKey);
+        return;
+      }
+      
+      // Mark as processed and auto-expire after 5 seconds
+      recentlyProcessedScans.add(dedupeKey);
+      setTimeout(() => recentlyProcessedScans.delete(dedupeKey), 5000);
+      
       recentCheckins.value.unshift({ ...data, timestamp: data.timestamp || new Date() });
       if (recentCheckins.value.length > 20) recentCheckins.value.pop();
     });
