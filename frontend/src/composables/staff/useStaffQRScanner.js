@@ -256,23 +256,6 @@ export function useStaffQRScanner(fixedMode = 'entry') {
         totalSuccess.value++;
         actionCount.value++;
         playSound('success');
-
-        if (finalMode === 'entry') {
-          const ticket = data.ticket;
-          const socket = window._ceremonySocket;
-          if (socket?.connected) {
-            socket.emit('ceremony:ticket_scanned', {
-              id: ticket.id,
-              studentName: ticket.userId?.fullName,
-              studentId: ticket.userId?.studentId,
-              major: ticket.userId?.major,
-              seatNumber: ticket.seatList || ticket.seatNumber || null,
-              ticketNumber: ticket.ticketNumber,
-              scannedBy: user.value?.fullName,
-              timestamp: new Date()
-            });
-          }
-        }
       }
     } catch (err) {
       // Check if it is a network failure (no connection or timeout)
