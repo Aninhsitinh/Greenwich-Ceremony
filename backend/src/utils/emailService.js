@@ -487,3 +487,65 @@ export const sendScheduleChangeEmail = async ({ email, fullName, settings }) => 
         return { success: false };
     }
 };
+
+// Send Refund Email
+export const sendRefundEmail = async ({ email, fullName, amount, studentId }) => {
+    try {
+        const formattedAmount = Number(amount).toLocaleString('en-US');
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        await sendRawEmailViaGmailAPI({
+            from: FROM_EMAIL,
+            to: email,
+            subject: 'Refund Processed: Gown Rental Deposit - Greenwich Vietnam',
+            html: buildEmailTemplate({
+                headerTitle: 'Refund Processed',
+                contentHtml: `
+                    <div style="text-align:center;margin-bottom:32px;">
+                        <div style="width:56px;height:56px;margin:0 auto 16px;background:#ecfdf5;border-radius:50%;line-height:56px;text-align:center;">
+                            <span style="font-size:28px;color:#059669;vertical-align:middle;">&#10003;</span>
+                        </div>
+                        <h2 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 8px;">Refund Successful</h2>
+                        <p style="font-size:14px;color:#6b7280;margin:0;">Your gown rental deposit refund has been processed.</p>
+                    </div>
+
+                    <!-- Student Info -->
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:24px;">
+                        <p style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.08em;margin:0 0 10px;">Student Information</p>
+                        <p style="font-size:16px;font-weight:700;color:#111827;margin:0 0 4px;">${fullName}</p>
+                        ${studentId ? `<p style="font-size:13px;color:#6b7280;margin:0 0 2px;">Student ID: ${studentId}</p>` : ''}
+                        <p style="font-size:13px;color:#6b7280;margin:0;">${email}</p>
+                    </div>
+
+                    <!-- Refund Details Table -->
+                    <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:24px;">
+                        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                            <tr style="background:#f8fafc;">
+                                <td style="padding:14px 20px;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid #e5e7eb;">Description</td>
+                                <td style="padding:14px 20px;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-bottom:1px solid #e5e7eb;">Amount</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:16px 20px;font-size:15px;font-weight:600;color:#111827;border-bottom:1px solid #f3f4f6;">Gown Rental Deposit Refund</td>
+                                <td style="padding:16px 20px;font-size:15px;font-weight:600;color:#111827;text-align:right;border-bottom:1px solid #f3f4f6;">${formattedAmount} VND</td>
+                            </tr>
+                            <tr style="background:#f0fdf4;">
+                                <td style="padding:16px 20px;font-size:14px;font-weight:700;color:#059669;">Total Refunded</td>
+                                <td style="padding:16px 20px;font-size:18px;font-weight:800;color:#059669;text-align:right;">${formattedAmount} VND</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p style="font-size:13px;color:#6b7280;text-align:center;line-height:1.6;margin:0;">
+                        Processed on ${formattedDate}.<br>
+                        If you have any questions, please contact us at <a href="mailto:greenwichvietnamgraduation@gmail.com" style="color:#0052CC;text-decoration:none;font-weight:600;">greenwichvietnamgraduation@gmail.com</a>
+                    </p>
+                `
+            })
+        });
+        return { success: true };
+    } catch (error) {
+        console.error('Gmail API Refund Email Error:', error);
+        return { success: false };
+    }
+};

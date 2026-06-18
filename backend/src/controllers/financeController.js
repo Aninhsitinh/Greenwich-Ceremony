@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { sendRefundEmail } from '../utils/emailService.js';
 
 const prisma = new PrismaClient();
 
@@ -82,7 +83,8 @@ export const processRefund = async (req, res, next) => {
                 isDepositRefunded: true,
                 refundAmount: parseInt(refundAmount) || 0,
                 refundDate: refundDate ? new Date(refundDate) : new Date()
-            }
+            },
+            include: { user: true }
         });
 
         // Emit real-time update
@@ -95,6 +97,16 @@ export const processRefund = async (req, res, next) => {
             io.to('ceremony').emit('finance:refund_processed', {
                 registrationId: registration.id,
                 amount: registration.refundAmount
+            });
+        }
+
+        // Send Email Notification
+        if (registration.user && registration.user.email) {
+            await sendRefundEmail({
+                email: registration.user.email,
+                fullName: registration.user.fullName,
+                amount: registration.refundAmount,
+                studentId: registration.user.studentId
             });
         }
 
@@ -180,6 +192,20 @@ export const bulkProcessRefunds = async (req, res, next) => {
                 });
             });
             io.to('ceremony').emit('finance:bulk_refunds', { count: results.length });
+        }
+
+        // Send Email Notifications
+        for (const reg of registrations) {
+            const updatedReg = results.find(r => r.id === reg.id);
+            if (updatedReg && reg.user && reg.user.email) {
+                // Send email asynchronously without blocking the response
+                sendRefundEmail({
+                    email: reg.user.email,
+                    fullName: reg.user.fullName,
+                    amount: updatedReg.refundAmount,
+                    studentId: reg.user.studentId
+                }).catch(err => console.error('Failed to send refund email:', err));
+            }
         }
 
         res.status(200).json({
