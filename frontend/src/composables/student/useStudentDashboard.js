@@ -532,7 +532,11 @@ export function useStudentDashboard() {
         }
       });
 
-      socketService.on('payment:updated', () => {
+      socketService.on('payment:updated', (data) => {
+        // If payment status changed to 'completed', update the user's journey flag immediately
+        if (data?.status === 'completed') {
+          authStore.user.journeyPaymentCompleted = true;
+        }
         loadDashboardData();
       });
 
@@ -549,6 +553,13 @@ export function useStudentDashboard() {
         loadDashboardData();
       });
 
+      // Real-time seat assignment updates from staff
+      socketService.on('seats:assigned', (data) => {
+        console.log('[Student] Received seats:assigned event:', data);
+        // Reload seat data and dashboard to reflect new assignment
+        loadDashboardData();
+      });
+
       socketService.on('settings:updated', () => {
         loadJourneyProgress();
       });
@@ -558,16 +569,14 @@ export function useStudentDashboard() {
       clearInterval(intervalId);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      const socket = window._ceremonySocket;
-      if (socket) {
-        socket.off('student:registration_updated');
-        socket.off('student:status_updated');
-        socket.off('payment:updated');
-        socket.off('refund:processed');
-        socket.off('student:logistics_updated');
-        socket.off('logistics:collected');
-        socket.off('settings:updated');
-      }
+      socketService.off('student:registration_updated');
+      socketService.off('student:status_updated');
+      socketService.off('payment:updated');
+      socketService.off('refund:processed');
+      socketService.off('student:logistics_updated');
+      socketService.off('logistics:collected');
+      socketService.off('seats:assigned');
+      socketService.off('settings:updated');
     });
   });
 

@@ -65,10 +65,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import socketService from '@/services/socketService';
 import QRCodeStyling from 'qr-code-styling';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
@@ -101,7 +102,7 @@ const isReturned = computed(() => gownRequest.value?.status === 'returned');
 
 const fetchGownStatus = async () => {
   try {
-    const res = await api.get('/gown/my-request');
+    const res = await api.get('/gown-collection/my-collection'); // use the correct endpoint from controller
     if (res.data.success) {
       gownRequest.value = res.data.data.gownCollection;
       if (gownRequest.value && !isReturned.value) {
@@ -160,5 +161,17 @@ const formatDate = (date) => {
   });
 };
 
-onMounted(fetchGownStatus);
+const handleLogisticsUpdate = () => {
+  console.log('[GownReturn] Real-time gown status update received');
+  fetchGownStatus();
+};
+
+onMounted(() => {
+  fetchGownStatus();
+  socketService.on('student:logistics_updated', handleLogisticsUpdate);
+});
+
+onUnmounted(() => {
+  socketService.off('student:logistics_updated', handleLogisticsUpdate);
+});
 </script>

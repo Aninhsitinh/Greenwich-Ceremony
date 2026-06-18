@@ -141,10 +141,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import socketService from '@/services/socketService';
 import InteractiveFloorPlan from '@/components/common/InteractiveFloorPlan.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
@@ -298,7 +299,32 @@ const fetchData = async () => {
   }
 };
 
+// Real-time event handlers
+const handleSeatsAssigned = () => {
+  console.log('[SeatBooking] Real-time seat update received');
+  fetchData();
+};
+
+const handlePaymentUpdated = (data) => {
+  if (data?.status === 'completed') {
+    isPaid.value = true;
+    if (authStore.user) {
+      authStore.user.journeyPaymentCompleted = true;
+    }
+    fetchData();
+  }
+};
+
 onMounted(() => {
   fetchData();
+
+  // Listen for real-time updates
+  socketService.on('seats:assigned', handleSeatsAssigned);
+  socketService.on('payment:updated', handlePaymentUpdated);
+});
+
+onUnmounted(() => {
+  socketService.off('seats:assigned', handleSeatsAssigned);
+  socketService.off('payment:updated', handlePaymentUpdated);
 });
 </script>

@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
+import socketService from '@/services/socketService';
 
 export function useStudentBookingConfirmation() {
   const router = useRouter();
@@ -133,7 +134,7 @@ export function useStudentBookingConfirmation() {
       });
   };
 
-  // Polling logic
+  // Polling logic (fallback for when socket is unreliable)
   let pollingInterval = null;
 
   const startPaymentPolling = () => {
@@ -164,13 +165,49 @@ export function useStudentBookingConfirmation() {
       } catch (err) {
         console.error('Polling error:', err);
       }
-    }, 5000); // check every 5 seconds
+    }, 10000); // Reduced frequency to 10s since we now have real-time socket as primary
   };
 
   const stopPaymentPolling = () => {
     if (pollingInterval) {
       clearInterval(pollingInterval);
       pollingInterval = null;
+    }
+  };
+
+  // Real-time socket handler for instant payment updates
+  const handlePaymentUpdated = async (data) => {
+    console.log('[BookingConfirmation] Real-time payment:updated received:', data);
+    if (data?.status === 'completed') {
+      paymentPending.value = false;
+      paymentCompleted.value = true;
+      transactionId.value = data.transactionId || transactionId.value;
+      paidAmount.value = data.amount || paidAmount.value;
+      receiptUrl.value = data.receiptUrl || receiptUrl.value;
+      localStorage.removeItem('current_txn_id');
+      stopPaymentPolling();
+      // Update auth store
+      if (authStore.user) {
+        authStore.user.journeyPaymentCompleted = true;
+      }
+      // 🎉 Confetti!
+      setTimeout(() => confettiRef.value?.fire(), 300);
+    } else {
+      // Reload data for other status changes (rejected, etc.)
+      await loadBookingData();
+    }
+  };
+
+  // Real-time socket handler for seat assignment updates
+  const handleSeatsAssigned = async () => {
+    console.log('[BookingConfirmation] Real-time seats:assigned received');
+    try {
+      const seatsRes = await api.get('/seats/my-bookings');
+      if (seatsRes.data.success) {
+        seatBookings.value = seatsRes.data.data.bookings || [];
+      }
+    } catch (err) {
+      console.log('Error refreshing seat data');
     }
   };
 
@@ -194,13 +231,19 @@ export function useStudentBookingConfirmation() {
        localStorage.removeItem('current_txn_id');
     }
 
-    // Auto-polling: if payment is pending, check every 5s for staff approval
+    // Register real-time socket listeners (primary update mechanism)
+    socketService.on('payment:updated', handlePaymentUpdated);
+    socketService.on('seats:assigned', handleSeatsAssigned);
+
+    // Auto-polling: if payment is pending, check as fallback in case socket misses it
     if (paymentPending.value) {
       startPaymentPolling();
     }
 
     return () => {
       stopPaymentPolling();
+      socketService.off('payment:updated', handlePaymentUpdated);
+      socketService.off('seats:assigned', handleSeatsAssigned);
     };
   };
 

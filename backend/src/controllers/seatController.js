@@ -339,6 +339,18 @@ export const cancelBooking = async (req, res, next) => {
         invalidateCache('seats:');
         invalidateCache('staff:dashboard_stats');
         invalidateCache('mc:ceremony_overview');
+
+        // Notify the student in real-time
+        const io = req.app.get('io');
+        if (io) {
+            io.to(booking.userId).emit('seats:assigned', {
+                action: 'cancelled',
+                seatNumber: booking.seatNumber,
+                timestamp: new Date()
+            });
+            io.to('seats-live').emit('seats:updated', { action: 'cancel', bookingId: id });
+        }
+
         res.status(200).json(formatResponse(true, 'Booking cancelled successfully'));
     } catch (error) {
         if (error.code === 'P2025') {
@@ -516,6 +528,14 @@ export const staffAssignSeats = async (req, res, next) => {
                 userId,
                 ...results
             });
+            // Notify the student directly so their dashboard/seat page updates in real-time
+            io.to(userId).emit('seats:assigned', {
+                action: 'staff_assign',
+                studentSeat: studentSeatNumber || null,
+                parentSeat1: parentSeat1Number || null,
+                parentSeat2: parentSeat2Number || null,
+                timestamp: new Date()
+            });
         }
 
         res.status(201).json(formatResponse(true, 'Seats assigned successfully', results));
@@ -603,6 +623,21 @@ export const dragMoveSeat = async (req, res, next) => {
                 targetSeat: targetSeatNumber,
                 swappedId: targetBooking?.id || null,
             });
+            // Notify affected student(s) in real-time
+            io.to(sourceBooking.userId).emit('seats:assigned', {
+                action: targetBooking ? 'swap' : 'move',
+                oldSeat: sourceSeatNumber,
+                newSeat: targetSeatNumber,
+                timestamp: new Date()
+            });
+            if (targetBooking && targetBooking.userId !== sourceBooking.userId) {
+                io.to(targetBooking.userId).emit('seats:assigned', {
+                    action: 'swap',
+                    oldSeat: targetSeatNumber,
+                    newSeat: sourceSeatNumber,
+                    timestamp: new Date()
+                });
+            }
         }
 
         res.status(200).json(formatResponse(true,
@@ -656,6 +691,13 @@ export const adminUpdateSeat = async (req, res, next) => {
         if (io) {
             io.to('seats-live').emit('seats:updated', {
                 action: 'admin_update', bookingId: id, newSeatNumber, occupant: updatedBooking.user?.fullName
+            });
+            // Notify the student in real-time
+            io.to(booking.userId).emit('seats:assigned', {
+                action: 'admin_update',
+                oldSeat: booking.seatNumber,
+                newSeat: newSeatNumber,
+                timestamp: new Date()
             });
         }
 
