@@ -69,21 +69,21 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div class="flex gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                 <button v-if="student.status !== 'ready'" @click.stop="updateStudentStatus(student, 'ready')" 
-                        class="p-1.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800/50 transition-colors"
+                        class="p-2.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 dark:text-yellow-400 rounded-xl hover:bg-yellow-200 dark:hover:bg-yellow-800/60 transition-colors shadow-sm"
                         title="Mark as Ready">
-                  <span class="material-symbols-outlined text-sm block">notifications_active</span>
+                  <span class="material-symbols-outlined text-lg block">notifications_active</span>
                 </button>
                 <button v-if="student.status === 'ready'" @click.stop="updateStudentStatus(student, 'waiting')" 
-                        class="p-1.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                        class="p-2.5 bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shadow-sm"
                         title="Revert to Waiting">
-                  <span class="material-symbols-outlined text-sm block">undo</span>
+                  <span class="material-symbols-outlined text-lg block">undo</span>
                 </button>
                 <button @click.stop="updateStudentStatus(student, 'holding')" 
-                        class="p-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-800/50 transition-colors"
+                        class="p-2.5 bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-xl hover:bg-purple-200 dark:hover:bg-purple-800/60 transition-colors shadow-sm"
                         title="Move to Holding Room">
-                  <span class="material-symbols-outlined text-sm block">pause_circle</span>
+                  <span class="material-symbols-outlined text-lg block">pause_circle</span>
                 </button>
               </div>
             </div>
@@ -125,11 +125,11 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div class="flex gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                 <button @click.stop="updateStudentStatus(student, 'waiting')" 
-                        class="p-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors"
+                        class="p-2.5 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl hover:bg-blue-200 dark:hover:bg-blue-800/60 transition-colors shadow-sm"
                         title="Return to Active Queue">
-                  <span class="material-symbols-outlined text-sm block">play_arrow</span>
+                  <span class="material-symbols-outlined text-lg block">play_arrow</span>
                 </button>
               </div>
             </div>
