@@ -32,10 +32,25 @@
       
       <!-- Column 1: Active Queue -->
       <div class="flex flex-col bg-gray-50/30 dark:bg-gray-800/30 rounded-2xl p-4 border border-gray-100 dark:border-gray-700/50">
-        <h4 class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-1.5 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-[#003087] dark:bg-blue-500 animate-pulse"></span>
-          {{ $t('staff.active_queue', 'Active Queue') }} ({{ activeList.length }})
-        </h4>
+        <div class="flex flex-col mb-3 shrink-0">
+          <h4 class="text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400 flex items-center gap-1.5 mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#003087] dark:bg-blue-500 animate-pulse"></span>
+            {{ $t('staff.active_queue', 'Active Queue') }} ({{ activeList.length }})
+          </h4>
+          
+          <!-- Bulk Row Ready Buttons -->
+          <div v-if="activeRowsWaiting.length > 0" class="flex flex-wrap gap-2 items-center bg-yellow-500/5 p-2 rounded-xl border border-yellow-500/20">
+            <span class="text-[10px] font-bold text-yellow-600 dark:text-yellow-400 uppercase flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs">done_all</span> Mark Row Ready:
+            </span>
+            <button v-for="row in activeRowsWaiting" :key="row" 
+                    @click="markRowReady(row)"
+                    class="px-2 py-1 bg-yellow-100 hover:bg-yellow-400 dark:bg-yellow-900/40 dark:hover:bg-yellow-600 text-yellow-700 dark:text-yellow-300 hover:text-white text-[10px] font-black rounded-lg transition-colors shadow-sm"
+                    :title="`Mark all waiting students in row ${row} as ready`">
+              {{ row }}
+            </button>
+          </div>
+        </div>
         
         <draggable 
           v-model="activeList"
@@ -61,6 +76,7 @@
                 <p class="text-gray-900 dark:text-white text-xs font-black truncate">{{ student.studentName }}</p>
                 <div class="flex items-center gap-1.5 mt-0.5">
                   <p class="text-gray-500 text-[9px] font-bold uppercase tracking-tighter truncate">{{ student.major }}</p>
+                  <span v-if="student.seatNumber" class="text-gray-400 text-[9px] font-mono border border-gray-200 dark:border-gray-700 rounded px-1">{{ student.seatNumber }}</span>
                   <span class="px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-widest"
                         :class="student.status === 'ready' ? 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'">
                     {{ student.status }}
@@ -245,6 +261,51 @@ const updateStudentStatus = async (student, newStatus) => {
   } catch (err) {
     console.error('Failed to update status', err);
     emit('sync'); // Revert optimistic update on error
+  }
+};
+
+const getRowFromSeat = (seatNumber) => {
+  if (!seatNumber) return null;
+  // Extract alphabetic characters or alphanumeric prefix before the final digits
+  // e.g. "CL-A1" -> "CL-A", "B12" -> "B", "VIP-1" -> "VIP-"
+  const match = seatNumber.match(/^([A-Za-z-]+)/);
+  return match ? match[1] : null;
+};
+
+const activeRowsWaiting = computed(() => {
+  const rows = new Set();
+  activeList.value.forEach(s => {
+    if (s.status === 'waiting') {
+      const row = getRowFromSeat(s.seatNumber);
+      if (row) rows.add(row);
+    }
+  });
+  return Array.from(rows).sort();
+});
+
+const markRowReady = async (rowName) => {
+  const studentsInRow = activeList.value.filter(s => s.status === 'waiting' && getRowFromSeat(s.seatNumber) === rowName);
+  if (studentsInRow.length === 0) return;
+
+  // Optimistic UI
+  const updatedList = [...props.waitingList];
+  studentsInRow.forEach(student => {
+    const index = updatedList.findIndex(s => s.id === student.id);
+    if (index !== -1) {
+      updatedList[index] = { ...updatedList[index], status: 'ready' };
+    }
+  });
+  emit('update:waitingList', updatedList);
+
+  // Send API requests concurrently
+  try {
+    await Promise.all(studentsInRow.map(student => 
+      api.patch(`/mc/queue/${student.id}/status`, { status: 'ready' })
+    ));
+    emit('sync');
+  } catch (error) {
+    console.error(`Failed to update row ${rowName} status`, error);
+    emit('sync'); // revert
   }
 };
 </script>

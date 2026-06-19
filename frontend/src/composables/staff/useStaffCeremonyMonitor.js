@@ -80,8 +80,9 @@ export function useStaffCeremonyMonitor() {
           .filter(q => q.status === 'waiting' || q.status === 'ready' || q.status === 'holding')
           .map(q => ({
             id: q.id,
-            studentName: q.user.fullName,
-            major: q.user.major,
+            studentName: q.user?.fullName,
+            major: q.user?.major,
+            seatNumber: q.user?.seatBookings?.[0]?.seatNumber || null,
             queueNumber: q.queueNumber,
             status: q.status
           }))
@@ -210,6 +211,7 @@ export function useStaffCeremonyMonitor() {
             id: data.queueId,
             studentName: data.studentName,
             major: data.major,
+            seatNumber: data.seatNumber || null,
             queueNumber: data.queueNumber,
             status: data.status
           });
