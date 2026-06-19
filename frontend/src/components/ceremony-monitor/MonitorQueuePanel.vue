@@ -67,6 +67,25 @@
                   </span>
                 </div>
               </div>
+
+              <!-- Action Buttons -->
+              <div class="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button v-if="student.status !== 'ready'" @click.stop="updateStudentStatus(student, 'ready')" 
+                        class="p-1.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800/50 transition-colors"
+                        title="Mark as Ready">
+                  <span class="material-symbols-outlined text-sm block">notifications_active</span>
+                </button>
+                <button v-if="student.status === 'ready'" @click.stop="updateStudentStatus(student, 'waiting')" 
+                        class="p-1.5 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                        title="Revert to Waiting">
+                  <span class="material-symbols-outlined text-sm block">undo</span>
+                </button>
+                <button @click.stop="updateStudentStatus(student, 'holding')" 
+                        class="p-1.5 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-800/50 transition-colors"
+                        title="Move to Holding Room">
+                  <span class="material-symbols-outlined text-sm block">pause_circle</span>
+                </button>
+              </div>
             </div>
           </template>
         </draggable>
@@ -103,6 +122,15 @@
                   <p class="text-gray-500 text-[9px] font-bold uppercase tracking-tighter truncate">{{ student.major }}</p>
                   <span class="text-purple-600 dark:text-purple-400 text-[8px] font-black uppercase tracking-widest">{{ $t('staff.late_restroom', 'Late/Restroom') }}</span>
                 </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button @click.stop="updateStudentStatus(student, 'waiting')" 
+                        class="p-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800/50 transition-colors"
+                        title="Return to Active Queue">
+                  <span class="material-symbols-outlined text-sm block">play_arrow</span>
+                </button>
               </div>
             </div>
           </template>
@@ -198,6 +226,25 @@ const onHoldingListChange = (evt) => {
   }
   if (evt.added || evt.moved) {
     emit('reorder');
+  }
+};
+
+const updateStudentStatus = async (student, newStatus) => {
+  try {
+    // Optimistic update
+    const index = props.waitingList.findIndex(s => s.id === student.id);
+    if (index !== -1) {
+      const updatedList = [...props.waitingList];
+      updatedList[index] = { ...updatedList[index], status: newStatus };
+      emit('update:waitingList', updatedList);
+    }
+    
+    await api.patch(`/mc/queue/${student.id}/status`, { status: newStatus });
+    // Emit sync to fetch real sequence numbering from backend
+    emit('sync');
+  } catch (err) {
+    console.error('Failed to update status', err);
+    emit('sync'); // Revert optimistic update on error
   }
 };
 </script>

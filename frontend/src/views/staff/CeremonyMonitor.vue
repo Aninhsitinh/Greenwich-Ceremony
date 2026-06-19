@@ -42,7 +42,7 @@
         </div>
 
         <!-- Queue Activity & Waiting List Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 gap-6">
           <!-- Waiting List Panel -->
           <MonitorQueuePanel
             v-model:waitingList="displayedWaitingList"
@@ -52,16 +52,6 @@
             :isFocusMode="isFocusMode"
             @sync="fetchQueue"
             @reorder="onQueueReorder"
-          />
-
-          <!-- Queue Activity Log -->
-          <MonitorLogPanel
-            :activityLog="activityLog"
-            :isFocusMode="isFocusMode"
-            :statusDot="statusDot"
-            :statusBadge="statusBadge"
-            :statusLabel="statusLabel"
-            :formatTS="formatTS"
           />
         </div>
       </div>
@@ -77,7 +67,6 @@ import MonitorHeader from '@/components/ceremony-monitor/MonitorHeader.vue';
 import MonitorStagePanel from '@/components/ceremony-monitor/MonitorStagePanel.vue';
 import MonitorCheckinsPanel from '@/components/ceremony-monitor/MonitorCheckinsPanel.vue';
 import MonitorQueuePanel from '@/components/ceremony-monitor/MonitorQueuePanel.vue';
-import MonitorLogPanel from '@/components/ceremony-monitor/MonitorLogPanel.vue';
 
 const {
   navigation,

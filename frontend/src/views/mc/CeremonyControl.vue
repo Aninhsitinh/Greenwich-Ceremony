@@ -86,8 +86,8 @@
       </div>
     </div>
 
-    <!-- 4-Column Queue Board with Glassmorphism Panels -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- 2-Column Queue Board with Glassmorphism Panels -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
       <!-- Ready Column -->
       <div class="bg-slate-900/50 border border-orange-500/20 rounded-2xl flex flex-col shadow-xl backdrop-blur-md">
@@ -116,98 +116,12 @@
                   <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
                 </div>
                 <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
-                <div class="flex gap-2">
+                <div class="flex gap-2 mt-3">
                   <button @click="updateStatus(item, 'on_stage')" :disabled="!!onStageStudent"
-                    class="flex-1 py-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-30 disabled:cursor-not-allowed text-slate-950 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1 shadow-[0_0_10px_rgba(249,115,22,0.15)] btn-ripple">
-                    <span class="material-symbols-outlined text-xs font-bold">mic</span> {{ $t('mc.call_btn', 'Call') }}
-                  </button>
-                  <button @click="updateStatus(item, 'holding')"
-                    class="px-2.5 py-2 bg-slate-900 border border-slate-800 text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center btn-ripple"
-                    title="Hold student">
-                    <span class="material-symbols-outlined text-sm">pause_circle</span>
+                    class="flex-1 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 disabled:opacity-30 disabled:cursor-not-allowed text-slate-950 text-sm font-black rounded-xl transition-all flex items-center justify-center gap-1 shadow-[0_0_15px_rgba(249,115,22,0.2)] btn-ripple">
+                    <span class="material-symbols-outlined text-sm font-bold">mic</span> {{ $t('mc.call_btn', 'Call to Stage') }}
                   </button>
                 </div>
-              </div>
-            </template>
-          </draggable>
-        </div>
-      </div>
-
-      <!-- Waiting Column -->
-      <div class="bg-slate-900/50 border border-blue-500/20 rounded-2xl flex flex-col shadow-xl backdrop-blur-md">
-        <div class="flex items-center justify-between px-4 py-3.5 border-b border-blue-500/10 bg-gradient-to-r from-blue-500/5 to-transparent">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-blue-400 rounded-full shadow-[0_0_8px_#3b82f6]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.waiting', 'Waiting') }}</span>
-          </div>
-          <span class="bg-blue-500/20 text-blue-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ waitingList.length }}</span>
-        </div>
-        <div class="flex-1 overflow-y-auto max-h-[420px] divide-y divide-slate-800/40 p-2 space-y-2">
-          <div v-if="waitingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.empty_queue', 'Queue is empty') }}</div>
-          <draggable 
-            v-else
-            v-model="waitingList" 
-            group="waitingQueue" 
-            item-key="id" 
-            @end="onQueueReorder"
-            ghost-class="opacity-40"
-          >
-            <template #item="{ element: item }">
-              <div class="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl cursor-grab active:cursor-grabbing hover:border-blue-500/30 transition-all hover:bg-slate-900/40">
-                <div class="flex items-center gap-2 mb-1.5">
-                  <span class="material-symbols-outlined text-slate-600 text-sm">drag_indicator</span>
-                  <span class="text-blue-400 font-mono text-xs font-black">#{{ item.queueNumber }}</span>
-                  <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
-                </div>
-                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
-                <div class="flex gap-2">
-                  <button @click="updateStatus(item, 'ready')"
-                    class="flex-1 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-slate-950 text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-1 btn-ripple">
-                    <span class="material-symbols-outlined text-xs font-bold">notifications_active</span> {{ $t('mc.ready', 'Ready') }}
-                  </button>
-                  <button @click="updateStatus(item, 'holding')"
-                    class="px-2.5 py-2 bg-slate-900 border border-slate-800 text-indigo-400 hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-center btn-ripple"
-                    title="Hold student">
-                    <span class="material-symbols-outlined text-sm">pause_circle</span>
-                  </button>
-                </div>
-              </div>
-            </template>
-          </draggable>
-        </div>
-      </div>
-
-      <!-- Holding Column -->
-      <div class="bg-slate-900/50 border border-purple-500/20 rounded-2xl flex flex-col shadow-xl backdrop-blur-md">
-        <div class="flex items-center justify-between px-4 py-3.5 border-b border-purple-500/10 bg-gradient-to-r from-purple-500/5 to-transparent">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 bg-purple-400 rounded-full shadow-[0_0_8px_#a855f7]"></span>
-            <span class="text-slate-100 text-sm font-black uppercase tracking-wider">{{ $t('mc.holding_room', 'Holding Room') }}</span>
-          </div>
-          <span class="bg-purple-500/20 text-purple-400 text-xs px-2.5 py-0.5 rounded-full font-mono">{{ holdingList.length }}</span>
-        </div>
-        <div class="flex-1 overflow-y-auto max-h-[420px] divide-y divide-slate-800/40 p-2 space-y-2">
-          <div v-if="holdingList.length === 0" class="text-center text-slate-500 text-xs py-12 italic">{{ $t('mc.empty_holding', 'Holding room is empty') }}</div>
-          <draggable 
-            v-else
-            v-model="holdingList" 
-            group="holdingQueue" 
-            item-key="id" 
-            @end="onQueueReorder"
-            ghost-class="opacity-40"
-          >
-            <template #item="{ element: item }">
-              <div class="p-3 bg-slate-950/60 border border-slate-800/80 rounded-xl cursor-grab active:cursor-grabbing hover:border-purple-500/30 transition-all hover:bg-slate-900/40">
-                <div class="flex items-center gap-2 mb-1.5">
-                  <span class="material-symbols-outlined text-slate-600 text-sm">drag_indicator</span>
-                  <span class="text-purple-400 font-mono text-xs font-black">#{{ item.queueNumber }}</span>
-                  <span class="text-slate-200 text-sm font-bold flex-1 truncate">{{ item.user?.fullName }}</span>
-                </div>
-                <p class="text-slate-500 text-xs mb-3 truncate ml-6">{{ item.major }} · {{ $t('mc.seat', 'Seat') }} {{ item.user?.seatBookings?.[0]?.seatNumber || 'N/A' }}</p>
-                <button @click="updateStatus(item, 'waiting')"
-                  class="w-full py-2 bg-gradient-to-r from-purple-500 to-purple-650 hover:from-purple-400 hover:to-purple-500 text-slate-950 text-xs font-black rounded-lg transition-colors flex items-center justify-center gap-1 btn-ripple">
-                  <span class="material-symbols-outlined text-xs font-bold">play_arrow</span> {{ $t('mc.return_queue', 'Return to Queue') }}
-                </button>
               </div>
             </template>
           </draggable>
