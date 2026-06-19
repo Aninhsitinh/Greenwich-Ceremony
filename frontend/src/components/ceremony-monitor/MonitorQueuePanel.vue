@@ -62,22 +62,22 @@
         >
           <template #item="{ element: student }">
             <div 
-              class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-gray-200/50 dark:border-white/5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
+              class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-gray-200/50 dark:border-white/5 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
               :class="student.status === 'ready' ? 'neon-glow-warning bg-yellow-500/5' : ''">
               
-              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-[#003087] dark:group-hover:text-blue-400 transition-colors hidden sm:block">drag_indicator</span>
+              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-[#003087] dark:group-hover:text-blue-400 transition-colors hidden lg:block">drag_indicator</span>
               
-              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white text-[10px] sm:text-xs font-black shrink-0 shadow-sm"
+              <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center text-white text-[10px] lg:text-xs font-black shrink-0 shadow-sm"
                    :class="student.status === 'ready' ? 'bg-gradient-to-br from-yellow-400 to-orange-500' : 'bg-gradient-to-br from-gray-400 to-gray-500'">
                 #{{ student.queueNumber }}
               </div>
               
               <div class="flex-1 min-w-0">
-                <p class="text-gray-900 dark:text-white text-[11px] sm:text-xs font-black truncate">{{ student.studentName }}</p>
-                <div class="flex items-center gap-1 mt-0.5">
+                <p class="text-gray-900 dark:text-white text-[11px] lg:text-xs font-black truncate">{{ student.studentName }}</p>
+                <div class="flex flex-wrap items-center gap-1 mt-0.5">
                   <p class="text-gray-500 text-[8px] font-bold uppercase tracking-tighter truncate">{{ student.major }}</p>
-                  <span v-if="student.seatNumber" class="text-gray-400 text-[8px] font-mono border border-gray-200 dark:border-gray-700 rounded px-0.5 sm:px-1">{{ student.seatNumber }}</span>
-                  <span class="px-1 py-0.5 rounded text-[7px] sm:text-[8px] font-black uppercase tracking-widest shrink-0"
+                  <span v-if="student.seatNumber" class="text-gray-400 text-[8px] font-mono border border-gray-200 dark:border-gray-700 rounded px-0.5 lg:px-1">{{ student.seatNumber }}</span>
+                  <span class="px-1 py-0.5 rounded text-[7px] lg:text-[8px] font-black uppercase tracking-widest shrink-0"
                         :class="student.status === 'ready' ? 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'">
                     {{ student.status }}
                   </span>
@@ -85,21 +85,21 @@
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex gap-1 sm:gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+              <div class="flex gap-1 lg:gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                 <button v-if="student.status !== 'ready'" @click.stop="updateStudentStatus(student, 'ready')" 
-                        class="p-1.5 sm:p-2.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 dark:text-yellow-400 rounded-lg sm:rounded-xl hover:bg-yellow-200 dark:hover:bg-yellow-800/60 transition-colors shadow-sm"
+                        class="p-1.5 lg:p-2.5 bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 dark:text-yellow-400 rounded-lg lg:rounded-xl hover:bg-yellow-200 dark:hover:bg-yellow-800/60 transition-colors shadow-sm"
                         title="Mark as Ready">
-                  <span class="material-symbols-outlined text-base sm:text-lg block">notifications_active</span>
+                  <span class="material-symbols-outlined text-base lg:text-lg block">notifications_active</span>
                 </button>
                 <button v-if="student.status === 'ready'" @click.stop="updateStudentStatus(student, 'waiting')" 
-                        class="p-1.5 sm:p-2.5 bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 rounded-lg sm:rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shadow-sm"
+                        class="p-1.5 lg:p-2.5 bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 rounded-lg lg:rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shadow-sm"
                         title="Revert to Waiting">
-                  <span class="material-symbols-outlined text-base sm:text-lg block">undo</span>
+                  <span class="material-symbols-outlined text-base lg:text-lg block">undo</span>
                 </button>
                 <button @click.stop="updateStudentStatus(student, 'holding')" 
-                        class="p-1.5 sm:p-2.5 bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-lg sm:rounded-xl hover:bg-purple-200 dark:hover:bg-purple-800/60 transition-colors shadow-sm"
+                        class="p-1.5 lg:p-2.5 bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-lg lg:rounded-xl hover:bg-purple-200 dark:hover:bg-purple-800/60 transition-colors shadow-sm"
                         title="Move to Holding Room">
-                  <span class="material-symbols-outlined text-base sm:text-lg block">pause_circle</span>
+                  <span class="material-symbols-outlined text-base lg:text-lg block">pause_circle</span>
                 </button>
               </div>
             </div>
@@ -124,28 +124,28 @@
         >
           <template #item="{ element: student }">
             <div 
-              class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-purple-100/20 dark:border-purple-500/10 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
+              class="flex items-center gap-2 lg:gap-3 p-2 lg:p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-purple-100/20 dark:border-purple-500/10 backdrop-blur-sm transition-all duration-300 hover:scale-[1.01] hover:shadow-sm group cursor-move hover:bg-white/80 dark:hover:bg-white/10"
             >
-              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-purple-500 transition-colors hidden sm:block">drag_indicator</span>
+              <span class="material-symbols-outlined text-gray-400 cursor-grab active:cursor-grabbing text-sm shrink-0 group-hover:text-purple-500 transition-colors hidden lg:block">drag_indicator</span>
               
-              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white text-[10px] sm:text-xs font-black shrink-0 shadow-sm bg-gradient-to-br from-purple-500 to-indigo-600">
+              <div class="w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center text-white text-[10px] lg:text-xs font-black shrink-0 shadow-sm bg-gradient-to-br from-purple-500 to-indigo-600">
                 #{{ student.queueNumber }}
               </div>
               
               <div class="flex-1 min-w-0">
-                <p class="text-gray-900 dark:text-white text-[11px] sm:text-xs font-black truncate">{{ student.studentName }}</p>
-                <div class="flex items-center gap-1 mt-0.5">
+                <p class="text-gray-900 dark:text-white text-[11px] lg:text-xs font-black truncate">{{ student.studentName }}</p>
+                <div class="flex flex-wrap items-center gap-1 mt-0.5">
                   <p class="text-gray-500 text-[8px] font-bold uppercase tracking-tighter truncate">{{ student.major }}</p>
-                  <span class="text-purple-600 dark:text-purple-400 text-[7px] sm:text-[8px] font-black uppercase tracking-widest shrink-0">{{ $t('staff.late_restroom', 'Late/Restroom') }}</span>
+                  <span class="text-purple-600 dark:text-purple-400 text-[7px] lg:text-[8px] font-black uppercase tracking-widest shrink-0">{{ $t('staff.late_restroom', 'Late/Restroom') }}</span>
                 </div>
               </div>
 
               <!-- Action Buttons -->
-              <div class="flex gap-1 sm:gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+              <div class="flex gap-1 lg:gap-2 shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                 <button @click.stop="updateStudentStatus(student, 'waiting')" 
-                        class="p-1.5 sm:p-2.5 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg sm:rounded-xl hover:bg-blue-200 dark:hover:bg-blue-800/60 transition-colors shadow-sm"
+                        class="p-1.5 lg:p-2.5 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-lg lg:rounded-xl hover:bg-blue-200 dark:hover:bg-blue-800/60 transition-colors shadow-sm"
                         title="Return to Active Queue">
-                  <span class="material-symbols-outlined text-base sm:text-lg block">play_arrow</span>
+                  <span class="material-symbols-outlined text-base lg:text-lg block">play_arrow</span>
                 </button>
               </div>
             </div>
