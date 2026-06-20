@@ -40,14 +40,14 @@
         <!-- ── Seat List ── -->
         <div v-if="myBookings.length > 0" class="space-y-6">
 
-          <!-- Interactive Floor Plan -->
+          <!-- Venue Seat Map -->
           <div class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden transition-all duration-500 hover:shadow-[0_12px_40px_rgb(0,0,0,0.08)] dark:hover:shadow-[0_25px_60px_rgba(0,0,0,0.4)]">
             <div class="px-6 py-5 border-b border-gray-200/50 dark:border-white/10 flex justify-between items-center bg-white/40 dark:bg-white/5 backdrop-blur-xl relative overflow-hidden">
                <!-- Subtle glow line at top -->
                <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-blue-500/30 to-transparent"></div>
                <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-[0.2em] flex items-center gap-2">
-                 <span class="material-symbols-outlined text-[#003087] dark:text-blue-400 text-lg">dashboard</span>
-                 {{ $t('student.seat_booking_view.interactive_floor_plan') }}
+                 <span class="material-symbols-outlined text-[#003087] dark:text-blue-400 text-lg">map</span>
+                 {{ $t('student.seat_booking_view.venue_seat_map', 'Venue Seat Map') }}
                </h3>
                <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-500/10 border border-blue-100 dark:border-blue-500/20 shadow-inner">
                  <span class="w-1.5 h-1.5 rounded-full bg-[#003087] dark:bg-blue-400 animate-ping absolute"></span>
@@ -55,8 +55,13 @@
                  <span class="text-[9px] font-black text-[#003087] dark:text-blue-300 uppercase tracking-widest">{{ $t('student.seat_booking_view.live_view') }}</span>
                </div>
             </div>
-            <div class="p-2 sm:p-4 bg-white/30 dark:bg-black/20">
-              <InteractiveFloorPlan :my-seats="myBookings" />
+            <div class="p-2 sm:p-4 bg-white/30 dark:bg-black/20 overflow-x-auto">
+              <VenueSeatMap 
+                :sections="mapSections"
+                :zoom="0.85"
+                :highlightSeatNumbers="highlightSeatNumbers"
+                :readonly="true"
+              />
             </div>
           </div>
 
@@ -146,13 +151,14 @@ import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 import socketService from '@/services/socketService';
-import InteractiveFloorPlan from '@/components/common/InteractiveFloorPlan.vue';
+import VenueSeatMap from '@/components/seat/VenueSeatMap.vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const { t } = useI18n();
 const authStore = useAuthStore();
 const loading = ref(true);
 const myBookings = ref([]);
+const allOccupiedSeats = ref([]);
 const isPaid = ref(false);
 const registration = ref(null);
 
@@ -176,6 +182,31 @@ const bottomNavigation = computed(() => [
 
 const studentSeat = computed(() => myBookings.value.find(b => b.seatType === 'student'));
 const parentSeats = computed(() => myBookings.value.filter(b => b.seatType === 'guest'));
+
+const highlightSeatNumbers = computed(() => myBookings.value.map(b => b.seatNumber));
+
+const mapSections = computed(() => {
+  const sectionMap = {};
+  allOccupiedSeats.value.forEach(seat => {
+    const sectionName = seat.seatNumber.split('-')[0] || 'General';
+    if (!sectionMap[sectionName]) {
+      sectionMap[sectionName] = [];
+    }
+    sectionMap[sectionName].push({
+      id: seat.id,
+      number: seat.seatNumber,
+      status: 'booked',
+      seatType: seat.seatType,
+      guestName: seat.occupant
+    });
+  });
+
+  return Object.entries(sectionMap).map(([name, seats]) => ({
+    name: `Section ${name}`,
+    columns: Math.min(Math.max(seats.length, 5), 15),
+    seats
+  }));
+});
 
 // Parents registered but not yet assigned seats
 const unassignedParents = computed(() => {
@@ -227,6 +258,9 @@ const fetchData = async () => {
     if (cache.seats) {
       myBookings.value = cache.seats || [];
     }
+    if (cache.allOccupiedSeats) {
+      allOccupiedSeats.value = cache.allOccupiedSeats || [];
+    }
     if (cache.registration) {
       registration.value = cache.registration;
     }
@@ -244,8 +278,9 @@ const fetchData = async () => {
   }
 
   try {
-    const [bookingRes, regRes, userRes] = await Promise.all([
+    const [bookingRes, allSeatsRes, regRes, userRes] = await Promise.all([
       api.get('/seats/my-bookings'),
+      api.get('/seats'),
       api.get('/registrations/me').catch(e => e.response?.status === 404 ? { is404: true } : null),
       api.get('/auth/me').catch(() => null),
     ]);
@@ -255,6 +290,15 @@ const fetchData = async () => {
       if (cachedDashboard) {
         const cache = JSON.parse(cachedDashboard);
         cache.seats = myBookings.value;
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
+    }
+
+    if (allSeatsRes?.data?.success) {
+      allOccupiedSeats.value = allSeatsRes.data.data.bookedSeats || [];
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.allOccupiedSeats = allOccupiedSeats.value;
         localStorage.setItem('offline_dashboard', JSON.stringify(cache));
       }
     }

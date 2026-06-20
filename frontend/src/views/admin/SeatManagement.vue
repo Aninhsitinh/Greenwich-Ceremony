@@ -88,80 +88,13 @@
         </div>
 
         <!-- Seat Map Content -->
-        <div v-else class="overflow-auto p-6" style="max-height: 60vh;">
-          <div :style="`transform: scale(${zoom}); transform-origin: top center; transition: transform 0.2s ease;`">
-
-            <!-- Stage -->
-            <div class="mb-8">
-              <div class="bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#003087] text-white text-center py-4 rounded-2xl shadow-navy-lg relative overflow-hidden">
-                <div class="absolute inset-0 bg-white/5"></div>
-                <span class="material-symbols-outlined text-4xl mb-1 opacity-80 block">stage</span>
-                <p class="font-black text-lg tracking-[0.25em] uppercase">Stage / Podium</p>
-              </div>
-              <!-- Stage connector arrows -->
-              <div class="flex justify-center mt-2 mb-1">
-                <div class="flex gap-6 text-[#003087]/40 dark:text-blue-600/40">
-                  <span class="material-symbols-outlined">arrow_downward</span>
-                  <span class="material-symbols-outlined">arrow_downward</span>
-                  <span class="material-symbols-outlined">arrow_downward</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sections -->
-            <div v-if="sections.length === 0" class="text-center py-10 text-gray-400">
-              <span class="material-symbols-outlined text-5xl block mb-2">event_seat</span>
-              <p class="font-semibold">No seat data available</p>
-              <p class="text-sm mt-1">Add seat bookings to see the map</p>
-            </div>
-
-            <div v-else class="space-y-6">
-              <div v-for="section in sections" :key="section.name" class="relative">
-                <!-- Section Label -->
-                <div class="flex items-center gap-3 mb-3">
-                  <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>
-                  <span class="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full">
-                    {{ section.name }} · {{ section.seats.length }} seats
-                  </span>
-                  <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>
-                </div>
-
-                <!-- Seat Grid -->
-                <div class="grid gap-1.5 mx-auto" :style="{ gridTemplateColumns: `repeat(${section.columns}, minmax(0, 1fr))`, maxWidth: `${section.columns * 42}px` }">
-                  <div
-                    v-for="seat in section.seats"
-                    :key="seat.id"
-                    @click="selectSeat(seat)"
-                    :title="seat.status === 'booked' ? `${seat.guestName || seat.studentName || 'Occupied'}` : `Seat ${seat.number} — Available`"
-                    :class="[
-                      'aspect-square rounded-lg flex flex-col items-center justify-center text-[9px] font-bold transition-all duration-200 cursor-pointer relative group',
-                      seat.status === 'booked'
-                        ? 'bg-[#003087] text-white shadow-sm cursor-default'
-                        : seat.status === 'reserved'
-                        ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-2 border-amber-400 hover:scale-105'
-                        : selectedSeat?.id === seat.id
-                        ? 'bg-gradient-to-br from-[#003087] to-[#0052CC] text-white scale-110 shadow-navy ring-2 ring-[#003087]/50'
-                        : 'bg-gray-100 dark:bg-gray-700/60 text-gray-500 dark:text-gray-400 hover:bg-[#003087]/10 hover:text-[#003087] dark:hover:bg-blue-900/30 dark:hover:text-blue-400 hover:scale-105 border border-transparent hover:border-[#003087]/30'
-                    ]"
-                  >
-                    <span class="material-symbols-outlined text-[14px] leading-none">
-                      {{ seat.status === 'booked' ? 'person' : 'event_seat' }}
-                    </span>
-                    <span class="mt-0.5 leading-none">{{ seat.number }}</span>
-
-                    <!-- Tooltip on hover for booked seats -->
-                    <div v-if="seat.status === 'booked'" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
-                      <div class="bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap shadow-xl">
-                        {{ seat.guestName || seat.studentName || 'Occupied' }}
-                        <div class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <VenueSeatMap 
+          v-else
+          :sections="sections"
+          :zoom="zoom"
+          :selectedSeatId="selectedSeat?.id"
+          @select-seat="selectSeat"
+        />
 
         <!-- Selected Seat Info Bar -->
         <transition name="fade-up">
@@ -306,6 +239,7 @@ import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
 const { navigation, bottomNavigation } = useAdminNavigation();
 import { useAdminSeats } from '@/composables/admin/useAdminSeats';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import VenueSeatMap from '@/components/seat/VenueSeatMap.vue';
 
 const {
   loading,
