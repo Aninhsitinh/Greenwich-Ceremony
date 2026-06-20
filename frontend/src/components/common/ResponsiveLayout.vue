@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen overflow-hidden bg-[#f4f7fb] dark:bg-[#030712] lg:p-4 lg:gap-4 transition-colors duration-500 relative">
+  <div class="flex h-screen overflow-hidden bg-[#f4f7fb] dark:bg-[#030712] xl:p-4 xl:gap-4 transition-colors duration-500 relative">
     <!-- Role-based glowing background mesh for dark mode -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none z-0 hidden dark:block">
        <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full blur-[120px] opacity-20 mix-blend-screen transition-colors duration-1000" :class="roleAccentColor"></div>
@@ -7,7 +7,7 @@
     </div>
 
     <!-- Desktop Sidebar -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-72 xl:w-80 bg-white/70 dark:bg-white/5 backdrop-blur-3xl border border-white/20 dark:border-white/10 lg:rounded-[2rem] relative z-10 transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden">
+    <aside class="hidden xl:flex xl:flex-col xl:w-80 bg-white/70 dark:bg-white/5 backdrop-blur-3xl border border-white/20 dark:border-white/10 xl:rounded-[2rem] relative z-10 transition-colors shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl overflow-hidden">
       <!-- Logo -->
       <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100 dark:border-gray-800">
             <img 
@@ -80,16 +80,16 @@
     </aside>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col overflow-hidden relative lg:bg-white/40 lg:dark:bg-white/[0.02] lg:backdrop-blur-xl lg:border lg:border-white/20 lg:dark:border-white/5 lg:rounded-[2rem] lg:shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl">
+    <div class="flex-1 flex flex-col overflow-hidden relative xl:bg-white/40 xl:dark:bg-white/[0.02] xl:backdrop-blur-xl xl:border xl:border-white/20 xl:dark:border-white/5 xl:rounded-[2rem] xl:shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-2xl">
       <!-- Desktop Header -->
-      <header :class="['hidden lg:flex justify-end w-full z-40 px-8 py-4 items-center gap-4 border-b border-gray-200/30 dark:border-white/5', desktopHeaderClass]">
+      <header :class="['hidden xl:flex justify-end w-full z-40 px-8 py-4 items-center gap-4 border-b border-gray-200/30 dark:border-white/5', desktopHeaderClass]">
         <ThemeSwitcher />
         <LanguageSwitcher />
         <NotificationBell v-if="showNotifications" />
       </header>
 
       <!-- Mobile Header -->
-      <header class="lg:hidden sticky top-0 z-40 flex items-center bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-b border-gray-200/40 dark:border-white/5 px-3 py-2.5 transition-colors shadow-sm">
+      <header class="xl:hidden sticky top-0 z-40 flex items-center bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-b border-gray-200/40 dark:border-white/5 px-3 py-2.5 transition-colors shadow-sm">
         <button @click="openBottomSheet" class="mr-3 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
           <span class="material-symbols-outlined text-gray-600 dark:text-gray-300">menu</span>
         </button>
@@ -116,12 +116,12 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto scrollbar-mobile-hide lg:custom-scrollbar main-content-wrapper">
+      <main class="flex-1 overflow-y-auto scrollbar-mobile-hide xl:custom-scrollbar main-content-wrapper">
         <slot></slot>
       </main>
 
       <!-- Mobile Bottom Navigation Bar -->
-      <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-t border-gray-200/40 dark:border-white/5 transition-all duration-300" style="padding-bottom: env(safe-area-inset-bottom)">
+      <nav class="xl:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-gray-900/60 backdrop-blur-2xl border-t border-gray-200/40 dark:border-white/5 transition-all duration-300" style="padding-bottom: env(safe-area-inset-bottom)">
         <div class="flex items-center justify-around px-2 py-1.5">
           <router-link
             v-for="item in processedBottomNavigation"
@@ -156,7 +156,7 @@
     <transition name="sheet-backdrop">
       <div
         v-if="bottomSheetOpen"
-        class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+        class="xl:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
         @click="closeBottomSheet"
       ></div>
     </transition>
@@ -165,7 +165,7 @@
     <transition name="sheet-slide">
       <div
         v-if="bottomSheetOpen"
-        class="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-gray-200/50 dark:border-white/10 shadow-2xl overflow-hidden"
+        class="xl:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-900/90 backdrop-blur-2xl rounded-t-[2rem] border-t border-gray-200/50 dark:border-white/10 shadow-2xl overflow-hidden"
         style="max-height: 90vh; padding-bottom: env(safe-area-inset-bottom)"
         @touchstart="onTouchStart"
         @touchmove="onTouchMove"
@@ -439,7 +439,7 @@ const navigateAndClose = navigateAndCloseSheet;
 .main-content-wrapper {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .main-content-wrapper {
     padding-bottom: 2rem;
   }
