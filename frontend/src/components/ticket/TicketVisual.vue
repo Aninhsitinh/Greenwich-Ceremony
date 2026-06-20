@@ -140,7 +140,7 @@
         </div>
 
         <!-- Footer (Safety Features) -->
-        <div class="bg-gray-50/80 dark:bg-slate-950/40 border-t border-gray-100 dark:border-white/10 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4 sm:gap-6">
+        <div class="bg-gray-50/80 dark:bg-slate-950/40 border-t border-gray-100 dark:border-white/10 p-4 sm:p-6 flex items-center gap-4">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-white dark:bg-white/5 flex items-center justify-center border border-gray-200 dark:border-white/10 shadow-sm dark:shadow-lg group-hover:border-indigo-500/50 transition-colors">
               <span class="material-symbols-outlined text-2xl" :class="ticket.isScanned ? 'text-emerald-500' : 'text-indigo-500 dark:text-indigo-400'">
@@ -153,17 +153,6 @@
                 {{ ticket.isScanned ? $t('student.ticket_view.used_completed') : $t('student.ticket_view.active_priority_entry') }}
               </p>
             </div>
-          </div>
-          
-          <div class="flex-1 min-w-[100px] max-w-[200px]">
-             <div class="h-1.5 w-full bg-gray-200 dark:bg-white/5 rounded-full overflow-hidden border border-gray-100 dark:border-white/5">
-                <div class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 animate-shimmer" style="width: 100%; background-size: 200% 100%"></div>
-             </div>
-          </div>
-          
-          <div class="text-right">
-             <p class="text-[9px] text-gray-400 dark:text-white/30 font-black uppercase tracking-[0.2em]">{{ $t('student.ticket_view.security_key') }}</p>
-             <p class="text-[11px] font-mono font-black text-indigo-600 dark:text-indigo-400 tracking-tighter">{{ ticket.id.slice(-16).toUpperCase() }}</p>
           </div>
         </div>
       </div>
