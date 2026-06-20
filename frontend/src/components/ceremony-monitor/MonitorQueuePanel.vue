@@ -40,14 +40,19 @@
           
           <!-- Bulk Row Ready Buttons -->
           <div v-if="activeRowsWaiting.length > 0" class="flex flex-wrap gap-2 items-center bg-yellow-500/5 p-2 rounded-xl border border-yellow-500/20">
-            <span class="text-[10px] font-bold text-yellow-600 dark:text-yellow-400 uppercase flex items-center gap-1">
-              <span class="material-symbols-outlined text-xs">done_all</span> Mark Row Ready:
+            <span class="text-xs font-black text-yellow-600 dark:text-yellow-500 flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">done_all</span>
+              MARK ROW READY:
             </span>
-            <button v-for="row in activeRowsWaiting" :key="row" 
-                    @click="markRowReady(row)"
-                    class="px-2 py-1 bg-yellow-100 hover:bg-yellow-400 dark:bg-yellow-900/40 dark:hover:bg-yellow-600 text-yellow-700 dark:text-yellow-300 hover:text-white text-[10px] font-black rounded-lg transition-colors shadow-sm"
-                    :title="`Mark all waiting students in row ${row} as ready`">
-              {{ row }}
+            <button 
+              v-for="row in activeRowsWaiting" 
+              :key="row.name"
+              @click="markRowReady(row.name)"
+              class="px-2.5 py-1 bg-yellow-600/20 hover:bg-yellow-500 hover:text-white dark:bg-yellow-900/40 dark:hover:bg-yellow-600 text-yellow-700 dark:text-yellow-400 text-xs font-black rounded-lg transition-all border border-yellow-500/30 flex items-center gap-1.5"
+              :title="`${row.count} students waiting in this row`"
+            >
+              <span>{{ row.name }}</span>
+              <span class="bg-yellow-500/20 dark:bg-black/20 px-1.5 py-0.5 rounded-md text-[9px] font-mono border border-yellow-500/20">{{ row.count }}</span>
             </button>
           </div>
         </div>
@@ -92,7 +97,7 @@
                   <span class="material-symbols-outlined text-base xl:text-lg block">notifications_active</span>
                 </button>
                 <button v-if="student.status === 'ready'" @click.stop="updateStudentStatus(student, 'waiting')" 
-                        class="p-1.5 xl:p-2.5 bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:text-gray-400 rounded-lg xl:rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shadow-sm"
+                        class="p-1.5 xl:p-2.5 bg-gray-100 dark:bg-gray-800/80 text-gray-500 dark:bg-gray-700 text-gray-500 rounded-lg xl:rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors shadow-sm"
                         title="Revert to Waiting">
                   <span class="material-symbols-outlined text-base xl:text-lg block">undo</span>
                 </button>
@@ -272,15 +277,21 @@ const getRowFromSeat = (seatNumber) => {
   return match ? match[1] : null;
 };
 
+// Get unique rows from waiting list that have waiting students
 const activeRowsWaiting = computed(() => {
-  const rows = new Set();
-  activeList.value.forEach(s => {
-    if (s.status === 'waiting') {
-      const row = getRowFromSeat(s.seatNumber);
-      if (row) rows.add(row);
+  const rowCounts = {};
+  props.waitingList.forEach(q => {
+    if (q.status === 'waiting' && q.seatNumber) {
+      const row = getRowFromSeat(q.seatNumber);
+      if (row) {
+        rowCounts[row] = (rowCounts[row] || 0) + 1;
+      }
     }
   });
-  return Array.from(rows).sort();
+  return Object.keys(rowCounts).sort().map(row => ({
+    name: row,
+    count: rowCounts[row]
+  }));
 });
 
 const markRowReady = async (rowName) => {
