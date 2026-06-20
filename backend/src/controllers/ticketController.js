@@ -163,7 +163,19 @@ export const scanTicket = async (req, res, next) => {
     try {
         let { ticketNumber } = req.body;
 
-        // If ticketNumber is a Dynamic JWT Token (starts with standard JWT header eyJ)
+        // If ticketNumber looks like a JSON string (from QR code), parse it
+        if (ticketNumber && ticketNumber.startsWith('{')) {
+            try {
+                const parsed = JSON.parse(ticketNumber);
+                if (parsed.ticketNumber) {
+                    ticketNumber = parsed.ticketNumber;
+                }
+            } catch (err) {
+                // Not valid JSON, treat as raw ticket number
+            }
+        }
+
+        // Legacy support: If it's a JWT token (from old rotating QR), try to decode it
         if (ticketNumber && ticketNumber.startsWith('eyJ')) {
             try {
                 const decoded = jwt.verify(ticketNumber, process.env.JWT_SECRET);
@@ -171,13 +183,9 @@ export const scanTicket = async (req, res, next) => {
                     ticketNumber = decoded.ticketNumber;
                 }
             } catch (err) {
-                if (err.name === 'TokenExpiredError') {
-                    return res.status(400).json(
-                        formatResponse(false, 'Ticket QR code expired. Please present a live, rotating QR code.')
-                    );
-                }
+                // JWT expired or invalid — reject gracefully
                 return res.status(400).json(
-                    formatResponse(false, 'Invalid dynamic ticket token. Please reload the ticket page.')
+                    formatResponse(false, 'Invalid QR code format. Please ask the student to show their ticket page.')
                 );
             }
         }

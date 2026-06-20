@@ -23,7 +23,6 @@ export function useStudentTicket() {
   const settings = ref(null);
   const myBookings = ref([]);
   const isOnline = ref(navigator.onLine);
-  const dynamicToken = ref(null);
 
   // QR Customization State
   const customQrImage = ref(localStorage.getItem('ticketCustomQrImage') || null);
@@ -108,16 +107,15 @@ export function useStudentTicket() {
   const initQrCode = (qrCodeContainerElement) => {
     if (!ticket.value || !qrCodeContainerElement) return;
 
-    // Use dynamic token if online, otherwise fallback to static JSON structure
-    const qrData = dynamicToken.value || JSON.stringify({
+    const qrData = JSON.stringify({
       ticketNumber: ticket.value.ticketNumber,
       userId: user.value.id,
       type: 'student'
     });
 
     qrCodeHelper = new QRCodeStyling({
-      width: 200,
-      height: 200,
+      width: 250,
+      height: 250,
       type: 'svg',
       data: qrData,
       image: customQrImage.value,
@@ -150,7 +148,7 @@ export function useStudentTicket() {
   const updateQrCode = () => {
     if (!qrCodeHelper) return;
     
-    const qrData = dynamicToken.value || JSON.stringify({
+    const qrData = JSON.stringify({
       ticketNumber: ticket.value.ticketNumber,
       userId: user.value.id,
       type: 'student'
@@ -177,7 +175,7 @@ export function useStudentTicket() {
     });
   };
 
-  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, dynamicToken, borderStyle], () => {
+  watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, borderStyle], () => {
     updateQrCode();
     
     if (customQrImage.value) localStorage.setItem('ticketCustomQrImage', customQrImage.value);
@@ -426,53 +424,23 @@ export function useStudentTicket() {
     toast.info('Please contact support to cancel your ticket.');
   };
 
-  const fetchDynamicToken = async () => {
-    if (!isOnline.value || !ticket.value) {
-      dynamicToken.value = null;
-      return;
-    }
-    try {
-      const response = await api.get('/tickets/my-dynamic-token');
-      if (response.data.success && response.data.data.token) {
-        dynamicToken.value = response.data.data.token;
-      }
-    } catch (error) {
-      // Silently handle 404 (no ticket on server) - not a real error
-      if (error.response?.status !== 404) {
-        console.error('Error fetching dynamic token:', error);
-      }
-      dynamicToken.value = null;
-    }
-  };
 
-  const handleOnline = () => { isOnline.value = true; fetchTicket(); fetchDynamicToken(); };
-  const handleOffline = () => { isOnline.value = false; dynamicToken.value = null; };
 
-  // Watch dynamic token and update the QR image actively
-  watch(dynamicToken, (newToken) => {
-    if (newToken && qrCodeHelper) {
-      updateQrCode();
-    }
-  });
+  const handleOnline = () => { isOnline.value = true; fetchTicket(); };
+  const handleOffline = () => { isOnline.value = false; };
 
   // Sync QR color with theme
   let themeObserver = null;
-  let tokenPollInterval = null;
 
   const initListeners = (qrCodeContainerElement) => {
     const onlineHandler = () => handleOnline();
     window.addEventListener('online', onlineHandler);
     window.addEventListener('offline', handleOffline);
 
-    // Initial fetch of dynamic token and render
-    fetchDynamicToken().finally(() => {
-      if (qrCodeContainerElement && ticket.value) {
-        initQrCode(qrCodeContainerElement);
-      }
-    });
-
-    // Start 30-second token polling interval
-    tokenPollInterval = setInterval(fetchDynamicToken, 30000);
+    // Render QR code
+    if (qrCodeContainerElement && ticket.value) {
+      initQrCode(qrCodeContainerElement);
+    }
 
     themeObserver = new MutationObserver(() => {
       // Giữ QR code luôn có độ tương phản tối đa (dots đen trên nền trắng) để quét dễ dàng
@@ -489,10 +457,6 @@ export function useStudentTicket() {
       window.removeEventListener('online', onlineHandler);
       window.removeEventListener('offline', handleOffline);
       if (themeObserver) themeObserver.disconnect();
-      if (tokenPollInterval) {
-        clearInterval(tokenPollInterval);
-        tokenPollInterval = null;
-      }
     };
   };
 
@@ -525,7 +489,7 @@ export function useStudentTicket() {
     settings,
     myBookings,
     isOnline,
-    dynamicToken,
+    dynamicToken: null,
     customQrImage,
     customBgImage,
     bgScale,
