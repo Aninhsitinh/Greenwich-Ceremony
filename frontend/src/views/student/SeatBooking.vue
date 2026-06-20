@@ -250,27 +250,10 @@ const parentSeats = computed(() => myBookings.value.filter(b => b.seatType === '
 
 const highlightSeatNumbers = computed(() => myBookings.value.map(b => b.seatNumber));
 
-const mapSections = computed(() => {
-  const sectionMap = {};
-  allOccupiedSeats.value.forEach(seat => {
-    const sectionName = seat.seatNumber.split('-')[0] || 'General';
-    if (!sectionMap[sectionName]) {
-      sectionMap[sectionName] = [];
-    }
-    sectionMap[sectionName].push({
-      id: seat.id,
-      number: seat.seatNumber,
-      status: 'booked',
-      seatType: seat.seatType,
-      guestName: seat.occupant
-    });
-  });
+import { generateFullSeatMap } from '@/utils/seatLayout';
 
-  return Object.entries(sectionMap).map(([name, seats]) => ({
-    name: `Section ${name}`,
-    columns: Math.min(Math.max(seats.length, 5), 15),
-    seats
-  }));
+const mapSections = computed(() => {
+  return generateFullSeatMap(allOccupiedSeats.value);
 });
 
 // Parents registered but not yet assigned seats

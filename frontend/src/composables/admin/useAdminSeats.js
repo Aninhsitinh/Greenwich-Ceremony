@@ -1,7 +1,8 @@
 import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
-import { useToast } from 'vue-toastification';
 import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
+import { useToast } from 'vue-toastification';
+import { generateFullSeatMap } from '@/utils/seatLayout';
 
 export function useAdminSeats() {
   const toast = useToast();
@@ -36,26 +37,7 @@ export function useAdminSeats() {
   };
 
   const sections = computed(() => {
-    const sectionMap = {};
-    seatBookings.value.forEach(booking => {
-      const sectionName = booking.seatSection || 'General';
-      if (!sectionMap[sectionName]) {
-        sectionMap[sectionName] = [];
-      }
-      sectionMap[sectionName].push({
-        id: booking.id,
-        number: booking.seatNumber,
-        status: booking.status === 'cancelled' ? 'available' : 'booked',
-        guestName: booking.guestName,
-        studentName: booking.user?.fullName
-      });
-    });
-
-    return Object.entries(sectionMap).map(([name, seats]) => ({
-      name: `Section ${name}`,
-      columns: Math.min(Math.max(seats.length, 5), 15),
-      seats
-    }));
+    return generateFullSeatMap(seatBookings.value);
   });
 
   const recentAssignments = computed(() => {

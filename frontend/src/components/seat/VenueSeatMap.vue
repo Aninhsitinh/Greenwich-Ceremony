@@ -3,18 +3,15 @@
     <div :style="`transform: scale(${zoom}); transform-origin: top center; transition: transform 0.2s ease;`">
 
       <!-- Stage -->
-      <div class="mb-8">
-        <div class="bg-gradient-to-r from-[#003087] via-[#0052CC] to-[#003087] text-white text-center py-4 rounded-2xl shadow-navy-lg relative overflow-hidden">
-          <div class="absolute inset-0 bg-white/5"></div>
-          <span class="material-symbols-outlined text-4xl mb-1 opacity-80 block">stage</span>
-          <p class="font-black text-lg tracking-[0.25em] uppercase">{{ $t('student.stage', 'Stage / Podium') }}</p>
-        </div>
-        <!-- Stage connector arrows -->
-        <div class="flex justify-center mt-2 mb-1">
-          <div class="flex gap-6 text-[#003087]/40 dark:text-blue-600/40">
-            <span class="material-symbols-outlined">arrow_downward</span>
-            <span class="material-symbols-outlined">arrow_downward</span>
-            <span class="material-symbols-outlined">arrow_downward</span>
+      <div class="mb-8 flex justify-center">
+        <div class="w-full max-w-2xl">
+          <div class="flex gap-4 justify-center mb-2">
+            <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
+              <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
+            </div>
+            <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
+              <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
+            </div>
           </div>
         </div>
       </div>
@@ -25,19 +22,10 @@
         <p class="font-semibold">{{ $t('staff.seat_view.no_seat_data', 'No seat data available') }}</p>
       </div>
 
-      <div v-else class="space-y-6">
-        <div v-for="section in sections" :key="section.name" class="relative">
-          <!-- Section Label -->
-          <div class="flex items-center gap-3 mb-3">
-            <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>
-            <span class="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full">
-              {{ section.name }}
-            </span>
-            <div class="h-px flex-1 bg-gray-200 dark:bg-gray-700"></div>
-          </div>
-
+      <div v-else class="flex flex-nowrap items-start justify-center gap-1 sm:gap-2 pb-8 min-w-max">
+        <div v-for="section in sections" :key="section.name" class="flex flex-col items-center">
           <!-- Seat Grid -->
-          <div class="grid gap-1.5 mx-auto" :style="{ gridTemplateColumns: `repeat(${section.columns}, minmax(0, 1fr))`, maxWidth: `${section.columns * 42}px` }">
+          <div class="grid gap-[2px]" :style="{ gridTemplateColumns: `repeat(${section.columns}, minmax(0, 1fr))` }">
             <div
               v-for="seat in section.seats"
               :key="seat.id || seat.number"
@@ -45,19 +33,21 @@
               :title="getSeatTitle(seat)"
               :class="getSeatClass(seat)"
             >
-              <span class="material-symbols-outlined text-[14px] leading-none">
-                {{ seat.status === 'booked' ? 'person' : 'event_seat' }}
-              </span>
-              <span class="mt-0.5 leading-none">{{ seat.number }}</span>
-
-              <!-- Tooltip on hover for booked seats (Admin/Staff mode only) -->
-              <div v-if="!readonly && seat.status === 'booked'" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 pointer-events-none">
+              <!-- No icon/number for ultra dense view -->
+              <div v-if="!readonly && seat.status === 'booked'" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 pointer-events-none">
                 <div class="bg-gray-900 dark:bg-gray-700 text-white text-[10px] font-semibold px-2 py-1 rounded-lg whitespace-nowrap shadow-xl">
-                  {{ seat.guestName || seat.studentName || 'Occupied' }}
+                  {{ seat.guestName || seat.studentName || 'Occupied' }} ({{ seat.number }})
                   <div class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-4 border-transparent border-t-gray-900 dark:border-t-gray-700"></div>
                 </div>
               </div>
             </div>
+          </div>
+          
+          <!-- Section Label -->
+          <div class="mt-3 mb-1">
+            <span class="text-[9px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+              {{ section.name }}
+            </span>
           </div>
         </div>
       </div>
@@ -105,7 +95,7 @@ const getSeatTitle = (seat) => {
 };
 
 const getSeatClass = (seat) => {
-  const baseClass = 'aspect-square rounded-lg flex flex-col items-center justify-center text-[9px] font-bold transition-all duration-200 relative group ';
+  const baseClass = 'w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 rounded-sm flex flex-col items-center justify-center transition-all duration-200 relative group ';
   const cursorClass = props.readonly ? 'cursor-default' : 'cursor-pointer';
   
   // Student view (Readonly Mode)
@@ -115,28 +105,29 @@ const getSeatClass = (seat) => {
     if (isHighlighted) {
       const isStudentSeat = seat.seatType === 'student';
       if (isStudentSeat) {
-        return baseClass + 'bg-gradient-to-br from-orange-400 to-orange-600 border border-orange-300 shadow-[0_0_12px_#f97316] text-white scale-110 z-10 animate-pulse-slow';
+        return baseClass + 'bg-gradient-to-br from-orange-400 to-orange-600 shadow-[0_0_8px_#f97316] z-10 scale-125 rounded ring-1 ring-orange-200 animate-pulse-slow';
       } else {
-        return baseClass + 'bg-gradient-to-br from-purple-500 to-fuchsia-600 border border-purple-300 shadow-[0_0_12px_#a855f7] text-white scale-110 z-10 animate-pulse-slow';
+        return baseClass + 'bg-gradient-to-br from-purple-500 to-fuchsia-600 shadow-[0_0_8px_#a855f7] z-10 scale-125 rounded ring-1 ring-purple-200 animate-pulse-slow';
       }
     }
     
-    // Not highlighted but occupied/available
+    // Not highlighted but occupied
     if (seat.status === 'booked') {
-      return baseClass + 'bg-gray-300 dark:bg-gray-800 text-gray-500 dark:text-gray-600 opacity-50';
+      return baseClass + 'bg-gray-500/40 dark:bg-gray-600/40 border border-gray-600/20';
     }
-    return baseClass + 'bg-cyan-500/10 border border-cyan-500/20 text-cyan-700/50 dark:text-cyan-400/30';
+    // Available
+    return baseClass + 'border border-gray-400/30 dark:border-gray-500/30';
   }
 
   // Admin/Staff view
   if (seat.status === 'booked') {
-    return baseClass + cursorClass + ' bg-[#003087] text-white shadow-sm';
+    return baseClass + cursorClass + ' bg-[#818cf8] dark:bg-indigo-500 shadow-sm border border-indigo-400/50';
   } else if (seat.status === 'reserved') {
-    return baseClass + cursorClass + ' bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-2 border-amber-400 hover:scale-105';
+    return baseClass + cursorClass + ' bg-amber-400 dark:bg-amber-500 border border-amber-300 hover:scale-110';
   } else if (props.selectedSeatId === seat.id) {
-    return baseClass + cursorClass + ' bg-gradient-to-br from-[#003087] to-[#0052CC] text-white scale-110 shadow-navy ring-2 ring-[#003087]/50';
+    return baseClass + cursorClass + ' bg-[#003087] text-white scale-125 shadow-lg ring-2 ring-[#003087]/50 rounded z-10';
   } else {
-    return baseClass + cursorClass + ' bg-gray-100 dark:bg-gray-700/60 text-gray-500 dark:text-gray-400 hover:bg-[#003087]/10 hover:text-[#003087] dark:hover:bg-blue-900/30 dark:hover:text-blue-400 hover:scale-105 border border-transparent hover:border-[#003087]/30';
+    return baseClass + cursorClass + ' border border-gray-300/50 dark:border-gray-600/50 hover:bg-[#003087]/20 hover:scale-110 hover:border-[#003087]/50';
   }
 };
 </script>
