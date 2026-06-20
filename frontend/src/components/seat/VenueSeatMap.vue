@@ -1,17 +1,15 @@
 <template>
   <div class="overflow-auto p-4 sm:p-6" style="max-height: 60vh;">
-    <div :style="`transform: scale(${zoom}); transform-origin: top center; transition: transform 0.2s ease;`">
+    <div class="flex flex-col items-center min-w-max mx-auto" :style="`transform: scale(${zoom}); transform-origin: top center; transition: transform 0.2s ease;`">
 
       <!-- Stage -->
-      <div class="mb-8 flex justify-center">
-        <div class="w-full max-w-2xl">
-          <div class="flex gap-4 justify-center mb-2">
-            <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
-              <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
-            </div>
-            <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
-              <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
-            </div>
+      <div class="mb-8 w-full max-w-2xl">
+        <div class="flex gap-4 justify-center mb-2">
+          <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
+            <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
+          </div>
+          <div class="bg-[#0052CC] text-white text-center py-2 px-12 rounded-xl shadow-lg relative overflow-hidden flex-1 max-w-[200px]">
+            <p class="font-black text-xs tracking-widest uppercase">{{ $t('student.stage', 'STAGE') }}</p>
           </div>
         </div>
       </div>
@@ -22,7 +20,7 @@
         <p class="font-semibold">{{ $t('staff.seat_view.no_seat_data', 'No seat data available') }}</p>
       </div>
 
-      <div v-else class="flex flex-nowrap items-start justify-center gap-1 sm:gap-2 pb-8 min-w-max">
+      <div v-else class="flex flex-nowrap items-start justify-center gap-1 sm:gap-2 pb-8">
         <div v-for="section in sections" :key="section.name" class="flex flex-col items-center">
           <!-- Seat Grid -->
           <div class="grid gap-[2px]" :style="{ gridTemplateColumns: `repeat(${section.columns}, minmax(0, 1fr))` }">
