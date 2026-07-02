@@ -31,7 +31,7 @@
       <!-- Search & Filters -->
       <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2rem] p-4 md:p-6 shadow-sm border border-gray-200/50 dark:border-white/5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="relative">
+          <div class="relative md:col-span-2">
             <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
               <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">search</span>
             </div>
@@ -41,16 +41,6 @@
               :placeholder="$t('staff.search_student_id_name', 'Search by student ID or name...')"
               class="w-full pl-12 pr-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:border-[#003087] dark:focus:border-blue-500 focus:bg-white dark:focus:bg-black/40 transition-all text-gray-900 dark:text-white backdrop-blur-sm"
             />
-          </div>
-          <div class="flex gap-2">
-            <select 
-              v-model="filterStatus"
-              class="flex-1 px-4 py-3 bg-white/50 dark:bg-black/20 border-2 border-transparent rounded-xl focus:border-[#003087] dark:focus:border-blue-500 transition-all text-gray-900 dark:text-white backdrop-blur-sm"
-            >
-              <option value="all">{{ $t('staff.all_collection_status', 'All Collection Status') }}</option>
-              <option value="pending">{{ $t('staff.pending_any', 'Pending Any') }}</option>
-              <option value="completed">{{ $t('staff.all_collected', 'All Collected') }}</option>
-            </select>
           </div>
         </div>
       </div>
@@ -64,7 +54,16 @@
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.student', 'Student') }}</th>
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.invitation', 'Invitation') }}</th>
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">{{ $t('staff.wristband', 'Wristband') }}</th>
-                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">{{ $t('staff.confirmation', 'Confirmation') }}</th>
+                <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">
+                  <div class="flex flex-col gap-1">
+                    <span>{{ $t('staff.confirmation', 'Confirmation / Status') }}</span>
+                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]">
+                      <option value="all">{{ $t('common.all', 'All') }}</option>
+                      <option value="pending">{{ $t('staff.pending', 'Pending') }}</option>
+                      <option value="completed">{{ $t('staff.completed', 'Completed') }}</option>
+                    </select>
+                  </div>
+                </th>
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">{{ $t('common.actions', 'Actions') }}</th>
               </tr>
             </thead>

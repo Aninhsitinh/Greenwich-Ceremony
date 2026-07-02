@@ -16,11 +16,9 @@
         <!-- Search & Filters -->
         <StudentFilters
           v-model:searchQuery="searchQuery"
-          v-model:filterMajor="filterMajor"
-          v-model:filterStatus="filterStatus"
         />
 
-        <!-- Student Cards Grid -->
+        <!-- Student Cards Grid (now Table) -->
         <StudentCardGrid
           :students="students"
           :loading="loading"
@@ -29,6 +27,10 @@
           :togglingId="togglingId"
           :pagination="pagination"
           :getInitials="getInitials"
+          :filterMajor="filterMajor"
+          :filterStatus="filterStatus"
+          @update:filterMajor="filterMajor = $event"
+          @update:filterStatus="filterStatus = $event"
           @export="handleExport"
           @import="handleImport"
           @toggle-status="toggleStudentStatus"

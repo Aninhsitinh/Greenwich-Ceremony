@@ -45,8 +45,32 @@
           <thead>
             <tr class="border-b border-gray-200/50 dark:border-gray-700/50 text-sm">
               <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.student', 'Student') }}</th>
-              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.major', 'Major') }}</th>
-              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.status', 'Status') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                <div class="flex flex-col gap-1">
+                  <span>{{ $t('staff.major', 'Major') }}</span>
+                  <input
+                    :value="filterMajor"
+                    @input="$emit('update:filterMajor', $event.target.value)"
+                    type="text"
+                    :placeholder="$t('staff.filter_by_major', 'Filter by major...')"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full focus:border-[#003087]"
+                  />
+                </div>
+              </th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                <div class="flex flex-col gap-1">
+                  <span>{{ $t('staff.status', 'Status') }}</span>
+                  <select 
+                    :value="filterStatus"
+                    @change="$emit('update:filterStatus', $event.target.value)"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]"
+                  >
+                    <option value="">{{ $t('staff.all_status', 'All') }}</option>
+                    <option value="active">{{ $t('staff.active', 'Active') }}</option>
+                    <option value="inactive">{{ $t('staff.inactive', 'Inactive') }}</option>
+                  </select>
+                </div>
+              </th>
               <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.registration', 'Registration') }}</th>
               <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.gown', 'Gown') }}</th>
             </tr>
@@ -178,10 +202,18 @@ defineProps({
   getInitials: {
     type: Function,
     required: true
+  },
+  filterMajor: {
+    type: String,
+    default: ''
+  },
+  filterStatus: {
+    type: String,
+    default: ''
   }
 });
 
-const emit = defineEmits(['export', 'import', 'toggle-status', 'toggle-registration', 'load-page']);
+const emit = defineEmits(['export', 'import', 'toggle-status', 'toggle-registration', 'load-page', 'update:filterMajor', 'update:filterStatus']);
 
 const studentImportInput = ref(null);
 

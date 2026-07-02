@@ -130,7 +130,15 @@
               <tr class="border-b border-gray-200/50 dark:border-gray-700/50 text-sm">
                 <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.student', 'Student') }}</th>
                 <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.size', 'Size') }}</th>
-                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.status', 'Status') }}</th>
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                  <div class="flex flex-col gap-1">
+                    <span>{{ $t('staff.status', 'Status') }}</span>
+                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]">
+                      <option value="">{{ $t('common.all', 'All') }}</option>
+                      <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                    </select>
+                  </div>
+                </th>
                 <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider text-right">{{ $t('common.actions', 'Actions') }}</th>
               </tr>
             </thead>
