@@ -102,11 +102,25 @@ export function useStaffGownCollection() {
     }
   };
 
+  const searchQuery = ref('');
+
+  const filteredGownCollections = computed(() => {
+    if (!searchQuery.value) return gownCollections.value;
+    const query = searchQuery.value.toLowerCase();
+    return gownCollections.value.filter(gc => {
+      const name = gc.userId?.fullName?.toLowerCase() || '';
+      const studentId = gc.userId?.studentId?.toLowerCase() || '';
+      const size = gc.size?.toLowerCase() || '';
+      return name.includes(query) || studentId.includes(query) || size.includes(query);
+    });
+  });
+
   return {
     navigation, bottomNavigation,
     loading, gownCollections, statistics,
     showStatusModal, selectedGownCollection,
     statusOptions, statCards,
+    searchQuery, filteredGownCollections,
     loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
     changeStatus, updateStatus
   };

@@ -96,11 +96,22 @@
 
       <!-- Gown Collection List -->
       <div class="bg-white/60 dark:bg-white/[0.03] backdrop-blur-2xl rounded-[2.5rem] p-8 border border-gray-200/50 dark:border-white/5 shadow-sm">
-        <div class="flex items-center justify-between mb-8">
+        <div class="flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
           <h2 class="text-2xl font-black text-gray-900 dark:text-white">{{ $t('staff.all_gown_collections', 'All Gown Collections') }}</h2>
-          <span class="px-4 py-2 bg-blue-100/50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-[#003087] dark:text-blue-300 rounded-full text-sm font-black uppercase tracking-widest shadow-sm">
-            {{ gownCollections.length }} {{ $t('staff.records', 'records') }}
-          </span>
+          <div class="flex items-center gap-4 w-full md:w-auto">
+            <div class="relative w-full md:w-80">
+              <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">search</span>
+              <input 
+                v-model="searchQuery" 
+                type="text" 
+                :placeholder="$t('staff.search_student', 'Search student...')"
+                class="w-full bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-2xl py-2 pl-11 pr-4 focus:ring-2 focus:ring-[#003087] dark:focus:ring-blue-500 focus:border-transparent outline-none transition-all dark:text-white text-sm"
+              >
+            </div>
+            <span class="px-4 py-2 bg-blue-100/50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-[#003087] dark:text-blue-300 rounded-full text-sm font-black uppercase tracking-widest shadow-sm whitespace-nowrap">
+              {{ filteredGownCollections.length }} {{ $t('staff.records', 'records') }}
+            </span>
+          </div>
         </div>
 
         <div v-if="loading" class="text-center py-16">
@@ -108,71 +119,76 @@
           <p class="text-gray-500 font-medium">{{ $t('staff.loading_gown_collections', 'Loading gown collections...') }}</p>
         </div>
 
-        <div v-else-if="gownCollections.length === 0" class="text-center py-16">
+        <div v-else-if="filteredGownCollections.length === 0" class="text-center py-16">
           <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">checkroom</span>
           <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_gown_collections', 'No gown collections found') }}</p>
         </div>
 
-        <div v-else class="space-y-4">
-          <div 
-            v-for="gc in gownCollections" 
-            :key="gc.id"
-            class="group relative overflow-hidden rounded-[2rem] bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm p-6 border border-gray-200/50 dark:border-white/5 hover:border-[#003087]/50 dark:hover:border-[#0052CC]/50 transition-all duration-300 cursor-pointer flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6 shadow-sm hover:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
-          >
-            <!-- Student Info -->
-            <div class="flex items-start gap-4 flex-1 min-w-0">
-              <div class="w-14 h-14 md:w-16 md:h-16 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-black text-lg md:text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-[0_8px_20px_rgba(0,48,135,0.3)]">
-                {{ getInitials(gc.userId?.fullName) }}
-              </div>
-              <div class="flex-1 min-w-0">
-                <h3 class="font-black text-lg text-gray-900 dark:text-white truncate">{{ gc.userId?.fullName || 'N/A' }}</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 font-mono">{{ gc.userId?.studentId || 'N/A' }}</p>
-                <div class="flex items-center gap-4 mt-2">
-                  <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">{{ $t('staff.size', 'Size:') }}</span>
-                  <span class="px-3 py-1 bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg font-black text-xs md:text-sm">
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-left border-collapse whitespace-nowrap">
+            <thead>
+              <tr class="border-b border-gray-200/50 dark:border-gray-700/50 text-sm">
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.student', 'Student') }}</th>
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.size', 'Size') }}</th>
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.status', 'Status') }}</th>
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider text-right">{{ $t('common.actions', 'Actions') }}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100/50 dark:divide-gray-800/30">
+              <tr
+                v-for="gc in filteredGownCollections" 
+                :key="gc.id"
+                class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors relative"
+              >
+                <td class="py-4 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 group-hover:scale-110 transition-transform">
+                      {{ getInitials(gc.userId?.fullName) }}
+                    </div>
+                    <div>
+                      <h3 class="font-bold text-sm text-gray-900 dark:text-white" :title="gc.userId?.fullName">{{ gc.userId?.fullName || 'N/A' }}</h3>
+                      <p class="text-xs text-gray-500 font-mono">{{ gc.userId?.studentId || 'N/A' }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="px-3 py-1 bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg font-black text-xs">
                     {{ gc.size }}
                   </span>
-                </div>
-              </div>
-            </div>
+                </td>
+                <td class="py-4 px-4">
+                  <span 
+                    :class="[
+                      'px-2.5 py-1 rounded-lg font-bold text-xs inline-block',
+                      getStatusClass(gc.status)
+                    ]"
+                  >
+                    {{ getStatusLabel(gc.status) }}
+                  </span>
+                  <p v-if="gc.collectionDate" class="text-[10px] text-gray-500 mt-1">
+                    {{ new Date(gc.collectionDate).toLocaleDateString('en-GB') }}
+                  </p>
+                  <p v-else-if="gc.scheduledDate" class="text-[10px] text-gray-500 mt-1">
+                    {{ $t('staff.due', 'Due:') }} {{ new Date(gc.scheduledDate).toLocaleDateString('en-GB') }}
+                  </p>
+                </td>
+                <td class="py-4 px-4 text-right relative">
+                  <button
+                    @click.stop="changeStatus(gc)"
+                    class="px-3 py-1.5 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-lg font-bold shadow-sm hover:shadow-md transition-all transform hover:-translate-y-0.5 flex items-center gap-1 text-xs ml-auto"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">sync</span>
+                    {{ $t('staff.change_status', 'Change Status') }}
+                  </button>
 
-            <!-- Status & Actions -->
-            <div class="flex flex-row md:flex-col items-center justify-between w-full md:w-auto mt-4 md:mt-0 pt-4 md:pt-0 border-t border-gray-200 dark:border-gray-700 md:border-t-0 gap-4">
-              <!-- Status Display -->
-              <div class="text-left md:text-right flex-1 md:flex-none">
-                <span 
-                  :class="[
-                    'px-3 py-1.5 md:px-4 md:py-2 rounded-xl font-bold text-xs md:text-sm inline-block',
-                    getStatusClass(gc.status)
-                  ]"
-                >
-                  {{ getStatusLabel(gc.status) }}
-                </span>
-                <p v-if="gc.collectionDate" class="text-[10px] md:text-xs text-gray-500 mt-2">
-                  {{ new Date(gc.collectionDate).toLocaleDateString('en-GB') }}
-                </p>
-                <p v-else-if="gc.scheduledDate" class="text-[10px] md:text-xs text-gray-500 mt-2">
-                  {{ $t('staff.due', 'Due:') }} {{ new Date(gc.scheduledDate).toLocaleDateString('en-GB') }}
-                </p>
-              </div>
-
-              <!-- Status Change Button -->
-              <button
-                @click.stop="changeStatus(gc)"
-                class="px-4 py-2 md:px-6 md:py-3 bg-gradient-to-r from-[#003087] to-[#0052CC] text-white rounded-[1.25rem] font-black hover:shadow-[0_10px_20px_rgba(0,48,135,0.4)] transition-all transform hover:-translate-y-1 hover:brightness-110 flex items-center justify-center gap-2 text-xs md:text-base flex-shrink-0"
-              >
-                <span class="material-symbols-outlined text-[20px] md:text-[24px]">sync</span>
-                <span class="hidden md:inline">{{ $t('staff.change_status', 'Change Status') }}</span>
-                <span class="md:hidden">{{ $t('staff.update', 'Update') }}</span>
-              </button>
-            </div>
-            
-            <!-- Absolute Notes for Desktop, Inline for Mobile -->
-            <div v-if="gc.notes" class="md:absolute top-4 right-4 md:opacity-0 group-hover:opacity-100 transition-opacity mt-4 md:mt-0 p-3 bg-white/90 backdrop-blur dark:bg-gray-800/90 rounded-lg border border-gray-100 dark:border-gray-600 shadow-sm z-10 w-full md:w-64">
-              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">{{ $t('staff.notes', 'Notes') }}</p>
-              <p class="text-xs text-gray-700 dark:text-gray-300 italic">"{{ gc.notes }}"</p>
-            </div>
-          </div>
+                  <div v-if="gc.notes" class="absolute right-full top-1/2 -translate-y-1/2 mr-4 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity p-3 bg-white/95 backdrop-blur dark:bg-gray-800/95 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl z-50 w-64 text-left">
+                    <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">{{ $t('staff.notes', 'Notes') }}</p>
+                    <p class="text-xs text-gray-700 dark:text-gray-300 italic whitespace-normal">"{{ gc.notes }}"</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -225,6 +241,7 @@ const {
   loading, gownCollections, statistics,
   showStatusModal, selectedGownCollection,
   statusOptions, statCards,
+  searchQuery, filteredGownCollections,
   loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
   changeStatus, updateStatus
 } = useStaffGownCollection();

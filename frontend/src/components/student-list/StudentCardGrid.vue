@@ -39,105 +39,88 @@
     </div>
 
     <div v-else>
-      <!-- Grid View for Modern Look -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div 
-          v-for="student in students" 
-          :key="student.id"
-          class="group relative overflow-hidden rounded-[2rem] bg-white/40 dark:bg-white/[0.02] backdrop-blur-sm p-6 border border-gray-200/50 dark:border-white/5 hover:border-[#003087]/50 dark:hover:border-[#0052CC]/50 transition-all duration-300 shadow-sm hover:shadow-lg dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer"
-        >
-          <!-- Gradient Overlay on Hover -->
-          <div class="absolute inset-0 bg-gradient-to-br from-[#003087]/0 to-blue-500/0 group-hover:from-[#003087]/5 group-hover:to-blue-500/5 transition-all duration-300"></div>
-          
-          <div class="relative z-10">
-            <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 mb-4">
-              <div class="flex items-start gap-4 flex-1 min-w-0 w-full">
-                <div class="w-16 h-16 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-black text-xl flex-shrink-0 group-hover:scale-110 transition-transform shadow-[0_8px_20px_rgba(0,48,135,0.3)]">
-                  {{ getInitials(student.fullName) }}
+      <!-- Table View for Modern Look -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse whitespace-nowrap">
+          <thead>
+            <tr class="border-b border-gray-200/50 dark:border-gray-700/50 text-sm">
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.student', 'Student') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.major', 'Major') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.status', 'Status') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.registration', 'Registration') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.gown', 'Gown') }}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100/50 dark:divide-gray-800/30">
+            <tr
+              v-for="student in students" 
+              :key="student.id"
+              class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors"
+            >
+              <td class="py-4 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 group-hover:scale-110 transition-transform">
+                    {{ getInitials(student.fullName) }}
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-sm text-gray-900 dark:text-white" :title="student.fullName">{{ student.fullName || $t('common.na', 'N/A') }}</h3>
+                    <p class="text-xs text-gray-500 font-mono">{{ student.studentId || $t('common.na', 'N/A') }}</p>
+                    <p class="text-[10px] text-gray-400">{{ student.email || $t('common.na', 'N/A') }}</p>
+                  </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                  <h3 class="font-black text-lg text-gray-900 dark:text-white truncate" :title="student.fullName">{{ student.fullName || $t('common.na', 'N/A') }}</h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 font-mono truncate">{{ student.studentId || $t('common.na', 'N/A') }}</p>
-                  <p class="text-xs text-gray-500 truncate" :title="student.email">{{ student.email || $t('common.na', 'N/A') }}</p>
+              </td>
+              <td class="py-4 px-4">
+                <p class="font-medium text-sm text-gray-900 dark:text-white" :title="student.major">{{ student.major || $t('common.na', 'N/A') }}</p>
+                <p class="text-xs text-gray-500">{{ student.classOf || $t('common.na', 'N/A') }}</p>
+              </td>
+              <td class="py-4 px-4">
+                <button 
+                  @click.stop="$emit('toggle-status', student.id, student.status)"
+                  :disabled="togglingId === student.id"
+                  :class="[
+                    'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all',
+                    togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
+                    student.status === 'active'
+                      ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                      : 'bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 border border-gray-200/50 dark:border-gray-600'
+                  ]"
+                >
+                  <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                  {{ student.status || $t('staff.unknown', 'Unknown') }}
+                </button>
+              </td>
+              <td class="py-4 px-4">
+                <button 
+                  v-if="student.registration"
+                  @click.stop="$emit('toggle-registration', student.id, student.registration)"
+                  :disabled="togglingId === student.id"
+                  :class="[
+                    'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all',
+                    togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
+                    student.registration.attendanceConfirmed
+                      ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                      : 'bg-orange-100/50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800'
+                  ]"
+                >
+                  <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                  {{ student.registration.attendanceConfirmed ? `✓ ${$t('staff.confirmed', 'Confirmed')}` : $t('staff.pending', 'Pending') }}
+                </button>
+                <span v-else class="text-xs text-gray-400">{{ $t('staff.not_registered', 'Not Registered') }}</span>
+                
+                <div v-if="student.registration?.checkedInBy" class="flex items-center gap-1 mt-1 text-[10px] text-gray-500">
+                  <span class="material-symbols-outlined text-[12px]">assignment_ind</span>
+                  {{ student.registration.checkedInBy.fullName }}
                 </div>
-              </div>
-              <!-- Student Account Status Toggle -->
-              <button 
-                @click.stop="$emit('toggle-status', student.id, student.status)"
-                :disabled="togglingId === student.id"
-                :class="[
-                  'px-3 py-1 rounded-lg font-bold text-xs self-start w-fit flex items-center gap-1 transition-all',
-                  togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
-                  student.status === 'active'
-                    ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800'
-                    : 'bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 border border-gray-200/50 dark:border-gray-600'
-                ]"
-                :title="$t('staff.toggle_account_status', 'Click to toggle Account Status')"
-              >
-                <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                {{ student.status || $t('staff.unknown', 'Unknown') }}
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-              <div class="bg-white dark:bg-gray-800 rounded-lg p-3">
-                <p class="text-xs text-gray-500 mb-1">{{ $t('staff.major', 'Major') }}</p>
-                <p class="font-bold text-sm text-gray-900 dark:text-white truncate" :title="student.major">{{ student.major || $t('common.na', 'N/A') }}</p>
-              </div>
-              <div class="bg-white dark:bg-gray-800 rounded-lg p-3">
-                <p class="text-xs text-gray-500 mb-1">{{ $t('staff.class_of', 'Class Of') }}</p>
-                <p class="font-bold text-sm text-gray-900 dark:text-white">{{ student.classOf || $t('common.na', 'N/A') }}</p>
-              </div>
-            </div>
-
-            <!-- Registration Status -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-emerald-600 text-sm">how_to_reg</span>
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ $t('staff.registration_label', 'Registration:') }}</span>
-              </div>
-              <!-- Registration Status Toggle -->
-              <button 
-                v-if="student.registration"
-                @click.stop="$emit('toggle-registration', student.id, student.registration)"
-                :disabled="togglingId === student.id"
-                :class="[
-                  'px-3 py-1 rounded-full text-xs font-bold w-fit flex items-center gap-1 transition-all',
-                  togglingId === student.id ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105',
-                  student.registration.attendanceConfirmed
-                    ? 'bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 border border-blue-200 dark:border-blue-800'
-                    : 'bg-orange-100/50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 hover:bg-orange-200/50 dark:hover:bg-orange-900/50 border border-orange-200 dark:border-orange-800'
-                ]"
-                :title="$t('staff.toggle_registration_status', 'Click to toggle Registration Status')"
-              >
-                <span v-if="togglingId === student.id" class="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                {{ student.registration.attendanceConfirmed ? `✓ ${$t('staff.confirmed', 'Confirmed')}` : $t('staff.pending', 'Pending') }}
-              </button>
-              <span v-else class="text-xs text-gray-400 w-fit">{{ $t('staff.not_registered', 'Not Registered') }}</span>
-            </div>
-            
-            <!-- Checked In By -->
-            <div v-if="student.registration?.checkedInBy" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-2 sm:pl-6 pt-2 sm:pt-0">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-blue-600 text-sm">assignment_ind</span>
-                <span class="text-xs text-gray-600 dark:text-gray-400">{{ $t('staff.checked_in_by', 'Checked in by:') }}</span>
-              </div>
-              <span class="font-bold text-gray-900 dark:text-white text-xs pl-6 sm:pl-0">{{ student.registration.checkedInBy.fullName }}</span>
-            </div>
-
-            <!-- Gown Size if available -->
-            <div v-if="student.registration?.gownSize" class="mt-3 flex items-center justify-between border-t border-gray-100 dark:border-gray-700 pt-3">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-teal-600 text-sm">checkroom</span>
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ $t('staff.gown_size', 'Gown Size:') }}</span>
-              </div>
-              <span class="px-3 py-1 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded-full text-xs font-bold">
-                {{ student.registration.gownSize }}
-              </span>
-            </div>
-          </div>
-        </div>
+              </td>
+              <td class="py-4 px-4">
+                <span v-if="student.registration?.gownSize" class="px-3 py-1 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 rounded-lg text-xs font-bold">
+                  {{ student.registration.gownSize }}
+                </span>
+                <span v-else class="text-xs text-gray-400">-</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <!-- Pagination -->
