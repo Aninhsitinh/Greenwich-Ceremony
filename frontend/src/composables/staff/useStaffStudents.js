@@ -43,6 +43,8 @@ export function useStaffStudents() {
   const searchQuery = ref('');
   const filterMajor = ref('');
   const filterStatus = ref('');
+  const filterRegistration = ref('');
+  const filterGownSize = ref('');
 
   // Computed stats
   const statCards = computed(() => [
@@ -96,6 +98,8 @@ export function useStaffStudents() {
       if (searchQuery.value) params.search = searchQuery.value;
       if (filterMajor.value) params.major = filterMajor.value;
       if (filterStatus.value) params.status = filterStatus.value;
+      if (filterRegistration.value) params.registration = filterRegistration.value;
+      if (filterGownSize.value) params.gownSize = filterGownSize.value;
 
       const response = await api.get('/staff/students', { params });
       if (response.data.success) {
@@ -256,6 +260,8 @@ export function useStaffStudents() {
     searchQuery,
     filterMajor,
     filterStatus,
+    filterRegistration,
+    filterGownSize,
     statCards,
     loadStudents,
     loadPage,

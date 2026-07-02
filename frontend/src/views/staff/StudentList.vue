@@ -29,8 +29,12 @@
           :getInitials="getInitials"
           :filterMajor="filterMajor"
           :filterStatus="filterStatus"
+          :filterRegistration="filterRegistration"
+          :filterGownSize="filterGownSize"
           @update:filterMajor="filterMajor = $event"
           @update:filterStatus="filterStatus = $event"
+          @update:filterRegistration="filterRegistration = $event"
+          @update:filterGownSize="filterGownSize = $event"
           @export="handleExport"
           @import="handleImport"
           @toggle-status="toggleStudentStatus"
@@ -63,6 +67,8 @@ const {
   searchQuery,
   filterMajor,
   filterStatus,
+  filterRegistration,
+  filterGownSize,
   statCards,
   loadStudents,
   loadPage,
@@ -82,7 +88,7 @@ const debouncedLoadStudents = debounce(() => {
   loadStudents(1);
 }, 500);
 
-watch([searchQuery, filterMajor, filterStatus], () => {
+watch([searchQuery, filterMajor, filterStatus, filterRegistration, filterGownSize], () => {
   debouncedLoadStudents();
 });
 

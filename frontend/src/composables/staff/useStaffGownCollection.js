@@ -104,6 +104,7 @@ export function useStaffGownCollection() {
 
   const searchQuery = ref('');
   const filterStatus = ref('');
+  const filterSize = ref('');
 
   const filteredGownCollections = computed(() => {
     let filtered = gownCollections.value;
@@ -111,14 +112,17 @@ export function useStaffGownCollection() {
     if (filterStatus.value) {
       filtered = filtered.filter(gc => gc.status === filterStatus.value);
     }
+
+    if (filterSize.value) {
+      filtered = filtered.filter(gc => gc.size === filterSize.value);
+    }
     
     if (searchQuery.value) {
       const query = searchQuery.value.toLowerCase();
       filtered = filtered.filter(gc => {
         const name = gc.userId?.fullName?.toLowerCase() || '';
         const studentId = gc.userId?.studentId?.toLowerCase() || '';
-        const size = gc.size?.toLowerCase() || '';
-        return name.includes(query) || studentId.includes(query) || size.includes(query);
+        return name.includes(query) || studentId.includes(query);
       });
     }
     
@@ -130,7 +134,7 @@ export function useStaffGownCollection() {
     loading, gownCollections, statistics,
     showStatusModal, selectedGownCollection,
     statusOptions, statCards,
-    searchQuery, filterStatus, filteredGownCollections,
+    searchQuery, filterStatus, filterSize, filteredGownCollections,
     loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
     changeStatus, updateStatus
   };

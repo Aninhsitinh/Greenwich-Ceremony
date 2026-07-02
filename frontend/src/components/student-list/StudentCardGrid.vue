@@ -63,16 +63,46 @@
                   <select 
                     :value="filterStatus"
                     @change="$emit('update:filterStatus', $event.target.value)"
-                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]"
                   >
-                    <option value="">{{ $t('staff.all_status', 'All') }}</option>
-                    <option value="active">{{ $t('staff.active', 'Active') }}</option>
-                    <option value="inactive">{{ $t('staff.inactive', 'Inactive') }}</option>
+                    <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.all_status', 'All') }}</option>
+                    <option value="active" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.active', 'Active') }}</option>
+                    <option value="inactive" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.inactive', 'Inactive') }}</option>
                   </select>
                 </div>
               </th>
-              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.registration', 'Registration') }}</th>
-              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.gown', 'Gown') }}</th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                <div class="flex flex-col gap-1">
+                  <span>{{ $t('staff.registration', 'Registration') }}</span>
+                  <select 
+                    :value="filterRegistration"
+                    @change="$emit('update:filterRegistration', $event.target.value)"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]"
+                  >
+                    <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                    <option value="confirmed" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.confirmed', 'Confirmed') }}</option>
+                    <option value="pending" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.pending', 'Pending') }}</option>
+                    <option value="unregistered" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.not_registered', 'Not Registered') }}</option>
+                  </select>
+                </div>
+              </th>
+              <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                <div class="flex flex-col gap-1">
+                  <span>{{ $t('staff.gown', 'Gown') }}</span>
+                  <select 
+                    :value="filterGownSize"
+                    @change="$emit('update:filterGownSize', $event.target.value)"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]"
+                  >
+                    <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                    <option value="S" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">S</option>
+                    <option value="M" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">M</option>
+                    <option value="L" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">L</option>
+                    <option value="XL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XL</option>
+                    <option value="XXL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XXL</option>
+                  </select>
+                </div>
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100/50 dark:divide-gray-800/30">
@@ -210,10 +240,18 @@ defineProps({
   filterStatus: {
     type: String,
     default: ''
+  },
+  filterRegistration: {
+    type: String,
+    default: ''
+  },
+  filterGownSize: {
+    type: String,
+    default: ''
   }
 });
 
-const emit = defineEmits(['export', 'import', 'toggle-status', 'toggle-registration', 'load-page', 'update:filterMajor', 'update:filterStatus']);
+const emit = defineEmits(['export', 'import', 'toggle-status', 'toggle-registration', 'load-page', 'update:filterMajor', 'update:filterStatus', 'update:filterRegistration', 'update:filterGownSize']);
 
 const studentImportInput = ref(null);
 

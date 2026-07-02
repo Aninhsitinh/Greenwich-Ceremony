@@ -57,10 +57,10 @@
                 <th class="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-widest">
                   <div class="flex flex-col gap-1">
                     <span>{{ $t('staff.confirmation', 'Confirmation / Status') }}</span>
-                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]">
-                      <option value="all">{{ $t('common.all', 'All') }}</option>
-                      <option value="pending">{{ $t('staff.pending', 'Pending') }}</option>
-                      <option value="completed">{{ $t('staff.completed', 'Completed') }}</option>
+                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]">
+                      <option value="all" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                      <option value="pending" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.pending', 'Pending') }}</option>
+                      <option value="completed" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('staff.completed', 'Completed') }}</option>
                     </select>
                   </div>
                 </th>

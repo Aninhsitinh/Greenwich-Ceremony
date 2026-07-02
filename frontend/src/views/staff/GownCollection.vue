@@ -129,13 +129,25 @@
             <thead>
               <tr class="border-b border-gray-200/50 dark:border-gray-700/50 text-sm">
                 <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.student', 'Student') }}</th>
-                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">{{ $t('staff.size', 'Size') }}</th>
+                <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
+                  <div class="flex flex-col gap-1">
+                    <span>{{ $t('staff.size', 'Size') }}</span>
+                    <select v-model="filterSize" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]">
+                      <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                      <option value="S" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">S</option>
+                      <option value="M" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">M</option>
+                      <option value="L" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">L</option>
+                      <option value="XL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XL</option>
+                      <option value="XXL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XXL</option>
+                    </select>
+                  </div>
+                </th>
                 <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
                   <div class="flex flex-col gap-1">
                     <span>{{ $t('staff.status', 'Status') }}</span>
-                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full cursor-pointer focus:border-[#003087]">
-                      <option value="">{{ $t('common.all', 'All') }}</option>
-                      <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                    <select v-model="filterStatus" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]">
+                      <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                      <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ opt.label }}</option>
                     </select>
                   </div>
                 </th>
@@ -249,7 +261,7 @@ const {
   loading, gownCollections, statistics,
   showStatusModal, selectedGownCollection,
   statusOptions, statCards,
-  searchQuery, filteredGownCollections,
+  searchQuery, filterStatus, filterSize, filteredGownCollections,
   loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
   changeStatus, updateStatus
 } = useStaffGownCollection();
