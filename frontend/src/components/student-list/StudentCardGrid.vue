@@ -48,13 +48,21 @@
               <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
                 <div class="flex flex-col gap-1">
                   <span>{{ $t('staff.major', 'Major') }}</span>
-                  <input
+                  <select
                     :value="filterMajor"
-                    @input="$emit('update:filterMajor', $event.target.value)"
-                    type="text"
-                    :placeholder="$t('staff.filter_by_major', 'Filter by major...')"
-                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-700 dark:text-gray-300 w-full focus:border-[#003087]"
-                  />
+                    @change="$emit('update:filterMajor', $event.target.value)"
+                    class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]"
+                  >
+                    <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
+                    <option value="Công Nghệ Thông Tin" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Công Nghệ Thông Tin</option>
+                    <option value="Quản Trị Kinh Doanh" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Quản Trị Kinh Doanh</option>
+                    <option value="Thiết Kế Đồ Họa" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Thiết Kế Đồ Họa</option>
+                    <option value="Quản Trị Sự Kiện" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Quản Trị Sự Kiện</option>
+                    <option value="Marketing" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Marketing</option>
+                    <option value="Quản Trị Truyền Thông Đa Phương Tiện" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Quản Trị TT Đa Phương Tiện</option>
+                    <option value="Kinh Doanh Quốc Tế" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Kinh Doanh Quốc Tế</option>
+                    <option value="Trí Tuệ Nhân Tạo" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">Trí Tuệ Nhân Tạo</option>
+                  </select>
                 </div>
               </th>
               <th class="py-4 px-4 font-black text-gray-500 uppercase tracking-wider">
