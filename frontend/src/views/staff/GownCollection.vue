@@ -119,11 +119,6 @@
           <p class="text-gray-500 font-medium">{{ $t('staff.loading_gown_collections', 'Loading gown collections...') }}</p>
         </div>
 
-        <div v-else-if="filteredGownCollections.length === 0" class="text-center py-16">
-          <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">checkroom</span>
-          <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_gown_collections', 'No gown collections found') }}</p>
-        </div>
-
         <div v-else class="overflow-x-auto">
           <table class="w-full text-left border-collapse whitespace-nowrap">
             <thead>
@@ -155,11 +150,18 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100/50 dark:divide-gray-800/30">
-              <tr
-                v-for="gc in filteredGownCollections" 
-                :key="gc.id"
-                class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors relative"
-              >
+              <tr v-if="filteredGownCollections.length === 0">
+                <td colspan="4" class="text-center py-16">
+                  <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">checkroom</span>
+                  <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_gown_collections', 'No gown collections found') }}</p>
+                </td>
+              </tr>
+              <template v-else>
+                <tr
+                  v-for="gc in filteredGownCollections" 
+                  :key="gc.id"
+                  class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors relative"
+                >
                 <td class="py-4 px-4">
                   <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 group-hover:scale-110 transition-transform">
@@ -207,6 +209,7 @@
                   </div>
                 </td>
               </tr>
+              </template>
             </tbody>
           </table>
         </div>

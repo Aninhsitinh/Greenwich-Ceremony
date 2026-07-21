@@ -33,11 +33,6 @@
       <p class="text-gray-500 font-medium">{{ $t('staff.loading_students', 'Loading students...') }}</p>
     </div>
 
-    <div v-else-if="students.length === 0" class="text-center py-16">
-      <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">person_off</span>
-      <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_students_found', 'No students found') }}</p>
-    </div>
-
     <div v-else>
       <!-- Table View for Modern Look -->
       <div class="overflow-x-auto">
@@ -114,11 +109,18 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100/50 dark:divide-gray-800/30">
-            <tr
-              v-for="student in students" 
-              :key="student.id"
-              class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors"
-            >
+            <tr v-if="students.length === 0">
+              <td colspan="5" class="text-center py-16">
+                <span class="material-symbols-outlined text-8xl text-gray-300 mb-4">person_off</span>
+                <p class="text-gray-500 font-medium text-lg">{{ $t('staff.no_students_found', 'No students found') }}</p>
+              </td>
+            </tr>
+            <template v-else>
+              <tr
+                v-for="student in students" 
+                :key="student.id"
+                class="group hover:bg-white/50 dark:hover:bg-white/[0.02] transition-colors"
+              >
               <td class="py-4 px-4">
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0 group-hover:scale-110 transition-transform">
@@ -181,6 +183,7 @@
                 <span v-else class="text-xs text-gray-400">-</span>
               </td>
             </tr>
+            </template>
           </tbody>
         </table>
       </div>
