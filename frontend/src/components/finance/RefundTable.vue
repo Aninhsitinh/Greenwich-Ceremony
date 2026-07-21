@@ -30,7 +30,7 @@
           >
             <td class="px-6 py-4">
               <input 
-                v-if="!reg.isDepositRefunded"
+                v-if="!reg.isDepositRefunded && reg.refundableAmount > 0"
                 type="checkbox" 
                 :checked="selectedIds.includes(reg.id)"
                 @change="onCheckboxChange(reg.id, $event)"
@@ -76,7 +76,7 @@
                   <span class="material-symbols-outlined">receipt_long</span>
                 </button>
                 <button 
-                  v-if="!reg.isDepositRefunded"
+                  v-if="!reg.isDepositRefunded && reg.refundableAmount > 0"
                   @click="$emit('confirm-refund', reg)"
                   :disabled="processingId === reg.id"
                   class="px-4 py-2 bg-emerald-600 text-white text-xs font-black rounded-lg hover:scale-105 transition-all shadow-md"
@@ -118,7 +118,7 @@
           <!-- Row 1: Checkbox + Student Info + Status Badge -->
           <div class="flex items-start gap-3 mb-3">
             <input 
-              v-if="!reg.isDepositRefunded"
+              v-if="!reg.isDepositRefunded && reg.refundableAmount > 0"
               type="checkbox" 
               :checked="selectedIds.includes(reg.id)"
               @change="onCheckboxChange(reg.id, $event)"
@@ -170,7 +170,7 @@
               {{ $t('staff.invoice', 'Invoice') }}
             </button>
             <button 
-              v-if="!reg.isDepositRefunded"
+              v-if="!reg.isDepositRefunded && reg.refundableAmount > 0"
               @click="$emit('confirm-refund', reg)"
               :disabled="processingId === reg.id"
               class="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-600 text-white text-xs font-black rounded-lg active:scale-95 transition-all shadow-md"
