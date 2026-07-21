@@ -83,7 +83,7 @@
                 >
                   {{ $t('common.confirm', 'Confirm') }}
                 </button>
-                <span v-else class="text-emerald-500 font-black text-xs">{{ $t('staff.complete', 'COMPLETE') }}</span>
+                <span v-else-if="reg.isDepositRefunded" class="text-emerald-500 font-black text-xs">{{ $t('staff.complete', 'COMPLETE') }}</span>
               </div>
             </td>
           </tr>
@@ -178,7 +178,7 @@
               <span class="material-symbols-outlined text-base">check_circle</span>
               {{ $t('common.confirm', 'Confirm') }}
             </button>
-            <span v-else class="flex items-center gap-1 text-emerald-500 font-black text-xs">
+            <span v-else-if="reg.isDepositRefunded" class="flex items-center gap-1 text-emerald-500 font-black text-xs">
               <span class="material-symbols-outlined text-base">verified</span>
               {{ $t('staff.complete', 'COMPLETE') }}
             </span>
