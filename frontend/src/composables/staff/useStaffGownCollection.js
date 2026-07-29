@@ -36,7 +36,6 @@ export function useStaffGownCollection() {
   const gownItems = ref([]);
   const gownSizes = ref([]);
   const checkedItems = ref({});
-  const showReturnChecklist = ref(false);
 
   const statusOptions = computed(() => [
     { value: 'pending', label: t('common.pending', 'Pending'), icon: 'schedule', class: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
@@ -115,7 +114,6 @@ export function useStaffGownCollection() {
   const changeStatus = (gownCollection) => {
     selectedGownCollection.value = gownCollection;
     showStatusModal.value = true;
-    showReturnChecklist.value = false;
     
     // Reset checked items when modal opens
     checkedItems.value = {};
@@ -123,14 +121,6 @@ export function useStaffGownCollection() {
       gownItems.value.forEach(item => {
         checkedItems.value[item.id] = false;
       });
-    }
-  };
-
-  const handleStatusClick = (status) => {
-    if (status === 'returned') {
-      showReturnChecklist.value = true;
-    } else {
-      updateStatus(status);
     }
   };
 
@@ -192,7 +182,7 @@ export function useStaffGownCollection() {
     statusOptions, statCards,
     searchQuery, filterStatus, filterSize, filteredGownCollections,
     loadGownCollectionData, getInitials, getStatusClass, getStatusLabel, getSizeName,
-    changeStatus, updateStatus, handleStatusClick,
-    gownItems, gownSizes, checkedItems, showReturnChecklist, allItemsChecked
+    changeStatus, updateStatus,
+    gownItems, gownSizes, checkedItems, allItemsChecked
   };
 }
