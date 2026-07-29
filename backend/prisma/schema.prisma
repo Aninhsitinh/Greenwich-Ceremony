@@ -310,6 +310,7 @@ model SystemSettings {
   rehearsalMapLink       String   @default("")
   gownCollectionLocation String   @default("20 Cộng Hòa , phường Bảy Hiền , Thành Phố Hồ Chí Minh")
   gownCollectionMapLink  String   @default("")
+  seatMapConfig          Json?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }

@@ -289,6 +289,11 @@ const routes = [
                 component: () => import('@/views/admin/SeatManagement.vue'),
             },
             {
+                path: 'seat-map-builder',
+                name: 'AdminSeatMapBuilder',
+                component: () => import('@/views/admin/SeatMapBuilder.vue'),
+            },
+            {
                 path: 'posts',
                 name: 'AdminPosts',
                 component: () => import('@/views/admin/PostManagement.vue'),

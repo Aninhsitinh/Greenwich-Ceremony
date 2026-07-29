@@ -1,4 +1,4 @@
-export const VENUE_LAYOUT = [
+export const DEFAULT_VENUE_LAYOUT = [
   { id: 'L1', name: 'L-Outer', columns: 10, rows: 12, type: 'guest' },
   { id: 'L2', name: 'L-Inner', columns: 10, rows: 12, type: 'guest' },
   { id: 'CL', name: 'C-Left', columns: 14, rows: 15, type: 'student' },
@@ -7,13 +7,13 @@ export const VENUE_LAYOUT = [
   { id: 'R2', name: 'R-Outer', columns: 10, rows: 12, type: 'guest' },
 ];
 
-export const generateFullSeatMap = (bookedSeats = []) => {
+export const generateFullSeatMap = (bookedSeats = [], layoutConfig = DEFAULT_VENUE_LAYOUT) => {
   const bookedMap = {};
   bookedSeats.forEach(seat => {
     bookedMap[seat.seatNumber] = seat;
   });
 
-  return VENUE_LAYOUT.map(section => {
+  return layoutConfig.map(section => {
     const seats = [];
     for (let r = 1; r <= section.rows; r++) {
       const rowLetter = String.fromCharCode(64 + r); // A, B, C...

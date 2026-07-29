@@ -14,6 +14,14 @@ export const getSettings = async (req, res) => {
                         registrationDeadline: new Date('2026-02-20T17:00:00'),
                         gownCollectionStartDate: new Date('2026-02-20T09:00:00'),
                         gownCollectionEndDate: new Date('2026-02-20T17:00:00'),
+                        seatMapConfig: [
+                            { id: 'L1', name: 'L-Outer', columns: 10, rows: 12, type: 'guest' },
+                            { id: 'L2', name: 'L-Inner', columns: 10, rows: 12, type: 'guest' },
+                            { id: 'CL', name: 'C-Left', columns: 14, rows: 15, type: 'student' },
+                            { id: 'CR', name: 'C-Right', columns: 14, rows: 15, type: 'student' },
+                            { id: 'R1', name: 'R-Inner', columns: 10, rows: 12, type: 'guest' },
+                            { id: 'R2', name: 'R-Outer', columns: 10, rows: 12, type: 'guest' }
+                        ]
                     }
                 });
             }
@@ -54,6 +62,10 @@ export const updateSettings = async (req, res) => {
         stringFields.forEach(field => {
             if (payload[field] !== undefined) updates[field] = String(payload[field]);
         });
+
+        if (payload.seatMapConfig !== undefined) {
+            updates.seatMapConfig = payload.seatMapConfig;
+        }
 
         let oldSettings = await prisma.systemSettings.findFirst();
         let settings = null;

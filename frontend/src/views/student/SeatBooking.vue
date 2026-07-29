@@ -226,6 +226,7 @@ const myBookings = ref([]);
 const allOccupiedSeats = ref([]);
 const isPaid = ref(false);
 const registration = ref(null);
+const seatMapConfig = ref(null);
 
 const navigation = computed(() => [
   { path: '/student/dashboard', icon: 'dashboard', label: t('student.nav_dashboard') },
@@ -253,6 +254,9 @@ const highlightSeatNumbers = computed(() => myBookings.value.map(b => b.seatNumb
 import { generateFullSeatMap } from '@/utils/seatLayout';
 
 const mapSections = computed(() => {
+  if (seatMapConfig.value) {
+    return generateFullSeatMap(allOccupiedSeats.value, seatMapConfig.value);
+  }
   return generateFullSeatMap(allOccupiedSeats.value);
 });
 
@@ -312,6 +316,9 @@ const fetchData = async () => {
     if (cache.registration) {
       registration.value = cache.registration;
     }
+    if (cache.seatMapConfig) {
+      seatMapConfig.value = cache.seatMapConfig;
+    }
   }
 
   if (authStore.user) {
@@ -326,11 +333,12 @@ const fetchData = async () => {
   }
 
   try {
-    const [bookingRes, allSeatsRes, regRes, userRes] = await Promise.all([
+    const [bookingRes, allSeatsRes, regRes, userRes, settingsRes] = await Promise.all([
       api.get('/seats/my-bookings'),
       api.get('/seats'),
       api.get('/registrations/me').catch(e => e.response?.status === 404 ? { is404: true } : null),
       api.get('/auth/me').catch(() => null),
+      api.get('/settings').catch(() => null),
     ]);
 
     if (bookingRes.data.success) {
@@ -371,6 +379,15 @@ const fetchData = async () => {
       if (cachedDashboard) {
         const cache = JSON.parse(cachedDashboard);
         cache.registration = null;
+        localStorage.setItem('offline_dashboard', JSON.stringify(cache));
+      }
+    }
+
+    if (settingsRes?.data?.success && settingsRes.data.data.seatMapConfig) {
+      seatMapConfig.value = settingsRes.data.data.seatMapConfig;
+      if (cachedDashboard) {
+        const cache = JSON.parse(cachedDashboard);
+        cache.seatMapConfig = seatMapConfig.value;
         localStorage.setItem('offline_dashboard', JSON.stringify(cache));
       }
     }

@@ -10,6 +10,7 @@ export function useAdminNavigation() {
     { label: t('admin.registration_management', 'Registration Management'), path: '/admin/registrations', icon: 'how_to_reg' },
     { label: t('admin.ticket_management', 'Ticket Management'), path: '/admin/tickets', icon: 'confirmation_number' },
     { label: t('admin.seat_management', 'Seat Management'), path: '/admin/seats', icon: 'event_seat' },
+    { label: t('admin.seat_map_builder', 'Seat Map Builder'), path: '/admin/seat-map-builder', icon: 'map' },
     { label: t('admin.post_management', 'Post Management'), path: '/admin/posts', icon: 'article' },
     { label: t('admin.audit_logs', 'Audit Logs'), path: '/admin/audit-logs', icon: 'policy' },
     { label: t('admin.settings', 'Settings'), path: '/admin/settings', icon: 'settings' }

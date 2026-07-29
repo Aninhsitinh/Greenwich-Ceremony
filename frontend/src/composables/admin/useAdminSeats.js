@@ -11,6 +11,7 @@ export function useAdminSeats() {
   const seatBookings = ref([]);
   const loading = ref(true);
   const venueCapacity = ref(500);
+  const seatMapConfig = ref(null);
   const selectedSeat = ref(null);
   const zoom = ref(1);
 
@@ -27,6 +28,7 @@ export function useAdminSeats() {
       ]);
       seatBookings.value = bookingsRes.data.data?.bookings || bookingsRes.data.data || [];
       venueCapacity.value = settingsRes.data.data?.venueCapacity || 500;
+      seatMapConfig.value = settingsRes.data.data?.seatMapConfig || null;
     } catch (error) {
       console.error('Error fetching seat data:', error);
       toast.error('Failed to load seat layout');
@@ -37,6 +39,9 @@ export function useAdminSeats() {
   };
 
   const sections = computed(() => {
+    if (seatMapConfig.value) {
+      return generateFullSeatMap(seatBookings.value, seatMapConfig.value);
+    }
     return generateFullSeatMap(seatBookings.value);
   });
 
