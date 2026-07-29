@@ -122,7 +122,7 @@ export function useStudentBookingConfirmation() {
       console.log('Navigating to gateway with amount:', totalAmount.value);
       
       if (!transactionId.value) {
-          transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s) { s = 'TXN-' + (authStore.user?.studentId || Date.now().toString().slice(-8)); localStorage.setItem('current_txn_id', s); } return s; })();
+          transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s || s.startsWith('TXN-')) { s = `${authStore.user?.fullName || 'Unknown'} - ${authStore.user?.studentId || Date.now().toString().slice(-8)}`; localStorage.setItem('current_txn_id', s); } return s; })();
       }
       
       router.push({
@@ -219,7 +219,7 @@ export function useStudentBookingConfirmation() {
        transactionId.value = route.query.transactionId;
     } else if (!transactionId.value) {
        // Initialize new if not present
-       transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s) { s = 'TXN-' + (authStore.user?.studentId || Date.now().toString().slice(-8)); localStorage.setItem('current_txn_id', s); } return s; })();
+       transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s || s.startsWith('TXN-')) { s = `${authStore.user?.fullName || 'Unknown'} - ${authStore.user?.studentId || Date.now().toString().slice(-8)}`; localStorage.setItem('current_txn_id', s); } return s; })();
     }
 
     // Check for return from Payment Gateway
