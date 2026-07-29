@@ -33,6 +33,10 @@ export function useStaffGownCollection() {
   const statistics = ref(null);
   const showStatusModal = ref(false);
   const selectedGownCollection = ref(null);
+  const gownItems = ref([]);
+  const gownSizes = ref([]);
+  const checkedItems = ref({});
+  const showReturnChecklist = ref(false);
 
   const statusOptions = computed(() => [
     { value: 'pending', label: t('common.pending', 'Pending'), icon: 'schedule', class: 'bg-gray-100 text-gray-700 hover:bg-gray-200' },
@@ -52,10 +56,34 @@ export function useStaffGownCollection() {
   const loadGownCollectionData = async () => {
     loading.value = true;
     try {
-      const response = await api.get('/staff/gown-collection');
-      if (response.data.success) {
-        gownCollections.value = response.data.data.gownCollections;
-        statistics.value = response.data.data.statistics;
+      const [collectionRes, settingsRes] = await Promise.all([
+        api.get('/staff/gown-collection'),
+        api.get('/settings').catch(() => null)
+      ]);
+
+      if (collectionRes.data.success) {
+        gownCollections.value = collectionRes.data.data.gownCollections;
+        statistics.value = collectionRes.data.data.statistics;
+      }
+      
+      if (settingsRes?.data?.success && settingsRes.data.data.gownItems) {
+        gownItems.value = settingsRes.data.data.gownItems;
+      } else {
+        gownItems.value = [
+          { id: 'gown', name: 'Gown' },
+          { id: 'hat', name: 'Hat' }
+        ];
+      }
+      
+      if (settingsRes?.data?.success && settingsRes.data.data.gownSizes) {
+        gownSizes.value = settingsRes.data.data.gownSizes;
+      } else {
+        gownSizes.value = [
+          { id: '1', name: 'S' },
+          { id: '2', name: 'M' },
+          { id: '3', name: 'L' },
+          { id: '4', name: 'XL' }
+        ];
       }
     } catch (error) {
       console.error('Error loading gown collection data:', error);
@@ -87,6 +115,34 @@ export function useStaffGownCollection() {
   const changeStatus = (gownCollection) => {
     selectedGownCollection.value = gownCollection;
     showStatusModal.value = true;
+    showReturnChecklist.value = false;
+    
+    // Reset checked items when modal opens
+    checkedItems.value = {};
+    if (gownItems.value) {
+      gownItems.value.forEach(item => {
+        checkedItems.value[item.id] = false;
+      });
+    }
+  };
+
+  const handleStatusClick = (status) => {
+    if (status === 'returned') {
+      showReturnChecklist.value = true;
+    } else {
+      updateStatus(status);
+    }
+  };
+
+  const allItemsChecked = computed(() => {
+    if (!gownItems.value || gownItems.value.length === 0) return true;
+    return gownItems.value.every(item => checkedItems.value[item.id]);
+  });
+
+  const getSizeName = (sizeId) => {
+    if (!gownSizes.value || gownSizes.value.length === 0) return sizeId;
+    const sizeObj = gownSizes.value.find(s => s.id === sizeId);
+    return sizeObj ? sizeObj.name : sizeId;
   };
 
   const updateStatus = async (newStatus) => {
@@ -135,7 +191,8 @@ export function useStaffGownCollection() {
     showStatusModal, selectedGownCollection,
     statusOptions, statCards,
     searchQuery, filterStatus, filterSize, filteredGownCollections,
-    loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
-    changeStatus, updateStatus
+    loadGownCollectionData, getInitials, getStatusClass, getStatusLabel, getSizeName,
+    changeStatus, updateStatus, handleStatusClick,
+    gownItems, gownSizes, checkedItems, showReturnChecklist, allItemsChecked
   };
 }

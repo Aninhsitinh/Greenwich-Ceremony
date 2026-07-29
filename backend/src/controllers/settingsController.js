@@ -21,6 +21,16 @@ export const getSettings = async (req, res) => {
                             { id: 'CR', name: 'C-Right', columns: 14, rows: 15, type: 'student' },
                             { id: 'R1', name: 'R-Inner', columns: 10, rows: 12, type: 'guest' },
                             { id: 'R2', name: 'R-Outer', columns: 10, rows: 12, type: 'guest' }
+                        ],
+                        gownSizes: [
+                            { id: '1', name: 'S' },
+                            { id: '2', name: 'M' },
+                            { id: '3', name: 'L' },
+                            { id: '4', name: 'XL' }
+                        ],
+                        gownItems: [
+                            { id: 'gown', name: 'Gown' },
+                            { id: 'hat', name: 'Hat' }
                         ]
                     }
                 });
@@ -65,6 +75,14 @@ export const updateSettings = async (req, res) => {
 
         if (payload.seatMapConfig !== undefined) {
             updates.seatMapConfig = payload.seatMapConfig;
+        }
+
+        if (payload.gownSizes !== undefined) {
+            updates.gownSizes = payload.gownSizes;
+        }
+
+        if (payload.gownItems !== undefined) {
+            updates.gownItems = payload.gownItems;
         }
 
         let oldSettings = await prisma.systemSettings.findFirst();

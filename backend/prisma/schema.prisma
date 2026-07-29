@@ -128,7 +128,7 @@ model GownCollection {
   user               User                 @relation(fields: [userId], references: [id])
   registrationId     String
   registration       Registration         @relation(fields: [registrationId], references: [id])
-  size               GownSize
+  size               String
   collectionDate     DateTime?
   scheduledDate      DateTime
   returnDate         DateTime?
@@ -235,7 +235,7 @@ model Registration {
   userId              String
   user                User               @relation(fields: [userId], references: [id])
   ceremonyDate        DateTime
-  gownSize            GownSize?
+  gownSize            String?
   gownCollected       Boolean            @default(false)
   gownCollectionTime  DateTime?
   attendanceConfirmed Boolean            @default(false)
@@ -311,6 +311,8 @@ model SystemSettings {
   gownCollectionLocation String   @default("20 Cộng Hòa , phường Bảy Hiền , Thành Phố Hồ Chí Minh")
   gownCollectionMapLink  String   @default("")
   seatMapConfig          Json?
+  gownSizes              Json?
+  gownItems              Json?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 }
@@ -369,15 +371,7 @@ enum TargetAudience {
   all
 }
 
-enum GownSize {
-  XS
-  S
-  M
-  L
-  XL
-  XXL
-  XXXL
-}
+
 
 enum GownCollectionStatus {
   pending

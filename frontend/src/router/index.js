@@ -294,6 +294,11 @@ const routes = [
                 component: () => import('@/views/admin/SeatMapBuilder.vue'),
             },
             {
+                path: 'gown-config',
+                name: 'AdminGownConfig',
+                component: () => import('@/views/admin/GownConfigBuilder.vue'),
+            },
+            {
                 path: 'posts',
                 name: 'AdminPosts',
                 component: () => import('@/views/admin/PostManagement.vue'),

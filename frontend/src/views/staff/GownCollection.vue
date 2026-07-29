@@ -129,11 +129,7 @@
                     <span>{{ $t('staff.size', 'Size') }}</span>
                     <select v-model="filterSize" class="mt-1 bg-transparent border-b border-gray-300 dark:border-gray-600 outline-none text-xs font-semibold text-gray-900 dark:text-white w-full cursor-pointer focus:border-[#003087]">
                       <option value="" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ $t('common.all', 'All') }}</option>
-                      <option value="S" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">S</option>
-                      <option value="M" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">M</option>
-                      <option value="L" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">L</option>
-                      <option value="XL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XL</option>
-                      <option value="XXL" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">XXL</option>
+                      <option v-for="size in gownSizes" :key="size.id" :value="size.id" class="text-gray-900 bg-white dark:text-white dark:bg-gray-800">{{ size.name }}</option>
                     </select>
                   </div>
                 </th>
@@ -175,7 +171,7 @@
                 </td>
                 <td class="py-4 px-4">
                   <span class="px-3 py-1 bg-blue-100/50 dark:bg-blue-900/30 text-[#003087] dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-lg font-black text-xs">
-                    {{ gc.size }}
+                    {{ getSizeName(gc.size) }}
                   </span>
                 </td>
                 <td class="py-4 px-4">
@@ -224,11 +220,11 @@
         <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 max-w-md w-full shadow-2xl">
           <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-6">{{ $t('staff.change_gown_status', 'Change Gown Status') }}</h3>
           
-          <div class="space-y-3 mb-6">
+          <div v-if="!showReturnChecklist" class="space-y-3 mb-6">
             <button
               v-for="status in statusOptions"
               :key="status.value"
-              @click="updateStatus(status.value)"
+              @click="handleStatusClick(status.value)"
               :class="[
                 'w-full px-6 py-4 rounded-xl font-bold text-left transition-all hover:scale-105',
                 status.class
@@ -238,6 +234,31 @@
                 <span>{{ status.label }}</span>
                 <span class="material-symbols-outlined">{{ status.icon }}</span>
               </div>
+            </button>
+          </div>
+
+          <!-- Return Checklist -->
+          <div v-else class="space-y-4 mb-6">
+            <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-xl border border-purple-100 dark:border-purple-800">
+              <p class="text-sm font-bold text-purple-800 dark:text-purple-300 mb-3 flex items-center gap-2">
+                <span class="material-symbols-outlined text-purple-500">fact_check</span>
+                Please verify returned items
+              </p>
+              <div class="space-y-2">
+                <label v-for="item in gownItems" :key="item.id" class="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <input type="checkbox" v-model="checkedItems[item.id]" class="w-5 h-5 rounded border-gray-300 text-purple-600 focus:ring-purple-500 bg-gray-100 dark:bg-gray-900 dark:border-gray-600">
+                  <span class="text-gray-700 dark:text-gray-300 font-medium select-none">{{ item.name }}</span>
+                </label>
+              </div>
+            </div>
+            
+            <button
+              @click="updateStatus('returned')"
+              :disabled="!allItemsChecked"
+              class="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white rounded-xl font-bold hover:shadow-lg hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            >
+              <span class="material-symbols-outlined">check_circle</span>
+              Confirm Return
             </button>
           </div>
 
@@ -265,8 +286,9 @@ const {
   showStatusModal, selectedGownCollection,
   statusOptions, statCards,
   searchQuery, filterStatus, filterSize, filteredGownCollections,
-  loadGownCollectionData, getInitials, getStatusClass, getStatusLabel,
-  changeStatus, updateStatus
+  loadGownCollectionData, getInitials, getStatusClass, getStatusLabel, getSizeName,
+  changeStatus, updateStatus, handleStatusClick,
+  gownItems, gownSizes, checkedItems, showReturnChecklist, allItemsChecked
 } = useStaffGownCollection();
 
 onMounted(() => {
