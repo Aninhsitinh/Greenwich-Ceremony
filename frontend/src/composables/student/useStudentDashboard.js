@@ -304,6 +304,8 @@ export function useStudentDashboard() {
 
   // Checklist Setup
   const checklist = computed(() => {
+    const paymentDone = !!user.value?.journeyPaymentCompleted || (paymentData.value && paymentData.value.some(p => p.status === 'completed' && p.paymentType === 'gown_rental'));
+
     return [
       {
         label: t('journey.registration.label'),
@@ -326,24 +328,24 @@ export function useStudentDashboard() {
         helpText: t('journey.ticket.help')
       },
       {
+        label: t('journey.payment.label'),
+        description: t('journey.payment.desc'),
+        completed: paymentDone,
+        path: '/student/booking-confirmation',
+        action: t('journey.payment.action'),
+        icon: 'payments',
+        locked: !ticketData.value,
+        helpText: t('journey.payment.help')
+      },
+      {
         label: t('journey.gown.label'),
         description: t('journey.gown.desc'),
         completed: !!gownCollectionData.value,
         path: '/student/gown-collection',
         action: t('journey.gown.action'),
         icon: 'checkroom',
-        locked: !ticketData.value,
+        locked: !paymentDone,
         helpText: t('journey.gown.help')
-      },
-      {
-        label: t('journey.payment.label'),
-        description: t('journey.payment.desc'),
-        completed: !!user.value?.journeyPaymentCompleted || (paymentData.value && paymentData.value.some(p => p.status === 'completed' && p.paymentType === 'gown_rental')),
-        path: '/student/booking-confirmation',
-        action: t('journey.payment.action'),
-        icon: 'payments',
-        locked: !gownCollectionData.value,
-        helpText: t('journey.payment.help')
       },
       {
         label: t('journey.seats.label'),
@@ -352,7 +354,7 @@ export function useStudentDashboard() {
         path: '/student/seat-booking',
         action: t('journey.seats.action'),
         icon: 'event_seat',
-        locked: !user.value?.journeyPaymentCompleted,
+        locked: !paymentDone,
         helpText: t('journey.seats.help')
       },
       {
