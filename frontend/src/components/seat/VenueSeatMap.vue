@@ -92,11 +92,15 @@ const getSeatTitle = (seat) => {
   return seat.status === 'booked' ? `${seat.guestName || seat.studentName || 'Occupied'}` : `Seat ${seat.number} — Available`;
 };
 
-const getSeatClass = (seat) => {
-  const baseClass = 'w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 rounded-sm flex flex-col items-center justify-center transition-all duration-200 relative group ';
-  const cursorClass = props.readonly ? 'cursor-default' : 'cursor-pointer';
-  
-  // Student view (Readonly Mode)
+  const getSeatClass = (seat) => {
+    if (seat.isGap) {
+      return 'w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 rounded-sm invisible pointer-events-none';
+    }
+
+    const baseClass = 'w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 rounded-sm flex flex-col items-center justify-center transition-all duration-200 relative group ';
+    const cursorClass = props.readonly ? 'cursor-default' : 'cursor-pointer';
+    
+    // Student view (Readonly Mode)
   if (props.readonly) {
     const isHighlighted = props.highlightSeatNumbers.includes(seat.number);
     

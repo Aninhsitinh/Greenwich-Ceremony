@@ -20,8 +20,15 @@ export const generateFullSeatMap = (bookedSeats = [], layoutConfig = DEFAULT_VEN
       for (let c = 1; c <= section.columns; c++) {
         const seatNumber = `${section.id}-${rowLetter}${c}`;
         const bookedSeat = bookedMap[seatNumber];
+        const isGap = Array.isArray(section.gapSeats) && section.gapSeats.includes(seatNumber);
         
-        if (bookedSeat) {
+        if (isGap) {
+          seats.push({
+            id: `gap-${seatNumber}`,
+            number: seatNumber,
+            isGap: true
+          });
+        } else if (bookedSeat) {
           seats.push({
             id: bookedSeat.id || seatNumber,
             number: seatNumber,

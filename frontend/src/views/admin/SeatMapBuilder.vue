@@ -7,8 +7,11 @@
         <p class="text-sm text-gray-500 mt-1">Design and configure the seating layout for the ceremony.</p>
       </div>
       <div class="flex items-center gap-3">
+        <button @click="restoreDefaultConfig" class="px-4 py-2 border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/20 rounded-xl text-red-600 dark:text-red-400 font-medium hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
+          Restore Default Layout
+        </button>
         <button @click="resetConfig" class="px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-          Reset
+          Reset Unsaved
         </button>
         <button @click="saveConfig" :disabled="saving" class="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg hover:opacity-90 transition-all disabled:opacity-50 flex items-center gap-2">
           <span v-if="saving" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
@@ -101,12 +104,15 @@
         <!-- Visual Preview -->
         <div v-if="selectedSection" class="bg-white dark:bg-[#1a1b1e] rounded-2xl border border-gray-100 dark:border-gray-800 p-6 shadow-sm overflow-x-auto">
           <div class="flex items-center justify-between mb-6">
-            <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <span class="material-symbols-outlined text-green-500">visibility</span>
-              Live Preview
-            </h3>
+            <div>
+              <h3 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-green-500">visibility</span>
+                Live Preview (Interactive)
+              </h3>
+              <p class="text-[10px] text-gray-500 mt-1">Click on a seat to toggle it as a gap/empty space to create custom shapes.</p>
+            </div>
             <span class="text-xs font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded text-gray-600 dark:text-gray-300">
-              Total Seats: {{ selectedSection.columns * selectedSection.rows }}
+              Total Seats: {{ (selectedSection.columns * selectedSection.rows) - (selectedSection.gapSeats?.length || 0) }}
             </span>
           </div>
 
@@ -119,10 +125,9 @@
             <div v-for="r in selectedSection.rows" :key="r" class="flex gap-1 items-center">
               <div class="w-6 text-right text-[10px] font-bold text-gray-400 mr-2">{{ String.fromCharCode(64 + r) }}</div>
               <div v-for="c in selectedSection.columns" :key="c" 
-                   class="w-6 h-6 sm:w-8 sm:h-8 rounded flex items-center justify-center text-[8px] sm:text-[10px] font-bold transition-all border border-transparent"
-                   :class="selectedSection.type === 'student' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' : 
-                           selectedSection.type === 'vip' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
-                           'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'">
+                   @click="toggleGapSeat(selectedSection.id + '-' + String.fromCharCode(64 + r) + c)"
+                   class="w-6 h-6 sm:w-8 sm:h-8 rounded flex items-center justify-center text-[8px] sm:text-[10px] font-bold transition-all border border-transparent cursor-pointer hover:scale-110"
+                   :class="getPreviewSeatClass(selectedSection, selectedSection.id + '-' + String.fromCharCode(64 + r) + c)">
                 {{ c }}
               </div>
             </div>
@@ -139,6 +144,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 import api from '@/services/api';
+import { DEFAULT_VENUE_LAYOUT } from '@/utils/seatLayout';
 
 const toast = useToast();
 const { confirm } = useConfirmDialog();
@@ -206,9 +212,33 @@ const addNewSection = () => {
     name: `Block ${config.value.length + 1}`,
     columns: 10,
     rows: 10,
-    type: 'guest'
+    type: 'guest',
+    gapSeats: []
   });
   selectedIndex.value = config.value.length - 1;
+};
+
+const toggleGapSeat = (seatId) => {
+  if (!selectedSection.value) return;
+  if (!selectedSection.value.gapSeats) {
+    selectedSection.value.gapSeats = [];
+  }
+  const index = selectedSection.value.gapSeats.indexOf(seatId);
+  if (index === -1) {
+    selectedSection.value.gapSeats.push(seatId);
+  } else {
+    selectedSection.value.gapSeats.splice(index, 1);
+  }
+};
+
+const getPreviewSeatClass = (section, seatId) => {
+  const isGap = section.gapSeats && section.gapSeats.includes(seatId);
+  if (isGap) {
+    return 'bg-gray-200 text-transparent dark:bg-gray-800 opacity-30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)]';
+  }
+  if (section.type === 'student') return 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 shadow-sm';
+  if (section.type === 'vip') return 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 shadow-sm';
+  return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 shadow-sm';
 };
 
 const removeSection = async (index) => {
@@ -238,6 +268,20 @@ const resetConfig = async () => {
   });
   if (confirmed) {
     await loadConfig();
+  }
+};
+
+const restoreDefaultConfig = async () => {
+  const confirmed = await confirm({
+    title: 'Restore Default Layout?',
+    message: 'This will replace your entire configuration with the original 6-block layout. You still need to click "Save Layout" to confirm this change.',
+    confirmLabel: 'Restore Default',
+    variant: 'danger'
+  });
+  if (confirmed) {
+    config.value = JSON.parse(JSON.stringify(DEFAULT_VENUE_LAYOUT));
+    selectedIndex.value = 0;
+    toast.success('Restored to default layout. Click Save Layout to apply.');
   }
 };
 
