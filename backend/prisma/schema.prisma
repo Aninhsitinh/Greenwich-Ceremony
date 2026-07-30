@@ -26,7 +26,7 @@ model User {
   major               String?
   classOf             Int               @default(2026)
   status              UserStatus        @default(active)
-  jobTitle            String            @default("Mentor")
+  jobTitle            String?
   jobPosition         String?           // e.g. "Software Engineer" — for Career Spotlight
   jobCompany          String?           // e.g. "Google Vietnam" — for Career Spotlight
   
