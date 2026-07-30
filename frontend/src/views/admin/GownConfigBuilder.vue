@@ -41,14 +41,34 @@
             <div class="cursor-move text-gray-400 hover:text-gray-600">
               <span class="material-symbols-outlined">drag_indicator</span>
             </div>
-            <div class="flex-1 grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">ID (Value)</label>
-                <input v-model="size.id" type="text" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-purple-500" placeholder="e.g. S, 1, XS">
+            <div class="flex-1 space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">ID (Value)</label>
+                  <input v-model="size.id" type="text" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-purple-500" placeholder="e.g. S, 1, XS">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Display Label</label>
+                  <input v-model="size.name" type="text" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-purple-500" placeholder="e.g. Small, Size 1">
+                </div>
               </div>
-              <div>
-                <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Display Label</label>
-                <input v-model="size.name" type="text" class="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm outline-none focus:border-purple-500" placeholder="e.g. Small, Size 1">
+              <div class="grid grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Height</label>
+                  <input v-model="size.height" type="text" class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs outline-none focus:border-purple-500" placeholder="150 - 160cm">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Weight</label>
+                  <input v-model="size.weight" type="text" class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs outline-none focus:border-purple-500" placeholder="40 - 50kg">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Length</label>
+                  <input v-model="size.length" type="text" class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs outline-none focus:border-purple-500" placeholder="105cm">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Chest</label>
+                  <input v-model="size.chest" type="text" class="w-full px-2 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs outline-none focus:border-purple-500" placeholder="110cm">
+                </div>
               </div>
             </div>
             <button @click="gownSizes.splice(index, 1)" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors mt-4">
@@ -185,7 +205,7 @@ const saveConfig = async () => {
 };
 
 const addSize = () => {
-  gownSizes.value.push({ id: '', name: '' });
+  gownSizes.value.push({ id: '', name: '', height: '', weight: '', length: '', chest: '' });
 };
 
 const addItem = () => {

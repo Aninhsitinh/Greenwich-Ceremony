@@ -77,14 +77,24 @@ export function useStudentGownCollection() {
     qrCode.append(containerEl);
   };
 
-  const gownSizes = [
-    { value: 'XS', label: '150-160cm' },
-    { value: 'S', label: '160-165cm' },
-    { value: 'M', label: '165-170cm' },
-    { value: 'L', label: '170-175cm' },
-    { value: 'XL', label: '175-180cm' },
-    { value: 'XXL', label: '180cm+' }
-  ];
+  const gownSizes = computed(() => {
+    if (settings.value?.gownSizes && settings.value.gownSizes.length > 0) {
+      return settings.value.gownSizes.map(size => ({
+        value: size.id,
+        label: size.name,
+        height: size.height,
+        weight: size.weight,
+        length: size.length,
+        chest: size.chest
+      }));
+    }
+    return [
+      { value: '1', label: 'S', height: '150 - 159 cm', weight: '40 - 52 kg', length: '105 cm', chest: '110 cm' },
+      { value: '2', label: 'M', height: '160 - 169 cm', weight: '53 - 65 kg', length: '112 cm', chest: '116 cm' },
+      { value: '3', label: 'L', height: '170 - 179 cm', weight: '66 - 78 kg', length: '120 cm', chest: '122 cm' },
+      { value: '4', label: 'XL', height: '180 - 189 cm', weight: '79 - 90 kg', length: '127 cm', chest: '128 cm' }
+    ];
+  });
 
   const canRequestGown = computed(() => {
     return hasTicket.value;

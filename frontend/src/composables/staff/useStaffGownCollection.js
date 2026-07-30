@@ -79,10 +79,10 @@ export function useStaffGownCollection() {
         gownSizes.value = settingsRes.data.data.gownSizes;
       } else {
         gownSizes.value = [
-          { id: '1', name: 'S' },
-          { id: '2', name: 'M' },
-          { id: '3', name: 'L' },
-          { id: '4', name: 'XL' }
+          { id: '1', name: 'S', height: '150 - 159 cm', weight: '40 - 52 kg', length: '105 cm', chest: '110 cm' },
+          { id: '2', name: 'M', height: '160 - 169 cm', weight: '53 - 65 kg', length: '112 cm', chest: '116 cm' },
+          { id: '3', name: 'L', height: '170 - 179 cm', weight: '66 - 78 kg', length: '120 cm', chest: '122 cm' },
+          { id: '4', name: 'XL', height: '180 - 189 cm', weight: '79 - 90 kg', length: '127 cm', chest: '128 cm' }
         ];
       }
     } catch (error) {

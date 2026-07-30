@@ -49,16 +49,18 @@
             {{ $t('student.gown_view.size_ref_chart') }}
           </p>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
-            <div v-for="(detail, sizeKey) in sizeDetails" :key="sizeKey" 
-              class="p-3 rounded-xl border transition-all duration-300"
-              :class="selectedSize === sizeKey 
-                ? 'bg-amber-500/15 border-amber-550/40 shadow-[0_0_10px_rgba(245,158,11,0.15)] scale-105' 
-                : 'bg-white/60 dark:bg-slate-900/20 border-slate-200/60 dark:border-white/5'"
-            >
-              <p class="text-sm font-black text-slate-800 dark:text-slate-200 mb-1">Size {{ sizeKey }}</p>
-              <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">📏 {{ detail.height }}</p>
-              <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">⚖️ {{ detail.weight }}</p>
-            </div>
+            <template v-for="size in gownSizes" :key="size.value">
+              <div v-if="size.height && size.weight"
+                class="p-3 rounded-xl border transition-all duration-300"
+                :class="selectedSize === size.value 
+                  ? 'bg-amber-500/15 border-amber-550/40 shadow-[0_0_10px_rgba(245,158,11,0.15)] scale-105' 
+                  : 'bg-white/60 dark:bg-slate-900/20 border-slate-200/60 dark:border-white/5'"
+              >
+                <p class="text-sm font-black text-slate-800 dark:text-slate-200 mb-1">Size {{ size.label }}</p>
+                <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">📏 {{ size.height }}</p>
+                <p class="text-[10px] text-slate-600 dark:text-slate-400 font-medium">⚖️ {{ size.weight }}</p>
+              </div>
+            </template>
           </div>
         </div>
         
@@ -91,21 +93,24 @@
 
         <!-- Spec indicators -->
         <div class="w-full text-center space-y-2">
-          <template v-if="selectedSize && sizeDetails[selectedSize]">
-            <p class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">{{ $t('student.gown_view.gown_spec', { size: selectedSize }) }}</p>
-            <div class="flex justify-center gap-3 mt-1.5 flex-wrap">
-              <span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-750 dark:text-indigo-400 text-xs font-black rounded-lg">
-                {{ $t('student.gown_view.height', { val: sizeDetails[selectedSize].height }) }}
-              </span>
-              <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-black rounded-lg">
-                {{ $t('student.gown_view.weight', { val: sizeDetails[selectedSize].weight }) }}
-              </span>
-            </div>
-            <div class="flex justify-center gap-3 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-              <span>{{ $t('student.gown_view.length', { val: sizeDetails[selectedSize].length }) }}</span>
-              <span>•</span>
-              <span>{{ $t('student.gown_view.chest', { val: sizeDetails[selectedSize].chest }) }}</span>
-            </div>
+          <template v-if="activeSize">
+            <p class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-widest">{{ $t('student.gown_view.gown_spec', { size: activeSize.label }) }}</p>
+            
+            <template v-if="activeSize.height">
+              <div class="flex justify-center gap-3 mt-1.5 flex-wrap">
+                <span class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 text-indigo-750 dark:text-indigo-400 text-xs font-black rounded-lg">
+                  {{ $t('student.gown_view.height', { val: activeSize.height }) }}
+                </span>
+                <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-black rounded-lg">
+                  {{ $t('student.gown_view.weight', { val: activeSize.weight }) }}
+                </span>
+              </div>
+              <div class="flex justify-center gap-3 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                <span>{{ $t('student.gown_view.length', { val: activeSize.length }) }}</span>
+                <span>•</span>
+                <span>{{ $t('student.gown_view.chest', { val: activeSize.chest }) }}</span>
+              </div>
+            </template>
           </template>
           <template v-else>
             <p class="text-xs font-black text-slate-400 uppercase tracking-wider">{{ $t('student.gown_view.no_size_selected') }}</p>
@@ -142,13 +147,7 @@ const props = defineProps({
 
 defineEmits(['select']);
 
-const sizeDetails = {
-  'S': { height: '150 - 159 cm', weight: '40 - 52 kg', length: '105 cm', chest: '110 cm' },
-  'M': { height: '160 - 169 cm', weight: '53 - 65 kg', length: '112 cm', chest: '116 cm' },
-  'L': { height: '170 - 179 cm', weight: '66 - 78 kg', length: '120 cm', chest: '122 cm' },
-  'XL': { height: '180 - 189 cm', weight: '79 - 90 kg', length: '127 cm', chest: '128 cm' },
-  'XXL': { height: '190+ cm', weight: '91+ kg', length: '135 cm', chest: '134 cm' }
-};
+const activeSize = computed(() => props.gownSizes.find(s => s.value === props.selectedSize));
 
 const gownGraphicStyle = computed(() => {
   const scaleMap = {
