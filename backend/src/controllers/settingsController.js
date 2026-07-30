@@ -30,7 +30,8 @@ export const getSettings = async (req, res) => {
                         ],
                         gownItems: [
                             { id: 'gown', name: 'Gown' },
-                            { id: 'hat', name: 'Hat' }
+                            { id: 'hat', name: 'Hat' },
+                            { id: 'sash', name: 'Sash' }
                         ]
                     }
                 });

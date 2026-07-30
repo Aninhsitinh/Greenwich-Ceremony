@@ -225,7 +225,7 @@
             <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-100 dark:border-blue-800">
               <p class="text-sm font-bold text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
                 <span class="material-symbols-outlined text-blue-500">fact_check</span>
-                {{ selectedGownCollection?.status === 'collected' ? 'Verify returned items' : 'Verify items to collect' }}
+                {{ ['collected', 'returned'].includes(selectedGownCollection?.status) ? 'Verify returned items' : 'Verify items to collect' }}
               </p>
               <div class="space-y-2">
                 <label v-for="item in gownItems" :key="item.id" class="flex items-center gap-3 p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
@@ -246,7 +246,7 @@
             </button>
 
             <button
-              v-else-if="selectedGownCollection?.status === 'collected'"
+              v-else
               @click="updateStatus('returned')"
               :disabled="!allItemsChecked"
               class="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white rounded-xl font-bold hover:shadow-lg hover:opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -254,10 +254,6 @@
               <span class="material-symbols-outlined">assignment_return</span>
               Confirm Return
             </button>
-            
-            <div v-else-if="selectedGownCollection?.status === 'returned'" class="text-center p-3 text-purple-600 font-bold bg-purple-50 rounded-xl border border-purple-100">
-              Items already returned
-            </div>
           </div>
 
           <button

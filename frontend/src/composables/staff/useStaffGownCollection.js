@@ -70,7 +70,8 @@ export function useStaffGownCollection() {
       } else {
         gownItems.value = [
           { id: 'gown', name: 'Gown' },
-          { id: 'hat', name: 'Hat' }
+          { id: 'hat', name: 'Hat' },
+          { id: 'sash', name: 'Sash' }
         ];
       }
       
