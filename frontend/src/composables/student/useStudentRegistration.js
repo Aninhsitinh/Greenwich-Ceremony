@@ -75,6 +75,9 @@ export function useStudentRegistration() {
           parentRelation2: registration.value.parentRelation2 || '',
           confirmed: true
         };
+      } else {
+        registration.value = null;
+        localStorage.removeItem('offline_registration');
       }
     } catch (err) {
       if (err.response?.status === 404) {

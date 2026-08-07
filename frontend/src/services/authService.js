@@ -25,6 +25,14 @@ export const authService = {
     logout() {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        localStorage.removeItem('offline_dashboard');
+        localStorage.removeItem('offline_registration');
+        // Clear any other potential caches to prevent cross-account data leaks
+        Object.keys(localStorage).forEach(key => {
+            if (key.startsWith('offline_')) {
+                localStorage.removeItem(key);
+            }
+        });
     },
 
     // Get current user

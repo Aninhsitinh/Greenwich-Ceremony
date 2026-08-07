@@ -281,7 +281,13 @@ export function useStudentTicket() {
         ticket.value = tickets.find(t => t.ticketType === 'student') || tickets[0];
         if (ticket.value) {
           localStorage.setItem('offline_ticket', JSON.stringify(ticket.value));
+        } else {
+          ticket.value = null;
+          localStorage.removeItem('offline_ticket');
         }
+      } else {
+        ticket.value = null;
+        localStorage.removeItem('offline_ticket');
       }
     } catch (error) {
       if (error.response?.status === 404) {
