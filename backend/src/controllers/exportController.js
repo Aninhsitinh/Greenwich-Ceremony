@@ -51,7 +51,8 @@ export const exportUnreturnedGowns = async (req, res, next) => {
             where: {
                 status: {
                     in: ['collected', 'pending', 'scheduled'] // Anything not returned
-                }
+                },
+                user: { campus: req.user.campus }
             },
             include: {
                 user: {
@@ -136,7 +137,8 @@ export const exportFinancialReport = async (req, res, next) => {
     try {
         const payments = await prisma.payment.findMany({
             where: {
-                status: 'completed'
+                status: 'completed',
+                user: { campus: req.user.campus }
             },
             include: {
                 user: {

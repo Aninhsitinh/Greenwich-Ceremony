@@ -10,7 +10,8 @@ export const getRefundStatus = async (req, res, next) => {
     try {
         const registrations = await prisma.registration.findMany({
             where: {
-                registrationStatus: 'confirmed'
+                registrationStatus: 'confirmed',
+                user: { campus: req.user.campus }
             },
             include: {
                 user: {
@@ -136,7 +137,11 @@ export const bulkProcessRefunds = async (req, res, next) => {
 
         // Fetch all registrations and nested records in 1 query
         const registrations = await prisma.registration.findMany({
-            where: { id: { in: registrationIds } },
+            where: {
+                id: { in: registrationIds },
+                isDepositRefunded: false,
+                user: { campus: req.user.campus }
+            },
             include: {
                 user: {
                     include: {

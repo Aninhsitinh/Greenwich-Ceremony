@@ -264,6 +264,7 @@ export const getGownCollectionList = async (req, res, next) => {
 
         if (search) {
             where.user = {
+                ...where.user,
                 OR: [
                     { fullName: { contains: search, mode: 'insensitive' } },
                     { studentId: { contains: search, mode: 'insensitive' } }
