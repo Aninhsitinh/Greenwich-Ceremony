@@ -372,12 +372,12 @@ export const getAllBookings = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = {};
+        const where = { user: { campus: req.user?.campus || 'HCM' } };
         if (status) where.status = status;
         if (seatType) where.seatType = seatType;
 
         const bookings = await withCache(
-            `seats:all:p${parsedPage}:l${parsedLimit}:s${status || 'all'}:t${seatType || 'all'}`,
+            `seats:all:${req.user?.campus || 'HCM'}:p${parsedPage}:l${parsedLimit}:s${status || 'all'}:t${seatType || 'all'}`,
             async () => {
                 const data = await prisma.seatBooking.findMany({
                     where,
@@ -717,8 +717,8 @@ export const getStudentSeatInfo = async (req, res, next) => {
     try {
         const { userId } = req.params;
 
-        const user = await prisma.user.findUnique({
-            where: { id: userId },
+        const user = await prisma.user.findFirst({
+            where: { id: userId, campus: req.user?.campus || 'HCM' },
             select: {
                 id: true, fullName: true, studentId: true, major: true, email: true, phone: true, classOf: true,
                 journeyPaymentCompleted: true,
