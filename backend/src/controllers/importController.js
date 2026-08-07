@@ -89,6 +89,26 @@ export const importStudents = async (req, res, next) => {
             });
         }
 
+        // ── Campus Prefix Map ─────────────────────────────────────────────────
+        // Maps student ID prefixes to their expected campus code.
+        // Add new prefixes here if naming convention changes.
+        const PREFIX_CAMPUS_MAP = {
+            'GCS': 'HCM', 'GBS': 'HCM', 'GDS': 'HCM',
+            'GCH': 'HN',  'GBH': 'HN',  'GDH': 'HN',
+            'GBD': 'DN',  'GCD': 'DN',  'GDD': 'DN',
+            'GBC': 'CT',  'GCC': 'CT',  'GDC': 'CT',
+        };
+
+        /**
+         * Detect the expected campus from a student ID prefix (first 3 chars).
+         * Returns null if prefix is unrecognized (no restriction applied).
+         */
+        const detectCampusFromStudentId = (studentId) => {
+            if (!studentId || studentId.length < 3) return null;
+            const prefix = studentId.substring(0, 3).toUpperCase();
+            return PREFIX_CAMPUS_MAP[prefix] || null;
+        };
+
         // Pre-load all users with these studentIds or emails in 1 query
         const studentIds = validRows.map(r => r.studentId);
         const emails = validRows.map(r => r.email);
@@ -136,8 +156,39 @@ export const importStudents = async (req, res, next) => {
             seenStudentIds.add(studentId);
             seenEmails.add(email);
 
+            // ── Layer 1: Campus Prefix Check ──────────────────────────────────
+            // Detect expected campus from the student ID prefix
+            const expectedCampus = detectCampusFromStudentId(studentId);
+            if (expectedCampus && expectedCampus !== req.user.campus) {
+                results.failed++;
+                results.errors.push(
+                    `Row ${originalRowIndex}: Student ID "${studentId}" has prefix indicating campus "${expectedCampus}", ` +
+                    `but you are importing into campus "${req.user.campus}". Cross-campus import is not allowed.`
+                );
+                continue;
+            }
+
             const userByStudentId = userByStudentIdMap.get(studentId);
             const userByEmail = userByEmailMap.get(email);
+
+            // ── Layer 2: DB Campus Conflict Check ─────────────────────────────
+            // If student already exists in DB, ensure their campus matches the importer's campus
+            if (userByStudentId && userByStudentId.campus && userByStudentId.campus !== req.user.campus) {
+                results.failed++;
+                results.errors.push(
+                    `Row ${originalRowIndex}: Student "${studentId}" already belongs to campus "${userByStudentId.campus}". ` +
+                    `Cannot import into campus "${req.user.campus}".`
+                );
+                continue;
+            }
+            if (userByEmail && userByEmail.campus && userByEmail.campus !== req.user.campus) {
+                results.failed++;
+                results.errors.push(
+                    `Row ${originalRowIndex}: Email "${email}" is already registered under campus "${userByEmail.campus}". ` +
+                    `Cannot import into campus "${req.user.campus}".`
+                );
+                continue;
+            }
 
             if (!userByStudentId) {
                 // If user doesn't exist by studentId, check if the email is already used by another studentId
@@ -154,6 +205,7 @@ export const importStudents = async (req, res, next) => {
                     email,
                     major,
                     classOf,
+                    campus: req.user.campus,
                     role: 'student',
                     authProvider: 'google',
                     journeyRegistrationCompleted: true

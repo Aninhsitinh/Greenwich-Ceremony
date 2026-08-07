@@ -138,7 +138,8 @@ export const createStaffAccount = async (req, res, next) => {
                 email,
                 fullName,
                 authProvider: 'google',
-                role: 'staff'
+                role: 'staff',
+                campus: req.user.campus
             },
             select: {
                 id: true,

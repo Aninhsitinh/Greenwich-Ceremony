@@ -48,14 +48,6 @@ export const createGownCollection = async (req, res, next) => {
             }
         });
 
-        // Update User journey status
-        await prisma.user.update({
-            where: { id: userId },
-            data: {
-                journeyCurrentStep: 4 // Move to Gown Scheduled step
-            }
-        });
-
         // Emit real-time update to staff
         const io = req.app.get('io');
         if (io) {

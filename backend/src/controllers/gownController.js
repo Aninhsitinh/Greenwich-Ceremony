@@ -95,13 +95,18 @@ export const getMyGownRequest = async (req, res, next) => {
 export const markAsCollected = async (req, res, next) => {
     try {
         const gownCollection = await prisma.gownCollection.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!gownCollection) {
             return res.status(404).json(
                 formatResponse(false, 'Gown collection request not found')
             );
+        }
+
+        if (gownCollection.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
         }
 
         const updatedGownCollection = await prisma.gownCollection.update({
@@ -138,13 +143,18 @@ export const markAsCollected = async (req, res, next) => {
 export const markAsReturned = async (req, res, next) => {
     try {
         const gownCollection = await prisma.gownCollection.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!gownCollection) {
             return res.status(404).json(
                 formatResponse(false, 'Gown collection request not found')
             );
+        }
+
+        if (gownCollection.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
         }
 
         const updatedGownCollection = await prisma.gownCollection.update({

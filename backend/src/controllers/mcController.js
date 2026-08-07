@@ -11,7 +11,8 @@ export const getStudentAttendance = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = { role: 'student' };
+        const campus = req.user?.campus;
+        const where = { role: 'student', campus };
         if (search) {
             where.OR = [
                 { fullName: { contains: search, mode: 'insensitive' } },
@@ -49,7 +50,7 @@ export const getStudentAttendance = async (req, res, next) => {
             take: parsedLimit
         });
 
-        const total = await prisma.user.count({ where: { role: 'student' } });
+        const total = await prisma.user.count({ where: { role: 'student', campus } });
 
         const enriched = students.map(s => {
             const studentTicket = s.tickets.find(t => t.ticketType === 'student');

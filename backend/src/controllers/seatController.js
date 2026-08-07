@@ -120,7 +120,8 @@ async function createSeatBooking(tx, { userId, seatNumber, seatType, guestName, 
 // @access  Private
 export const getAvailableSeats = async (req, res, next) => {
     try {
-        const cacheKey = `seats:available:${req.user?.campus || 'HCM'}:${req.user.role}`;
+        const campus = req.user.campus;
+        const cacheKey = `seats:available:${campus}:${req.user.role}`;
 
         const result = await withCache(cacheKey, async () => {
             const booked = await prisma.seatBooking.findMany({
@@ -229,7 +230,7 @@ export const getAvailableSeats = async (req, res, next) => {
                 });
             }
 
-            const settings = await prisma.systemSettings.findFirst();
+            const settings = await prisma.systemSettings.findFirst({ where: { campus } });
             const capacity = settings ? settings.venueCapacity : 872;
 
             return {
@@ -379,12 +380,12 @@ export const getAllBookings = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = { user: { campus: req.user?.campus || 'HCM' } };
+        const where = { user: { campus: req.user.campus } };
         if (status) where.status = status;
         if (seatType) where.seatType = seatType;
 
         const bookings = await withCache(
-            `seats:all:${req.user?.campus || 'HCM'}:p${parsedPage}:l${parsedLimit}:s${status || 'all'}:t${seatType || 'all'}`,
+            `seats:all:${req.user.campus}:p${parsedPage}:l${parsedLimit}:s${status || 'all'}:t${seatType || 'all'}`,
             async () => {
                 const data = await prisma.seatBooking.findMany({
                     where,
