@@ -209,7 +209,7 @@ export const getCeremonyOverview = async (req, res, next) => {
 export const getCheckedInStudents = async (req, res, next) => {
     try {
         const scannedTickets = await prisma.ticket.findMany({
-            where: { isScanned: true, ticketType: 'student' },
+            where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } },
             include: {
                 user: {
                     select: {
@@ -270,7 +270,7 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
             
             // Auto-complete the currently on-stage student if someone else is called
             const existingOnStage = await prisma.processionQueue.findFirst({
-                where: { status: 'on_stage' },
+                where: { status: 'on_stage', user: { campus: req.user?.campus || 'HCM' } },
                 include: { user: true }
             });
             if (existingOnStage && existingOnStage.id !== id) {
@@ -372,7 +372,7 @@ export const addToProcessionQueue = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'Student is already in the procession queue'));
         }
 
-        const lastEntry = await prisma.processionQueue.findFirst({ orderBy: { queueNumber: 'desc' } });
+        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user?.campus || 'HCM' } }, orderBy: { queueNumber: 'desc' } });
         const queueNumber = (lastEntry?.queueNumber || 0) + 1;
 
         const user = await prisma.user.findUnique({ where: { id: userId }, select: { major: true } });
@@ -482,7 +482,7 @@ const parseSeatForSorting = (seatNumber) => {
 export const autoPopulateQueue = async (req, res, next) => {
     try {
         const checkedInTickets = await prisma.ticket.findMany({
-            where: { isScanned: true, ticketType: 'student' },
+            where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } },
             include: {
                 user: {
                     select: {
@@ -520,7 +520,7 @@ export const autoPopulateQueue = async (req, res, next) => {
             return seatA.number - seatB.number;
         });
 
-        const lastEntry = await prisma.processionQueue.findFirst({ orderBy: { queueNumber: 'desc' } });
+        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user?.campus || 'HCM' } }, orderBy: { queueNumber: 'desc' } });
         let nextNumber = (lastEntry?.queueNumber || 0) + 1;
 
         const created = await prisma.$transaction(
@@ -558,7 +558,8 @@ export const sortProcessionQueue = async (req, res, next) => {
         // Fetch all active queue entries (status waiting, ready, or holding)
         const activeEntries = await prisma.processionQueue.findMany({
             where: {
-                status: { in: ['waiting', 'ready', 'holding'] }
+                status: { in: ['waiting', 'ready', 'holding'] },
+                user: { campus: req.user?.campus || 'HCM' }
             },
             include: {
                 user: {
