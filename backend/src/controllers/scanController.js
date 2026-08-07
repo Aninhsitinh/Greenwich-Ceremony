@@ -48,7 +48,10 @@ export const scanLogistics = async (req, res, next) => {
         // Tìm User
         const user = await prisma.user.findFirst({
             where: {
-                OR: searchConditions
+                AND: [
+                    { OR: searchConditions },
+                    { campus: req.user.campus }
+                ]
             }
         });
 
@@ -185,7 +188,10 @@ export const scanReturn = async (req, res, next) => {
         // Tìm User
         const user = await prisma.user.findFirst({
             where: {
-                OR: searchConditions
+                AND: [
+                    { OR: searchConditions },
+                    { campus: req.user.campus }
+                ]
             }
         });
 

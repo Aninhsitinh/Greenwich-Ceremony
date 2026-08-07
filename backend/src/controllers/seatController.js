@@ -323,10 +323,17 @@ export const cancelBooking = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        const booking = await prisma.seatBooking.findUnique({ where: { id } });
+        const booking = await prisma.seatBooking.findUnique({ 
+            where: { id },
+            include: { user: { select: { campus: true } } }
+        });
 
         if (!booking) {
             return res.status(404).json(formatResponse(false, 'Booking not found'));
+        }
+
+        if (req.user.role !== 'student' && booking.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to cancel booking from another campus'));
         }
 
         // Students cannot cancel their own seats anymore — only staff can
@@ -455,8 +462,13 @@ export const staffAssignSeats = async (req, res, next) => {
         // Fetch registration for metadata
         const registration = await prisma.registration.findFirst({
             where: { userId },
-            orderBy: { createdAt: 'desc' }
+            orderBy: { createdAt: 'desc' },
+            include: { user: { select: { campus: true } } }
         });
+
+        if (registration && registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to assign seats for a student from another campus'));
+        }
 
         // Check if seats are occupied by OTHER users
         const seatsToCheck = Array.from(uniqueRequested);
@@ -563,9 +575,15 @@ export const dragMoveSeat = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'targetSeatNumber is required'));
         }
 
-        const sourceBooking = await prisma.seatBooking.findUnique({ where: { id } });
+        const sourceBooking = await prisma.seatBooking.findUnique({ 
+            where: { id },
+            include: { user: { select: { campus: true } } }
+        });
         if (!sourceBooking) {
             return res.status(404).json(formatResponse(false, 'Booking not found'));
+        }
+        if (sourceBooking.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to move seats for a student from another campus'));
         }
 
         const sourceSeatNumber = sourceBooking.seatNumber;
@@ -664,9 +682,15 @@ export const adminUpdateSeat = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'newSeatNumber is required'));
         }
 
-        const booking = await prisma.seatBooking.findUnique({ where: { id } });
+        const booking = await prisma.seatBooking.findUnique({ 
+            where: { id },
+            include: { user: { select: { campus: true } } }
+        });
         if (!booking) {
             return res.status(404).json(formatResponse(false, 'Booking not found'));
+        }
+        if (booking.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to modify seat from another campus'));
         }
 
         const existingBooking = await prisma.seatBooking.findFirst({
