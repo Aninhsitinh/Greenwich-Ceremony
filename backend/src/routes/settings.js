@@ -10,14 +10,20 @@ const router = express.Router();
 router.get('/', protect, getSettings);
 
 const updateValidation = [
-    body('ceremonyDate').optional().isISO8601().withMessage('Invalid date format'),
-    body('registrationDeadline').optional().isISO8601().withMessage('Invalid date format'),
-    body('maxGuestPerStudent').optional().isInt({ min: 0 }).withMessage('Must be a positive integer'),
-    body('venueCapacity').optional().isInt({ min: 1 }).withMessage('Must be at least 1'),
-    body('isRegistrationOpen').optional().isBoolean(),
-    body('ceremonyLocation').optional().isString().trim().notEmpty(),
-    body('gownCollectionStartDate').optional().isISO8601(),
-    body('gownCollectionEndDate').optional().isISO8601(),
+    body('ceremonyDate').optional({ nullable: true, checkFalsy: false }).isString().withMessage('Invalid date format'),
+    body('registrationDeadline').optional({ nullable: true, checkFalsy: false }).isString().withMessage('Invalid date format'),
+    body('gownCollectionStartDate').optional({ nullable: true, checkFalsy: false }).isString(),
+    body('gownCollectionEndDate').optional({ nullable: true, checkFalsy: false }).isString(),
+    body('rehearsalDate').optional({ nullable: true, checkFalsy: false }).isString(),
+    body('maxGuestPerStudent').optional({ nullable: true }).isInt({ min: 0 }).withMessage('Must be a positive integer'),
+    body('venueCapacity').optional({ nullable: true }).isInt({ min: 1 }).withMessage('Must be at least 1'),
+    body('isRegistrationOpen').optional({ nullable: true }),
+    body('ceremonyLocation').optional({ nullable: true }).isString(),
+    body('ceremonyMapLink').optional({ nullable: true }).isString(),
+    body('rehearsalLocation').optional({ nullable: true }).isString(),
+    body('rehearsalMapLink').optional({ nullable: true }).isString(),
+    body('gownCollectionLocation').optional({ nullable: true }).isString(),
+    body('gownCollectionMapLink').optional({ nullable: true }).isString(),
     validate
 ];
 

@@ -58,9 +58,16 @@ export const updateSettings = async (req, res) => {
         const updates = {};
 
         const parseDate = (dateStr) => {
-            if (!dateStr) return undefined;
-            if (dateStr.length === 16) return new Date(`${dateStr}:00.000Z`);
-            return new Date(dateStr);
+            if (!dateStr || dateStr.trim() === '') return undefined;
+            // datetime-local format: "2026-03-13T09:00" (no seconds, no timezone)
+            // We treat it as-is (local server time) by appending seconds
+            let normalized = dateStr.trim();
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(normalized)) {
+                normalized = `${normalized}:00`;
+            }
+            const d = new Date(normalized);
+            if (isNaN(d.getTime())) return undefined;
+            return d;
         };
 
         if (payload.ceremonyDate) updates.ceremonyDate = parseDate(payload.ceremonyDate);
