@@ -377,6 +377,19 @@ export const updateGownStatus = async (req, res, next) => {
 
         let gownCollection;
         try {
+            const existingGown = await prisma.gownCollection.findUnique({
+                where: { id: gownCollectionId },
+                include: { user: { select: { campus: true } } }
+            });
+
+            if (!existingGown) {
+                return res.status(404).json(formatResponse(false, 'Gown collection record not found'));
+            }
+
+            if (existingGown.user.campus !== req.user.campus) {
+                return res.status(403).json(formatResponse(false, 'Not authorized to modify records from another campus'));
+            }
+
             gownCollection = await prisma.gownCollection.update({
                 where: { id: gownCollectionId },
                 data: updateData,

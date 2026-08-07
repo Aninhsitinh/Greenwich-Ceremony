@@ -146,6 +146,12 @@ export const getTicketByNumber = async (req, res, next) => {
             );
         }
 
+        if (ticket.user.campus !== req.user.campus) {
+            return res.status(403).json(
+                formatResponse(false, 'Not authorized to view ticket from another campus')
+            );
+        }
+
         const mappedTicket = { ...ticket, userId: ticket.user };
 
         res.status(200).json(

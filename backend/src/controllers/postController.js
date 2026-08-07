@@ -64,7 +64,7 @@ export const getPost = async (req, res, next) => {
                 where: { id },
                 include: {
                     author: {
-                        select: { id: true, fullName: true, role: true, profilePhoto: true }
+                        select: { id: true, fullName: true, role: true, profilePhoto: true, campus: true }
                     },
                     likes: {
                         select: { userId: true }
@@ -86,6 +86,10 @@ export const getPost = async (req, res, next) => {
 
         if (!post) {
             return res.status(404).json(formatResponse(false, 'Post not found'));
+        }
+
+        if (req.user && req.user.campus && post.author && post.author.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to view post from another campus'));
         }
 
         res.status(200).json(
@@ -171,7 +175,8 @@ export const updatePost = async (req, res, next) => {
         const { title, summary, content, category, coverImage } = req.body;
 
         const post = await prisma.post.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { author: { select: { campus: true } } }
         });
 
         if (!post) {
@@ -181,6 +186,10 @@ export const updatePost = async (req, res, next) => {
         // Authorize: Only author or staff/admin can edit
         if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
             return res.status(403).json(formatResponse(false, 'Not authorized to edit this post'));
+        }
+
+        if (req.user.role !== 'student' && post.author.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to edit post from another campus'));
         }
 
         // Re-run moderation on update
@@ -234,7 +243,8 @@ export const updatePost = async (req, res, next) => {
 export const deletePost = async (req, res, next) => {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { author: { select: { campus: true } } }
         });
 
         if (!post) {
@@ -243,6 +253,10 @@ export const deletePost = async (req, res, next) => {
 
         if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
             return res.status(403).json(formatResponse(false, 'Not authorized to delete this post'));
+        }
+
+        if (req.user.role !== 'student' && post.author.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to delete post from another campus'));
         }
 
         await prisma.post.delete({
@@ -413,6 +427,10 @@ export const getModerationQueue = async (req, res, next) => {
 // @access  Private (Staff/Admin only)
 export const approvePost = async (req, res, next) => {
     try {
+        const post = await prisma.post.findUnique({ where: { id: req.params.id }, include: { author: { select: { campus: true } } } });
+        if (!post) return res.status(404).json(formatResponse(false, 'Post not found'));
+        if (post.author.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+
         const updatedPost = await prisma.post.update({
             where: { id: req.params.id },
             data: { status: 'approved' }
@@ -431,6 +449,10 @@ export const approvePost = async (req, res, next) => {
 // @access  Private (Staff/Admin only)
 export const rejectPost = async (req, res, next) => {
     try {
+        const post = await prisma.post.findUnique({ where: { id: req.params.id }, include: { author: { select: { campus: true } } } });
+        if (!post) return res.status(404).json(formatResponse(false, 'Post not found'));
+        if (post.author.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+
         const updatedPost = await prisma.post.update({
             where: { id: req.params.id },
             data: { status: 'rejected' }

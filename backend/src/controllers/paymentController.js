@@ -129,11 +129,15 @@ export const getPaymentById = async (req, res, next) => {
             );
         }
 
-        // Check ownership
+        // Check ownership & campus
         if (req.user.role === 'student' && payment.userId !== req.user.id) {
             return res.status(403).json(
                 formatResponse(false, 'Not authorized to view this payment')
             );
+        }
+        
+        if (req.user.role !== 'student' && payment.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to view payment from another campus'));
         }
 
         res.status(200).json(
@@ -160,6 +164,10 @@ export const updatePaymentStatus = async (req, res, next) => {
             return res.status(404).json(
                 formatResponse(false, 'Payment not found')
             );
+        }
+
+        if (payment.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to modify payment from another campus'));
         }
 
         const updatedData = {};
@@ -233,6 +241,10 @@ export const getAllPayments = async (req, res, next) => {
         const where = {};
         if (status) where.status = status;
         if (paymentType) where.paymentType = paymentType;
+        
+        if (req.user && req.user.campus) {
+            where.user = { campus: req.user.campus };
+        }
 
         const payments = await prisma.payment.findMany({
             where,
@@ -304,6 +316,10 @@ export const generateReceipt = async (req, res, next) => {
             return res.status(403).json(
                 formatResponse(false, 'Not authorized to access this receipt')
             );
+        }
+        
+        if (req.user.role !== 'student' && payment.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to access receipt from another campus'));
         }
 
         // Generate receipt data

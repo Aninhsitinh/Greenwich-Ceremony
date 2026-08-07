@@ -78,6 +78,19 @@ export const processRefund = async (req, res, next) => {
         const { id } = req.params;
         const { refundAmount, refundDate } = req.body;
 
+        const existingRegistration = await prisma.registration.findUnique({
+            where: { id },
+            include: { user: { select: { campus: true } } }
+        });
+
+        if (!existingRegistration) {
+            return res.status(404).json({ success: false, message: 'Registration not found' });
+        }
+
+        if (existingRegistration.user.campus !== req.user.campus) {
+            return res.status(403).json({ success: false, message: 'Not authorized to process refund for another campus' });
+        }
+
         const registration = await prisma.registration.update({
             where: { id },
             data: {

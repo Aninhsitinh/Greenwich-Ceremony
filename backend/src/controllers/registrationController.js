@@ -137,7 +137,8 @@ export const updateRegistration = async (req, res, next) => {
         const { specialRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         let registration = await prisma.registration.findUnique({
-            where: { id }
+            where: { id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!registration) {
@@ -151,6 +152,10 @@ export const updateRegistration = async (req, res, next) => {
             return res.status(403).json(
                 formatResponse(false, 'Not authorized to update this registration')
             );
+        }
+        
+        if (req.user.role !== 'student' && registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to update registration from another campus'));
         }
 
         const updatedData = {};
@@ -300,7 +305,8 @@ export const cancelRegistration = async (req, res, next) => {
         const { id } = req.params;
 
         const registration = await prisma.registration.findUnique({
-            where: { id }
+            where: { id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!registration) {
@@ -314,6 +320,10 @@ export const cancelRegistration = async (req, res, next) => {
             return res.status(403).json(
                 formatResponse(false, 'Not authorized to cancel this registration')
             );
+        }
+
+        if (req.user.role !== 'student' && registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to cancel registration from another campus'));
         }
 
         // Use a transaction to ensure all cleanup happens together
@@ -480,13 +490,18 @@ export const toggleRegistrationStatus = async (req, res, next) => {
         }
 
         const registration = await prisma.registration.findUnique({
-            where: { id }
+            where: { id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!registration) {
             return res.status(404).json(
                 formatResponse(false, 'Registration not found')
             );
+        }
+
+        if (registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to toggle registration status for another campus'));
         }
 
         const updatedData = {
@@ -568,13 +583,18 @@ export const confirmRegistration = async (req, res, next) => {
         const { id } = req.params;
 
         const registration = await prisma.registration.findUnique({
-            where: { id }
+            where: { id },
+            include: { user: { select: { campus: true } } }
         });
 
         if (!registration) {
             return res.status(404).json(
                 formatResponse(false, 'Registration not found')
             );
+        }
+
+        if (registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to confirm registration for another campus'));
         }
 
         const updatedRegistration = await prisma.registration.update({
@@ -623,6 +643,10 @@ export const updateLogisticsStatus = async (req, res, next) => {
             return res.status(404).json(
                 formatResponse(false, 'Registration not found')
             );
+        }
+
+        if (registration.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized to update logistics for another campus'));
         }
 
         // Find or create GownCollection

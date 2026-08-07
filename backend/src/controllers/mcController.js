@@ -264,6 +264,19 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, `Invalid status. Must be one of: ${validStatuses.join(', ')}`));
         }
 
+        const existingQueue = await prisma.processionQueue.findUnique({
+            where: { id },
+            include: { user: { select: { campus: true } } }
+        });
+
+        if (!existingQueue) {
+            return res.status(404).json(formatResponse(false, 'Queue entry not found'));
+        }
+
+        if (existingQueue.user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+        }
+
         const updateData = { status };
         if (status === 'on_stage') {
             updateData.callTime = new Date();
@@ -367,6 +380,10 @@ export const addToProcessionQueue = async (req, res, next) => {
     try {
         const { userId, major } = req.body;
 
+        const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { major: true, campus: true } });
+        if (!targetUser) return res.status(404).json(formatResponse(false, 'User not found'));
+        if (targetUser.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+
         const existing = await prisma.processionQueue.findFirst({ where: { userId } });
         if (existing) {
             return res.status(400).json(formatResponse(false, 'Student is already in the procession queue'));
@@ -420,6 +437,17 @@ export const reorderProcessionQueue = async (req, res, next) => {
         
         if (orderedIds.length === 0) {
             return res.status(200).json(formatResponse(true, 'Queue reordered successfully (empty)', { updatedCount: 0 }));
+        }
+
+        // Verify campus for all IDs
+        const existingEntries = await prisma.processionQueue.findMany({
+            where: { id: { in: orderedIds } },
+            include: { user: { select: { campus: true } } }
+        });
+
+        const hasInvalidCampus = existingEntries.some(entry => entry.user.campus !== req.user.campus);
+        if (hasInvalidCampus) {
+            return res.status(403).json(formatResponse(false, 'Not authorized for some entries in this campus'));
         }
 
         // We update the queue numbers sequentially based on the array order.
