@@ -380,12 +380,18 @@ export const deleteComment = async (req, res, next) => {
 // @access  Private (Staff/Admin only)
 export const getModerationQueue = async (req, res, next) => {
     try {
+        const where = {
+            status: {
+                in: ['flagged', 'rejected']
+            }
+        };
+
+        if (req.user && req.user.campus) {
+            where.author = { campus: req.user.campus };
+        }
+
         const posts = await prisma.post.findMany({
-            where: {
-                status: {
-                    in: ['flagged', 'rejected']
-                }
-            },
+            where,
             orderBy: { createdAt: 'desc' },
             include: {
                 author: {

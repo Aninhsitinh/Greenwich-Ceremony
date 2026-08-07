@@ -429,10 +429,12 @@ export const getAllTickets = async (req, res, next) => {
 // @access  Private (Admin, Staff)
 export const getTicketStats = async (req, res, next) => {
     try {
-        const totalTickets = await prisma.ticket.count();
-        const scannedTickets = await prisma.ticket.count({ where: { isScanned: true } });
-        const studentTickets = await prisma.ticket.count({ where: { ticketType: 'student' } });
-        const guestTickets = await prisma.ticket.count({ where: { ticketType: 'guest' } });
+        const campusWhere = req.user?.campus ? { user: { campus: req.user.campus } } : {};
+        
+        const totalTickets = await prisma.ticket.count({ where: campusWhere });
+        const scannedTickets = await prisma.ticket.count({ where: { ...campusWhere, isScanned: true } });
+        const studentTickets = await prisma.ticket.count({ where: { ...campusWhere, ticketType: 'student' } });
+        const guestTickets = await prisma.ticket.count({ where: { ...campusWhere, ticketType: 'guest' } });
 
         res.status(200).json(
             formatResponse(true, 'Statistics retrieved successfully', {

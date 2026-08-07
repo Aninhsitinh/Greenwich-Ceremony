@@ -177,6 +177,9 @@ export const getAllGownRequests = async (req, res, next) => {
         const { status, page = 1, limit = 20 } = req.query;
 
         const where = {};
+        if (req.user && req.user.campus) {
+            where.user = { campus: req.user.campus };
+        }
         if (status) where.status = status;
 
         const gownRequests = await prisma.gownCollection.findMany({

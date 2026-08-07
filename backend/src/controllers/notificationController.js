@@ -117,6 +117,9 @@ export const broadcastNotification = async (req, res, next) => {
         if (targetRole && targetRole !== 'all') {
             where.role = targetRole;
         }
+        if (req.user && req.user.campus) {
+            where.campus = req.user.campus;
+        }
 
         const users = await prisma.user.findMany({ where });
 
