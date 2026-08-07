@@ -12,8 +12,8 @@ export const authService = {
     },
 
     // Google OAuth Login
-    async googleLogin(idToken) {
-        const response = await api.post('/auth/google', { idToken });
+    async googleLogin(payload) {
+        const response = await api.post('/auth/google', payload);
         if (response.data.success) {
             localStorage.setItem('token', response.data.data.token);
             localStorage.setItem('user', JSON.stringify(response.data.data.user));

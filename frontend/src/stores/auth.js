@@ -29,9 +29,9 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        async googleLogin(idToken) {
+        async googleLogin(payload) {
             try {
-                const data = await authService.googleLogin(idToken);
+                const data = await authService.googleLogin(payload);
                 this.user = data.data.user;
                 this.token = data.data.token;
                 this.isAuthenticated = true;

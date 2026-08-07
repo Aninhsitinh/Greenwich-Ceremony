@@ -39,6 +39,21 @@
           {{ error }}
         </Alert>
  
+        <!-- Campus Selector -->
+        <div class="mb-6">
+          <label for="campus" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Select Campus</label>
+          <select 
+            v-model="selectedCampus" 
+            id="campus"
+            class="w-full px-4 py-2.5 bg-white/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm focus:ring-2 focus:ring-[#003087]/30 focus:border-[#003087] dark:focus:border-blue-500 dark:text-white outline-none transition-all cursor-pointer"
+          >
+            <option value="HCM">Hồ Chí Minh (HCM)</option>
+            <option value="HN">Hà Nội (HN)</option>
+            <option value="DN">Đà Nẵng (DN)</option>
+            <option value="CT">Cần Thơ (CT)</option>
+          </select>
+        </div>
+
         <!-- Email Login Form -->
         <form @submit.prevent="handleEmailLogin" class="mb-6 space-y-5">
           <div>
@@ -129,6 +144,7 @@ const password = ref('');
 const emailLoading = ref(false);
 const googleLoading = ref(false);
 const error = ref('');
+const selectedCampus = ref('HCM');
 
 // Role redirect map
 const redirectMap = {
@@ -153,6 +169,7 @@ const handleEmailLogin = async () => {
     await authStore.login({
       email: email.value,
       password: password.value,
+      campus: selectedCampus.value
     });
     const role = authStore.userRole;
     validateAndRedirect(role);
@@ -170,7 +187,10 @@ const handleGoogleLogin = async (response) => {
   googleLoading.value = true;
 
   try {
-    await authStore.googleLogin(response.credential);
+    await authStore.googleLogin({
+      idToken: response.credential,
+      campus: selectedCampus.value
+    });
     const role = authStore.userRole;
     validateAndRedirect(role);
   } catch (err) {

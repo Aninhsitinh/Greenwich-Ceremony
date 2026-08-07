@@ -26,6 +26,7 @@ model User {
   major               String?
   classOf             Int               @default(2026)
   status              UserStatus        @default(active)
+  campus              Campus            @default(HCM)
   jobTitle            String?
   jobPosition         String?           // e.g. "Software Engineer" — for Career Spotlight
   jobCompany          String?           // e.g. "Google Vietnam" — for Career Spotlight
@@ -296,6 +297,7 @@ model SeatBooking {
 
 model SystemSettings {
   id                     String   @id @default(uuid())
+  campus                 Campus   @unique @default(HCM)
   ceremonyDate           DateTime
   registrationDeadline   DateTime
   maxGuestPerStudent     Int      @default(2)
@@ -338,6 +340,13 @@ model Ticket {
 
 
 // ENUMS Mapping from Mongoose
+
+enum Campus {
+  HCM
+  HN
+  DN
+  CT
+}
 
 enum AuthProvider {
   local

@@ -22,7 +22,10 @@
             />
         <div>
           <h2 class="font-bold text-gray-900 dark:text-white text-sm font-greenwich tracking-wide">Greenwich</h2>
-          <p class="text-[11px] text-[#003087] dark:text-blue-400 font-semibold tracking-wider uppercase mt-0.5">{{ roleLabel }}</p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <p class="text-[11px] text-[#003087] dark:text-blue-400 font-semibold tracking-wider uppercase">{{ roleLabel }}</p>
+            <span v-if="['admin', 'staff'].includes(userRole)" class="px-1.5 py-[1px] rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800 uppercase tracking-widest">{{ userCampus }}</span>
+          </div>
         </div>
       </div>
 
@@ -190,7 +193,10 @@
           </div>
           <div class="flex-1 min-w-0">
             <p class="font-bold text-gray-900 dark:text-white text-base truncate">{{ userName }}</p>
-            <p class="text-xs text-[#003087] dark:text-blue-400 font-semibold uppercase tracking-wider">{{ roleLabel }}</p>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <p class="text-xs text-[#003087] dark:text-blue-400 font-semibold uppercase tracking-wider">{{ roleLabel }}</p>
+              <span v-if="['admin', 'staff'].includes(userRole)" class="px-1.5 py-[1px] rounded text-[9px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400 border border-blue-200 dark:border-blue-800 uppercase tracking-widest">{{ userCampus }}</span>
+            </div>
           </div>
           <button @click="closeBottomSheet" class="p-2 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white transition-colors">
             <span class="material-symbols-outlined">close</span>
@@ -292,6 +298,7 @@ const bottomSheetOpen = ref(false);
 
 const user = computed(() => authStore.user);
 const userRole = computed(() => authStore.userRole);
+const userCampus = computed(() => authStore.user?.campus || 'HCM');
 
 const roleLabel = computed(() => {
   if (userRole.value === 'admin') return 'Admin Portal';

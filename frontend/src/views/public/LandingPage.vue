@@ -35,6 +35,18 @@
         
         <!-- Actions -->
         <div class="flex items-center gap-2 pr-1">
+          <!-- Campus Selector -->
+          <select 
+            v-model="selectedCampus" 
+            @change="handleCampusChange"
+            class="hidden sm:block bg-transparent text-xs font-bold uppercase tracking-widest border border-gray-200 dark:border-white/10 rounded-full px-3 py-1.5 focus:outline-none dark:bg-gray-900 cursor-pointer hover:border-blue-500/50 transition-colors"
+          >
+            <option value="HCM">Hồ Chí Minh</option>
+            <option value="HN">Hà Nội</option>
+            <option value="DN">Đà Nẵng</option>
+            <option value="CT">Cần Thơ</option>
+          </select>
+
           <ThemeSwitcher />
           <LanguageSwitcher />
           <router-link to="/login" class="group relative px-6 py-2.5 bg-gray-900 dark:bg-white rounded-full overflow-hidden flex items-center gap-2 hover:scale-105 transition-transform duration-300 ml-2">
@@ -66,6 +78,18 @@
               </span>
             </span>
           </h2>
+
+          <!-- Dynamic Ceremony Info -->
+          <div v-if="ceremonyInfo" class="mb-6 flex flex-col md:flex-row gap-4 justify-center items-center text-sm font-bold animate-fade-in-up" style="animation-delay: 0.25s;">
+            <div class="flex items-center gap-2 bg-white/50 dark:bg-white/5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/10 backdrop-blur-md shadow-sm">
+              <span class="material-symbols-outlined text-blue-600 dark:text-blue-400">calendar_month</span>
+              <span class="text-gray-800 dark:text-gray-200">{{ new Date(ceremonyInfo.ceremonyDate).toLocaleDateString('vi-VN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white/50 dark:bg-white/5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/10 backdrop-blur-md shadow-sm">
+              <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">location_on</span>
+              <span class="text-gray-800 dark:text-gray-200">{{ ceremonyInfo.location || 'TBA' }}</span>
+            </div>
+          </div>
 
           <p class="text-base md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-12 animate-fade-in-up leading-relaxed font-light" style="animation-delay: 0.3s;">
             {{ $t('landing.hero.subtitle') }}
@@ -275,6 +299,7 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
 import FloatingChat from '@/components/common/FloatingChat.vue';
 import LandingFooter from '@/components/landing/LandingFooter.vue';
+import api from '@/services/api';
 
 // Import marketing images
 import img1 from '@/assets/images/1.webp';
@@ -348,6 +373,29 @@ const hasAnimatedStats = ref(false);
 const displayAlumniCount = computed(() =>
   alumniCount.value >= 20000 ? '20k' : (alumniCount.value / 1000).toFixed(1) + 'k'
 );
+
+const selectedCampus = ref('HCM');
+const ceremonyInfo = ref(null);
+
+const handleCampusChange = () => {
+  fetchSettings();
+};
+
+const fetchSettings = async () => {
+  try {
+    const res = await api.get(`/settings/public?campus=${selectedCampus.value}`);
+    if (res.data.success) {
+      ceremonyInfo.value = res.data.data.settings;
+    }
+  } catch (err) {
+    console.error('Failed to fetch settings:', err);
+  }
+};
+
+onMounted(() => {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  fetchSettings();
+});
 
 const animateValue = (refVar, start, end, duration) => {
   let t0 = null;

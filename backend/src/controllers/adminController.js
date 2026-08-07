@@ -8,7 +8,7 @@ export const getAllUsers = async (req, res, next) => {
     try {
         const { role, search, page = 1, limit = 20 } = req.query;
 
-        const where = {};
+        const where = { campus: req.user.campus };
         if (role) where.role = role;
 
         if (search) {
@@ -82,8 +82,8 @@ export const updateUserRole = async (req, res, next) => {
             );
         }
 
-        const user = await prisma.user.findUnique({
-            where: { id }
+        const user = await prisma.user.findFirst({
+            where: { id, campus: req.user.campus }
         });
 
         if (!user) {
@@ -215,8 +215,8 @@ export const updateUser = async (req, res, next) => {
         const { id } = req.params;
         const { fullName, email, studentId, phone, major, classOf, status, jobTitle } = req.body;
 
-        const user = await prisma.user.findUnique({
-            where: { id }
+        const user = await prisma.user.findFirst({
+            where: { id, campus: req.user.campus }
         });
 
         if (!user) {
@@ -270,8 +270,8 @@ export const deleteUser = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        const user = await prisma.user.findUnique({
-            where: { id }
+        const user = await prisma.user.findFirst({
+            where: { id, campus: req.user.campus }
         });
 
         if (!user) {

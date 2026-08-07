@@ -11,13 +11,14 @@ export const getDashboardStatistics = async (req, res, next) => {
     try {
         const statsData = await withCache('staff:dashboard_stats', async () => {
             // Total students
-            const totalStudents = await prisma.user.count({ where: { role: 'student' } });
+            const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user.campus } });
 
             // Registration statistics
-            const totalRegistrations = await prisma.registration.count();
+            const totalRegistrations = await prisma.registration.count({ where: { user: { campus: req.user.campus } } });
             const confirmedRegistrations = await prisma.registration.count({
                 where: {
-                    registrationStatus: { in: ['pending', 'confirmed'] }
+                    registrationStatus: { in: ['pending', 'confirmed'] },
+                    user: { campus: req.user.campus }
                 }
             });
             const registrationRate = totalStudents > 0
@@ -25,14 +26,14 @@ export const getDashboardStatistics = async (req, res, next) => {
                 : 0;
 
             // Ticket statistics
-            const totalTickets = await prisma.ticket.count();
+            const totalTickets = await prisma.ticket.count({ where: { user: { campus: req.user.campus } } });
             const ticketGenerationRate = totalStudents > 0
                 ? Math.round((totalTickets / totalStudents) * 100)
                 : 0;
 
             // Seat statistics
             const totalSeatsBooked = await prisma.seatBooking.count({
-                where: { status: { not: 'cancelled' } }
+                where: { status: { not: 'cancelled' }, user: { campus: req.user.campus } }
             });
             const totalCapacity = 500; // Update based on venue capacity
 
@@ -40,7 +41,7 @@ export const getDashboardStatistics = async (req, res, next) => {
             const occupancyRate = Math.round((totalSeatsBooked / totalCapacity) * 100);
 
             // Gown collection stats from GownCollection table
-            const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected' } });
+            const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected', user: { campus: req.user.campus } } });
             const gownCollectionRate = totalRegistrations > 0
                 ? Math.round((gownsCollected / totalRegistrations) * 100)
                 : 0;
@@ -49,12 +50,13 @@ export const getDashboardStatistics = async (req, res, next) => {
             const sevenDaysAgo = new Date();
             sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
             const recentRegistrations = await prisma.registration.count({
-                where: { createdAt: { gte: sevenDaysAgo } }
+                where: { createdAt: { gte: sevenDaysAgo }, user: { campus: req.user.campus } }
             });
 
             // Gown size distribution from GownCollection table
             const gownSizeGroup = await prisma.gownCollection.groupBy({
                 by: ['size'],
+                where: { user: { campus: req.user.campus } },
                 _count: { size: true }
             });
 
@@ -65,7 +67,7 @@ export const getDashboardStatistics = async (req, res, next) => {
 
             // Attendance confirmation rate
             const attendanceConfirmed = await prisma.registration.count({
-                where: { attendanceConfirmed: true }
+                where: { attendanceConfirmed: true, user: { campus: req.user.campus } }
             });
             const confirmationRate = totalRegistrations > 0
                 ? Math.round((attendanceConfirmed / totalRegistrations) * 100)
@@ -74,7 +76,7 @@ export const getDashboardStatistics = async (req, res, next) => {
             // Majors Distribution
             const majorGroup = await prisma.user.groupBy({
                 by: ['major'],
-                where: { role: 'student' },
+                where: { role: 'student', campus: req.user.campus },
                 _count: { id: true }
             });
             const majorsDistribution = majorGroup.map(m => ({
@@ -97,7 +99,8 @@ export const getDashboardStatistics = async (req, res, next) => {
                         createdAt: {
                             gte: date,
                             lt: nextDate
-                        }
+                        },
+                        user: { campus: req.user.campus }
                     }
                 });
 
@@ -155,6 +158,7 @@ export const getRecentRegistrations = async (req, res, next) => {
         const limit = parseInt(req.query.limit) || 10;
 
         const registrations = await prisma.registration.findMany({
+            where: { user: { campus: req.user.campus } },
             include: {
                 user: {
                     select: { fullName: true, email: true, studentId: true }
@@ -186,7 +190,7 @@ export const getAllRegistrations = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = {};
+        const where = { user: { campus: req.user.campus } };
         if (status) where.registrationStatus = status;
         if (gownSize) {
             where.gownCollections = {
@@ -253,7 +257,7 @@ export const getGownCollectionList = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = {};
+        const where = { user: { campus: req.user.campus } };
         if (size) where.size = size;
         if (status) where.status = status;
 
@@ -287,14 +291,15 @@ export const getGownCollectionList = async (req, res, next) => {
         const total = await prisma.gownCollection.count({ where });
 
         // Get statistics
-        const totalGowns = await prisma.gownCollection.count();
-        const collectedGowns = await prisma.gownCollection.count({ where: { status: 'collected' } });
-        const pendingGowns = await prisma.gownCollection.count({ where: { status: 'pending' } });
-        const scheduledGowns = await prisma.gownCollection.count({ where: { status: 'scheduled' } });
+        const totalGowns = await prisma.gownCollection.count({ where: { user: { campus: req.user.campus } } });
+        const collectedGowns = await prisma.gownCollection.count({ where: { status: 'collected', user: { campus: req.user.campus } } });
+        const pendingGowns = await prisma.gownCollection.count({ where: { status: 'pending', user: { campus: req.user.campus } } });
+        const scheduledGowns = await prisma.gownCollection.count({ where: { status: 'scheduled', user: { campus: req.user.campus } } });
 
         // Size distribution
         const sizeGroup = await prisma.gownCollection.groupBy({
             by: ['size', 'status'],
+            where: { user: { campus: req.user.campus } },
             _count: { id: true }
         });
 
@@ -443,12 +448,12 @@ export const getSeatManagementData = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = { status: { not: 'cancelled' } };
+        const where = { status: { not: 'cancelled' }, user: { campus: req.user.campus } };
         if (seatType) where.seatType = seatType;
 
         const skip = (parsedPage - 1) * parsedLimit;
 
-        const cacheKey = `staff:seat_management:p${parsedPage}:l${parsedLimit}:t${seatType || 'all'}`;
+        const cacheKey = `staff:seat_management:${req.user.campus}:p${parsedPage}:l${parsedLimit}:t${seatType || 'all'}`;
         const result = await withCache(cacheKey, async () => {
             // Get seat bookings with user details
             const seats = await prisma.seatBooking.findMany({
@@ -468,9 +473,9 @@ export const getSeatManagementData = async (req, res, next) => {
             // Statistics
             const totalCapacity = 500;
 
-            const totalBooked = await prisma.seatBooking.count({ where: { status: { not: 'cancelled' } } });
-            const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' } } });
-            const studentSeats = await prisma.seatBooking.count({ where: { seatType: 'student', status: { not: 'cancelled' } } });
+            const totalBooked = await prisma.seatBooking.count({ where: { status: { not: 'cancelled' }, user: { campus: req.user.campus } } });
+            const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' }, user: { campus: req.user.campus } } });
+            const studentSeats = await prisma.seatBooking.count({ where: { seatType: 'student', status: { not: 'cancelled' }, user: { campus: req.user.campus } } });
 
             const mappedSeats = seats.map(s => ({ ...s, userId: s.user }));
 
@@ -510,7 +515,7 @@ export const getStudentList = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
-        const where = { role: 'student' };
+        const where = { role: 'student', campus: req.user.campus };
 
         // Apply filters
         if (status) where.status = status;
@@ -605,10 +610,10 @@ export const getStudentList = async (req, res, next) => {
         const total = await prisma.user.count({ where });
 
         // Statistics
-        const totalStudents = await prisma.user.count({ where: { role: 'student' } });
-        const activeStudents = await prisma.user.count({ where: { role: 'student', status: 'active' } });
-        const registeredStudents = await prisma.registration.count();
-        const confirmedStudents = await prisma.registration.count({ where: { attendanceConfirmed: true } });
+        const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user.campus } });
+        const activeStudents = await prisma.user.count({ where: { role: 'student', status: 'active', campus: req.user.campus } });
+        const registeredStudents = await prisma.registration.count({ where: { user: { campus: req.user.campus } } });
+        const confirmedStudents = await prisma.registration.count({ where: { attendanceConfirmed: true, user: { campus: req.user.campus } } });
 
         res.status(200).json(
             formatResponse(true, 'Student list retrieved', {
@@ -647,8 +652,8 @@ export const toggleStudentStatus = async (req, res, next) => {
             );
         }
 
-        const student = await prisma.user.findUnique({
-            where: { id }
+        const student = await prisma.user.findFirst({
+            where: { id, campus: req.user.campus }
         });
 
         if (!student) {
@@ -777,7 +782,7 @@ export const getUserPayments = async (req, res, next) => {
         const { id } = req.params;
 
         const payments = await prisma.payment.findMany({
-            where: { userId: id },
+            where: { userId: id, user: { campus: req.user.campus } },
             orderBy: { createdAt: 'desc' }
         });
 
@@ -797,7 +802,7 @@ export const getUserPayments = async (req, res, next) => {
 export const exportStudentList = async (req, res, next) => {
     try {
         const students = await prisma.user.findMany({
-            where: { role: 'student' },
+            where: { role: 'student', campus: req.user.campus },
             select: {
                 id: true,
                 studentId: true,

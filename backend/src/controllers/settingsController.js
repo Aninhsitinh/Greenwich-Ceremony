@@ -4,9 +4,12 @@ import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 // Get current system settings
 export const getSettings = async (req, res) => {
     try {
+        const campus = req.query.campus || (req.user ? req.user.campus : 'HCM');
+        const cacheKey = `system:settings:${campus}`;
+
         // Cache settings 5 phút — admin hiếm khi thay đổi
-        const settings = await withCache('system:settings', async () => {
-            let s = await prisma.systemSettings.findFirst();
+        const settings = await withCache(cacheKey, async () => {
+            let s = await prisma.systemSettings.findUnique({ where: { campus } });
             if (!s) {
                 s = await prisma.systemSettings.create({
                     data: {
@@ -32,7 +35,8 @@ export const getSettings = async (req, res) => {
                             { id: 'gown', name: 'Gown' },
                             { id: 'hat', name: 'Hat' },
                             { id: 'sash', name: 'Sash' }
-                        ]
+                        ],
+                        campus
                     }
                 });
             }
@@ -48,6 +52,7 @@ export const getSettings = async (req, res) => {
 
 export const updateSettings = async (req, res) => {
     try {
+        const campus = req.user.campus;
         const payload = req.body;
         const updates = {};
 
@@ -86,12 +91,16 @@ export const updateSettings = async (req, res) => {
             updates.gownItems = payload.gownItems;
         }
 
-        let oldSettings = await prisma.systemSettings.findFirst();
+        if (payload.gownItems !== undefined) {
+            updates.gownItems = payload.gownItems;
+        }
+
+        let oldSettings = await prisma.systemSettings.findUnique({ where: { campus } });
         let settings = null;
         if (oldSettings) {
-            settings = await prisma.systemSettings.update({ where: { id: oldSettings.id }, data: updates });
+            settings = await prisma.systemSettings.update({ where: { campus }, data: updates });
         } else {
-            settings = await prisma.systemSettings.create({ data: updates });
+            settings = await prisma.systemSettings.create({ data: { ...updates, campus } });
         }
 
         // Check if any schedule-related fields changed
@@ -115,7 +124,7 @@ export const updateSettings = async (req, res) => {
 
         if (scheduleChanged) {
             const usersToNotify = await prisma.user.findMany({
-                where: { role: 'student', journeyRegistrationCompleted: true }
+                where: { role: 'student', journeyRegistrationCompleted: true, campus }
             });
             
             // Run in background
@@ -134,7 +143,7 @@ export const updateSettings = async (req, res) => {
         }
 
         // ✅ Invalidate cache ngay sau khi update
-        invalidateCache('system:settings');
+        invalidateCache(`system:settings:${campus}`);
 
         // Emit real-time update
         const io = req.app.get('io');
