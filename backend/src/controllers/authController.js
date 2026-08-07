@@ -352,6 +352,7 @@ export const getMe = async (req, res, next) => {
                 journeyCurrentStep: true,
                 jobPosition: true,
                 jobCompany: true,
+                campus: true,
                 createdAt: true,
                 updatedAt: true
             }
@@ -385,7 +386,8 @@ export const updateProfile = async (req, res, next) => {
                 phone: true,
                 major: true,
                 classOf: true,
-                status: true
+                status: true,
+                campus: true
             }
         });
 
