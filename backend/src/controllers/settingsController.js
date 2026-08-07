@@ -4,7 +4,8 @@ import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 // Get current system settings
 export const getSettings = async (req, res) => {
     try {
-        const campus = req.query.campus || (req.user ? req.user.campus : 'HCM');
+        // Strictly enforce user's campus for staff/admin. Fallback to query for public endpoints if needed, but here it's protected.
+        const campus = req.user ? req.user.campus : (req.query.campus || 'HCM');
         const cacheKey = `system:settings:${campus}`;
 
         // Cache settings 5 phút — admin hiếm khi thay đổi

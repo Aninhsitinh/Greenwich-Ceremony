@@ -194,7 +194,7 @@ export const scanTicket = async (req, res, next) => {
             where: { ticketNumber },
             include: {
                 user: {
-                    select: { id: true, fullName: true, email: true, studentId: true, profilePhoto: true, major: true, classOf: true }
+                    select: { id: true, fullName: true, email: true, studentId: true, profilePhoto: true, major: true, classOf: true, campus: true }
                 }
             }
         });
@@ -202,6 +202,12 @@ export const scanTicket = async (req, res, next) => {
         if (!ticket) {
             return res.status(404).json(
                 formatResponse(false, 'Invalid ticket')
+            );
+        }
+
+        if (ticket.user.campus !== req.user.campus) {
+            return res.status(403).json(
+                formatResponse(false, `Ticket belongs to campus ${ticket.user.campus}, but you are logged in to ${req.user.campus}`)
             );
         }
 

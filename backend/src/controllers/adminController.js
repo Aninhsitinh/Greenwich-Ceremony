@@ -166,7 +166,9 @@ export const getAuditLogs = async (req, res, next) => {
         const parsedPage = parseInt(page) || 1;
         const parsedLimit = parseInt(limit) || 50;
 
-        const where = {};
+        const where = {
+            user: { campus: req.user.campus }
+        };
         if (action) where.action = action;
         if (userId) where.userId = userId;
 

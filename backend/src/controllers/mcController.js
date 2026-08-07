@@ -114,7 +114,7 @@ export const getProcessionQueue = async (req, res, next) => {
     try {
         const { status, major } = req.query;
 
-        const where = {};
+        const where = { user: { campus: req.user?.campus || 'HCM' } };
         if (status) where.status = status;
         if (major) where.major = { contains: major, mode: 'insensitive' };
 
@@ -169,12 +169,12 @@ export const getCeremonyOverview = async (req, res, next) => {
             const expectedAttendees = await prisma.registration.count({
                 where: { registrationStatus: 'confirmed', attendanceConfirmed: true, user: { campus: req.user?.campus || 'HCM' } }
             });
-            const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage' } });
-            const completed = await prisma.processionQueue.count({ where: { status: 'completed' } });
-            const waiting = await prisma.processionQueue.count({ where: { status: 'waiting' } });
-            const ready = await prisma.processionQueue.count({ where: { status: 'ready' } });
-            const holding = await prisma.processionQueue.count({ where: { status: 'holding' } });
-            const totalQueued = await prisma.processionQueue.count();
+            const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage', user: { campus: req.user?.campus || 'HCM' } } });
+            const completed = await prisma.processionQueue.count({ where: { status: 'completed', user: { campus: req.user?.campus || 'HCM' } } });
+            const waiting = await prisma.processionQueue.count({ where: { status: 'waiting', user: { campus: req.user?.campus || 'HCM' } } });
+            const ready = await prisma.processionQueue.count({ where: { status: 'ready', user: { campus: req.user?.campus || 'HCM' } } });
+            const holding = await prisma.processionQueue.count({ where: { status: 'holding', user: { campus: req.user?.campus || 'HCM' } } });
+            const totalQueued = await prisma.processionQueue.count({ where: { user: { campus: req.user?.campus || 'HCM' } } });
 
             return {
                 students: {
