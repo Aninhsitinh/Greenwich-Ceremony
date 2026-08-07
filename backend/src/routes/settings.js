@@ -6,9 +6,8 @@ import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
 
-// Public route to get settings (needed for dashboard/countdown)
-// Alternatively, could be protected if only logged-in users see dashboard
-router.get('/', getSettings);
+// Protected route to get settings (needed for dashboard/countdown per campus)
+router.get('/', protect, getSettings);
 
 const updateValidation = [
     body('ceremonyDate').optional().isISO8601().withMessage('Invalid date format'),

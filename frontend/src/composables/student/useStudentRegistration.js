@@ -78,11 +78,27 @@ export function useStudentRegistration() {
       } else {
         registration.value = null;
         localStorage.removeItem('offline_registration');
+        form.value = {
+          specialNeeds: '',
+          parentName: '',
+          parentRelation: 'parent',
+          parentName2: '',
+          parentRelation2: 'parent',
+          confirmed: true
+        };
       }
     } catch (err) {
       if (err.response?.status === 404) {
         registration.value = null;
         localStorage.removeItem('offline_registration');
+        form.value = {
+          specialNeeds: '',
+          parentName: '',
+          parentRelation: 'parent',
+          parentName2: '',
+          parentRelation2: 'parent',
+          confirmed: true
+        };
       } else {
         console.error('Error loading registration:', err);
         error.value = 'Failed to load registration data';
