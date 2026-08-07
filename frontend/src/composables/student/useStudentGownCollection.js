@@ -229,7 +229,7 @@ export function useStudentGownCollection() {
       const requestData = {
         size: selectedSize.value,
         scheduledDate: new Date().toISOString(),
-        collectionLocation: settings.value?.gownCollectionLocation || 'FPT Greenwich HCM Campus - 20 Cong Hoa , Phuong Bay Hien , Ho Chi Minh City.',
+        collectionLocation: settings.value?.gownCollectionLocation || 'TBA',
         depositAmount: 500000,
         depositPaid: false,
         notes: 'Quick collection request'

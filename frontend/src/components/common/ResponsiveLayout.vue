@@ -298,7 +298,7 @@ const bottomSheetOpen = ref(false);
 
 const user = computed(() => authStore.user);
 const userRole = computed(() => authStore.userRole);
-const userCampus = computed(() => authStore.user?.campus || 'HCM');
+const userCampus = computed(() => authStore.user?.campus || '');
 
 const roleLabel = computed(() => {
   if (userRole.value === 'admin') return 'Admin Portal';
