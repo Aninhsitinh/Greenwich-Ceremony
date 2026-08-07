@@ -405,7 +405,12 @@ export const getAllRegistrations = async (req, res, next) => {
             where.registrationStatus = status;
         }
 
-        const cacheKey = `registrations:all:p${parsedPage}:l${parsedLimit}:s${status || 'all'}`;
+        // Apply campus isolation for Admin/Staff
+        if (req.user && req.user.campus) {
+            where.user = { campus: req.user.campus };
+        }
+
+        const cacheKey = `registrations:all:${req.user?.campus || 'all'}:p${parsedPage}:l${parsedLimit}:s${status || 'all'}`;
         const cachedData = await withCache(cacheKey, async () => {
             const raw = await prisma.registration.findMany({
                 where,

@@ -120,11 +120,14 @@ async function createSeatBooking(tx, { userId, seatNumber, seatType, guestName, 
 // @access  Private
 export const getAvailableSeats = async (req, res, next) => {
     try {
-        const cacheKey = `seats:available:${req.user.role}`;
+        const cacheKey = `seats:available:${req.user?.campus || 'HCM'}:${req.user.role}`;
 
         const result = await withCache(cacheKey, async () => {
             const booked = await prisma.seatBooking.findMany({
-                where: { status: { not: 'cancelled' } },
+                where: { 
+                    status: { not: 'cancelled' },
+                    user: { campus: req.user?.campus || 'HCM' }
+                },
                 include: {
                     user: {
                         select: {

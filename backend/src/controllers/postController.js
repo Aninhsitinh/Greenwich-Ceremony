@@ -19,7 +19,12 @@ export const getPosts = async (req, res, next) => {
             where.category = category;
         }
 
-        const cacheKey = `posts:list:${category || 'all'}`;
+        // Apply campus isolation
+        if (req.user && req.user.campus) {
+            where.author = { campus: req.user.campus };
+        }
+
+        const cacheKey = `posts:list:${req.user?.campus || 'all'}:${category || 'all'}`;
         const posts = await withCache(cacheKey, async () => {
             return await prisma.post.findMany({
                 where,

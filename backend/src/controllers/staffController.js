@@ -9,7 +9,8 @@ import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 // @access  Private (Staff, Admin)
 export const getDashboardStatistics = async (req, res, next) => {
     try {
-        const statsData = await withCache('staff:dashboard_stats', async () => {
+        const cacheKey = `staff:dashboard_stats:${req.user?.campus || 'HCM'}`;
+        const statsData = await withCache(cacheKey, async () => {
             // Total students
             const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user.campus } });
 

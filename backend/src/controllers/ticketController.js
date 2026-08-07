@@ -375,7 +375,12 @@ export const getAllTickets = async (req, res, next) => {
             where.ticketType = ticketType;
         }
 
-        const cacheKey = `tickets:all:p${parsedPage}:l${parsedLimit}:s${isScanned}:t${ticketType || 'all'}`;
+        // Campus isolation for Admin/Staff
+        if (req.user && req.user.campus) {
+            where.user = { campus: req.user.campus };
+        }
+
+        const cacheKey = `tickets:all:${req.user?.campus || 'all'}:p${parsedPage}:l${parsedLimit}:s${isScanned}:t${ticketType || 'all'}`;
         const cachedData = await withCache(cacheKey, async () => {
             const raw = await prisma.ticket.findMany({
                 where,

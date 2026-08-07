@@ -159,11 +159,16 @@ export const getProcessionQueue = async (req, res, next) => {
 // @access  Private (MC, Staff, Admin)
 export const getCeremonyOverview = async (req, res, next) => {
     try {
-        const statsData = await withCache('mc:ceremony_overview', async () => {
-            const totalStudents = await prisma.user.count({ where: { role: 'student' } });
-            const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student' } });
-            const seated = await prisma.seatBooking.count({ where: { status: 'confirmed' } });
-
+        const cacheKey = `mc:ceremony_overview:${req.user?.campus || 'HCM'}`;
+        const statsData = await withCache(cacheKey, async () => {
+            const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user?.campus || 'HCM' } });
+            const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } } });
+            const seated = await prisma.seatBooking.count({ where: { status: 'confirmed', user: { campus: req.user?.campus || 'HCM' } } });
+            
+            // Expected attendees based on confirmed registrations
+            const expectedAttendees = await prisma.registration.count({
+                where: { registrationStatus: 'confirmed', attendanceConfirmed: true, user: { campus: req.user?.campus || 'HCM' } }
+            });
             const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage' } });
             const completed = await prisma.processionQueue.count({ where: { status: 'completed' } });
             const waiting = await prisma.processionQueue.count({ where: { status: 'waiting' } });
