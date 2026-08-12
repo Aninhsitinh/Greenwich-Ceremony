@@ -5,15 +5,18 @@
     role="alert"
   >
     <div class="flex items-start gap-3">
-      <span class="material-symbols-outlined flex-shrink-0">{{ icon }}</span>
-      <div class="flex-1">
+      <span class="material-symbols-outlined flex-shrink-0 text-xl">{{ icon }}</span>
+      <div class="flex-1 min-w-0">
         <p v-if="title" class="font-semibold mb-1">{{ title }}</p>
-        <p class="text-sm">{{ message }}</p>
+        <!-- Support both slot (inline text) and :message prop -->
+        <slot>
+          <p v-if="message" class="text-sm">{{ message }}</p>
+        </slot>
       </div>
       <button
         v-if="dismissible"
         @click="$emit('close')"
-        class="text-current opacity-70 hover:opacity-100 transition-opacity"
+        class="text-current opacity-70 hover:opacity-100 transition-opacity flex-shrink-0"
       >
         <span class="material-symbols-outlined text-lg">close</span>
       </button>
@@ -27,13 +30,18 @@ import { computed } from 'vue';
 const props = defineProps({
   type: {
     type: String,
-    default: 'info', // info, success, warning, error
+    default: 'info',
     validator: (value) => ['info', 'success', 'warning', 'error'].includes(value)
+  },
+  // 'variant' is an alias for 'type' — supports both usages
+  variant: {
+    type: String,
+    default: null
   },
   title: String,
   message: {
     type: String,
-    required: true
+    default: ''
   },
   dismissible: {
     type: Boolean,
@@ -47,14 +55,16 @@ const props = defineProps({
 
 defineEmits(['close']);
 
+const resolvedType = computed(() => props.variant || props.type || 'info');
+
 const typeClasses = computed(() => {
   const classes = {
-    info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-800 dark:text-blue-200',
-    success: 'bg-green-50 dark:bg-green-900/20 border-green-500 text-green-800 dark:text-green-200',
-    warning: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500 text-yellow-800 dark:text-yellow-200',
-    error: 'bg-red-50 dark:bg-red-900/20 border-red-500 text-red-800 dark:text-red-200'
+    info:    'bg-blue-50   dark:bg-blue-950   border-blue-500  text-blue-900  dark:text-white',
+    success: 'bg-green-50  dark:bg-green-950  border-green-500 text-green-900 dark:text-white',
+    warning: 'bg-yellow-50 dark:bg-yellow-950 border-yellow-500 text-yellow-900 dark:text-white',
+    error:   'bg-red-50    dark:bg-red-950    border-red-500   text-red-900   dark:text-white'
   };
-  return classes[props.type];
+  return classes[resolvedType.value] || classes.info;
 });
 
 const icon = computed(() => {
@@ -64,6 +74,6 @@ const icon = computed(() => {
     warning: 'warning',
     error: 'error'
   };
-  return icons[props.type];
+  return icons[resolvedType.value] || 'info';
 });
 </script>
