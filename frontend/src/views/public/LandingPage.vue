@@ -411,8 +411,8 @@
               <button @click="activePost = null" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/20 dark:bg-white/10 hover:bg-black/40 dark:hover:bg-white/20 flex items-center justify-center text-white transition-colors">
                 <span class="material-symbols-outlined text-xl">close</span>
               </button>
-              <div v-if="activePost.coverImage && activePost.coverImage !== 'default-post.jpg'" class="aspect-video">
-                <img :src="getPostImageUrl(activePost.coverImage)" :alt="activePost.title" class="w-full h-full object-cover" />
+              <div v-if="activePost.coverImage && activePost.coverImage !== 'default-post.jpg'" class="w-full max-h-[50vh] bg-gray-100 dark:bg-black/40 flex justify-center items-center cursor-zoom-in group" @click="openImageLightbox(getPostImageUrl(activePost.coverImage), activePost.title)">
+                <img :src="getPostImageUrl(activePost.coverImage)" :alt="activePost.title" class="max-w-full max-h-[50vh] object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
               </div>
               <div class="p-8">
                 <div class="flex items-center gap-3 mb-6">
