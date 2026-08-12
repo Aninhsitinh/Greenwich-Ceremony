@@ -328,7 +328,7 @@
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             <article
               v-for="post in campusPosts" :key="post.id"
-              class="group reveal flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-white/[0.03] border border-gray-200/60 dark:border-white/10 hover:border-blue-500/40 dark:hover:border-blue-500/30 transition-all duration-300 hover:shadow-xl dark:hover:shadow-blue-900/10 cursor-pointer"
+              class="group flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-white/[0.03] border border-gray-200/60 dark:border-white/10 hover:border-blue-500/40 dark:hover:border-blue-500/30 transition-all duration-300 hover:shadow-xl dark:hover:shadow-blue-900/10 cursor-pointer"
               @click="openPost(post)"
             >
               <!-- Thumbnail -->
@@ -380,14 +380,6 @@
                     {{ post.author?.fullName || 'Greenwich Staff' }}
                   </p>
                   <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-400 dark:text-gray-500">
-                    <span class="flex items-center gap-1">
-                      <span class="material-symbols-outlined text-sm leading-none">favorite</span>
-                      {{ post.likes?.length || 0 }}
-                    </span>
-                    <span class="flex items-center gap-1">
-                      <span class="material-symbols-outlined text-sm leading-none">chat_bubble</span>
-                      {{ post._count?.comments || 0 }}
-                    </span>
                     <span class="ml-auto whitespace-nowrap">{{ timeAgo(post.createdAt) }}</span>
                   </div>
                 </div>
@@ -435,16 +427,7 @@
                 </div>
                 <h2 class="text-2xl font-black text-gray-900 dark:text-white mb-4">{{ activePost.title }}</h2>
                 <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">{{ activePost.content }}</p>
-                <div class="flex items-center gap-4 mt-8 pt-6 border-t border-gray-200 dark:border-white/10 text-sm text-gray-500 dark:text-gray-400">
-                  <span class="flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-base">favorite</span>
-                    {{ activePost.likes?.length || 0 }} lượt thích
-                  </span>
-                  <span class="flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-base">chat_bubble</span>
-                    {{ activePost._count?.comments || 0 }} bình luận
-                  </span>
-                </div>
+
               </div>
             </div>
           </div>

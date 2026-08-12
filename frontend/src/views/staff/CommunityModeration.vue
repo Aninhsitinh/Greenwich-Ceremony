@@ -242,6 +242,16 @@
 import { ref, reactive, onMounted } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import Swal from 'sweetalert2';
+
+const Toast = Swal.mixin({
+  background: '#1f2937',
+  color: '#f9fafb',
+  confirmButtonColor: '#3b82f6',
+  cancelButtonColor: '#ef4444',
+  customClass: {
+    popup: 'border border-gray-700 shadow-2xl rounded-2xl'
+  }
+});
 import { useI18n } from 'vue-i18n';
 import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
@@ -308,7 +318,7 @@ const handleImageSelect = async (event) => {
   if (!file) return;
 
   if (file.size > 10 * 1024 * 1024) {
-    Swal.fire({ icon: 'error', title: t('common.error'), text: t('community.file_too_large', 'File is too large (max 10MB)') });
+    Toast.fire({ icon: 'error', title: t('common.error'), text: t('community.file_too_large', 'File is too large (max 10MB)') });
     return;
   }
 
@@ -328,7 +338,7 @@ const handleImageSelect = async (event) => {
     }
   } catch (error) {
     console.error('Image upload error:', error);
-    Swal.fire({ icon: 'error', title: t('common.error'), text: t('community.upload_failed', 'Failed to upload image. Please try again.') });
+    Toast.fire({ icon: 'error', title: t('common.error'), text: t('community.upload_failed', 'Failed to upload image. Please try again.') });
   } finally {
     uploadingImage.value = false;
     event.target.value = ''; // Reset input
@@ -348,7 +358,7 @@ const submitAnnouncement = async () => {
     };
     const res = await api.post('/posts', payload);
     if (res.data.success) {
-      Swal.fire({ icon: 'success', title: t('common.success'), text: t('community.announcement_posted', 'Announcement posted successfully!') });
+      Toast.fire({ icon: 'success', title: t('common.success'), text: t('community.announcement_posted', 'Announcement posted successfully!') });
       announcement.title = '';
       announcement.content = '';
       announcement.coverImage = '';
@@ -357,7 +367,7 @@ const submitAnnouncement = async () => {
     }
   } catch (error) {
     console.error('Announcement posting error:', error);
-    Swal.fire({ icon: 'error', title: t('common.error'), text: error.response?.data?.message || t('community.post_failed', 'Failed to post announcement.') });
+    Toast.fire({ icon: 'error', title: t('common.error'), text: error.response?.data?.message || t('community.post_failed', 'Failed to post announcement.') });
   } finally {
     submittingAnnouncement.value = false;
   }
