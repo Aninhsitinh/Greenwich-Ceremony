@@ -262,6 +262,195 @@
         </div>
       </section>
 
+      <!-- ══════════════════ CAMPUS NEWS (YOUTUBE STYLE) ══════════════════ -->
+      <section id="campus-news" class="w-full py-24 px-6 relative z-10 flex flex-col items-center">
+        <div class="w-full max-w-6xl">
+
+          <!-- Section Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 mb-3">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <span class="text-xs font-bold tracking-[0.2em] text-red-600 dark:text-red-400 uppercase">Campus Feed</span>
+              </div>
+              <h3 class="text-4xl md:text-5xl font-black">
+                Tin tức
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-400">
+                  {{ campusLabel }}
+                </span>
+              </h3>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">Bài viết mới nhất từ Staff cơ sở {{ campusLabel }}</p>
+            </div>
+            <!-- Campus quick-switch tabs -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button
+                v-for="c in campusTabs" :key="c.value"
+                @click="switchCampusTab(c.value)"
+                :class="[
+                  'px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all duration-200',
+                  selectedCampus === c.value
+                    ? 'bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-lg'
+                    : 'bg-white/50 dark:bg-white/5 border border-gray-200 dark:border-white/10 text-gray-600 dark:text-gray-400 hover:border-blue-500/50'
+                ]">
+                {{ c.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Skeleton Loading -->
+          <div v-if="postsLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div v-for="i in 8" :key="i" class="rounded-2xl overflow-hidden bg-white/60 dark:bg-white/[0.03] border border-gray-200/50 dark:border-white/10 animate-pulse">
+              <div class="aspect-video bg-gray-200 dark:bg-white/10"></div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-white/10"></div>
+                  <div class="flex-1 space-y-1.5">
+                    <div class="h-2.5 bg-gray-200 dark:bg-white/10 rounded w-3/4"></div>
+                    <div class="h-2 bg-gray-100 dark:bg-white/5 rounded w-1/2"></div>
+                  </div>
+                </div>
+                <div class="h-3 bg-gray-200 dark:bg-white/10 rounded w-full"></div>
+                <div class="h-3 bg-gray-100 dark:bg-white/5 rounded w-2/3"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div v-else-if="campusPosts.length === 0" class="flex flex-col items-center justify-center py-24 reveal">
+            <div class="w-20 h-20 rounded-3xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-4xl text-gray-400">newspaper</span>
+            </div>
+            <p class="text-xl font-black text-gray-700 dark:text-gray-300">Chưa có bài viết nào</p>
+            <p class="text-gray-500 dark:text-gray-500 text-sm mt-2">Cơ sở {{ campusLabel }} chưa đăng bài viết nào.</p>
+          </div>
+
+          <!-- YouTube-style Grid -->
+          <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <article
+              v-for="post in campusPosts" :key="post.id"
+              class="group reveal flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-white/[0.03] border border-gray-200/60 dark:border-white/10 hover:border-blue-500/40 dark:hover:border-blue-500/30 transition-all duration-300 hover:shadow-xl dark:hover:shadow-blue-900/10 cursor-pointer"
+              @click="openPost(post)"
+            >
+              <!-- Thumbnail -->
+              <div class="relative aspect-video bg-gray-100 dark:bg-white/5 overflow-hidden flex-shrink-0">
+                <img
+                  v-if="post.coverImage"
+                  :src="getPostImageUrl(post.coverImage)"
+                  :alt="post.title"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500/10 to-indigo-500/10">
+                  <span class="material-symbols-outlined text-4xl text-blue-400/40">article</span>
+                </div>
+                <!-- Category badge -->
+                <div class="absolute top-3 left-3">
+                  <span :class="getCategoryClass(post.category)" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                    {{ post.category || 'News' }}
+                  </span>
+                </div>
+                <!-- Hover overlay -->
+                <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                  <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-2xl">open_in_new</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Info row (YouTube style) -->
+              <div class="flex gap-3 p-3 flex-1">
+                <!-- Author avatar -->
+                <div class="flex-shrink-0 mt-0.5">
+                  <img
+                    v-if="post.author?.profilePhoto"
+                    :src="getPostImageUrl(post.author.profilePhoto)"
+                    class="w-9 h-9 rounded-full object-cover border-2 border-gray-200 dark:border-white/10"
+                    :alt="post.author.fullName"
+                  />
+                  <div v-else class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
+                    {{ post.author?.fullName?.charAt(0) || 'G' }}
+                  </div>
+                </div>
+                <!-- Text -->
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors mb-1">
+                    {{ post.title }}
+                  </h4>
+                  <p class="text-xs text-gray-500 dark:text-gray-400 font-medium truncate">
+                    {{ post.author?.fullName || 'Greenwich Staff' }}
+                  </p>
+                  <div class="flex items-center gap-3 mt-1.5 text-xs text-gray-400 dark:text-gray-500">
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-sm leading-none">favorite</span>
+                      {{ post.likes?.length || 0 }}
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-sm leading-none">chat_bubble</span>
+                      {{ post._count?.comments || 0 }}
+                    </span>
+                    <span class="ml-auto whitespace-nowrap">{{ timeAgo(post.createdAt) }}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Load More -->
+          <div v-if="!postsLoading && campusPosts.length > 0 && postsPagination.page < postsPagination.totalPages" class="flex justify-center mt-10">
+            <button
+              @click="loadMorePosts"
+              :disabled="postsLoadingMore"
+              class="group flex items-center gap-3 px-8 py-3.5 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold text-sm hover:scale-105 transition-all duration-300 shadow-lg disabled:opacity-50"
+            >
+              <span v-if="!postsLoadingMore">Xem thêm bài viết</span>
+              <span v-else>Đang tải...</span>
+              <span class="material-symbols-outlined text-lg group-hover:translate-y-0.5 transition-transform">expand_more</span>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Post Detail Modal -->
+      <Teleport to="body">
+        <Transition name="slide-up">
+          <div v-if="activePost" class="fixed inset-0 z-[200] flex items-start justify-center p-4 pt-20 bg-black/80 backdrop-blur-xl overflow-y-auto" @click.self="activePost = null">
+            <div class="relative w-full max-w-2xl bg-white dark:bg-[#0d1117] rounded-3xl overflow-hidden shadow-2xl border border-gray-200/50 dark:border-white/10 mb-8">
+              <button @click="activePost = null" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/20 dark:bg-white/10 hover:bg-black/40 dark:hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+                <span class="material-symbols-outlined text-xl">close</span>
+              </button>
+              <div v-if="activePost.coverImage" class="aspect-video">
+                <img :src="getPostImageUrl(activePost.coverImage)" :alt="activePost.title" class="w-full h-full object-cover" />
+              </div>
+              <div class="p-8">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold flex-shrink-0">
+                    {{ activePost.author?.fullName?.charAt(0) || 'G' }}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ activePost.author?.fullName }}</p>
+                    <p class="text-xs text-gray-500">{{ timeAgo(activePost.createdAt) }}</p>
+                  </div>
+                  <span :class="getCategoryClass(activePost.category)" class="flex-shrink-0 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">{{ activePost.category || 'News' }}</span>
+                </div>
+                <h2 class="text-2xl font-black text-gray-900 dark:text-white mb-4">{{ activePost.title }}</h2>
+                <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed whitespace-pre-line">{{ activePost.content }}</p>
+                <div class="flex items-center gap-4 mt-8 pt-6 border-t border-gray-200 dark:border-white/10 text-sm text-gray-500 dark:text-gray-400">
+                  <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">favorite</span>
+                    {{ activePost.likes?.length || 0 }} lượt thích
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">chat_bubble</span>
+                    {{ activePost._count?.comments || 0 }} bình luận
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </Transition>
+      </Teleport>
+
       <!-- ══════════════════ LIGHTBOX MODAL ══════════════════ -->
       <Teleport to="body">
         <Transition name="fade">
@@ -377,8 +566,91 @@ const displayAlumniCount = computed(() =>
 const selectedCampus = ref('HCM');
 const ceremonyInfo = ref(null);
 
+// Campus news state
+const campusPosts = ref([]);
+const postsLoading = ref(false);
+const postsLoadingMore = ref(false);
+const postsPagination = ref({ page: 1, totalPages: 1 });
+const activePost = ref(null);
+
+const campusTabs = [
+  { value: 'HCM', label: 'HCM' },
+  { value: 'HN',  label: 'HN' },
+  { value: 'DN',  label: 'ĐN' },
+  { value: 'CT',  label: 'CT' },
+];
+
+const campusLabelMap = { HCM: 'Hồ Chí Minh', HN: 'Hà Nội', DN: 'Đà Nẵng', CT: 'Cần Thơ' };
+const campusLabel = computed(() => campusLabelMap[selectedCampus.value] || selectedCampus.value);
+
+const getPostImageUrl = (path) => {
+  if (!path) return '';
+  if (path.startsWith('http') || path.startsWith('data:')) return path;
+  const base = import.meta.env.VITE_API_URL?.replace('/api', '') || 'https://greenwich-ceremony.onrender.com';
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+};
+
+const getCategoryClass = (cat) => {
+  const map = {
+    announcement: 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300',
+    news:         'bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300',
+    event:        'bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-300',
+    update:       'bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300',
+  };
+  return map[cat] || 'bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400';
+};
+
+const timeAgo = (dateStr) => {
+  if (!dateStr) return '';
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Vừa xong';
+  if (mins < 60) return `${mins} phút trước`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} giờ trước`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days} ngày trước`;
+  return new Date(dateStr).toLocaleDateString('vi-VN');
+};
+
+const openPost = (post) => { activePost.value = post; };
+
+const fetchPosts = async (append = false) => {
+  if (!append) {
+    postsLoading.value = true;
+    campusPosts.value = [];
+  } else {
+    postsLoadingMore.value = true;
+  }
+  try {
+    const page = append ? postsPagination.value.page + 1 : 1;
+    const res = await api.get('/posts', {
+      params: { campus: selectedCampus.value, limit: 8, page }
+    });
+    if (res.data.success) {
+      const newPosts = res.data.data.posts || [];
+      campusPosts.value = append ? [...campusPosts.value, ...newPosts] : newPosts;
+      postsPagination.value = res.data.data.pagination || { page: 1, totalPages: 1 };
+    }
+  } catch (err) {
+    console.error('Failed to fetch posts:', err);
+  } finally {
+    postsLoading.value = false;
+    postsLoadingMore.value = false;
+  }
+};
+
+const loadMorePosts = () => fetchPosts(true);
+
+const switchCampusTab = (campus) => {
+  selectedCampus.value = campus;
+  fetchSettings();
+  fetchPosts();
+};
+
 const handleCampusChange = () => {
   fetchSettings();
+  fetchPosts();
 };
 
 const fetchSettings = async () => {
@@ -395,6 +667,7 @@ const fetchSettings = async () => {
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true });
   fetchSettings();
+  fetchPosts();
 });
 
 const animateValue = (refVar, start, end, duration) => {
@@ -503,6 +776,16 @@ onMounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+.slide-up-enter-from,
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 @keyframes scaleUp {

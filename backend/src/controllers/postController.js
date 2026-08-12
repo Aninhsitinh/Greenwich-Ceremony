@@ -8,43 +8,62 @@ import { analyzeText } from '../utils/moderation.js';
 // @access  Public
 export const getPosts = async (req, res, next) => {
     try {
-        const { category } = req.query;
-        
+        const { category, campus, page = 1, limit = 12 } = req.query;
+        const parsedLimit = Math.min(parseInt(limit) || 12, 50);
+        const parsedPage = parseInt(page) || 1;
+
         // Define where filter
         const where = {
-            status: 'approved' // standard users can only see approved posts
+            status: 'approved'
         };
 
         if (category && category !== 'all') {
             where.category = category;
         }
 
-        // Apply campus isolation
-        if (req.user && req.user.campus) {
-            where.author = { campus: req.user.campus };
+        // Campus isolation:
+        // - If logged in → use user's own campus
+        // - If public (not logged in) → use ?campus= query param
+        const effectiveCampus = req.user?.campus || campus || null;
+        if (effectiveCampus) {
+            where.author = { campus: effectiveCampus };
         }
 
-        const cacheKey = `posts:list:${req.user?.campus || 'all'}:${category || 'all'}`;
-        const posts = await withCache(cacheKey, async () => {
-            return await prisma.post.findMany({
-                where,
-                orderBy: { createdAt: 'desc' },
-                include: {
-                    author: {
-                        select: { id: true, fullName: true, role: true, profilePhoto: true }
-                    },
-                    likes: {
-                        select: { userId: true }
-                    },
-                    _count: {
-                        select: { comments: true }
+        const cacheKey = `posts:list:${effectiveCampus || 'all'}:${category || 'all'}:p${parsedPage}:l${parsedLimit}`;
+        const result = await withCache(cacheKey, async () => {
+            const [posts, total] = await Promise.all([
+                prisma.post.findMany({
+                    where,
+                    orderBy: { createdAt: 'desc' },
+                    skip: (parsedPage - 1) * parsedLimit,
+                    take: parsedLimit,
+                    include: {
+                        author: {
+                            select: { id: true, fullName: true, role: true, profilePhoto: true, campus: true }
+                        },
+                        likes: {
+                            select: { userId: true }
+                        },
+                        _count: {
+                            select: { comments: true }
+                        }
                     }
-                }
-            });
+                }),
+                prisma.post.count({ where })
+            ]);
+            return { posts, total };
         }, 120); // 2 minutes cache
 
         res.status(200).json(
-            formatResponse(true, 'Posts retrieved successfully', { posts })
+            formatResponse(true, 'Posts retrieved successfully', {
+                posts: result.posts,
+                pagination: {
+                    total: result.total,
+                    page: parsedPage,
+                    limit: parsedLimit,
+                    totalPages: Math.ceil(result.total / parsedLimit)
+                }
+            })
         );
     } catch (error) {
         next(error);
