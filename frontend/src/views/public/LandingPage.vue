@@ -274,12 +274,12 @@
                 <span class="text-xs font-bold tracking-[0.2em] text-red-600 dark:text-red-400 uppercase">Campus Feed</span>
               </div>
               <h3 class="text-4xl md:text-5xl font-black">
-                Tin tức
+                {{ t('home.campus_news_title') }}
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-400">
                   {{ campusLabel }}
                 </span>
               </h3>
-              <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">Bài viết mới nhất từ Staff cơ sở {{ campusLabel }}</p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">{{ t('home.campus_news_subtitle', { campus: campusLabel }) }}</p>
             </div>
             <!-- Campus quick-switch tabs -->
             <div class="flex items-center gap-2 flex-wrap">
@@ -320,8 +320,8 @@
             <div class="w-20 h-20 rounded-3xl bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center mb-6">
               <span class="material-symbols-outlined text-4xl text-gray-400">newspaper</span>
             </div>
-            <p class="text-xl font-black text-gray-700 dark:text-gray-300">Chưa có bài viết nào</p>
-            <p class="text-gray-500 dark:text-gray-500 text-sm mt-2">Cơ sở {{ campusLabel }} chưa đăng bài viết nào.</p>
+            <p class="text-xl font-black text-gray-700 dark:text-gray-300">{{ t('home.no_articles_yet') }}</p>
+            <p class="text-gray-500 dark:text-gray-500 text-sm mt-2">{{ t('home.no_articles_campus', { campus: campusLabel }) }}</p>
           </div>
 
           <!-- YouTube-style Grid -->

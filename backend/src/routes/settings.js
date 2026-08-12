@@ -9,6 +9,9 @@ const router = express.Router();
 // Protected route to get settings (needed for dashboard/countdown per campus)
 router.get('/', protect, getSettings);
 
+// Public route to get settings (used by LandingPage for fetching venue/dates info without login)
+router.get('/public', getSettings);
+
 const updateValidation = [
     body('ceremonyDate').optional({ nullable: true, checkFalsy: false }).isString().withMessage('Invalid date format'),
     body('registrationDeadline').optional({ nullable: true, checkFalsy: false }).isString().withMessage('Invalid date format'),

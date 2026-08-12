@@ -161,6 +161,7 @@
 <script setup>
 import { ref, reactive, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Swal from 'sweetalert2';
 import { useAuthStore } from '@/stores/auth';
 import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
@@ -229,7 +230,7 @@ const handleImageSelect = async (event) => {
 
   const validFiles = files.filter(file => {
     if (file.size > 10 * 1024 * 1024) {
-      alert(t('community.file_too_large', 'A file is too large (max 10MB) and was skipped.'));
+      Swal.fire({ icon: 'warning', title: t('common.error'), text: t('community.some_files_too_large', 'A file is too large (max 10MB) and was skipped.') });
       return false;
     }
     return true;
@@ -256,7 +257,7 @@ const handleImageSelect = async (event) => {
     });
   } catch (error) {
     console.error('Image upload error:', error);
-    alert(t('community.upload_failed', 'Failed to upload images. Please try again.'));
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('community.upload_failed', 'Failed to upload images. Please try again.') });
   } finally {
     uploadingImage.value = false;
     event.target.value = ''; // Reset input

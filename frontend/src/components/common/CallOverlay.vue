@@ -141,7 +141,10 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { getFileUrl } from '@/services/api';
 import socketService from '@/services/socketService';
+import { useI18n } from 'vue-i18n';
+import Swal from 'sweetalert2';
 
+const { t } = useI18n();
 const authStore = useAuthStore();
 
 // WebRTC calling state
@@ -372,7 +375,7 @@ const handleCallInitiation = async (event) => {
 
   } catch (err) {
     console.error('Failed to initiate media call:', err);
-    alert('Could not access microphone/camera.');
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('call.no_media_access', 'Could not access microphone/camera.') });
     cleanupCall();
   }
 };
@@ -572,15 +575,15 @@ const declineUpgrade = () => {
 
 const onUpgradeResponse = async (data) => {
   upgradeRequested.value = false;
-  if (data.accepted) {
-    await enableVideoTrack();
-    // Initiator creates the new offer
-    const offer = await peerConnection.createOffer();
-    await peerConnection.setLocalDescription(offer);
-    socketService.emit('call:renegotiate_offer', { targetUserId: peerId.value, offer });
-  } else {
-    alert('User declined video request');
+  if (!data.accepted) {
+    Swal.fire({ icon: 'info', title: t('common.info'), text: t('call.user_declined', 'User declined video request') });
+    return;
   }
+  await enableVideoTrack();
+  // Initiator creates the new offer
+  const offer = await peerConnection.createOffer();
+  await peerConnection.setLocalDescription(offer);
+  socketService.emit('call:renegotiate_offer', { targetUserId: peerId.value, offer });
 };
 
 const enableVideoTrack = async () => {

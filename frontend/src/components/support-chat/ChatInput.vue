@@ -40,7 +40,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import Swal from 'sweetalert2';
 import api from '@/services/api';
+
+const { t } = useI18n();
 
 const props = defineProps({
   newMessage: {
@@ -72,7 +76,7 @@ const handleImageSelected = async (event) => {
   if (!file) return;
   
   if (file.size > 10 * 1024 * 1024) {
-    alert('File is too large (max 10MB)');
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('chat.file_too_large', 'File is too large (max 10MB)') });
     return;
   }
 
@@ -88,7 +92,7 @@ const handleImageSelected = async (event) => {
     }
   } catch(error) {
     console.error('Failed to upload image', error);
-    alert('Failed to upload image');
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('chat.upload_failed', 'Failed to upload image') });
   } finally {
     uploadingImage.value = false;
     event.target.value = '';

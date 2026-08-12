@@ -149,7 +149,7 @@ export const createPost = async (req, res, next) => {
                 summary,
                 content,
                 category: category || 'general',
-                coverImage: coverImage || 'default-post.jpg',
+                coverImage: coverImage || null,
                 images: images || [],
                 authorId,
                 status,

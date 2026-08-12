@@ -113,7 +113,27 @@
         "ceremony_date": "Ceremony Date",
         "about_ceremony": "About the Ceremony",
         "announcements": "Announcements",
-        "contact_us": "Contact Us"
+        "contact_us": "Contact Us",
+        "campus_news_title": "Campus News",
+        "campus_news_subtitle": "Latest articles from {campus} Staff",
+        "no_articles_yet": "No articles yet",
+        "no_articles_campus": "No articles have been posted for {campus} yet",
+        "view_more_articles": "View more articles"
+    },
+    "community": {
+        "file_too_large": "File is too large (max 10MB)",
+        "upload_failed": "Failed to upload image. Please try again.",
+        "announcement_posted": "Announcement posted successfully!",
+        "post_failed": "Failed to post announcement.",
+        "some_files_too_large": "A file is too large (max 10MB) and was skipped."
+    },
+    "chat": {
+        "file_too_large": "File is too large (max 10MB)",
+        "upload_failed": "Failed to upload image"
+    },
+    "call": {
+        "no_media_access": "Could not access microphone/camera.",
+        "user_declined": "User declined video request"
     },
     "auth": {
         "login": "Login",

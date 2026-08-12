@@ -115,7 +115,27 @@
         "ceremony_date": "Ngày lễ tốt nghiệp",
         "about_ceremony": "Giới thiệu về buổi lễ",
         "announcements": "Thông báo",
-        "contact_us": "Liên hệ"
+        "contact_us": "Liên hệ",
+        "campus_news_title": "Tin tức",
+        "campus_news_subtitle": "Bài viết mới nhất từ Staff cơ sở {campus}",
+        "no_articles_yet": "Chưa có bài viết nào",
+        "no_articles_campus": "Cơ sở {campus} chưa đăng bài viết nào",
+        "view_more_articles": "Xem thêm bài viết"
+    },
+    "community": {
+        "file_too_large": "Tệp quá lớn (tối đa 10MB)",
+        "upload_failed": "Tải ảnh lên thất bại. Vui lòng thử lại.",
+        "announcement_posted": "Đăng thông báo thành công!",
+        "post_failed": "Đăng thông báo thất bại.",
+        "some_files_too_large": "Một số tệp quá lớn (tối đa 10MB) và đã bị bỏ qua."
+    },
+    "chat": {
+        "file_too_large": "Tệp quá lớn (tối đa 10MB)",
+        "upload_failed": "Tải ảnh lên thất bại"
+    },
+    "call": {
+        "no_media_access": "Không thể truy cập micro/camera.",
+        "user_declined": "Người dùng đã từ chối yêu cầu video"
     },
     "auth": {
         "login": "Đăng nhập",

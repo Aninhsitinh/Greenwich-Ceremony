@@ -240,6 +240,8 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
+import Swal from 'sweetalert2';
 import { useI18n } from 'vue-i18n';
 import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
@@ -306,7 +308,7 @@ const handleImageSelect = async (event) => {
   if (!file) return;
 
   if (file.size > 10 * 1024 * 1024) {
-    alert(t('community.file_too_large', 'File is too large (max 10MB)'));
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('community.file_too_large', 'File is too large (max 10MB)') });
     return;
   }
 
@@ -326,7 +328,7 @@ const handleImageSelect = async (event) => {
     }
   } catch (error) {
     console.error('Image upload error:', error);
-    alert(t('community.upload_failed', 'Failed to upload image. Please try again.'));
+    Swal.fire({ icon: 'error', title: t('common.error'), text: t('community.upload_failed', 'Failed to upload image. Please try again.') });
   } finally {
     uploadingImage.value = false;
     event.target.value = ''; // Reset input
@@ -346,7 +348,7 @@ const submitAnnouncement = async () => {
     };
     const res = await api.post('/posts', payload);
     if (res.data.success) {
-      alert('Announcement posted successfully!');
+      Swal.fire({ icon: 'success', title: t('common.success'), text: t('community.announcement_posted', 'Announcement posted successfully!') });
       announcement.title = '';
       announcement.content = '';
       announcement.coverImage = '';
@@ -355,7 +357,7 @@ const submitAnnouncement = async () => {
     }
   } catch (error) {
     console.error('Announcement posting error:', error);
-    alert(error.response?.data?.message || 'Failed to post announcement.');
+    Swal.fire({ icon: 'error', title: t('common.error'), text: error.response?.data?.message || t('community.post_failed', 'Failed to post announcement.') });
   } finally {
     submittingAnnouncement.value = false;
   }
