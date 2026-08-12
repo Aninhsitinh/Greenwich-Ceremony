@@ -277,7 +277,7 @@ const submitPost = async () => {
     if (newPost.images.length > 0) {
       newPost.coverImage = newPost.images[0];
     } else {
-      newPost.coverImage = 'default-post.jpg';
+      newPost.coverImage = '';
     }
     const res = await api.post('/posts', newPost);
     if (res.data.success) {

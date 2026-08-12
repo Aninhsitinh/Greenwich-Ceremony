@@ -334,7 +334,7 @@
               <!-- Thumbnail -->
               <div class="relative aspect-video bg-gray-100 dark:bg-white/5 overflow-hidden flex-shrink-0">
                 <img
-                  v-if="post.coverImage"
+                  v-if="post.coverImage && post.coverImage !== 'default-post.jpg'"
                   :src="getPostImageUrl(post.coverImage)"
                   :alt="post.title"
                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -419,7 +419,7 @@
               <button @click="activePost = null" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/20 dark:bg-white/10 hover:bg-black/40 dark:hover:bg-white/20 flex items-center justify-center text-white transition-colors">
                 <span class="material-symbols-outlined text-xl">close</span>
               </button>
-              <div v-if="activePost.coverImage" class="aspect-video">
+              <div v-if="activePost.coverImage && activePost.coverImage !== 'default-post.jpg'" class="aspect-video">
                 <img :src="getPostImageUrl(activePost.coverImage)" :alt="activePost.title" class="w-full h-full object-cover" />
               </div>
               <div class="p-8">
