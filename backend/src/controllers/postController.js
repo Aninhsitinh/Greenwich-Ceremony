@@ -8,7 +8,7 @@ import { analyzeText } from '../utils/moderation.js';
 // @access  Public
 export const getPosts = async (req, res, next) => {
     try {
-        const { category, campus, page = 1, limit = 12 } = req.query;
+        const { category, campus, authorRole, page = 1, limit = 12 } = req.query;
         const parsedLimit = Math.min(parseInt(limit) || 12, 50);
         const parsedPage = parseInt(page) || 1;
 
@@ -25,11 +25,13 @@ export const getPosts = async (req, res, next) => {
         // - If logged in → use user's own campus
         // - If public (not logged in) → use ?campus= query param
         const effectiveCampus = req.user?.campus || campus || null;
-        if (effectiveCampus) {
-            where.author = { campus: effectiveCampus };
+        if (effectiveCampus || authorRole) {
+            where.author = {};
+            if (effectiveCampus) where.author.campus = effectiveCampus;
+            if (authorRole) where.author.role = authorRole;
         }
 
-        const cacheKey = `posts:list:${effectiveCampus || 'all'}:${category || 'all'}:p${parsedPage}:l${parsedLimit}`;
+        const cacheKey = `posts:list:${effectiveCampus || 'all'}:${category || 'all'}:${authorRole || 'all'}:p${parsedPage}:l${parsedLimit}`;
         const result = await withCache(cacheKey, async () => {
             const [posts, total] = await Promise.all([
                 prisma.post.findMany({

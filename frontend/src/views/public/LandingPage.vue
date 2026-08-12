@@ -625,7 +625,7 @@ const fetchPosts = async (append = false) => {
   try {
     const page = append ? postsPagination.value.page + 1 : 1;
     const res = await api.get('/posts', {
-      params: { campus: selectedCampus.value, limit: 8, page }
+      params: { campus: selectedCampus.value, authorRole: 'staff', limit: 8, page }
     });
     if (res.data.success) {
       const newPosts = res.data.data.posts || [];
