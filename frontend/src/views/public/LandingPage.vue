@@ -481,7 +481,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { ref, onMounted, onUnmounted, computed, nextTick } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
@@ -631,6 +631,11 @@ const fetchPosts = async (append = false) => {
       const newPosts = res.data.data.posts || [];
       campusPosts.value = append ? [...campusPosts.value, ...newPosts] : newPosts;
       postsPagination.value = res.data.data.pagination || { page: 1, totalPages: 1 };
+      // Re-observe newly rendered cards so reveal animation fires correctly
+      await nextTick();
+      document.querySelectorAll('.reveal:not(.revealed)').forEach(el => {
+        revealObserver.value?.observe(el);
+      });
     }
   } catch (err) {
     console.error('Failed to fetch posts:', err);
@@ -690,18 +695,20 @@ useIntersectionObserver(aboutSectionRef, ([{ isIntersecting }]) => {
   }
 }, { threshold: 0.3 });
 
+const revealObserver = ref(null);
+
 onMounted(() => {
-  const revealObserver = new IntersectionObserver((entries) => {
+  revealObserver.value = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         entry.target.classList.add('revealed');
-        revealObserver.unobserve(entry.target);
+        revealObserver.value?.unobserve(entry.target);
       }
     });
   }, { threshold: 0.1 });
 
   document.querySelectorAll('.reveal').forEach(el => {
-    revealObserver.observe(el);
+    revealObserver.value.observe(el);
   });
 });
 </script>
