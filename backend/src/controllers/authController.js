@@ -252,7 +252,7 @@ export const googleLogin = async (req, res, next) => {
                 let expectedCampus = 'HCM';
                 if (sid.startsWith('GBH') || sid.startsWith('GCH') || sid.startsWith('GDH')) {
                     expectedCampus = 'HN';
-                } else if (sid.startsWith('GBC') || sid.startsWith('GCC') || sid.startsWith('GDS')) {
+                } else if (sid.startsWith('GBC') || sid.startsWith('GCC') || sid.startsWith('GDC')) {
                     expectedCampus = 'CT';
                 } else if (sid.startsWith('GBD') || sid.startsWith('GCD') || sid.startsWith('GDD')) {
                     expectedCampus = 'DN';
