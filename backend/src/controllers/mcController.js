@@ -637,7 +637,8 @@ export const sortProcessionQueue = async (req, res, next) => {
         // Fetch sorted list to return and broadcast
         const sortedList = await prisma.processionQueue.findMany({
             where: {
-                status: { in: ['waiting', 'ready', 'holding'] }
+                status: { in: ['waiting', 'ready', 'holding'] },
+                user: { campus: req.user?.campus || 'HCM' }
             },
             select: { id: true, queueNumber: true, status: true },
             orderBy: [{ queueNumber: 'asc' }]
