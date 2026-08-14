@@ -87,10 +87,10 @@ export function useStaffSeats() {
       const res = await api.get(`/seats/student-info/${student.id}`);
       if (res.data.success) {
         assignTarget.value = res.data.data;
-        // Pre-fill existing seats
-        assignForm.value.studentSeat = res.data.data.studentSeat?.seatNumber || '';
-        assignForm.value.parent1Seat = res.data.data.parentSeats?.[0]?.seatNumber || '';
-        assignForm.value.parent2Seat = res.data.data.parentSeats?.[1]?.seatNumber || '';
+        // Pre-fill existing seats only if not already filled by map click
+        if (!assignForm.value.studentSeat) assignForm.value.studentSeat = res.data.data.studentSeat?.seatNumber || '';
+        if (!assignForm.value.parent1Seat) assignForm.value.parent1Seat = res.data.data.parentSeats?.[0]?.seatNumber || '';
+        if (!assignForm.value.parent2Seat) assignForm.value.parent2Seat = res.data.data.parentSeats?.[1]?.seatNumber || '';
       }
     } catch (_) {
       assignTarget.value = { ...student };
@@ -103,9 +103,9 @@ export function useStaffSeats() {
     try {
       const payload = {
         userId: assignTarget.value.id,
-        ...(assignForm.value.studentSeat ? { studentSeatNumber: assignForm.value.studentSeat.trim() } : {}),
-        ...(assignForm.value.parent1Seat ? { parentSeat1Number: assignForm.value.parent1Seat.trim() } : {}),
-        ...(assignForm.value.parent2Seat ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
+        ...(assignForm.value.studentSeat?.trim() ? { studentSeatNumber: assignForm.value.studentSeat.trim() } : {}),
+        ...(assignForm.value.parent1Seat?.trim() ? { parentSeat1Number: assignForm.value.parent1Seat.trim() } : {}),
+        ...(assignForm.value.parent2Seat?.trim() ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
       };
       await api.post('/seats/staff-assign', payload);
       showNotification('success', `✓ ${t('staff.seats_assigned_success_for', 'Seats assigned successfully for')} ${assignTarget.value.fullName}`);
