@@ -8,21 +8,21 @@ const connectDB = async () => {
     await prisma.$connect();
     console.log(`✅ Prisma PostgreSQL Connected Successfully!`);
 
-    // Run Raw SQL to ensure high performance indices are created automatically
+    // Run Raw SQL to clean up legacy indexes that conflict with multi-campus operation
     try {
-      console.log(`🔍 [DB] Verifying and applying index optimizations...`);
+      console.log(`🔍 [DB] Verifying multi-campus compatibility...`);
       
-      // 1. Partial Unique Index on SeatBooking to prevent duplicate active seats (race conditions)
-      // (Keep as raw SQL because Prisma doesn't natively support partial unique indexes with WHERE clauses easily)
+      // DROP the old global unique index on seatNumber — it blocks multi-campus seat assignment
+      // because the same seat code (e.g. CL-A1) legitimately exists across all 4 campuses.
+      // Duplicate-seat prevention is now handled in application logic (seatController.js)
+      // which filters by campus before allowing assignment.
       await prisma.$executeRawUnsafe(`
-        CREATE UNIQUE INDEX IF NOT EXISTS unique_active_seat 
-        ON "SeatBooking" ("seatNumber") 
-        WHERE status != 'cancelled';
+        DROP INDEX IF EXISTS unique_active_seat;
       `);
 
-      console.log(`⚡ [DB] Seat booking unique constraint verified.`);
+      console.log(`⚡ [DB] Multi-campus seat index cleanup complete.`);
     } catch (dbError) {
-      console.warn(`⚠️ [DB] Warning: Could not create performance indexes: ${dbError.message}`);
+      console.warn(`⚠️ [DB] Warning: Could not clean up legacy indexes: ${dbError.message}`);
     }
   } catch (error) {
     console.error(`❌ Prisma Connection Error: ${error.message}`);

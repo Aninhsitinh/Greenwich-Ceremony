@@ -490,11 +490,10 @@ export const staffAssignSeats = async (req, res, next) => {
         const results = await prisma.$transaction(async (tx) => {
             const created = {};
 
-            // 1. DELETE ALL current active seats for this user to avoid partial unique
-            // index conflict ("unique_active_seat" in Supabase).
-            // Using deleteMany instead of updateMany+cancel ensures the index slot is freed.
-            await tx.seatBooking.deleteMany({
-                where: { userId, status: { not: 'cancelled' } }
+            // 1. Cancel ALL current active seats for this user before re-assigning.
+            await tx.seatBooking.updateMany({
+                where: { userId, status: { not: 'cancelled' } },
+                data: { status: 'cancelled' }
             });
 
             // 2. Create Student Seat
