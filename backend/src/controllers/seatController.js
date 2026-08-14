@@ -477,7 +477,8 @@ export const staffAssignSeats = async (req, res, next) => {
             where: {
                 seatNumber: { in: seatsToCheck },
                 status: { not: 'cancelled' },
-                userId: { not: userId }
+                userId: { not: userId },
+                user: { campus: req.user.campus }
             }
         });
 
@@ -601,7 +602,11 @@ export const dragMoveSeat = async (req, res, next) => {
         }
 
         const targetBooking = await prisma.seatBooking.findFirst({
-            where: { seatNumber: targetSeatNumber, status: { not: 'cancelled' } }
+            where: { 
+                seatNumber: targetSeatNumber, 
+                status: { not: 'cancelled' },
+                user: { campus: req.user.campus } 
+            }
         });
 
         const [tSection, tSeatId] = targetSeatNumber.split('-');
@@ -695,7 +700,12 @@ export const adminUpdateSeat = async (req, res, next) => {
         }
 
         const existingBooking = await prisma.seatBooking.findFirst({
-            where: { seatNumber: newSeatNumber, status: { not: 'cancelled' }, id: { not: id } }
+            where: { 
+                seatNumber: newSeatNumber, 
+                status: { not: 'cancelled' }, 
+                id: { not: id },
+                user: { campus: req.user.campus }
+            }
         });
         if (existingBooking) {
             return res.status(400).json(formatResponse(false, `Seat ${newSeatNumber} is already booked`));
