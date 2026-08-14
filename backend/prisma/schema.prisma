@@ -1,8 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
@@ -13,60 +10,55 @@ datasource db {
 }
 
 model User {
-  id                  String            @id @default(uuid())
-  studentId           String?           @unique
-  email               String            @unique
-  password            String?
-  googleId            String?           @unique
-  authProvider        AuthProvider      @default(local)
-  fullName            String
-  role                Role              @default(student)
-  profilePhoto        String?
-  phone               String?
-  major               String?
-  classOf             Int               @default(2026)
-  status              UserStatus        @default(active)
-  campus              Campus            @default(HCM)
-  jobTitle            String?
-  jobPosition         String?           // e.g. "Software Engineer" — for Career Spotlight
-  jobCompany          String?           // e.g. "Google Vietnam" — for Career Spotlight
-  
-  // Journey Status embedded values from Mongoose
-  journeyRegistrationCompleted Boolean @default(false)
-  journeyTicketGenerated       Boolean @default(false)
-  journeySeatsBooked           Boolean @default(false)
-  journeyGownCollected         Boolean @default(false)
-  journeyPaymentCompleted      Boolean @default(false)
-  journeyCurrentStep           Int     @default(1)
-
-  resetPasswordToken  String?
-  resetPasswordExpire DateTime?
-
-  createdAt           DateTime          @default(now())
-  updatedAt           DateTime          @updatedAt
-
-  // Relationships
-  announcements       Announcement[]
-  sentMessages        ChatMessage[]     @relation("SentMessages")
-  receivedMessages    ChatMessage[]     @relation("ReceivedMessages")
-  gownCollections     GownCollection[]
-  notifications       Notification[]
-  payments            Payment[]
-  posts               Post[]
-  processionQueues    ProcessionQueue[]
-  registrations       Registration[]
-  seatBookings        SeatBooking[]
-  tickets             Ticket[]
-  checkedInTickets    Ticket[]          @relation("TicketScannedBy")
-  checkedInRegs       Registration[]    @relation("RegCheckedInBy")
-  logisticsConfirmedBy GownCollection[] @relation("LogisticsConfirmedBy")
-  auditLogs           AuditLog[]
-  guestInvitations    GuestInvitation[]
-  comments            Comment[]
-  postLikes           PostLike[]
-  chatRooms           RoomMember[]
+  id                           String            @id @default(uuid())
+  studentId                    String?           @unique
+  email                        String            @unique
+  password                     String?
+  googleId                     String?           @unique
+  authProvider                 AuthProvider      @default(local)
+  fullName                     String
+  role                         Role              @default(student)
+  profilePhoto                 String?
+  phone                        String?
+  major                        String?
+  classOf                      Int               @default(2026)
+  status                       UserStatus        @default(active)
+  jobTitle                     String?
+  journeyRegistrationCompleted Boolean           @default(false)
+  journeyTicketGenerated       Boolean           @default(false)
+  journeySeatsBooked           Boolean           @default(false)
+  journeyGownCollected         Boolean           @default(false)
+  journeyPaymentCompleted      Boolean           @default(false)
+  journeyCurrentStep           Int               @default(1)
+  resetPasswordToken           String?
+  resetPasswordExpire          DateTime?
+  createdAt                    DateTime          @default(now())
+  updatedAt                    DateTime          @updatedAt
+  jobCompany                   String?
+  jobPosition                  String?
+  campus                       Campus            @default(HCM)
+  announcements                Announcement[]
+  auditLogs                    AuditLog[]
+  receivedMessages             ChatMessage[]     @relation("ReceivedMessages")
+  sentMessages                 ChatMessage[]     @relation("SentMessages")
+  comments                     Comment[]
+  logisticsConfirmedBy         GownCollection[]  @relation("LogisticsConfirmedBy")
+  gownCollections              GownCollection[]
+  guestInvitations             GuestInvitation[]
+  notifications                Notification[]
+  payments                     Payment[]
+  posts                        Post[]
+  postLikes                    PostLike[]
+  processionQueues             ProcessionQueue[]
+  checkedInRegs                Registration[]    @relation("RegCheckedInBy")
+  registrations                Registration[]
+  chatRooms                    RoomMember[]
+  seatBookings                 SeatBooking[]
+  checkedInTickets             Ticket[]          @relation("TicketScannedBy")
+  tickets                      Ticket[]
 
   @@index([fullName, studentId, major])
+  @@index([fullName, studentId, major], map: "idx_user_search_fields")
 }
 
 model Announcement {
@@ -76,12 +68,12 @@ model Announcement {
   category       AnnouncementCategory @default(general)
   coverImage     String?
   publishedById  String
-  publishedBy    User                 @relation(fields: [publishedById], references: [id])
   targetAudience TargetAudience[]
   isPublished    Boolean              @default(false)
   publishDate    DateTime             @default(now())
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
+  publishedBy    User                 @relation(fields: [publishedById], references: [id])
 
   @@index([isPublished, publishDate(sort: Desc)])
   @@index([category])
@@ -90,63 +82,60 @@ model Announcement {
 model AuditLog {
   id          String   @id @default(uuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id])
-  action      String   // e.g., "approve_registration", "scan_ticket"
-  details     String?  // JSON string or text describing the action
-  targetId    String?  // The ID of the affected resource
-  targetModel String?  // The model of the affected resource (e.g., "Ticket")
+  action      String
+  details     String?
+  targetId    String?
+  targetModel String?
   ipAddress   String?
   createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([action])
   @@index([createdAt(sort: Desc)])
 }
 
-
 model ChatMessage {
-  id           String    @id @default(uuid())
-  senderId     String
-  sender       User      @relation("SentMessages", fields: [senderId], references: [id])
-  receiverId   String?
-  receiver     User?     @relation("ReceivedMessages", fields: [receiverId], references: [id])
-  senderRole   Role
-  message      String
-  attachments  String[]
-  isRead       Boolean   @default(false)
-  roomId       String
-  room         ChatRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id          String   @id @default(uuid())
+  senderId    String
+  receiverId  String?
+  senderRole  Role
+  message     String
+  attachments String[]
+  isRead      Boolean  @default(false)
+  roomId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  receiver    User?    @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  room        ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id])
 
   @@index([roomId, createdAt(sort: Desc)])
   @@index([senderId, receiverId])
 }
 
 model GownCollection {
-  id                 String               @id @default(uuid())
-  userId             String
-  user               User                 @relation(fields: [userId], references: [id])
-  registrationId     String
-  registration       Registration         @relation(fields: [registrationId], references: [id])
-  size               String
-  collectionDate     DateTime?
-  scheduledDate      DateTime
-  returnDate         DateTime?
-  status             GownCollectionStatus @default(pending)
-  depositPaid        Boolean              @default(false)
-  depositAmount      Int                  @default(500000)
-  notes              String?
-  collectionLocation String               @default("Main Office - Building A, Room 101")
-  // Logistics Tracking (Moved from Registration)
-  invitationCollected    Boolean           @default(false)
-  wristbandCollected     Boolean           @default(false)
-  collectionConfirmedAt  DateTime?
+  id                      String               @id @default(uuid())
+  userId                  String
+  registrationId          String
+  size                    String
+  collectionDate          DateTime?
+  scheduledDate           DateTime
+  returnDate              DateTime?
+  status                  GownCollectionStatus @default(pending)
+  depositPaid             Boolean              @default(false)
+  depositAmount           Int                  @default(500000)
+  notes                   String?
+  collectionLocation      String               @default("Main Office - Building A, Room 101")
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  collectionConfirmedAt   DateTime?
   collectionConfirmedById String?
-  collectionConfirmedBy  User?             @relation("LogisticsConfirmedBy", fields: [collectionConfirmedById], references: [id])
-
-  createdAt          DateTime             @default(now())
-  updatedAt          DateTime             @updatedAt
+  invitationCollected     Boolean              @default(false)
+  wristbandCollected      Boolean              @default(false)
+  collectionConfirmedBy   User?                @relation("LogisticsConfirmedBy", fields: [collectionConfirmedById], references: [id])
+  registration            Registration         @relation(fields: [registrationId], references: [id])
+  user                    User                 @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([status])
@@ -154,70 +143,64 @@ model GownCollection {
 }
 
 model Notification {
-  id        String           @id @default(uuid())
+  id        String             @id @default(uuid())
   userId    String
-  user      User             @relation(fields: [userId], references: [id])
   title     String
   message   String
-  type      NotificationType @default(info)
-  
-  // Polymorphic-like relations are simpler in relational DBs by making ids nullable
+  type      NotificationType   @default(info)
   relatedId String?
-  onModel   NotificationModel? 
-
-  isRead    Boolean          @default(false)
+  onModel   NotificationModel?
+  isRead    Boolean            @default(false)
   link      String?
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  user      User               @relation(fields: [userId], references: [id])
 
   @@index([userId, isRead])
   @@index([createdAt(sort: Desc)])
 }
 
 model Payment {
-  id            String             @id @default(uuid())
+  id            String        @id @default(uuid())
   userId        String
-  user          User               @relation(fields: [userId], references: [id])
   amount        Int
   paymentType   PaymentType
   paymentMethod PaymentMethod
-  status        PaymentStatus      @default(pending)
+  status        PaymentStatus @default(pending)
   transactionId String?
   receiptUrl    String?
-  items         Json               // JSON object for payment items
+  items         Json
   notes         String?
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id])
 
   @@index([userId])
   @@index([status])
   @@index([transactionId])
 }
 
-
 model Post {
-  id           String      @id @default(uuid())
-  title        String
-  summary      String?
-  content      String
-  coverImage   String      @default("default-post.jpg")
-  images       String[]    @default([])
-  authorId     String
-  author       User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  category     String      @default("general")
-  status       PostStatus  @default(approved)
+  id            String     @id @default(uuid())
+  title         String
+  summary       String?
+  content       String
+  coverImage    String     @default("default-post.jpg")
+  authorId      String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  category      String     @default("general")
   moderationLog String?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  
-  comments     Comment[]
-  likes        PostLike[]
+  status        PostStatus @default(approved)
+  images        String[]   @default([])
+  comments      Comment[]
+  author        User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  likes         PostLike[]
 }
 
 model ProcessionQueue {
   id            String                @id @default(uuid())
   userId        String
-  user          User                  @relation(fields: [userId], references: [id])
   queueNumber   Int
   major         String
   status        ProcessionQueueStatus @default(waiting)
@@ -225,6 +208,8 @@ model ProcessionQueue {
   completedTime DateTime?
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
+  user          User                  @relation(fields: [userId], references: [id])
+
   @@index([queueNumber])
   @@index([status])
   @@index([major])
@@ -234,61 +219,52 @@ model ProcessionQueue {
 model Registration {
   id                  String             @id @default(uuid())
   userId              String
-  user                User               @relation(fields: [userId], references: [id])
   ceremonyDate        DateTime
   gownSize            String?
   gownCollected       Boolean            @default(false)
   gownCollectionTime  DateTime?
   attendanceConfirmed Boolean            @default(false)
   checkedInById       String?
-  checkedInBy         User?              @relation("RegCheckedInBy", fields: [checkedInById], references: [id])
   checkedInAt         DateTime?
   registrationStatus  RegistrationStatus @default(pending)
   specialRequirements String?
   specialNeeds        String?
   guestCount          Int                @default(2)
-  
-  // Thông tin phụ huynh 1
-  parentName          String?            // Tên phụ huynh 1
-  parentRelation      GuestRelation?     // Quan hệ với SV
-  
-  // Thông tin phụ huynh 2
-  parentName2         String?            // Tên phụ huynh 2
-  parentRelation2     GuestRelation?     // Quan hệ phụ huynh 2 với SV
-  
-  // Logistics Tracking moved to GownCollection
-  
-  // Finance/Refund Tracking (for Step 4)
-  isDepositRefunded      Boolean           @default(false)
-  refundAmount           Int               @default(0)
-  refundDate             DateTime?
-
+  isDepositRefunded   Boolean            @default(false)
+  refundAmount        Int                @default(0)
+  refundDate          DateTime?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
-
+  parentName          String?
+  parentRelation      GuestRelation?
+  parentName2         String?
+  parentRelation2     GuestRelation?
   gownCollections     GownCollection[]
+  checkedInBy         User?              @relation("RegCheckedInBy", fields: [checkedInById], references: [id])
+  user                User               @relation(fields: [userId], references: [id])
 
+  @@unique([userId, ceremonyDate])
   @@index([userId])
   @@index([registrationStatus])
-  @@unique([userId, ceremonyDate])
 }
 
 model SeatBooking {
-  id             String            @id @default(uuid())
-  userId         String
-  user           User              @relation(fields: [userId], references: [id])
-  seatNumber     String
-  seatType       TicketType
-  seatSection    String?           // e.g., 'L1', 'L2', 'CL', 'CR', 'R1', 'R2'
-  rowLetter      String?           // e.g., 'a', 'b'...
-  seatGroup      Int?              // e.g., 1, 2... (Pair group)
-  guestName      String?
-  guestRelation  GuestRelation?
-  guestPhone     String?
-  status         SeatBookingStatus @default(booked)
-  bookingDate    DateTime          @default(now())
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  id            String            @id @default(uuid())
+  userId        String
+  seatNumber    String
+  seatType      TicketType
+  seatSection   String?
+  rowLetter     String?
+  seatGroup     Int?
+  guestName     String?
+  guestRelation GuestRelation?
+  guestPhone    String?
+  status        SeatBookingStatus @default(booked)
+  bookingDate   DateTime          @default(now())
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  user          User              @relation(fields: [userId], references: [id])
+
   @@index([userId])
   @@index([seatNumber])
   @@index([status])
@@ -296,50 +272,105 @@ model SeatBooking {
 }
 
 model SystemSettings {
-  id                     String   @id @default(uuid())
-  campus                 Campus   @unique @default(HCM)
-  ceremonyDate           DateTime
-  registrationDeadline   DateTime
-  maxGuestPerStudent     Int      @default(2)
+  id                      String    @id @default(uuid())
+  ceremonyDate            DateTime
+  registrationDeadline    DateTime
+  maxGuestPerStudent      Int       @default(2)
   gownCollectionStartDate DateTime
-  gownCollectionEndDate  DateTime
-  venueCapacity          Int      @default(500)
-  isRegistrationOpen     Boolean  @default(true)
-  ceremonyLocation       String   @default("FPT Greenwich University")
-  ceremonyMapLink        String   @default("")
-  rehearsalDate          DateTime?
-  rehearsalLocation      String   @default("Hall")
-  rehearsalMapLink       String   @default("")
-  gownCollectionLocation String   @default("20 Cộng Hòa , phường Bảy Hiền , Thành Phố Hồ Chí Minh")
-  gownCollectionMapLink  String   @default("")
-  seatMapConfig          Json?
-  gownSizes              Json?
-  gownItems              Json?
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  gownCollectionEndDate   DateTime
+  venueCapacity           Int       @default(500)
+  isRegistrationOpen      Boolean   @default(true)
+  ceremonyLocation        String    @default("FPT Greenwich University")
+  ceremonyMapLink         String    @default("")
+  rehearsalDate           DateTime?
+  rehearsalLocation       String    @default("Hall")
+  rehearsalMapLink        String    @default("")
+  gownCollectionLocation  String    @default("20 Cộng Hòa , phường Bảy Hiền , Thành Phố Hồ Chí Minh")
+  gownCollectionMapLink   String    @default("")
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  seatMapConfig           Json?
+  gownItems               Json?
+  gownSizes               Json?
+  campus                  Campus    @unique @default(HCM)
 }
 
 model Ticket {
   id           String     @id @default(uuid())
   userId       String
-  user         User       @relation(fields: [userId], references: [id])
   ticketType   TicketType
   qrCode       String
   ticketNumber String     @unique
   isScanned    Boolean    @default(false)
   scannedAt    DateTime?
   scannedById  String?
-  scannedBy    User?      @relation("TicketScannedBy", fields: [scannedById], references: [id])
   seatNumber   String?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
+  scannedBy    User?      @relation("TicketScannedBy", fields: [scannedById], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+
   @@index([userId])
   @@index([isScanned])
   @@index([userId, ticketType])
 }
 
+model GuestInvitation {
+  id         String     @id @default(uuid())
+  userId     String
+  guestName  String
+  guestEmail String
+  rsvpToken  String     @unique @default(uuid())
+  rsvpStatus RsvpStatus @default(pending)
+  rsvpAt     DateTime?
+  sentAt     DateTime   @default(now())
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  user       User       @relation(fields: [userId], references: [id])
 
-// ENUMS Mapping from Mongoose
+  @@index([userId])
+  @@index([rsvpToken])
+}
+
+model Comment {
+  id        String     @id @default(uuid())
+  postId    String
+  authorId  String
+  content   String
+  status    PostStatus @default(approved)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post      Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+model PostLike {
+  postId String
+  userId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+}
+
+model ChatRoom {
+  id        String        @id @default(uuid())
+  name      String?
+  isGroup   Boolean       @default(false)
+  createdAt DateTime      @default(now())
+  messages  ChatMessage[]
+  members   RoomMember[]
+}
+
+model RoomMember {
+  roomId   String
+  userId   String
+  joinedAt DateTime @default(now())
+  room     ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+}
 
 enum Campus {
   HCM
@@ -379,8 +410,6 @@ enum TargetAudience {
   mc
   all
 }
-
-
 
 enum GownCollectionStatus {
   pending
@@ -462,23 +491,6 @@ enum SeatBookingStatus {
   cancelled
 }
 
-model GuestInvitation {
-  id          String     @id @default(uuid())
-  userId      String
-  user        User       @relation(fields: [userId], references: [id])
-  guestName   String
-  guestEmail  String
-  rsvpToken   String     @unique @default(uuid())
-  rsvpStatus  RsvpStatus @default(pending)
-  rsvpAt      DateTime?
-  sentAt      DateTime   @default(now())
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  @@index([userId])
-  @@index([rsvpToken])
-}
-
 enum RsvpStatus {
   pending
   confirmed
@@ -489,45 +501,4 @@ enum PostStatus {
   approved
   flagged
   rejected
-}
-
-model Comment {
-  id           String     @id @default(uuid())
-  postId       String
-  post         Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId     String
-  author       User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  content      String
-  status       PostStatus @default(approved)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-}
-
-model PostLike {
-  postId       String
-  post         Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
-  userId       String
-  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([postId, userId])
-}
-
-model ChatRoom {
-  id          String       @id @default(uuid())
-  name        String?
-  isGroup     Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  
-  members     RoomMember[]
-  messages    ChatMessage[]
-}
-
-model RoomMember {
-  roomId      String
-  room        ChatRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
-  userId      String
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  joinedAt    DateTime     @default(now())
-
-  @@id([roomId, userId])
 }
