@@ -119,11 +119,23 @@ export function useStudentBookingConfirmation() {
     }).format(amount);
   };
 
+  const generateTxnId = () => {
+    let s = localStorage.getItem('current_txn_id');
+    const studentId = authStore.user?.studentId || '';
+    const fullName = authStore.user?.fullName || 'Unknown';
+    // If no cached ID, or it doesn't contain the current student's ID/Name, regenerate it
+    if (!s || s.startsWith('TXN-') || (studentId && !s.includes(studentId)) || (!studentId && !s.includes(fullName))) {
+      s = `${fullName} - ${studentId || Date.now().toString().slice(-8)}`;
+      localStorage.setItem('current_txn_id', s);
+    }
+    return s;
+  };
+
   const navigateToGateway = () => {
       console.log('Navigating to gateway with amount:', totalAmount.value);
       
       if (!transactionId.value) {
-          transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s || s.startsWith('TXN-')) { s = `${authStore.user?.fullName || 'Unknown'} - ${authStore.user?.studentId || Date.now().toString().slice(-8)}`; localStorage.setItem('current_txn_id', s); } return s; })();
+          transactionId.value = generateTxnId();
       }
       
       router.push({
@@ -220,7 +232,7 @@ export function useStudentBookingConfirmation() {
        transactionId.value = route.query.transactionId;
     } else if (!transactionId.value) {
        // Initialize new if not present
-       transactionId.value = (function() { let s = localStorage.getItem('current_txn_id'); if (!s || s.startsWith('TXN-')) { s = `${authStore.user?.fullName || 'Unknown'} - ${authStore.user?.studentId || Date.now().toString().slice(-8)}`; localStorage.setItem('current_txn_id', s); } return s; })();
+       transactionId.value = generateTxnId();
     }
 
     // Check for return from Payment Gateway
