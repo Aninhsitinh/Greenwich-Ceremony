@@ -57,7 +57,7 @@ export const createRegistration = async (req, res, next) => {
         // Emit real-time update to staff
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('registration:created', {
+            io.to(`ceremony_${req.user.campus}`).emit('registration:created', {
                 registrationId: registration.id,
                 studentName: registration.user.fullName,
                 studentId: registration.user.studentId,
@@ -260,7 +260,7 @@ export const updateRegistration = async (req, res, next) => {
                 // Phát tín hiệu Real-time cho các client đang xem sơ đồ ghế ngồi
                 const io = req.app.get('io');
                 if (io) {
-                    io.to('seats-live').emit('seats:updated', {
+                    io.to(`seats-live_${req.user.campus}`).emit('seats:updated', {
                         action: 'student_update_names',
                         userId: registration.userId
                     });
@@ -271,7 +271,7 @@ export const updateRegistration = async (req, res, next) => {
         // Emit real-time update
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('registration:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('registration:updated', {
                 registrationId: registration.id,
                 studentName: registration.user.fullName,
                 studentId: registration.user.studentId,
@@ -375,7 +375,7 @@ export const cancelRegistration = async (req, res, next) => {
             // Notify staff/admin
             const io = req.app.get('io');
             if (io) {
-                io.to('ceremony').emit('registration:cancelled', {
+                io.to(`ceremony_${req.user.campus}`).emit('registration:cancelled', {
                     registrationId: registration.id,
                     studentName: registration.user.fullName,
                     studentId: registration.user.studentId,
@@ -550,7 +550,7 @@ export const toggleRegistrationStatus = async (req, res, next) => {
 
         // Emit real-time update
         if (io) {
-            io.to('ceremony').emit('registration:status_updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('registration:status_updated', {
                 registrationId: updatedRegistration.id,
                 status: updatedRegistration.registrationStatus,
                 studentName: updatedRegistration.user.fullName,
@@ -699,7 +699,7 @@ export const updateLogisticsStatus = async (req, res, next) => {
         // Emit real-time update
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('logistics:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('logistics:updated', {
                 registrationId: registration.id,
                 studentId: registration.user.studentId,
                 studentName: registration.user.fullName,
@@ -793,7 +793,7 @@ export const confirmSelfCollection = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('logistics:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('logistics:updated', {
                 registrationId: registration.id,
                 studentId: registration.user.studentId,
                 studentName: registration.user.fullName,

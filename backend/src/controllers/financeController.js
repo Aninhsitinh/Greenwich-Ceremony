@@ -108,7 +108,7 @@ export const processRefund = async (req, res, next) => {
                 amount: registration.refundAmount,
                 timestamp: registration.refundDate
             });
-            io.to('ceremony').emit('finance:refund_processed', {
+            io.to(`ceremony_${req.user.campus}`).emit('finance:refund_processed', {
                 registrationId: registration.id,
                 amount: registration.refundAmount
             });
@@ -209,7 +209,7 @@ export const bulkProcessRefunds = async (req, res, next) => {
                     timestamp: res.refundDate
                 });
             });
-            io.to('ceremony').emit('finance:bulk_refunds', { count: results.length });
+            io.to(`ceremony_${req.user.campus}`).emit('finance:bulk_refunds', { count: results.length });
         }
 
         // Send Email Notifications

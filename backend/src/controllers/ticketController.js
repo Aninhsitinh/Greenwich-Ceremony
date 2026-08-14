@@ -343,7 +343,7 @@ export const scanTicket = async (req, res, next) => {
         const io = req.app.get('io');
         if (io) {
             console.log(`[Backend API] Emitting ceremony:ticket_scanned for ${ticket.user.fullName}`);
-            io.to('ceremony').emit('ceremony:ticket_scanned', {
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:ticket_scanned', {
                 id: updatedTicket.id,
                 studentName: ticket.user.fullName,
                 major: ticket.user.major,

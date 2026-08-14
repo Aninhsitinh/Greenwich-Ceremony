@@ -239,7 +239,9 @@ onMounted(() => {
   });
 
   socket.on('connect', () => {
-    socket.emit('ceremony:join', { role: 'display', name: 'Public Screen' });
+    const urlParams = new URLSearchParams(window.location.search);
+    const campus = urlParams.get('campus') || 'HCM';
+    socket.emit('ceremony:join', { role: 'display', name: 'Public Screen', campus });
   });
 
   socket.on('ceremony:student_updated', (data) => {

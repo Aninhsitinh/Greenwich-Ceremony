@@ -296,7 +296,7 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
                 
                 const io = req.app.get('io');
                 if (io) {
-                    io.to('ceremony').emit('ceremony:student_updated', {
+                    io.to(`ceremony_${req.user.campus}`).emit('ceremony:student_updated', {
                         queueId: existingOnStage.id,
                         status: 'completed',
                         completedTime,
@@ -342,7 +342,7 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
         // Broadcast real-time update to all in ceremony room via Socket.io
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('ceremony:student_updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:student_updated', {
                 queueId: queueEntry.id,
                 userId: queueEntry.user.id,
                 studentName: queueEntry.user.fullName,
@@ -403,7 +403,7 @@ export const addToProcessionQueue = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('ceremony:student_updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:student_updated', {
                 queueId: entry.id,
                 userId: entry.user.id,
                 studentName: entry.user.fullName,
@@ -471,7 +471,7 @@ export const reorderProcessionQueue = async (req, res, next) => {
         // Broadcast the new order
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('ceremony:queue_reordered', {
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:queue_reordered', {
                 items: updatedQueue
             });
         }
@@ -567,7 +567,7 @@ export const autoPopulateQueue = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('ceremony:queue_updated', { total: created.length, message: `${created.length} students added to queue` });
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:queue_updated', { total: created.length, message: `${created.length} students added to queue` });
         }
 
         // Invalidate MC ceremony overview cache
@@ -645,7 +645,7 @@ export const sortProcessionQueue = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('ceremony:queue_reordered', {
+            io.to(`ceremony_${req.user.campus}`).emit('ceremony:queue_reordered', {
                 items: sortedList
             });
         }

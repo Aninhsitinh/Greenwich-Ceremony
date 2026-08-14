@@ -156,7 +156,7 @@ export const updateSettings = async (req, res) => {
         // Emit real-time update
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('settings:updated', settings);
+            io.to(`ceremony_${req.user.campus}`).emit('settings:updated', settings);
         }
 
         res.status(200).json({

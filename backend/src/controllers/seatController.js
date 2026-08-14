@@ -359,7 +359,7 @@ export const cancelBooking = async (req, res, next) => {
                 seatNumber: booking.seatNumber,
                 timestamp: new Date()
             });
-            io.to('seats-live').emit('seats:updated', { action: 'cancel', bookingId: id });
+            io.to(`seats-live_${req.user.campus}`).emit('seats:updated', { action: 'cancel', bookingId: id });
         }
 
         res.status(200).json(formatResponse(true, 'Booking cancelled successfully'));
@@ -539,7 +539,7 @@ export const staffAssignSeats = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('seats-live').emit('seats:updated', {
+            io.to(`seats-live_${req.user.campus}`).emit('seats:updated', {
                 action: 'staff_assign',
                 userId,
                 ...results
@@ -638,7 +638,7 @@ export const dragMoveSeat = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('seats-live').emit('seats:updated', {
+            io.to(`seats-live_${req.user.campus}`).emit('seats:updated', {
                 action: targetBooking ? 'swap' : 'move',
                 sourceId: id,
                 sourceSeat: sourceSeatNumber,
@@ -717,7 +717,7 @@ export const adminUpdateSeat = async (req, res, next) => {
 
         const io = req.app.get('io');
         if (io) {
-            io.to('seats-live').emit('seats:updated', {
+            io.to(`seats-live_${req.user.campus}`).emit('seats:updated', {
                 action: 'admin_update', bookingId: id, newSeatNumber, occupant: updatedBooking.user?.fullName
             });
             // Notify the student in real-time

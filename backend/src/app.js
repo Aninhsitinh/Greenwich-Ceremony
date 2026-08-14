@@ -470,12 +470,14 @@ io.on('connection', (socket) => {
 
     // Join the shared ceremony room (both MC and Staff join this)
     socket.on('ceremony:join', (data) => {
-        socket.join('ceremony');
+        const campus = data?.campus || socket.decodedUser?.campus || 'HCM';
+        const roomName = `ceremony_${campus}`;
+        socket.join(roomName);
         const role = data?.role || 'unknown';
         const name = data?.name || 'Unknown';
-        console.log(`🎓 ${name} (${role}) joined ceremony room`);
+        console.log(`🎓 ${name} (${role}) joined ${roomName} room`);
         // Notify others in ceremony room that someone joined
-        socket.to('ceremony').emit('ceremony:user_joined', { name, role, socketId: socket.id });
+        socket.to(roomName).emit('ceremony:user_joined', { name, role, socketId: socket.id });
     });
 
     // NOTE: ceremony:ticket_scanned is now ONLY emitted server-side from ticketController.js
@@ -483,7 +485,8 @@ io.on('connection', (socket) => {
 
     // Staff emits this after confirming a student is seated → MC sees it
     socket.on('ceremony:seat_confirmed', (data) => {
-        io.to('ceremony').emit('ceremony:seat_confirmed', {
+        const campus = data?.campus || socket.decodedUser?.campus || 'HCM';
+        io.to(`ceremony_${campus}`).emit('ceremony:seat_confirmed', {
             ...data,
             timestamp: new Date()
         });
@@ -493,17 +496,20 @@ io.on('connection', (socket) => {
     // ─────────────────────────────────────────────────────────────
     // SEAT MANAGEMENT REAL-TIME (Staff drag & drop sync)
     // ─────────────────────────────────────────────────────────────
-    socket.on('seats:join', () => {
-        socket.join('seats-live');
+    socket.on('seats:join', (data) => {
+        const campus = data?.campus || socket.decodedUser?.campus || 'HCM';
+        socket.join(`seats-live_${campus}`);
     });
 
-    socket.on('seats:leave', () => {
-        socket.leave('seats-live');
+    socket.on('seats:leave', (data) => {
+        const campus = data?.campus || socket.decodedUser?.campus || 'HCM';
+        socket.leave(`seats-live_${campus}`);
     });
 
     // MC or Staff emits to broadcast any ceremony announcement
     socket.on('ceremony:announcement', (data) => {
-        io.to('ceremony').emit('ceremony:announcement', {
+        const campus = data?.campus || socket.decodedUser?.campus || 'HCM';
+        io.to(`ceremony_${campus}`).emit('ceremony:announcement', {
             ...data,
             timestamp: new Date()
         });

@@ -185,7 +185,7 @@ export const updatePaymentStatus = async (req, res, next) => {
         if (io) {
             io.to(payment.userId).emit('payment:updated', updatedPayment);
             if (status === 'completed') {
-                io.to('ceremony').emit('payment:completed', {
+                io.to(`ceremony_${req.user.campus}`).emit('payment:completed', {
                     userId: payment.userId,
                     amount: payment.amount,
                     timestamp: new Date()

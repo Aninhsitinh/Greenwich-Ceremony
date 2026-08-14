@@ -51,7 +51,7 @@ export const createGownCollection = async (req, res, next) => {
         // Emit real-time update to staff
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('gown:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('gown:updated', {
                 studentId: req.user.studentId,
                 studentName: req.user.fullName,
                 size,
@@ -159,7 +159,7 @@ export const updateGownSize = async (req, res, next) => {
         // Emit real-time update
         const io = req.app.get('io');
         if (io) {
-            io.to('ceremony').emit('gown:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('gown:updated', {
                 studentId: req.user.studentId,
                 studentName: req.user.fullName,
                 size: updatedGownCollection.size,
@@ -216,7 +216,7 @@ export const updateGownCollection = async (req, res, next) => {
         const io = req.app.get('io');
         if (io) {
             io.to(gownCollection.userId).emit('student:logistics_updated', gownCollection);
-            io.to('ceremony').emit('logistics:updated', {
+            io.to(`ceremony_${req.user.campus}`).emit('logistics:updated', {
                 registrationId: gownCollection.registrationId,
                 status: gownCollection.status
             });

@@ -9,6 +9,7 @@ import QRCodeStyling from 'qr-code-styling';
 export function useStudentTicket() {
   const router = useRouter();
   const authStore = useAuthStore();
+  const getStorageKey = (key) => `${authStore.user?.studentId || authStore.user?.id || 'unknown'}_${key}`;
   const { t } = useI18n();
   const toast = useToast();
 
@@ -25,15 +26,15 @@ export function useStudentTicket() {
   const isOnline = ref(navigator.onLine);
 
   // QR Customization State
-  const customQrImage = ref(localStorage.getItem('ticketCustomQrImage') || null);
-  const customBgImage = ref(localStorage.getItem('ticketCustomBgImage') || null);
-  const bgScale = ref(localStorage.getItem('ticketBgScale') || 'cover');
-  const bgOpacity = ref(parseFloat(localStorage.getItem('ticketBgOpacity')) || 1.0);
-  const qrShape = ref(localStorage.getItem('ticketQrShape') || 'square');
-  const qrPattern = ref(localStorage.getItem('ticketQrPattern') || 'square');
-  const qrColor = ref(localStorage.getItem('ticketQrColor') || '#000000');
-  const qrBgColor = ref(localStorage.getItem('ticketQrBgColor') || '#ffffff');
-  const borderStyle = ref(localStorage.getItem('ticketBorderStyle') || 'none');
+  const customQrImage = ref(localStorage.getItem(getStorageKey('ticketCustomQrImage')) || null);
+  const customBgImage = ref(localStorage.getItem(getStorageKey('ticketCustomBgImage')) || null);
+  const bgScale = ref(localStorage.getItem(getStorageKey('ticketBgScale')) || 'cover');
+  const bgOpacity = ref(parseFloat(localStorage.getItem(getStorageKey('ticketBgOpacity'))) || 1.0);
+  const qrShape = ref(localStorage.getItem(getStorageKey('ticketQrShape')) || 'square');
+  const qrPattern = ref(localStorage.getItem(getStorageKey('ticketQrPattern')) || 'square');
+  const qrColor = ref(localStorage.getItem(getStorageKey('ticketQrColor')) || '#000000');
+  const qrBgColor = ref(localStorage.getItem(getStorageKey('ticketQrBgColor')) || '#ffffff');
+  const borderStyle = ref(localStorage.getItem(getStorageKey('ticketBorderStyle')) || 'none');
 
   let qrCodeHelper = null;
 
@@ -178,16 +179,16 @@ export function useStudentTicket() {
   watch([customQrImage, customBgImage, qrPattern, qrColor, qrBgColor, borderStyle], () => {
     updateQrCode();
     
-    if (customQrImage.value) localStorage.setItem('ticketCustomQrImage', customQrImage.value);
-    else localStorage.removeItem('ticketCustomQrImage');
+    if (customQrImage.value) localStorage.setItem(getStorageKey('ticketCustomQrImage'), customQrImage.value);
+    if (bgScale.value) localStorage.setItem(getStorageKey('ticketBgScale'), bgScale.value);
+    if (bgOpacity.value) localStorage.setItem(getStorageKey('ticketBgOpacity'), bgOpacity.value.toString());
+    if (customBgImage.value) localStorage.setItem(getStorageKey('ticketCustomBgImage'), customBgImage.value);
 
-    if (customBgImage.value) localStorage.setItem('ticketCustomBgImage', customBgImage.value);
-    else localStorage.removeItem('ticketCustomBgImage');
-    
-    localStorage.setItem('ticketQrPattern', qrPattern.value);
-    localStorage.setItem('ticketQrColor', qrColor.value);
-    localStorage.setItem('ticketQrBgColor', qrBgColor.value);
-    localStorage.setItem('ticketBorderStyle', borderStyle.value);
+    localStorage.setItem(getStorageKey('ticketQrShape'), qrShape.value);
+    localStorage.setItem(getStorageKey('ticketQrPattern'), qrPattern.value);
+    localStorage.setItem(getStorageKey('ticketQrColor'), qrColor.value);
+    localStorage.setItem(getStorageKey('ticketQrBgColor'), qrBgColor.value);
+    localStorage.setItem(getStorageKey('ticketBorderStyle'), borderStyle.value);
   });
 
   const handleQrImageUpload = (event) => {
@@ -207,14 +208,16 @@ export function useStudentTicket() {
       const reader = new FileReader();
       reader.onload = (e) => {
         customBgImage.value = e.target.result;
-        bgScale.value = 'cover'; 
-        qrBgColor.value = 'rgba(255, 255, 255, 0)'; 
-        bgOpacity.value = 0.8; 
+        bgScale.value = 'cover';
+        bgOpacity.value = 0.8;
+        qrBgColor.value = 'rgba(255, 255, 255, 0)';
         
-        localStorage.setItem('ticketCustomBgImage', e.target.result);
-        localStorage.setItem('ticketBgScale', 'cover');
-        localStorage.setItem('ticketBgOpacity', '0.8');
-        localStorage.setItem('ticketQrBgColor', 'rgba(255, 255, 255, 0)');
+        localStorage.setItem(getStorageKey('ticketCustomBgImage'), e.target.result);
+        localStorage.setItem(getStorageKey('ticketBgScale'), 'cover');
+        localStorage.setItem(getStorageKey('ticketBgOpacity'), '0.8');
+        localStorage.setItem(getStorageKey('ticketQrBgColor'), 'rgba(255, 255, 255, 0)');
+        
+        saveQrCustomization();
       };
       reader.readAsDataURL(file);
     }
@@ -261,7 +264,7 @@ export function useStudentTicket() {
   };
 
   const fetchTicket = async () => {
-    const cachedTicket = localStorage.getItem('offline_ticket');
+    const cachedTicket = localStorage.getItem(getStorageKey('offline_ticket'));
     if (cachedTicket) {
       ticket.value = JSON.parse(cachedTicket);
       loading.value = false;
@@ -276,29 +279,24 @@ export function useStudentTicket() {
       }
 
       const response = await api.get('/tickets/me');
-      if (response.data.success && response.data.data.tickets) {
-        const tickets = response.data.data.tickets;
-        ticket.value = tickets.find(t => t.ticketType === 'student') || tickets[0];
-        if (ticket.value) {
-          localStorage.setItem('offline_ticket', JSON.stringify(ticket.value));
+      if (response.data.success && response.data.data) {
+        if (response.data.data.ticket) {
+          ticket.value = response.data.data.ticket;
+          localStorage.setItem(getStorageKey('offline_ticket'), JSON.stringify(ticket.value));
         } else {
           ticket.value = null;
-          localStorage.removeItem('offline_ticket');
+          localStorage.removeItem(getStorageKey('offline_ticket'));
         }
       } else {
         ticket.value = null;
-        localStorage.removeItem('offline_ticket');
+        localStorage.removeItem(getStorageKey('offline_ticket'));
       }
     } catch (error) {
-      if (error.response?.status === 404) {
-        ticket.value = null;
-        localStorage.removeItem('offline_ticket');
-      } else {
-        console.log('No ticket found or offline error:', error);
-        const cached = localStorage.getItem('offline_ticket');
-        if (cached) {
-          ticket.value = JSON.parse(cached);
-        }
+      console.error('[Ticket] Failed to load info:', error);
+      const cached = localStorage.getItem(getStorageKey('offline_ticket'));
+      if (cached) {
+        ticket.value = JSON.parse(cached);
+        isOnline.value = false;
       }
     } finally {
       loading.value = false;

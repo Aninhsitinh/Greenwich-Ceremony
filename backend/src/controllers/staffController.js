@@ -486,7 +486,8 @@ export const getSeatManagementData = async (req, res, next) => {
             const total = await prisma.seatBooking.count({ where });
 
             // Statistics
-            const totalCapacity = 500;
+            const settings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+            const totalCapacity = settings?.venueCapacity || 500;
 
             const totalBooked = await prisma.seatBooking.count({ where: { status: { not: 'cancelled' }, user: { campus: req.user.campus } } });
             const guestSeats = await prisma.seatBooking.count({ where: { seatType: 'guest', status: { not: 'cancelled' }, user: { campus: req.user.campus } } });
