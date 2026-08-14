@@ -19,6 +19,7 @@ export function useStudentGownCollection() {
   const isSubmitting = ref(false);
   const showForm = ref(false);
   const hasTicket = ref(false);
+  const paymentCompleted = ref(false);
   const settings = ref(null);
 
   const isCollected = computed(() => {
@@ -97,7 +98,7 @@ export function useStudentGownCollection() {
   });
 
   const canRequestGown = computed(() => {
-    return hasTicket.value;
+    return hasTicket.value && paymentCompleted.value;
   });
 
   const minDate = computed(() => {
@@ -169,13 +170,8 @@ export function useStudentGownCollection() {
     }
   };
 
-  const checkTicket = async () => {
-    // Nạp cache trước từ offline_ticket có sẵn
-    const cachedTicket = localStorage.getItem('offline_ticket');
-    if (cachedTicket) {
-      hasTicket.value = true;
-    }
-
+  const checkTicketAndPayment = async () => {
+    // Check ticket
     try {
       const response = await api.get('/tickets/me');
       if (response.data.success) {
@@ -183,8 +179,18 @@ export function useStudentGownCollection() {
         hasTicket.value = tickets.length > 0;
       }
     } catch (error) {
-      console.log('No tickets found');
       hasTicket.value = false;
+    }
+    
+    // Check payment
+    try {
+      const paymentRes = await api.get('/payments/my-payments');
+      if (paymentRes.data.success) {
+        const payments = paymentRes.data.data.payments || [];
+        paymentCompleted.value = payments.some(p => p.status === 'completed');
+      }
+    } catch (error) {
+      paymentCompleted.value = false;
     }
   };
 
@@ -257,9 +263,9 @@ export function useStudentGownCollection() {
 
   const initListeners = async (containerEl) => {
     await Promise.all([
+      checkTicketAndPayment(),
       fetchSettings(),
-      fetchGownRequest(containerEl),
-      checkTicket()
+      fetchGownRequest(containerEl)
     ]);
 
     // Real-time logistics sync
@@ -305,6 +311,7 @@ export function useStudentGownCollection() {
     hasTicket,
     settings,
     isCollected,
+    paymentCompleted,
     isSizeLocked,
     gownSizes,
     canRequestGown,

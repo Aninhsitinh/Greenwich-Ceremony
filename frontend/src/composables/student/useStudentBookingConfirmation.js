@@ -104,7 +104,8 @@ export function useStudentBookingConfirmation() {
 
   const totalAmount = computed(() => {
     let total = 0;
-    if (gownCollection.value) {
+    // Always require 500,000 deposit if payment is not completed
+    if (!paymentCompleted.value) {
       total += 500000;
     }
     // Seats are free, so we don't add anything here

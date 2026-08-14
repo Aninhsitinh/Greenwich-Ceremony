@@ -10,27 +10,44 @@
       <!-- 1. Selection UI (Only shown if NOT collected) -->
       <div v-if="!isCollected" class="space-y-8">
         
-        <!-- Size Selector -->
-        <SizeSelector
-          :gownSizes="gownSizes"
-          :selectedSize="selectedSize"
-          :isSubmitting="isSubmitting"
-          :isSizeLocked="isSizeLocked"
-          @select="onSizeSelect"
-        />
+        <!-- Payment Blocker -->
+        <div v-if="!paymentCompleted" class="bg-orange-50 dark:bg-orange-900/10 border border-orange-200 dark:border-orange-800 rounded-2xl p-8 text-center space-y-4">
+          <div class="w-16 h-16 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center mx-auto mb-2">
+            <span class="material-symbols-outlined text-3xl">payments</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ $t('student.gown_view.deposit_required', 'Deposit Payment Required') }}</h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 max-w-md mx-auto">
+            {{ $t('student.gown_view.deposit_desc', 'You must complete the gown deposit payment before you can select your gown size and generate the collection QR code.') }}
+          </p>
+          <router-link to="/student/booking-confirmation" class="inline-flex items-center gap-2 btn btn-primary mt-4">
+            {{ $t('student.gown_view.go_to_payment', 'Go to Payment') }}
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </router-link>
+        </div>
 
-        <!-- QR Display Section (Only shown if Size is selected) -->
-        <GownQrDisplay
-          v-if="selectedSize"
-          ref="qrDisplayComponent"
-          :settings="settings"
-          :gown-request="gownRequest"
-        />
+        <template v-else>
+          <!-- Size Selector -->
+          <SizeSelector
+            :gownSizes="gownSizes"
+            :selectedSize="selectedSize"
+            :isSubmitting="isSubmitting"
+            :isSizeLocked="isSizeLocked"
+            @select="onSizeSelect"
+          />
 
-        <!-- Logistics Tracker (Always visible if not collected) -->
-        <LogisticsTracker
-          :gownRequest="gownRequest"
-        />
+          <!-- QR Display Section (Only shown if Size is selected) -->
+          <GownQrDisplay
+            v-if="selectedSize"
+            ref="qrDisplayComponent"
+            :settings="settings"
+            :gown-request="gownRequest"
+          />
+
+          <!-- Logistics Tracker (Always visible if not collected) -->
+          <LogisticsTracker
+            :gownRequest="gownRequest"
+          />
+        </template>
       </div>
 
       <!-- 2. Completed State -->
@@ -58,6 +75,7 @@ const {
   showForm,
   settings,
   isCollected,
+  paymentCompleted,
   isSizeLocked,
   gownSizes,
   handleSizeSelect,

@@ -7,7 +7,7 @@
 
     <div class="p-6">
       <!-- Empty State -->
-      <div v-if="!gownCollection && seatBookings.length === 0" class="text-center py-8">
+      <div v-if="totalAmount === 0 && seatBookings.length === 0" class="text-center py-8">
         <div class="w-16 h-16 rounded-3xl bg-gray-50 dark:bg-white/5 flex items-center justify-center mx-auto mb-4 rotate-12">
           <span class="material-symbols-outlined text-gray-400 text-3xl">shopping_cart_off</span>
         </div>
@@ -19,7 +19,7 @@
 
       <div v-else class="space-y-4">
         <!-- Gown Rental -->
-        <div v-if="gownCollection" class="flex items-center justify-between p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-800/30">
+        <div v-if="totalAmount > 0 || gownCollection" class="flex items-center justify-between p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-800/30">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400 flex items-center justify-center">
               <span class="material-symbols-outlined text-xl">checkroom</span>
@@ -27,7 +27,8 @@
             <div>
               <h3 class="font-bold text-black dark:text-white">{{ $t('student.payment_view.graduation_gown_deposit') }}</h3>
               <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-black uppercase tracking-widest mt-0.5">{{ $t('student.payment_view.refundable_upon_return') }}</p>
-              <p class="text-xs text-gray-500 mt-1">{{ $t('student.payment_view.size') }}: {{ gownCollection.size }} • {{ $t('student.payment_view.scheduled') }}</p>
+              <p v-if="gownCollection" class="text-xs text-gray-500 mt-1">{{ $t('student.payment_view.size') }}: {{ gownCollection.size }} • {{ $t('student.payment_view.scheduled') }}</p>
+              <p v-else class="text-xs text-orange-500 mt-1 font-bold">{{ $t('student.payment_view.deposit_required', 'Deposit required to unlock size selection') }}</p>
             </div>
           </div>
           <span class="font-bold text-black dark:text-white">500,000₫</span>
