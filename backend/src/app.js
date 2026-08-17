@@ -264,7 +264,7 @@ import prisma from './prisma.js';
 const connectedUsers = new Map();
 
 // Socket Authentication Middleware
-io.use((socket, next) => {
+io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
     if (!token) {
         if (socket.handshake.auth?.public === true) {
@@ -276,7 +276,18 @@ io.use((socket, next) => {
     if (!decoded) {
         return next(new Error('Authentication error: Invalid token'));
     }
-    socket.decodedUser = decoded;
+    
+    try {
+        const user = await prisma.user.findUnique({ 
+            where: { id: decoded.id }, 
+            select: { campus: true } 
+        });
+        socket.decodedUser = { ...decoded, campus: user?.campus || 'HCM' };
+    } catch (err) {
+        console.error('Socket auth db error:', err);
+        socket.decodedUser = decoded;
+    }
+    
     next();
 });
 
