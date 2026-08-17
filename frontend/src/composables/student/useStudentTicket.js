@@ -280,8 +280,9 @@ export function useStudentTicket() {
 
       const response = await api.get('/tickets/me');
       if (response.data.success && response.data.data) {
-        if (response.data.data.ticket) {
-          ticket.value = response.data.data.ticket;
+        const tickets = response.data.data.tickets;
+        if (tickets && tickets.length > 0) {
+          ticket.value = tickets[0];
           localStorage.setItem(getStorageKey('offline_ticket'), JSON.stringify(ticket.value));
         } else {
           ticket.value = null;
