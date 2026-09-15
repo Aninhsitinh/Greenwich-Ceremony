@@ -1,5 +1,6 @@
 <template>
-  <div class="p-6 md:p-8 space-y-6">
+  <ResponsiveLayout :navigation="navigation" :bottom-navigation="bottomNavigation" page-title="Gown Configuration">
+    <div class="w-full max-w-7xl mx-auto px-4 py-6 space-y-6">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div>
@@ -122,10 +123,15 @@
 
     </div>
   </div>
+  </ResponsiveLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
+import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
 import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 
