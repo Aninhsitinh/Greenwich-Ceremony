@@ -36,20 +36,20 @@
             v-for="item in processedNavigation"
             :key="item.path"
             :to="item.path"
-            v-slot="{ isActive }"
+            v-slot="{ isExactActive }"
             custom
           >
             <button
               @click="$router.push(item.path)"
               :class="[
                 'w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all group relative overflow-hidden',
-                isActive
+                isExactActive
                   ? 'text-white shadow-navy ' + roleGradientClass
                   : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/5 dark:hover:text-white'
               ]"
             >
               <!-- Active indicator bar -->
-              <span v-if="isActive" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white/50 rounded-r-full"></span>
+              <span v-if="isExactActive" class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-white/50 rounded-r-full"></span>
               <span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span>
               <span>{{ item.label }}</span>
             </button>

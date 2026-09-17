@@ -602,6 +602,18 @@ export const getStudentList = async (req, res, next) => {
             }
         });
 
+        // Load gownSizes config from settings to resolve id → display name
+        const campusSettings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+        const gownSizesConfig = campusSettings?.gownSizes || [];
+        const resolveSizeName = (sizeId) => {
+            if (!sizeId || sizeId === 'N/A') return 'N/A';
+            if (Array.isArray(gownSizesConfig) && gownSizesConfig.length > 0) {
+                const found = gownSizesConfig.find(s => String(s.id) === String(sizeId));
+                return found ? found.name : sizeId;
+            }
+            return sizeId;
+        };
+
         // Map registration and seat booking data to students
         students = students.map(student => {
             const registration = registrations.find(r => r.userId === student.id);
@@ -611,7 +623,7 @@ export const getStudentList = async (req, res, next) => {
                 ...student,
                 registration: registration ? {
                     ...registration,
-                    gownSize: gown.size || 'N/A',
+                    gownSize: resolveSizeName(gown.size),
                     gownCollected: gown.status === 'collected',
                     invitationCollected: gown.invitationCollected || false,
                     wristbandCollected: gown.wristbandCollected || false,
@@ -622,6 +634,7 @@ export const getStudentList = async (req, res, next) => {
                 seatsBooked: seats.length > 0
             };
         });
+
 
         const total = await prisma.user.count({ where });
 

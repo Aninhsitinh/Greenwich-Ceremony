@@ -126,7 +126,7 @@ model GownCollection {
   depositPaid             Boolean              @default(false)
   depositAmount           Int                  @default(500000)
   notes                   String?
-  collectionLocation      String               @default("Main Office - Building A, Room 101")
+  collectionLocation      String               @default("Campus Main Office")
   createdAt               DateTime             @default(now())
   updatedAt               DateTime             @updatedAt
   collectionConfirmedAt   DateTime?
@@ -288,7 +288,7 @@ model SystemSettings {
   rehearsalDate           DateTime?
   rehearsalLocation       String    @default("Hall")
   rehearsalMapLink        String    @default("")
-  gownCollectionLocation  String    @default("20 Cộng Hòa , phường Bảy Hiền , Thành Phố Hồ Chí Minh")
+  gownCollectionLocation  String    @default("To be announced by campus admin")
   gownCollectionMapLink   String    @default("")
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt

@@ -119,8 +119,10 @@ export const getMyPayments = async (req, res, next) => {
 // @access  Private
 export const getPaymentById = async (req, res, next) => {
     try {
+        // Always include user so campus check below doesn't crash
         const payment = await prisma.payment.findUnique({
-            where: { id: req.params.id }
+            where: { id: req.params.id },
+            include: { user: { select: { id: true, campus: true } } }
         });
 
         if (!payment) {
@@ -323,6 +325,14 @@ export const generateReceipt = async (req, res, next) => {
             return res.status(403).json(formatResponse(false, 'Not authorized to access receipt from another campus'));
         }
 
+        // Dynamic campus address for receipt footer
+        const CAMPUS_ADDRESSES = {
+            HCM: '20 Cong Hoa, Ward 12, Tan Binh District, Ho Chi Minh City',
+            HN:  'Golden Park Building, 2 Pham Van Bach, Yen Hoa, Cau Giay, Hanoi',
+            DN:  '658 Ngo Quyen, An Hai Bac, Son Tra District, Da Nang',
+            CT:  '160 30/4 Street, An Phu, Ninh Kieu District, Can Tho'
+        };
+
         // Generate receipt data
         const receipt = {
             receiptNumber: `RCP-${(payment.transactionId || payment.id).slice(-8).toUpperCase()}`,
@@ -341,7 +351,8 @@ export const generateReceipt = async (req, res, next) => {
             },
             institution: {
                 name: 'FPT Greenwich Vietnam',
-                address: '590 Vo Van Kiet, District 1, HCMC',
+                campus: payment.user.campus,
+                address: CAMPUS_ADDRESSES[payment.user.campus] || 'Greenwich Vietnam',
                 phone: '(028) 7300 6789',
                 email: 'greenwichvietnamgraduation@gmail.com'
             }

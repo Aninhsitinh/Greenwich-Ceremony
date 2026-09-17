@@ -50,7 +50,7 @@ async function getCeremonyKnowledge(campus = 'HCM') {
 - Hỗ trợ (Support): greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
 }
 
-const SCHOOL_KNOWLEDGE = `[SYSTEM CONTEXT - GREENWICH VIETNAM]: Joint program Univ of Greenwich (UK) & FPT (est 2009). Degrees by UK. Campuses: Hanoi (2 Pham Van Bach, Cau Giay), Da Nang (658 Ngo Quyen, Son Tra), HCMC (20 Cong Hoa, Phuong Bay Hien, Tan Binh), Can Tho (600 Nguyen Van Cu). Majors: IT, Business, Graphic Design, Marketing, Event, Media. Highlights: UK-standard, PDP, FPT Group career.`;
+const SCHOOL_KNOWLEDGE = `[SYSTEM CONTEXT - GREENWICH VIETNAM]: Joint program Univ of Greenwich (UK) & FPT (est 2009). Degrees by UK. Campuses: Hanoi (2 Pham Van Bach, Cau Giay, HN), Da Nang (658 Ngo Quyen, An Hai Bac, Son Tra, DN), HCMC (20 Cong Hoa, Phuong Bay Hien, Tan Binh, HCM), Can Tho (160 30/4 Street, An Phu, Ninh Kieu, CT). Majors: IT, Business, Graphic Design, Marketing, Event, Media. Highlights: UK-standard, PDP, FPT Group career.`;
 
 // Store chat sessions in memory (per user, with TTL)
 const chatSessions = new Map();
