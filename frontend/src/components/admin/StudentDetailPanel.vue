@@ -49,24 +49,6 @@
         </div>
       </div>
 
-      <!-- Registration Status -->
-      <div class="bg-gray-50 dark:bg-gray-800 rounded-2xl p-4 space-y-3">
-        <h4 class="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#003087] dark:text-blue-400">how_to_reg</span>
-          Registration Info
-        </h4>
-        <div class="flex items-center justify-between">
-          <span class="text-sm text-gray-600 dark:text-gray-400">Registration Status</span>
-          <span :class="[
-            'text-xs font-bold px-3 py-1 rounded-full',
-            student.journeyRegistrationCompleted 
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-              : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-          ]">
-            {{ student.journeyRegistrationCompleted ? '✓ Registered' : 'Not Registered' }}
-          </span>
-        </div>
-      </div>
 
       <!-- Actions -->
       <div class="flex flex-col gap-2 pt-2">

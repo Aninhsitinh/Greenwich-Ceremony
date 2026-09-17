@@ -1,13 +1,16 @@
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 import { useToast } from 'vue-toastification';
 import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 
 export function useSystemSettings() {
   const toast = useToast();
   const { confirm } = useConfirmDialog();
+  const authStore = useAuthStore();
+  const currentCampus = computed(() => authStore.user?.campus || 'HCM');
 
-  const loading = ref(true);
+  const loading = ref(false);
   const saving = ref(false);
 
   const settings = ref({
@@ -38,15 +41,20 @@ export function useSystemSettings() {
     require2FA: false
   });
 
-  const toDateStr = (isoStr) => {
-    if (!isoStr) return '';
-    try { return new Date(isoStr).toISOString().slice(0, 10); } catch { return ''; }
+  const toDateStr = (dateVal) => {
+    if (!dateVal) return '';
+    try {
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return '';
+      return d.toISOString().split('T')[0];
+    } catch { return ''; }
   };
 
-  const toTimeStr = (isoStr) => {
-    if (!isoStr) return '';
+  const toTimeStr = (dateVal) => {
+    if (!dateVal) return '';
     try {
-      const d = new Date(isoStr);
+      const d = new Date(dateVal);
+      if (isNaN(d.getTime())) return '';
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     } catch { return ''; }
   };
@@ -54,7 +62,7 @@ export function useSystemSettings() {
   const loadSettings = async () => {
     loading.value = true;
     try {
-      const response = await api.get('/settings');
+      const response = await api.get(`/settings/${currentCampus.value}`);
       const data = response.data.data;
       if (data) {
         settings.value.ceremonyDate = toDateStr(data.ceremonyDate);
@@ -107,8 +115,8 @@ export function useSystemSettings() {
         rehearsalMapLink: settings.value.rehearsalMapLink,
       };
 
-      await api.put('/settings', payload);
-      toast.success('Settings saved successfully!');
+      await api.put(`/settings/${currentCampus.value}`, payload);
+      toast.success(`Cài đặt cơ sở ${currentCampus.value} đã lưu thành công!`);
     } catch (error) {
       console.error('Error saving settings:', error);
       toast.error('Failed to save settings: ' + (error.response?.data?.message || error.message));
@@ -137,6 +145,7 @@ export function useSystemSettings() {
     loading,
     saving,
     settings,
+    currentCampus,
     loadSettings,
     saveSettings,
     resetSettings

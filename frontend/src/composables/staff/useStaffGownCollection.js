@@ -1,11 +1,13 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from 'vue-toastification';
+import { useAuthStore } from '@/stores/auth';
 import api from '@/services/api';
 
 export function useStaffGownCollection() {
   const { t } = useI18n();
   const toast = useToast();
+  const authStore = useAuthStore();
 
   const navigation = [
     { path: '/staff', icon: 'dashboard', label: t('staff.nav_dashboard') },
@@ -55,9 +57,10 @@ export function useStaffGownCollection() {
   const loadGownCollectionData = async () => {
     loading.value = true;
     try {
+      const campus = authStore.user?.campus || 'HCM';
       const [collectionRes, settingsRes] = await Promise.all([
         api.get('/staff/gown-collection'),
-        api.get('/settings').catch(() => null)
+        api.get(`/settings/${campus}`).catch(() => null)
       ]);
 
       if (collectionRes.data.success) {

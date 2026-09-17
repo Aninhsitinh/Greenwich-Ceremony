@@ -1,16 +1,10 @@
 import express from 'express';
 import { body } from 'express-validator';
 import { getSettings, updateSettings } from '../controllers/settingsController.js';
-import { protect, authorize } from '../middleware/auth.js';
+import { protect, optionalProtect, authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
 const router = express.Router();
-
-// Protected route to get settings (needed for dashboard/countdown per campus)
-router.get('/', protect, getSettings);
-
-// Public route to get settings (used by LandingPage for fetching venue/dates info without login)
-router.get('/public', getSettings);
 
 const updateValidation = [
     body('ceremonyDate').optional({ nullable: true, checkFalsy: false }).isString().withMessage('Invalid date format'),
@@ -30,7 +24,16 @@ const updateValidation = [
     validate
 ];
 
-// Protected route to update settings (Admin/Staff only)
+// Campus-specific endpoints (e.g. /api/settings/HCM)
+router.get('/:campus(HCM|HN|DN|CT)', optionalProtect, getSettings);
+router.put('/:campus(HCM|HN|DN|CT)', protect, authorize('admin'), updateValidation, updateSettings);
+
+// Public route to get settings (used by LandingPage for fetching venue/dates info without login)
+router.get('/public', optionalProtect, getSettings);
+router.get('/public/:campus(HCM|HN|DN|CT)', optionalProtect, getSettings);
+
+// Default route fallback
+router.get('/', optionalProtect, getSettings);
 router.put('/', protect, authorize('admin'), updateValidation, updateSettings);
 
 export default router;

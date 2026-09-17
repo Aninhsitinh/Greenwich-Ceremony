@@ -344,7 +344,8 @@ const scrollGallery = (event, direction) => {
 const loadPosts = async () => {
   loading.value = true;
   try {
-    const res = await api.get(`/posts?category=${activeCategory.value}`);
+    const campus = user.value?.campus || 'HCM';
+    const res = await api.get(`/posts/${campus}?category=${activeCategory.value}`);
     if (res.data.success) {
       posts.value = res.data.data.posts;
     }

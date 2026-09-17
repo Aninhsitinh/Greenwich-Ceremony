@@ -1,11 +1,14 @@
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 import { useToast } from 'vue-toastification';
 import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 
 export function useAdminPosts() {
   const toast = useToast();
   const { confirm } = useConfirmDialog();
+  const authStore = useAuthStore();
+  const currentCampus = computed(() => authStore.user?.campus || 'HCM');
 
   const posts = ref([]);
   const loading = ref(true);
@@ -25,7 +28,7 @@ export function useAdminPosts() {
   const fetchPosts = async () => {
     try {
       loading.value = true;
-      const response = await api.get('/posts');
+      const response = await api.get(`/posts/${currentCampus.value}?allStatus=true`);
       if (response.data.success) {
         posts.value = response.data.data.posts;
       }
@@ -94,8 +97,11 @@ export function useAdminPosts() {
         await api.put(`/posts/${form.value.id}`, form.value);
         toast.success('Post updated successfully');
       } else {
-        await api.post('/posts', form.value);
-        toast.success('Post published successfully');
+        await api.post(`/posts/${currentCampus.value}`, {
+          ...form.value,
+          campus: currentCampus.value
+        });
+        toast.success(`Bài viết cơ sở ${currentCampus.value} đã được xuất bản!`);
       }
       await fetchPosts();
       closeModal();
@@ -138,6 +144,7 @@ export function useAdminPosts() {
     isEditing,
     uploading,
     form,
+    currentCampus,
     fetchPosts,
     openModal,
     closeModal,

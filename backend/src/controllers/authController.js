@@ -170,6 +170,36 @@ export const login = async (req, res, next) => {
             );
         }
 
+        // Validate Campus
+        if (campus) {
+            if (user.role === 'student' && user.studentId) {
+                const sid = user.studentId.toUpperCase();
+                let expectedCampus = 'HCM';
+                if (sid.startsWith('GBH') || sid.startsWith('GCH') || sid.startsWith('GDH')) {
+                    expectedCampus = 'HN';
+                } else if (sid.startsWith('GBC') || sid.startsWith('GCC') || sid.startsWith('GDC')) {
+                    expectedCampus = 'CT';
+                } else if (sid.startsWith('GBD') || sid.startsWith('GCD') || sid.startsWith('GDD')) {
+                    expectedCampus = 'DN';
+                }
+
+                if (campus !== expectedCampus) {
+                    return res.status(400).json(
+                        formatResponse(false, `Mã số sinh viên của bạn (${user.studentId}) thuộc về cơ sở ${expectedCampus}. Vui lòng chọn đúng cơ sở.`)
+                    );
+                }
+
+                if (user.campus !== expectedCampus) {
+                    await prisma.user.update({ where: { id: user.id }, data: { campus: expectedCampus } });
+                    user.campus = expectedCampus;
+                }
+            } else if (user.campus !== campus) {
+                return res.status(403).json(
+                    formatResponse(false, `Tài khoản của bạn thuộc về cơ sở ${user.campus}. Vui lòng chọn đúng cơ sở.`)
+                );
+            }
+        }
+
         // Generate token
         const token = generateToken(user.id);
 

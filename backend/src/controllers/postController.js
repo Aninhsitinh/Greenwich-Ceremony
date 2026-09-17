@@ -4,34 +4,58 @@ import { withCache, invalidateCache } from '../utils/cache.js';
 import { analyzeText } from '../utils/moderation.js';
 
 // @desc    Get all posts
-// @route   GET /api/posts
-// @access  Public
+// @route   GET /api/posts, GET /api/posts/:campus
+// @access  Public (Guest & Authenticated)
 export const getPosts = async (req, res, next) => {
     try {
-        const { category, campus, authorRole, page = 1, limit = 12 } = req.query;
+        const { category, authorRole, status, allStatus, page = 1, limit = 12 } = req.query;
         const parsedLimit = Math.min(parseInt(limit) || 12, 50);
         const parsedPage = parseInt(page) || 1;
 
+        // Campus determination:
+        // 1. Route param :campus (e.g. /api/posts/HCM)
+        // 2. Query param ?campus=
+        // 3. Authenticated user's campus
+        // 4. Default to HCM for unauthenticated public
+        let effectiveCampus = (req.params.campus || req.query.campus || (req.user ? req.user.campus : 'HCM'))?.toUpperCase();
+
+        const validCampuses = ['HCM', 'HN', 'DN', 'CT'];
+        if (!validCampuses.includes(effectiveCampus)) {
+            effectiveCampus = 'HCM';
+        }
+
+        // Cross-campus protection: Logged-in user cannot view posts from another campus
+        if (req.user && req.user.campus !== effectiveCampus) {
+            return res.status(403).json(
+                formatResponse(false, `Bạn không có quyền truy cập bài viết của cơ sở ${effectiveCampus}`)
+            );
+        }
+
         // Define where filter
         const where = {
-            status: 'approved'
+            campus: effectiveCampus
         };
+
+        // Status filter: Only staff/admin can query unapproved posts
+        if (req.user && (req.user.role === 'staff' || req.user.role === 'admin')) {
+            if (status) {
+                where.status = status;
+            } else if (allStatus !== 'true') {
+                where.status = 'approved';
+            }
+        } else {
+            where.status = 'approved';
+        }
 
         if (category && category !== 'all') {
             where.category = category;
         }
 
-        // Campus isolation:
-        // - If logged in → use user's own campus
-        // - If public (not logged in) → use ?campus= query param
-        const effectiveCampus = req.user?.campus || campus || null;
-        if (effectiveCampus || authorRole) {
-            where.author = {};
-            if (effectiveCampus) where.author.campus = effectiveCampus;
-            if (authorRole) where.author.role = authorRole;
+        if (authorRole) {
+            where.author = { role: authorRole };
         }
 
-        const cacheKey = `posts:list:${effectiveCampus || 'all'}:${category || 'all'}:${authorRole || 'all'}:p${parsedPage}:l${parsedLimit}`;
+        const cacheKey = `posts:list:${effectiveCampus}:${where.status || 'all'}:${category || 'all'}:${authorRole || 'all'}:p${parsedPage}:l${parsedLimit}`;
         const result = await withCache(cacheKey, async () => {
             const [posts, total] = await Promise.all([
                 prisma.post.findMany({
@@ -109,8 +133,10 @@ export const getPost = async (req, res, next) => {
             return res.status(404).json(formatResponse(false, 'Post not found'));
         }
 
-        if (req.user && req.user.campus && post.author && post.author.campus !== req.user.campus) {
-            return res.status(403).json(formatResponse(false, 'Not authorized to view post from another campus'));
+        // Campus isolation:
+        // Authenticated user can only view posts matching their campus
+        if (req.user && req.user.campus && post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền xem bài viết của cơ sở khác'));
         }
 
         res.status(200).json(
@@ -122,12 +148,19 @@ export const getPost = async (req, res, next) => {
 };
 
 // @desc    Create new community post (moderated by TensorFlow)
-// @route   POST /api/posts
+// @route   POST /api/posts, POST /api/posts/:campus
 // @access  Private (Student/Staff/Admin)
 export const createPost = async (req, res, next) => {
     try {
         const { title, summary, content, category, coverImage, images } = req.body;
         const authorId = req.user.id;
+
+        const postCampus = (req.params.campus || req.body.campus || req.user.campus)?.toUpperCase();
+        if (req.user.campus !== postCampus) {
+            return res.status(403).json(
+                formatResponse(false, `Bạn không có quyền tạo bài viết cho cơ sở ${postCampus}`)
+            );
+        }
 
         // Run TensorFlow.js Toxicity Model Analysis
         const textToAnalyze = `${title}. ${content}`;
@@ -154,18 +187,24 @@ export const createPost = async (req, res, next) => {
                 coverImage: coverImage || null,
                 images: images || [],
                 authorId,
+                campus: postCampus,
                 status,
                 moderationLog: analysis.flagged ? JSON.stringify(analysis.flags) : null
             },
             include: {
                 author: {
-                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                    select: { id: true, fullName: true, role: true, profilePhoto: true, campus: true }
                 }
             }
         });
 
         // Clear cache
         await invalidateCache('posts:');
+
+        const io = req.app.get('io');
+        if (io && status === 'approved') {
+            io.to(`ceremony_${postCampus}`).emit('post:created', { post });
+        }
 
         let message = 'Post created successfully';
         if (status === 'flagged') {
@@ -204,13 +243,14 @@ export const updatePost = async (req, res, next) => {
             return res.status(404).json(formatResponse(false, 'Post not found'));
         }
 
+        // Campus isolation: Cannot edit post from another campus
+        if (post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền chỉnh sửa bài viết của cơ sở khác'));
+        }
+
         // Authorize: Only author or staff/admin can edit
         if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
             return res.status(403).json(formatResponse(false, 'Not authorized to edit this post'));
-        }
-
-        if (req.user.role !== 'student' && post.author.campus !== req.user.campus) {
-            return res.status(403).json(formatResponse(false, 'Not authorized to edit post from another campus'));
         }
 
         // Re-run moderation on update
@@ -244,6 +284,11 @@ export const updatePost = async (req, res, next) => {
 
         await invalidateCache('posts:');
 
+        const io = req.app.get('io');
+        if (io && status === 'approved') {
+            io.to(`ceremony_${post.campus}`).emit('post:updated', { post: updatedPost });
+        }
+
         if (status === 'rejected') {
             return res.status(400).json(
                 formatResponse(false, 'Post update was rejected by AI content moderation filters due to inappropriate language.')
@@ -272,12 +317,13 @@ export const deletePost = async (req, res, next) => {
             return res.status(404).json(formatResponse(false, 'Post not found'));
         }
 
-        if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
-            return res.status(403).json(formatResponse(false, 'Not authorized to delete this post'));
+        // Campus isolation: Cannot delete post from another campus
+        if (post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền xóa bài viết của cơ sở khác'));
         }
 
-        if (req.user.role !== 'student' && post.author.campus !== req.user.campus) {
-            return res.status(403).json(formatResponse(false, 'Not authorized to delete post from another campus'));
+        if (post.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
+            return res.status(403).json(formatResponse(false, 'Not authorized to delete this post'));
         }
 
         await prisma.post.delete({
@@ -285,6 +331,11 @@ export const deletePost = async (req, res, next) => {
         });
 
         await invalidateCache('posts:');
+
+        const io = req.app.get('io');
+        if (io) {
+            io.to(`ceremony_${post.campus}`).emit('post:deleted', { id: req.params.id });
+        }
 
         res.status(200).json(formatResponse(true, 'Post deleted successfully'));
     } catch (error) {
@@ -300,11 +351,26 @@ export const toggleLikePost = async (req, res, next) => {
         const postId = req.params.id;
         const userId = req.user.id;
 
+        const post = await prisma.post.findUnique({
+            where: { id: postId },
+            select: { campus: true }
+        });
+
+        if (!post) {
+            return res.status(404).json(formatResponse(false, 'Post not found'));
+        }
+
+        if (post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền tương tác với bài viết của cơ sở khác'));
+        }
+
         const like = await prisma.postLike.findUnique({
             where: {
                 postId_userId: { postId, userId }
             }
         });
+
+        const io = req.app.get('io');
 
         if (like) {
             await prisma.postLike.delete({
@@ -312,15 +378,13 @@ export const toggleLikePost = async (req, res, next) => {
                     postId_userId: { postId, userId }
                 }
             });
-            const io = req.app.get('io');
-            if (io) io.emit('post:like', { postId, userId, liked: false });
+            if (io) io.to(`ceremony_${post.campus}`).emit('post:like', { postId, userId, liked: false });
             return res.status(200).json(formatResponse(true, 'Post unliked successfully', { liked: false }));
         } else {
             await prisma.postLike.create({
                 data: { postId, userId }
             });
-            const io = req.app.get('io');
-            if (io) io.emit('post:like', { postId, userId, liked: true });
+            if (io) io.to(`ceremony_${post.campus}`).emit('post:like', { postId, userId, liked: true });
             return res.status(200).json(formatResponse(true, 'Post liked successfully', { liked: true }));
         }
     } catch (error) {
@@ -337,12 +401,24 @@ export const addComment = async (req, res, next) => {
         const { content } = req.body;
         const authorId = req.user.id;
 
+        const post = await prisma.post.findUnique({
+            where: { id: postId },
+            select: { campus: true }
+        });
+
+        if (!post) {
+            return res.status(404).json(formatResponse(false, 'Post not found'));
+        }
+
+        if (post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền bình luận bài viết của cơ sở khác'));
+        }
+
         // Moderate Comment using TensorFlow
         const analysis = await analyzeText(content);
         let status = 'approved';
 
         if (analysis.isToxic && analysis.maxProbability >= 0.7) {
-            // Comments are stricter - auto-reject or flag if probability is >= 0.7
             status = 'rejected';
             return res.status(400).json(
                 formatResponse(false, 'MODERATION_REJECTED', {
@@ -362,14 +438,14 @@ export const addComment = async (req, res, next) => {
             },
             include: {
                 author: {
-                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                    select: { id: true, fullName: true, role: true, profilePhoto: true, campus: true }
                 }
             }
         });
 
         if (status === 'approved') {
             const io = req.app.get('io');
-            if (io) io.emit('post:comment', { postId, comment });
+            if (io) io.to(`ceremony_${post.campus}`).emit('post:comment', { postId, comment });
         }
 
         res.status(201).json(formatResponse(true, 'Comment added successfully', { comment }));
@@ -386,11 +462,16 @@ export const deleteComment = async (req, res, next) => {
         const { commentId } = req.params;
 
         const comment = await prisma.comment.findUnique({
-            where: { id: commentId }
+            where: { id: commentId },
+            include: { post: { select: { campus: true } } }
         });
 
         if (!comment) {
             return res.status(404).json(formatResponse(false, 'Comment not found'));
+        }
+
+        if (comment.post.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Không có quyền xóa bình luận bài viết của cơ sở khác'));
         }
 
         if (comment.authorId !== req.user.id && req.user.role !== 'staff' && req.user.role !== 'admin') {
@@ -402,7 +483,7 @@ export const deleteComment = async (req, res, next) => {
         });
 
         const io = req.app.get('io');
-        if (io) io.emit('post:comment_deleted', { postId: comment.postId, commentId });
+        if (io) io.to(`ceremony_${comment.post.campus}`).emit('post:comment_deleted', { postId: comment.postId, commentId });
 
         res.status(200).json(formatResponse(true, 'Comment deleted successfully'));
     } catch (error) {
@@ -418,19 +499,16 @@ export const getModerationQueue = async (req, res, next) => {
         const where = {
             status: {
                 in: ['flagged', 'rejected']
-            }
+            },
+            campus: req.user.campus
         };
-
-        if (req.user && req.user.campus) {
-            where.author = { campus: req.user.campus };
-        }
 
         const posts = await prisma.post.findMany({
             where,
             orderBy: { createdAt: 'desc' },
             include: {
                 author: {
-                    select: { id: true, fullName: true, role: true, profilePhoto: true }
+                    select: { id: true, fullName: true, role: true, profilePhoto: true, campus: true }
                 }
             }
         });
@@ -448,9 +526,9 @@ export const getModerationQueue = async (req, res, next) => {
 // @access  Private (Staff/Admin only)
 export const approvePost = async (req, res, next) => {
     try {
-        const post = await prisma.post.findUnique({ where: { id: req.params.id }, include: { author: { select: { campus: true } } } });
+        const post = await prisma.post.findUnique({ where: { id: req.params.id } });
         if (!post) return res.status(404).json(formatResponse(false, 'Post not found'));
-        if (post.author.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+        if (post.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
 
         const updatedPost = await prisma.post.update({
             where: { id: req.params.id },
@@ -458,6 +536,11 @@ export const approvePost = async (req, res, next) => {
         });
 
         await invalidateCache('posts:');
+
+        const io = req.app.get('io');
+        if (io) {
+            io.to(`ceremony_${post.campus}`).emit('post:created', { post: updatedPost });
+        }
 
         res.status(200).json(formatResponse(true, 'Post approved and published.', { post: updatedPost }));
     } catch (error) {
@@ -470,9 +553,9 @@ export const approvePost = async (req, res, next) => {
 // @access  Private (Staff/Admin only)
 export const rejectPost = async (req, res, next) => {
     try {
-        const post = await prisma.post.findUnique({ where: { id: req.params.id }, include: { author: { select: { campus: true } } } });
+        const post = await prisma.post.findUnique({ where: { id: req.params.id } });
         if (!post) return res.status(404).json(formatResponse(false, 'Post not found'));
-        if (post.author.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
+        if (post.campus !== req.user.campus) return res.status(403).json(formatResponse(false, 'Not authorized for this campus'));
 
         const updatedPost = await prisma.post.update({
             where: { id: req.params.id },

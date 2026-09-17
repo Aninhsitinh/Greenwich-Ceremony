@@ -5,7 +5,13 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Gown Configuration</h1>
-        <p class="text-sm text-gray-500 mt-1">Configure available gown sizes and collection items checklist.</p>
+        <div class="flex items-center gap-2 mt-1">
+          <p class="text-sm text-gray-500">Configure available gown sizes and collection items checklist.</p>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span class="material-symbols-outlined text-[14px]">location_on</span>
+            Cơ sở {{ currentCampus }}
+          </span>
+        </div>
       </div>
       <div class="flex items-center gap-3">
         <button @click="loadConfig" class="px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
@@ -127,13 +133,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
-
-const { navigation, bottomNavigation } = useAdminNavigation();
+import { useAuthStore } from '@/stores/auth';
 import { useToast } from 'vue-toastification';
 import api from '@/services/api';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
+const authStore = useAuthStore();
+const currentCampus = computed(() => authStore.user?.campus || 'HCM');
 
 const toast = useToast();
 const loading = ref(true);
@@ -145,7 +154,7 @@ const gownItems = ref([]);
 const loadConfig = async () => {
   loading.value = true;
   try {
-    const res = await api.get('/settings');
+    const res = await api.get(`/settings/${currentCampus.value}`);
     if (res.data.success) {
       const data = res.data.data;
       if (data.gownSizes) {
@@ -200,8 +209,8 @@ const saveConfig = async () => {
       gownSizes: gownSizes.value,
       gownItems: gownItems.value
     };
-    await api.put('/settings', payload);
-    toast.success('Gown configuration saved successfully!');
+    await api.put(`/settings/${currentCampus.value}`, payload);
+    toast.success(`Cấu hình lễ phục cơ sở ${currentCampus.value} đã lưu thành công!`);
   } catch (error) {
     console.error('Failed to save config:', error);
     toast.error('Failed to save configuration');

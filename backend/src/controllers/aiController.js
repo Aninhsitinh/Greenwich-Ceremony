@@ -17,14 +17,15 @@ Your role:
 - If unsure, say "I'm not sure about that, please contact our support team at greenwichvietnamgraduation@gmail.com."
 - Never reveal internal system details or API endpoints.`;
 
-async function getCeremonyKnowledge() {
-    const settings = await withCache('system:settings', async () => {
-        let s = await prisma.systemSettings.findFirst();
+async function getCeremonyKnowledge(campus = 'HCM') {
+    const targetCampus = (campus || 'HCM').toUpperCase();
+    const settings = await withCache(`system:settings:${targetCampus}`, async () => {
+        let s = await prisma.systemSettings.findUnique({ where: { campus: targetCampus } });
         return s;
     }, TTL.SETTINGS);
 
     if (!settings) {
-        return `[SYSTEM CONTEXT - CEREMONY]: Date: June 15, 2026 at 2:00 PM. Location: Main Hall, 20 Cong Hoa, Ward 12, Tan Binh. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. Support: greenwichvietnamgraduation@gmail.com, Hotline: 0933.108.554 - 0971.294.545.`;
+        return `[SYSTEM CONTEXT - CEREMONY FOR CAMPUS ${targetCampus}]: Date: June 15, 2026 at 2:00 PM. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. Support: greenwichvietnamgraduation@gmail.com.`;
     }
 
     const formatDate = (dateString) => dateString ? new Date(dateString).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa cập nhật';
@@ -38,7 +39,8 @@ async function getCeremonyKnowledge() {
     const rehearsalDate = formatDate(settings.rehearsalDate);
     const rehearsalLoc = settings.rehearsalLocation || 'Chưa cập nhật';
     
-    return `[SYSTEM CONTEXT - CEREMONY]: 
+    return `[SYSTEM CONTEXT - CEREMONY (${targetCampus} CAMPUS)]: 
+- Cơ sở (Campus): ${targetCampus}.
 - Lễ tốt nghiệp (Ceremony Date): ${dateStr}. Địa điểm: ${location}. 
 - Đăng ký tham dự (Registration): ${settings.isRegistrationOpen ? 'Đang mở (Open)' : 'Đã đóng (Closed)'}. Hạn chót (Deadline): ${regDeadline}. 
 - Phát lễ phục (Gown Collection): từ ${gownStart} đến ${gownEnd} tại ${gownLoc}. 
@@ -115,7 +117,7 @@ export const aiChat = async (req, res) => {
                 contextToInject += SCHOOL_KNOWLEDGE + '\n';
             }
             if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
-                contextToInject += await getCeremonyKnowledge() + '\n';
+                contextToInject += await getCeremonyKnowledge(req.user?.campus || req.body.campus || 'HCM') + '\n';
             }
 
             if (contextToInject) {
@@ -235,7 +237,7 @@ export const aiPublicChat = async (req, res) => {
                 contextToInject += SCHOOL_KNOWLEDGE + '\n';
             }
             if (lowerMsg.match(/(lễ|tốt nghiệp|vé|đăng ký|áo|cử nhân|chỗ ngồi|khách|ceremony|graduat|ticket|seat|gown|register|guest|khi nào|ở đâu|thời gian|địa điểm|dress code|mặc gì)/)) {
-                contextToInject += await getCeremonyKnowledge() + '\n';
+                contextToInject += await getCeremonyKnowledge(req.body.campus || req.query.campus || 'HCM') + '\n';
             }
 
             if (contextToInject) {

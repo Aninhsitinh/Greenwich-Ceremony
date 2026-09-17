@@ -87,7 +87,7 @@
             </div>
             <div class="flex items-center gap-2 bg-white/50 dark:bg-white/5 px-4 py-2 rounded-full border border-gray-200 dark:border-white/10 backdrop-blur-md shadow-sm">
               <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">location_on</span>
-              <span class="text-gray-800 dark:text-gray-200">{{ ceremonyInfo.location || 'TBA' }}</span>
+              <span class="text-gray-800 dark:text-gray-200">{{ ceremonyInfo.ceremonyLocation || ceremonyInfo.location || 'TBA' }}</span>
             </div>
           </div>
 
@@ -607,8 +607,8 @@ const fetchPosts = async (append = false) => {
   }
   try {
     const page = append ? postsPagination.value.page + 1 : 1;
-    const res = await api.get('/posts', {
-      params: { campus: selectedCampus.value, authorRole: 'staff', limit: 8, page }
+    const res = await api.get(`/posts/${selectedCampus.value}`, {
+      params: { authorRole: 'staff', limit: 8, page }
     });
     if (res.data.success) {
       const newPosts = res.data.data.posts || [];
@@ -643,9 +643,9 @@ const handleCampusChange = () => {
 
 const fetchSettings = async () => {
   try {
-    const res = await api.get(`/settings/public?campus=${selectedCampus.value}`);
+    const res = await api.get(`/settings/public/${selectedCampus.value}`);
     if (res.data.success) {
-      ceremonyInfo.value = res.data.data.settings;
+      ceremonyInfo.value = res.data.data.settings || res.data.data;
     }
   } catch (err) {
     console.error('Failed to fetch settings:', err);

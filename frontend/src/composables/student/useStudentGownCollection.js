@@ -205,7 +205,8 @@ export function useStudentGownCollection() {
     }
 
     try {
-      const response = await api.get('/settings');
+      const campus = authStore.user?.campus || 'HCM';
+      const response = await api.get(`/settings/${campus}`);
       if (response.data.success) {
         settings.value = response.data.data;
       }

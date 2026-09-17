@@ -279,7 +279,8 @@ const submitPost = async () => {
     } else {
       newPost.coverImage = '';
     }
-    const res = await api.post('/posts', newPost);
+    const campus = authStore.user?.campus || 'HCM';
+    const res = await api.post(`/posts/${campus}`, { ...newPost, campus });
     if (res.data.success) {
       closeCreateModal();
       refreshTrigger.value++;

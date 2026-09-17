@@ -81,5 +81,38 @@ export const authorize = (...roles) => {
     };
 };
 
+// Optional protect middleware: populates req.user if valid token provided, but doesn't block unauthenticated guests
+export const optionalProtect = async (req, res, next) => {
+    let token;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+        token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (!token) {
+        return next();
+    }
+
+    try {
+        const decoded = verifyToken(token);
+        if (decoded && decoded.id) {
+            const cacheKey = `auth:user:${decoded.id}`;
+            const user = await withCache(cacheKey, async () => {
+                return await prisma.user.findUnique({
+                    where: { id: decoded.id }
+                });
+            }, TTL.SETTINGS);
+
+            if (user && user.status === 'active') {
+                req.user = user;
+            }
+        }
+    } catch (error) {
+        // Silently continue as unauthenticated guest
+    }
+
+    next();
+};
+
 // Alias for authorize (for compatibility)
 export const restrictTo = authorize;

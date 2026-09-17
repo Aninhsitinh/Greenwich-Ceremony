@@ -196,6 +196,9 @@ model Post {
   comments      Comment[]
   author        User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
   likes         PostLike[]
+  campus        Campus     @default(HCM)
+
+  @@index([campus, status, createdAt(sort: Desc)])
 }
 
 model ProcessionQueue {

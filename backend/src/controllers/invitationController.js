@@ -22,8 +22,8 @@ export const sendInvitation = async (req, res, next) => {
             return res.status(409).json(formatResponse(false, 'You have already sent an invitation to this email address.'));
         }
 
-        // Get ceremony settings
-        const settings = await prisma.systemSettings.findFirst();
+        // Get ceremony settings for user's campus
+        const settings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
         if (!settings) {
             return res.status(500).json(formatResponse(false, 'Ceremony settings not found'));
         }
@@ -112,7 +112,8 @@ export const handleRsvp = async (req, res, next) => {
 // @access  Public
 export const downloadCalendar = async (req, res, next) => {
     try {
-        const settings = await prisma.systemSettings.findFirst();
+        const campus = (req.query.campus || (req.user ? req.user.campus : 'HCM')).toUpperCase();
+        const settings = await prisma.systemSettings.findUnique({ where: { campus } });
         if (!settings) {
             return res.status(404).json(formatResponse(false, 'Ceremony settings not found'));
         }

@@ -129,6 +129,11 @@ export const createOrGetRoom = async (req, res) => {
             return res.status(404).json({ success: false, message: 'User not found' });
         }
 
+        // Campus isolation: users cannot chat across campuses
+        if (targetUser.campus !== req.user.campus) {
+            return res.status(403).json({ success: false, message: 'Không thể kết nối trò chuyện với người dùng thuộc cơ sở khác' });
+        }
+
         // Check if a DM room already exists between these two users
         // A DM room has: isGroup=false, both users are members, and exactly 2 members
         const existingRooms = await prisma.chatRoom.findMany({
@@ -204,6 +209,7 @@ export const searchUsers = async (req, res) => {
         const users = await prisma.user.findMany({
             where: {
                 id: { not: userId },
+                campus: req.user.campus,
                 OR: [
                     { fullName: { contains: query, mode: 'insensitive' } },
                     { email: { contains: query, mode: 'insensitive' } },

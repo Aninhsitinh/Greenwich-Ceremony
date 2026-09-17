@@ -1,12 +1,18 @@
 <template>
   <div class="rounded-[2.5rem] border border-gray-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] backdrop-blur-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.3)] p-8 transition-all duration-500 mt-6">
     <div class="flex items-center justify-between mb-8">
-      <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
-        <div class="w-12 h-12 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center shadow-[0_4px_10px_rgba(0,48,135,0.3)]">
-          <span class="material-symbols-outlined text-white text-2xl">settings_system_daydream</span>
-        </div>
-        {{ $t('admin.settings') }}
-      </h2>
+      <div class="flex items-center gap-3">
+        <h2 class="text-2xl font-black text-gray-900 dark:text-white flex items-center gap-3">
+          <div class="w-12 h-12 rounded-[1.25rem] bg-gradient-to-br from-[#003087] to-[#0052CC] flex items-center justify-center shadow-[0_4px_10px_rgba(0,48,135,0.3)]">
+            <span class="material-symbols-outlined text-white text-2xl">settings_system_daydream</span>
+          </div>
+          {{ $t('admin.settings') }}
+        </h2>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+          <span class="material-symbols-outlined text-[14px]">location_on</span>
+          Cơ sở {{ currentCampus }}
+        </span>
+      </div>
     </div>
 
     <div v-if="loading" class="text-center py-12">
@@ -205,11 +211,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { useToast } from 'vue-toastification';
 import api from '@/services/api';
 
 const toast = useToast();
+const authStore = useAuthStore();
+const currentCampus = computed(() => authStore.user?.campus || 'HCM');
 
 const loading = ref(true);
 const saving = ref(false);
@@ -242,7 +251,7 @@ const formatDateForInput = (dateString) => {
 const loadSettings = async () => {
   loading.value = true;
   try {
-    const response = await api.get('/settings');
+    const response = await api.get(`/settings/${currentCampus.value}`);
     if (response.data.success) {
       const data = response.data.data;
       settings.value = {
@@ -270,9 +279,10 @@ const loadSettings = async () => {
 const saveSettings = async () => {
   saving.value = true;
   try {
-    const response = await api.put('/settings', settings.value);
+    const response = await api.put(`/settings/${currentCampus.value}`, settings.value);
     if (response.data.success) {
       showSuccessMessage.value = true;
+      toast.success(`Cài đặt hệ thống cơ sở ${currentCampus.value} đã lưu thành công!`);
       setTimeout(() => {
         showSuccessMessage.value = false;
       }, 3000);

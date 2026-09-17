@@ -253,6 +253,7 @@ const Toast = Swal.mixin({
   }
 });
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import api, { getFileUrl } from '@/services/api';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import PostFeedList from '@/components/community/PostFeedList.vue';
@@ -260,6 +261,7 @@ import { useStaffDashboard } from '@/composables/staff/useStaffDashboard';
 
 const { t } = useI18n();
 const { navigation, bottomNavigation } = useStaffDashboard();
+const authStore = useAuthStore();
 
 const activeTab = ref('feed');
 const flaggedPosts = ref([]);
@@ -352,11 +354,13 @@ const removeImage = () => {
 const submitAnnouncement = async () => {
   submittingAnnouncement.value = true;
   try {
+    const campus = authStore.user?.campus || 'HCM';
     const payload = {
       ...announcement,
+      campus,
       category: 'general' // Official announcements category
     };
-    const res = await api.post('/posts', payload);
+    const res = await api.post(`/posts/${campus}`, payload);
     if (res.data.success) {
       Toast.fire({ icon: 'success', title: t('common.success'), text: t('community.announcement_posted', 'Announcement posted successfully!') });
       announcement.title = '';

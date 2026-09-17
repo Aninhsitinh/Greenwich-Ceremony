@@ -12,7 +12,7 @@ import {
     approvePost,
     rejectPost
 } from '../controllers/postController.js';
-import { protect, authorize } from '../middleware/auth.js';
+import { protect, optionalProtect, authorize } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -20,19 +20,24 @@ const router = express.Router();
 router.route('/moderation')
     .get(protect, authorize('staff', 'admin'), getModerationQueue);
 
+// Specific campus endpoints (e.g. GET/POST /api/posts/HCM)
+router.route('/:campus(HCM|HN|DN|CT)')
+    .get(optionalProtect, getPosts)
+    .post(protect, createPost);
+
 router.route('/:id/approve')
     .put(protect, authorize('staff', 'admin'), approvePost);
 
 router.route('/:id/reject')
     .put(protect, authorize('staff', 'admin'), rejectPost);
 
-// Core Feed CRUD (Any authenticated user can fetch posts, create posts, or update/delete their own)
+// Core Feed CRUD (Default root endpoints)
 router.route('/')
-    .get(getPosts)
+    .get(optionalProtect, getPosts)
     .post(protect, createPost);
 
 router.route('/:id')
-    .get(getPost)
+    .get(optionalProtect, getPost)
     .put(protect, updatePost)
     .delete(protect, deletePost);
 

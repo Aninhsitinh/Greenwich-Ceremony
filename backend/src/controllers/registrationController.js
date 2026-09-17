@@ -10,7 +10,7 @@ export const createRegistration = async (req, res, next) => {
         const { ceremonyDate, specialRequirements, dietaryRequirements, specialNeeds, guestCount, parentName, parentRelation, parentName2, parentRelation2 } = req.body;
 
         // Check if registration is open
-        const settings = await prisma.systemSettings.findFirst();
+        const settings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
         if (settings && !settings.isRegistrationOpen) {
             return res.status(400).json(
                 formatResponse(false, 'Registration is currently closed')

@@ -260,9 +260,10 @@ export const getAllPayments = async (req, res, next) => {
 
         const count = await prisma.payment.count({ where });
 
-        // Calculate totals using aggregations
+        // Calculate totals using aggregations scoped to campus
         const totals = await prisma.payment.groupBy({
             by: ['status'],
+            where,
             _sum: { amount: true },
             _count: { id: true }
         });
@@ -300,7 +301,7 @@ export const generateReceipt = async (req, res, next) => {
             where: { id: req.params.id },
             include: {
                 user: {
-                    select: { fullName: true, email: true, studentId: true }
+                    select: { fullName: true, email: true, studentId: true, campus: true }
                 }
             }
         });

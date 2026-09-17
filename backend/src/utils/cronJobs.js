@@ -7,38 +7,44 @@ export const startCronJobs = () => {
     cron.schedule('0 8 * * *', async () => {
         try {
             console.log('⏳ Running daily cron job: Ceremony Reminders...');
-            const settings = await prisma.systemSettings.findFirst();
-            if (!settings || !settings.ceremonyDate) return;
+            const allSettings = await prisma.systemSettings.findMany();
+            if (!allSettings || allSettings.length === 0) return;
 
-            const ceremonyDate = new Date(settings.ceremonyDate);
             const today = new Date();
-            const timeDiff = ceremonyDate.getTime() - today.getTime();
-            const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
 
-            // If ceremony is exactly 3 days away
-            if (daysDiff === 3) {
-                console.log('🎓 Ceremony is 3 days away! Sending reminders...');
-                
-                // Get all users who have registered and paid
-                const usersToRemind = await prisma.user.findMany({
-                    where: {
-                        role: 'student',
-                        journeyRegistrationCompleted: true,
-                        journeyPaymentCompleted: true
-                    }
-                });
+            for (const settings of allSettings) {
+                if (!settings.ceremonyDate) continue;
 
-                let sentCount = 0;
-                for (const user of usersToRemind) {
-                    const result = await sendCeremonyReminderEmail({
-                        email: user.email,
-                        fullName: user.fullName,
-                        ceremonyDate: settings.ceremonyDate,
-                        location: settings.ceremonyLocation
+                const ceremonyDate = new Date(settings.ceremonyDate);
+                const timeDiff = ceremonyDate.getTime() - today.getTime();
+                const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+                // If ceremony is exactly 3 days away for this campus
+                if (daysDiff === 3) {
+                    console.log(`🎓 Ceremony for campus ${settings.campus} is 3 days away! Sending reminders...`);
+                    
+                    // Get all users who have registered and paid for this specific campus
+                    const usersToRemind = await prisma.user.findMany({
+                        where: {
+                            role: 'student',
+                            journeyRegistrationCompleted: true,
+                            journeyPaymentCompleted: true,
+                            campus: settings.campus
+                        }
                     });
-                    if (result.success) sentCount++;
+
+                    let sentCount = 0;
+                    for (const user of usersToRemind) {
+                        const result = await sendCeremonyReminderEmail({
+                            email: user.email,
+                            fullName: user.fullName,
+                            ceremonyDate: settings.ceremonyDate,
+                            location: settings.ceremonyLocation
+                        });
+                        if (result.success) sentCount++;
+                    }
+                    console.log(`✅ Sent ${sentCount} reminders for campus ${settings.campus}.`);
                 }
-                console.log(`✅ Sent ${sentCount} reminders.`);
             }
         } catch (error) {
             console.error('Cron job error (Reminders):', error);

@@ -5,7 +5,13 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Seat Map Builder</h1>
-        <p class="text-sm text-gray-500 mt-1">Design and configure the seating layout for the ceremony.</p>
+        <div class="flex items-center gap-2 mt-1">
+          <p class="text-sm text-gray-500">Design and configure the seating layout for the ceremony.</p>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            <span class="material-symbols-outlined text-[14px]">location_on</span>
+            Cơ sở {{ currentCampus }}
+          </span>
+        </div>
       </div>
       <div class="flex items-center gap-3">
         <button @click="restoreDefaultConfig" class="px-4 py-2 border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-900/20 rounded-xl text-red-600 dark:text-red-400 font-medium hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors">
@@ -145,12 +151,15 @@
 import { ref, computed, onMounted } from 'vue';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 import { useAdminNavigation } from '@/composables/admin/useAdminNavigation';
-
-const { navigation, bottomNavigation } = useAdminNavigation();
+import { useAuthStore } from '@/stores/auth';
 import { useToast } from 'vue-toastification';
 import { useConfirmDialog } from '@/composables/common/useConfirmDialog';
 import api from '@/services/api';
 import { DEFAULT_VENUE_LAYOUT } from '@/utils/seatLayout';
+
+const { navigation, bottomNavigation } = useAdminNavigation();
+const authStore = useAuthStore();
+const currentCampus = computed(() => authStore.user?.campus || 'HCM');
 
 const toast = useToast();
 const { confirm } = useConfirmDialog();
@@ -170,7 +179,7 @@ const selectedSection = computed(() => {
 const loadConfig = async () => {
   loading.value = true;
   try {
-    const res = await api.get('/settings');
+    const res = await api.get(`/settings/${currentCampus.value}`);
     if (res.data.success && res.data.data.seatMapConfig) {
       // Clone the array to avoid reactive mutations
       config.value = JSON.parse(JSON.stringify(res.data.data.seatMapConfig));
@@ -201,8 +210,8 @@ const saveConfig = async () => {
     const payload = {
       seatMapConfig: config.value
     };
-    await api.put('/settings', payload);
-    toast.success('Seat map configuration saved successfully!');
+    await api.put(`/settings/${currentCampus.value}`, payload);
+    toast.success(`Cấu hình sơ đồ chỗ ngồi cơ sở ${currentCampus.value} đã lưu thành công!`);
   } catch (error) {
     console.error('Failed to save config:', error);
     toast.error('Failed to save configuration');
