@@ -124,6 +124,7 @@ export const downloadCalendar = async (req, res, next) => {
         const formatIcsDate = (d) =>
             d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 
+        const year = start.getFullYear();
         const icsContent = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
@@ -133,9 +134,9 @@ export const downloadCalendar = async (req, res, next) => {
             'BEGIN:VEVENT',
             `DTSTART:${formatIcsDate(start)}`,
             `DTEND:${formatIcsDate(end)}`,
-            `SUMMARY:🎓 Greenwich Vietnam Graduation Ceremony 2026`,
-            `DESCRIPTION:Lễ tốt nghiệp đại học Greenwich Vietnam 2026. Xin hãy đến đúng giờ.`,
-            `LOCATION:${settings.ceremonyLocation}`,
+            `SUMMARY:🎓 Greenwich Vietnam Graduation Ceremony ${year}`,
+            `DESCRIPTION:Lễ tốt nghiệp đại học Greenwich Vietnam ${year}. Xin hãy đến đúng giờ.`,
+            `LOCATION:${settings.ceremonyLocation || 'TBA'}`,
             `URL:${settings.ceremonyMapLink || ''}`,
             `STATUS:CONFIRMED`,
             `ORGANIZER;CN=Greenwich Vietnam:mailto:greenwichvietnamgraduation@gmail.com`,
@@ -144,7 +145,7 @@ export const downloadCalendar = async (req, res, next) => {
         ].join('\r\n');
 
         res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
-        res.setHeader('Content-Disposition', 'attachment; filename="greenwich-graduation-2026.ics"');
+        res.setHeader('Content-Disposition', `attachment; filename="greenwich-graduation-${year}.ics"`);
         return res.send(icsContent);
     } catch (error) {
         next(error);

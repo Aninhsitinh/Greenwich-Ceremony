@@ -44,16 +44,25 @@
             <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">{{ $t('contact_page.info_title') }}</h2>
             
             <div class="space-y-6">
-              <!-- Address -->
+              <!-- Campuses Address List -->
               <div class="flex items-start gap-4">
-                <div class="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span class="material-symbols-outlined text-gray-600 dark:text-gray-400">location_on</span>
                 </div>
-                <div>
-                  <h3 class="font-semibold text-gray-900 dark:text-white mb-1">{{ $t('contact_page.address_title') }}</h3>
-                  <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
-                    {{ $t('contact_page.address_value') }}
-                  </p>
+                <div class="w-full">
+                  <h3 class="font-semibold text-gray-900 dark:text-white mb-3">{{ $t('contact_page.address_title') }}</h3>
+                  
+                  <div class="space-y-3">
+                    <div v-for="c in campuses" :key="c.code" class="p-3 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-100 dark:border-gray-700/60">
+                      <div class="flex items-center gap-2 mb-1">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#003087]/10 dark:bg-blue-500/20 text-[#003087] dark:text-blue-300">{{ c.code }}</span>
+                        <span class="text-xs font-semibold text-gray-900 dark:text-white">{{ c.name }}</span>
+                      </div>
+                      <p class="text-gray-600 dark:text-gray-400 text-xs leading-relaxed">
+                        {{ c.address }}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -206,10 +215,36 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue';
 import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue';
+
+const { t } = useI18n();
+
+const campuses = computed(() => [
+  {
+    code: 'HN',
+    name: t('contact_page.campus_hanoi_title'),
+    address: t('contact_page.campus_hanoi_address')
+  },
+  {
+    code: 'DN',
+    name: t('contact_page.campus_danang_title'),
+    address: t('contact_page.campus_danang_address')
+  },
+  {
+    code: 'HCM',
+    name: t('contact_page.campus_hcm_title'),
+    address: t('contact_page.campus_hcm_address')
+  },
+  {
+    code: 'CT',
+    name: t('contact_page.campus_cantho_title'),
+    address: t('contact_page.campus_cantho_address')
+  }
+]);
 
 const form = ref({
   name: '',

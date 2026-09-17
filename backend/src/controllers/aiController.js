@@ -25,7 +25,7 @@ async function getCeremonyKnowledge(campus = 'HCM') {
     }, TTL.SETTINGS);
 
     if (!settings) {
-        return `[SYSTEM CONTEXT - CEREMONY FOR CAMPUS ${targetCampus}]: Date: June 15, 2026 at 2:00 PM. Dress Code: Formal+Gown (students), Formal (guests). Gown sizes: XS-XXXL. Max 2 guests. Support: greenwichvietnamgraduation@gmail.com.`;
+        return `[SYSTEM CONTEXT - CEREMONY FOR CAMPUS ${targetCampus}]: Thông tin lễ tốt nghiệp cho cơ sở ${targetCampus} đang được cập nhật. Dress Code: Formal+Gown (sinh viên), Formal (khách). Hỗ trợ: greenwichvietnamgraduation@gmail.com.`;
     }
 
     const formatDate = (dateString) => dateString ? new Date(dateString).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Chưa cập nhật';

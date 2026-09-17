@@ -65,7 +65,7 @@
       <!-- Footer -->
       <div class="text-center mt-8">
         <p class="text-white/40 text-xs">
-          Đại học Greenwich Vietnam · 20 Cộng Hòa, Tân Bình, TP.HCM
+          Đại học Greenwich Vietnam
         </p>
       </div>
     </div>
