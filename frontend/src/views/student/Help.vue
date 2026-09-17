@@ -92,10 +92,10 @@
                 <p class="font-bold text-black dark:text-white text-sm mb-1">{{ $t('student.help_view.hotline_phone') }}</p>
                 <div class="flex flex-col gap-1">
                    <p class="text-xs text-green-600 dark:text-green-400">
-                     Hotline: <a href="tel:0933108554" class="hover:underline">0933.108.554</a> - <a href="tel:0971294545" class="hover:underline">0971.294.545</a>
+                     Hotline: <span class="font-semibold">{{ currentCampusInfo.hotline }}</span>
                    </p>
                    <p class="text-xs text-green-600 dark:text-green-400">
-                     Điện thoại: <a href="tel:02873002266" class="hover:underline">028.7300.2266</a>
+                     Điện thoại: <a :href="'tel:' + currentCampusInfo.telClean" class="hover:underline font-semibold">{{ currentCampusInfo.tel }}</a>
                    </p>
                 </div>
               </div>
@@ -114,13 +114,13 @@
           <div class="p-6 border-b border-gray-50 dark:border-white/10">
              <h2 class="text-xl font-bold text-black dark:text-white flex items-center gap-2">
                <span class="material-symbols-outlined text-gray-500">location_on</span>
-               {{ $t('student.help_view.venue_info') }}
+               {{ $t('student.help_view.venue_info') }} ({{ currentCampusInfo.name }})
              </h2>
           </div>
           
           <div class="bg-gray-50 dark:bg-white/5 h-48 relative">
               <iframe 
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5!2d106.69!3d10.76!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ1JzM2LjAiTiAxMDbCsDQxJzI0LjAiRQ!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s"
+                :src="currentCampusInfo.mapUrl"
                 width="100%" 
                 height="100%" 
                 style="border:0;" 
@@ -130,8 +130,8 @@
           </div>
           
           <div class="p-6">
-            <h3 class="font-bold text-black dark:text-white mb-2">FPT Greenwich Vietnam</h3>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ $t('student.help_view.venue_address') }}</p>
+            <h3 class="font-bold text-black dark:text-white mb-2">{{ currentCampusInfo.name }}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">{{ currentCampusInfo.address }}</p>
             
             <div class="flex gap-2 text-xs text-gray-500">
                <span class="px-2 py-1 rounded bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10">{{ $t('student.help_view.gates_open') }}</span>
@@ -140,7 +140,6 @@
           </div>
         </div>
       </div>
-
     </div>
   </ResponsiveLayout>
 </template>
@@ -148,9 +147,49 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAuthStore } from '@/stores/auth';
 import ResponsiveLayout from '@/components/common/ResponsiveLayout.vue';
 
 const { t } = useI18n();
+const authStore = useAuthStore();
+const campusCode = computed(() => authStore.user?.campus || 'HCM');
+
+const CAMPUS_INFO = {
+  HCM: {
+    name: 'Greenwich Việt Nam - Cơ sở Hồ Chí Minh',
+    address: '590 Cách Mạng Tháng Tám, Phường 11, Quận 3, TP.HCM',
+    hotline: '0933.108.554 - 0971.294.545',
+    tel: '028.7300.2266',
+    telClean: '02873002266',
+    mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.324!2d106.664!3d10.786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752ed23c3453dd%3A0x6b4b455b8ef93098!2zNTkwIEPDoWNoIE3huqFuZyBUaMOhbmcgVMOhbSwgUGjGsOG7nW5nIDExLCBRdeG6rW4gMywgSOG7kyBDaMOtIE1pbmgsIFZpZXRuYW0!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s'
+  },
+  HN: {
+    name: 'Greenwich Việt Nam - Cơ sở Hà Nội',
+    address: 'Tòa nhà FPT, Số 2 Tôn Thất Thuyết, Dịch Vọng Hậu, Cầu Giấy, Hà Nội',
+    hotline: '0981.558.080 - 0971.294.545',
+    tel: '024.7300.2266',
+    telClean: '02473002266',
+    mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3724.1!2d105.78!3d21.03!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3135ab4b9!2zMiBUw7RuIFRo4bqldCBUaHV54bq_dCwgROG7i2NoIFbhu41uZyBI4bqtdSwgQ-G6p3UgR2nhuqV5LCBIw6AgTuG7mWksIFZpZXRuYW0!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s'
+  },
+  DN: {
+    name: 'Greenwich Việt Nam - Cơ sở Đà Nẵng',
+    address: '658 Ngô Quyền, Phường An Hải Bắc, Quận Sơn Trà, TP. Đà Nẵng',
+    hotline: '0934.892.688 - 0971.294.545',
+    tel: '0236.730.2266',
+    telClean: '02367302266',
+    mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3833.8!2d108.23!3d16.07!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x314217!2zNjU4IE5nw7QgUXV54buBbiwgQW4gSOG6o2kgQuG6r2MsIFPGoW4gVHLDoCwgxJDDoCBO4bq1bmcsIFZpZXRuYW0!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s'
+  },
+  CT: {
+    name: 'Greenwich Việt Nam - Cơ sở Cần Thơ',
+    address: 'Số 160 đường 30/4, Phường An Phú, Quận Ninh Kiều, TP. Cần Thơ',
+    hotline: '0968.670.804 - 0971.294.545',
+    tel: '0292.730.2266',
+    telClean: '02927302266',
+    mapUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3928.8!2d105.77!3d10.03!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a062!2zMTYwIMSQxrDhu5漬ZyAzMC80LCBBbiBQaMO6LCBOaW5oIEtp4buBdSwgQ-G6p24gVGjGoSwgVmlldG5hbQ!5e0!3m2!1sen!2s!4v1600000000000!5m2!1sen!2s'
+  }
+};
+
+const currentCampusInfo = computed(() => CAMPUS_INFO[campusCode.value] || CAMPUS_INFO.HCM);
 
 const searchQuery = ref('');
 const expandedFaq = ref(null);

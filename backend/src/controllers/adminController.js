@@ -82,12 +82,16 @@ export const updateUserRole = async (req, res, next) => {
             );
         }
 
-        const user = await prisma.user.findFirst({
-            where: { id, campus: req.user.campus }
+        const user = await prisma.user.findUnique({
+            where: { id }
         });
 
         if (!user) {
             return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+
+        if (user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Forbidden: You cannot modify users from another campus.'));
         }
 
         const updatedUser = await prisma.user.update({
@@ -218,12 +222,16 @@ export const updateUser = async (req, res, next) => {
         const { id } = req.params;
         const { fullName, email, studentId, phone, major, classOf, status, jobTitle } = req.body;
 
-        const user = await prisma.user.findFirst({
-            where: { id, campus: req.user.campus }
+        const user = await prisma.user.findUnique({
+            where: { id }
         });
 
         if (!user) {
             return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+
+        if (user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Forbidden: You cannot modify users from another campus.'));
         }
 
         const updatedUser = await prisma.user.update({
@@ -273,12 +281,16 @@ export const deleteUser = async (req, res, next) => {
     try {
         const { id } = req.params;
 
-        const user = await prisma.user.findFirst({
-            where: { id, campus: req.user.campus }
+        const user = await prisma.user.findUnique({
+            where: { id }
         });
 
         if (!user) {
             return res.status(404).json(formatResponse(false, 'User not found.'));
+        }
+
+        if (user.campus !== req.user.campus) {
+            return res.status(403).json(formatResponse(false, 'Forbidden: You cannot delete users from another campus.'));
         }
 
         await prisma.$transaction(async (tx) => {

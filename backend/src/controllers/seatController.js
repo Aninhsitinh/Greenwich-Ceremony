@@ -31,9 +31,12 @@ function isStudentZone(seatNumber) {
 /**
  * Tìm 1 ghế trống trong vùng phụ huynh (L1, L2, R1, R2)
  */
-async function findAvailableParentSeat(excludeSeatNumbers = []) {
+async function findAvailableParentSeat(campus = 'HCM', excludeSeatNumbers = []) {
     const occupied = await prisma.seatBooking.findMany({
-        where: { status: { not: 'cancelled' } },
+        where: { 
+            status: { not: 'cancelled' },
+            user: { campus }
+        },
         select: { seatNumber: true }
     });
     const occupiedSet = new Set([
@@ -57,9 +60,12 @@ async function findAvailableParentSeat(excludeSeatNumbers = []) {
 /**
  * Tìm 1 ghế trống trong vùng học sinh (CL, CR)
  */
-async function findAvailableStudentSeat(excludeSeatNumbers = []) {
+async function findAvailableStudentSeat(campus = 'HCM', excludeSeatNumbers = []) {
     const occupied = await prisma.seatBooking.findMany({
-        where: { status: { not: 'cancelled' } },
+        where: { 
+            status: { not: 'cancelled' },
+            user: { campus }
+        },
         select: { seatNumber: true }
     });
     const occupiedSet = new Set([

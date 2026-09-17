@@ -11,7 +11,7 @@ import { verifyGoogleToken } from '../config/googleAuth.js';
 // @access  Public
 export const register = async (req, res, next) => {
     try {
-        const { studentId, email, password, fullName, phone, major, classOf } = req.body;
+        const { studentId, email, password, fullName, phone, major, classOf, campus: requestedCampus } = req.body;
 
         // Check if user already exists
         const existingUser = await prisma.user.findFirst({
@@ -29,7 +29,7 @@ export const register = async (req, res, next) => {
             );
         }
 
-        // Validate Major and Student ID Prefix
+        // Validate Major and Student ID Prefix across 4 Campuses (HCM, HN, DN, CT)
         const validMajors = [
             'Công nghệ thông tin',
             'Trí tuệ nhân tạo',
@@ -49,38 +49,59 @@ export const register = async (req, res, next) => {
             );
         }
 
-        if (major && studentId) {
-            let expectedPrefix = 'GBS'; // Default to GBS
-            const gcsMajors = ['Công nghệ thông tin', 'Trí tuệ nhân tạo'];
-            const gdsMajors = ['Thiết kế đồ họa & kỹ thuật số'];
+        const PREFIX_CAMPUS_MAP = {
+            'GCS': 'HCM', 'GBS': 'HCM', 'GDS': 'HCM',
+            'GCH': 'HN',  'GBH': 'HN',  'GDH': 'HN',
+            'GBD': 'DN',  'GCD': 'DN',  'GDD': 'DN',
+            'GBC': 'CT',  'GCC': 'CT',  'GDC': 'CT',
+        };
 
-            if (gcsMajors.includes(major)) {
-                expectedPrefix = 'GCS';
-            } else if (gdsMajors.includes(major)) {
-                expectedPrefix = 'GDS';
-            }
+        let detectedCampus = null;
 
-            if (!studentId.toUpperCase().startsWith(expectedPrefix)) {
-                return res.status(400).json(
-                    formatResponse(false, `Student ID must start with ${expectedPrefix} for the selected major`)
-                );
+        if (studentId) {
+            const sid = studentId.trim().toUpperCase();
+            if (sid.length >= 3) {
+                const prefix = sid.substring(0, 3);
+                detectedCampus = PREFIX_CAMPUS_MAP[prefix] || null;
+
+                if (major) {
+                    const computingMajors = ['Công nghệ thông tin', 'Trí tuệ nhân tạo'];
+                    const designMajors = ['Thiết kế đồ họa & kỹ thuật số', 'Truyền thông đa phương tiện'];
+
+                    let expectedProgramChar = 'B'; // Business
+                    if (computingMajors.includes(major)) {
+                        expectedProgramChar = 'C';
+                    } else if (designMajors.includes(major)) {
+                        expectedProgramChar = 'D';
+                    }
+
+                    if (prefix.charAt(0) !== 'G' || prefix.charAt(1) !== expectedProgramChar) {
+                        return res.status(400).json(
+                            formatResponse(false, `Mã số sinh viên ngành "${major}" phải bắt đầu bằng G${expectedProgramChar} (Ví dụ: G${expectedProgramChar}S, G${expectedProgramChar}H, G${expectedProgramChar}D, G${expectedProgramChar}C)`)
+                        );
+                    }
+                }
             }
         }
+
+        const validCampuses = ['HCM', 'HN', 'DN', 'CT'];
+        const finalCampus = detectedCampus || (validCampuses.includes(requestedCampus?.toUpperCase()) ? requestedCampus.toUpperCase() : 'HCM');
 
         // Hash password before save: Prisma doesn't have pre-save hooks easily
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 
-        // Create user
+        // Create user with resolved campus
         const user = await prisma.user.create({
             data: {
-                studentId,
+                studentId: studentId ? studentId.trim().toUpperCase() : null,
                 email,
                 password: hashedPassword,
                 fullName,
                 phone,
                 major,
                 classOf: parseInt(classOf) || 2026,
+                campus: finalCampus,
             }
         });
 

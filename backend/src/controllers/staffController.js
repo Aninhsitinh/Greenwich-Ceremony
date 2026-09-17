@@ -4,6 +4,19 @@ import { logAuditAction } from '../utils/auditLogger.js';
 import ExcelJS from 'exceljs';
 import { withCache, invalidateCache, TTL } from '../utils/cache.js';
 
+/**
+ * Helper to resolve gown size ID to display name (e.g. '3' -> 'L')
+ * Uses campus SystemSettings.gownSizes config
+ */
+const resolveSizeName = (sizeId, gownSizesConfig) => {
+    if (!sizeId || sizeId === 'N/A') return 'N/A';
+    if (Array.isArray(gownSizesConfig) && gownSizesConfig.length > 0) {
+        const found = gownSizesConfig.find(s => String(s.id) === String(sizeId));
+        return found ? found.name : sizeId;
+    }
+    return sizeId;
+};
+
 // @desc    Get dashboard statistics for staff
 // @route   GET /api/staff/statistics
 // @access  Private (Staff, Admin)
@@ -11,6 +24,10 @@ export const getDashboardStatistics = async (req, res, next) => {
     try {
         const cacheKey = `staff:dashboard_stats:${req.user.campus}`;
         const statsData = await withCache(cacheKey, async () => {
+            // Load campus settings for venue capacity and gown sizes
+            const campusSettings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+            const gownSizesConfig = campusSettings?.gownSizes || [];
+
             // Total students
             const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user.campus } });
 
@@ -36,10 +53,10 @@ export const getDashboardStatistics = async (req, res, next) => {
             const totalSeatsBooked = await prisma.seatBooking.count({
                 where: { status: { not: 'cancelled' }, user: { campus: req.user.campus } }
             });
-            const totalCapacity = 500; // Update based on venue capacity
+            const totalCapacity = campusSettings?.venueCapacity || 872;
 
-            const availableSeats = totalCapacity - totalSeatsBooked;
-            const occupancyRate = Math.round((totalSeatsBooked / totalCapacity) * 100);
+            const availableSeats = Math.max(0, totalCapacity - totalSeatsBooked);
+            const occupancyRate = totalCapacity > 0 ? Math.round((totalSeatsBooked / totalCapacity) * 100) : 0;
 
             // Gown collection stats from GownCollection table
             const gownsCollected = await prisma.gownCollection.count({ where: { status: 'collected', user: { campus: req.user.campus } } });
@@ -54,7 +71,7 @@ export const getDashboardStatistics = async (req, res, next) => {
                 where: { createdAt: { gte: sevenDaysAgo }, user: { campus: req.user.campus } }
             });
 
-            // Gown size distribution from GownCollection table
+            // Gown size distribution from GownCollection table with resolved size names
             const gownSizeGroup = await prisma.gownCollection.groupBy({
                 by: ['size'],
                 where: { user: { campus: req.user.campus } },
@@ -62,7 +79,7 @@ export const getDashboardStatistics = async (req, res, next) => {
             });
 
             const gownSizeDistribution = gownSizeGroup.map(g => ({
-                size: g.size || 'Unknown',
+                size: resolveSizeName(g.size, gownSizesConfig),
                 count: g._count.size
             }));
 
@@ -191,12 +208,22 @@ export const getAllRegistrations = async (req, res, next) => {
         const parsedLimit = parseInt(limit);
         const parsedPage = parseInt(page);
 
+        const campusSettings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+        const gownSizesConfig = campusSettings?.gownSizes || [];
+
         const where = { user: { campus: req.user.campus } };
         if (status) where.registrationStatus = status;
         if (gownSize) {
+            let matchingSizes = [String(gownSize)];
+            if (Array.isArray(gownSizesConfig)) {
+                const found = gownSizesConfig.find(s => s.name?.toUpperCase() === String(gownSize).toUpperCase() || String(s.id) === String(gownSize));
+                if (found) {
+                    matchingSizes = [String(found.id), found.name];
+                }
+            }
             where.gownCollections = {
                 some: {
-                    size: gownSize
+                    size: { in: matchingSizes }
                 }
             };
         }
@@ -224,7 +251,7 @@ export const getAllRegistrations = async (req, res, next) => {
             return { 
                 ...r, 
                 userId: r.user,
-                gownSize: gown.size || 'N/A',
+                gownSize: resolveSizeName(gown.size, gownSizesConfig),
                 gownCollected: gown.status === 'collected',
                 invitationCollected: gown.invitationCollected || false,
                 wristbandCollected: gown.wristbandCollected || false
@@ -298,6 +325,10 @@ export const getGownCollectionList = async (req, res, next) => {
         const pendingGowns = await prisma.gownCollection.count({ where: { status: 'pending', user: { campus: req.user.campus } } });
         const scheduledGowns = await prisma.gownCollection.count({ where: { status: 'scheduled', user: { campus: req.user.campus } } });
 
+        // Load campus settings for gown sizes
+        const campusSettings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+        const gownSizesConfig = campusSettings?.gownSizes || [];
+
         // Size distribution
         const sizeGroup = await prisma.gownCollection.groupBy({
             by: ['size', 'status'],
@@ -313,15 +344,22 @@ export const getGownCollectionList = async (req, res, next) => {
             const collectedForSize = sizeStats.find(g => g.status === 'collected')?._count.id || 0;
             const pendingForSize = sizeStats.find(g => g.status === 'pending')?._count.id || 0;
 
+            const displayName = resolveSizeName(sizeStr, gownSizesConfig);
+
             return {
                 id: sizeStr,
+                name: displayName,
                 total: totalForSize,
                 collected: collectedForSize,
                 pending: pendingForSize
             };
-        }).sort((a, b) => a.id.localeCompare(b.id));
+        }).sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
 
-        const mappedGowns = gownCollections.map(gc => ({ ...gc, userId: gc.user }));
+        const mappedGowns = gownCollections.map(gc => ({
+            ...gc,
+            userId: gc.user,
+            sizeName: resolveSizeName(gc.size, gownSizesConfig)
+        }));
 
         res.status(200).json(
             formatResponse(true, 'Gown collection data retrieved', {
@@ -881,6 +919,9 @@ export const exportStudentList = async (req, res, next) => {
             fgColor: { argb: 'FFE0E0E0' }
         };
 
+        const campusSettings = await prisma.systemSettings.findUnique({ where: { campus: req.user.campus } });
+        const gownSizesConfig = campusSettings?.gownSizes || [];
+
         students.forEach(student => {
             const reg = student.registrations[0] || {};
             const gown = student.gownCollections?.[0] || {};
@@ -892,7 +933,7 @@ export const exportStudentList = async (req, res, next) => {
                 major: student.major || 'N/A',
                 status: student.status,
                 regStatus: reg.registrationStatus || 'Not Registered',
-                gownSize: gown.size || 'N/A',
+                gownSize: resolveSizeName(gown.size, gownSizesConfig),
                 gownCollected: gown.status === 'collected' ? 'Yes' : 'No',
                 invitation: gown.invitationCollected ? 'Yes' : 'No',
                 wristband: gown.wristbandCollected ? 'Yes' : 'No',

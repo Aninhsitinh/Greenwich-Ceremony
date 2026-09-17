@@ -77,7 +77,7 @@
                 </div>
               </div>
             </div>
-            <p class="font-black text-gray-900 dark:text-white text-lg">{{ size.id }}</p>
+            <p class="font-black text-gray-900 dark:text-white text-lg">{{ size.name || getSizeName(size.id) }}</p>
             <p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold mt-1">{{ size.collected }} {{ $t('staff.collected_lowercase', 'collected') }}</p>
             <p class="text-xs text-gray-500 mt-1">{{ size.pending }} {{ $t('staff.pending_lowercase', 'pending') }}</p>
           </div>

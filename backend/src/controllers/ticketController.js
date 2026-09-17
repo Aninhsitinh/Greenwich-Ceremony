@@ -315,8 +315,9 @@ export const scanTicket = async (req, res, next) => {
         if (ticket.ticketType === 'student') {
             const existingQueue = await prisma.processionQueue.findFirst({ where: { userId: ticket.userId } });
             if (!existingQueue) {
-                // Find current maximum queue number
+                // Find current maximum queue number for this campus
                 const lastEntry = await prisma.processionQueue.findFirst({
+                    where: { user: { campus: req.user.campus } },
                     orderBy: { queueNumber: 'desc' }
                 });
                 const nextNumber = (lastEntry?.queueNumber || 0) + 1;
