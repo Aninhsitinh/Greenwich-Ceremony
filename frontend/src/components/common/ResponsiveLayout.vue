@@ -130,23 +130,23 @@
             v-for="item in processedBottomNavigation"
             :key="item.path"
             :to="item.path"
-            v-slot="{ isActive }"
+            v-slot="{ isExactActive }"
             custom
           >
             <button
               @click="$router.push(item.path)"
               :class="[
                 'flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-xl flex-1 transition-all duration-200 min-w-0 relative active:scale-95',
-                isActive ? 'text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                isExactActive ? 'text-white' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
               ]"
             >
               <!-- Active pill background -->
               <span 
-                v-if="isActive"
+                v-if="isExactActive"
                 class="absolute inset-x-1.5 inset-y-1 rounded-xl shadow-sm transition-all duration-300 scale-95"
                 :class="roleGradientClass"
               ></span>
-              <span class="material-symbols-outlined text-[22px] leading-none relative z-10" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
+              <span class="material-symbols-outlined text-[22px] leading-none relative z-10" :class="isExactActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
               <span class="text-[9px] font-bold leading-none truncate w-full text-center relative z-10">{{ item.label }}</span>
             </button>
           </router-link>
@@ -210,21 +210,21 @@
               v-for="item in processedNavigation"
               :key="item.path"
               :to="item.path"
-              v-slot="{ isActive }"
+              v-slot="{ isExactActive }"
               custom
             >
               <button
                 @click="navigateAndCloseSheet(item.path)"
                 :class="[
                   'w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-semibold transition-all',
-                  isActive
+                  isExactActive
                     ? 'text-white shadow-navy ' + roleGradientClass
                     : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                 ]"
               >
-                <span class="material-symbols-outlined text-[22px]" :class="isActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
+                <span class="material-symbols-outlined text-[22px]" :class="isExactActive ? 'font-variation-filled' : ''">{{ item.icon }}</span>
                 <span>{{ item.label }}</span>
-                <span v-if="isActive" class="material-symbols-outlined ml-auto text-white/70 text-lg">chevron_right</span>
+                <span v-if="isExactActive" class="material-symbols-outlined ml-auto text-white/70 text-lg">chevron_right</span>
               </button>
             </router-link>
           </div>
