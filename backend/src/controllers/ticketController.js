@@ -132,7 +132,7 @@ export const getTicketByNumber = async (req, res, next) => {
             where: { ticketNumber },
             include: {
                 user: {
-                    select: { fullName: true, email: true, studentId: true, profilePhoto: true, major: true, classOf: true }
+                    select: { fullName: true, email: true, studentId: true, profilePhoto: true, major: true, classOf: true, campus: true }
                 },
                 scannedBy: {
                     select: { fullName: true }

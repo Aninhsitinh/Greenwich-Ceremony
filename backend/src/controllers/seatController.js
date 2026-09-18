@@ -133,7 +133,7 @@ export const getAvailableSeats = async (req, res, next) => {
             const booked = await prisma.seatBooking.findMany({
                 where: { 
                     status: { not: 'cancelled' },
-                    user: { campus: req.user?.campus || 'HCM' }
+                    user: { campus: req.user.campus }
                 },
                 include: {
                     user: {
@@ -758,7 +758,7 @@ export const getStudentSeatInfo = async (req, res, next) => {
         const { userId } = req.params;
 
         const user = await prisma.user.findFirst({
-            where: { id: userId, campus: req.user?.campus || 'HCM' },
+            where: { id: userId, campus: req.user.campus },
             select: {
                 id: true, fullName: true, studentId: true, major: true, email: true, phone: true, classOf: true,
                 journeyPaymentCompleted: true,

@@ -115,7 +115,7 @@ export const getProcessionQueue = async (req, res, next) => {
     try {
         const { status, major } = req.query;
 
-        const where = { user: { campus: req.user?.campus || 'HCM' } };
+        const where = { user: { campus: req.user.campus } };
         if (status) where.status = status;
         if (major) where.major = { contains: major, mode: 'insensitive' };
 
@@ -160,22 +160,22 @@ export const getProcessionQueue = async (req, res, next) => {
 // @access  Private (MC, Staff, Admin)
 export const getCeremonyOverview = async (req, res, next) => {
     try {
-        const cacheKey = `mc:ceremony_overview:${req.user?.campus || 'HCM'}`;
+        const cacheKey = `mc:ceremony_overview:${req.user.campus}`;
         const statsData = await withCache(cacheKey, async () => {
-            const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user?.campus || 'HCM' } });
-            const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } } });
-            const seated = await prisma.seatBooking.count({ where: { status: 'confirmed', user: { campus: req.user?.campus || 'HCM' } } });
+            const totalStudents = await prisma.user.count({ where: { role: 'student', campus: req.user.campus } });
+            const checkedIn = await prisma.ticket.count({ where: { isScanned: true, ticketType: 'student', user: { campus: req.user.campus } } });
+            const seated = await prisma.seatBooking.count({ where: { status: 'confirmed', user: { campus: req.user.campus } } });
             
             // Expected attendees based on confirmed registrations
             const expectedAttendees = await prisma.registration.count({
-                where: { registrationStatus: 'confirmed', attendanceConfirmed: true, user: { campus: req.user?.campus || 'HCM' } }
+                where: { registrationStatus: 'confirmed', attendanceConfirmed: true, user: { campus: req.user.campus } }
             });
-            const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage', user: { campus: req.user?.campus || 'HCM' } } });
-            const completed = await prisma.processionQueue.count({ where: { status: 'completed', user: { campus: req.user?.campus || 'HCM' } } });
-            const waiting = await prisma.processionQueue.count({ where: { status: 'waiting', user: { campus: req.user?.campus || 'HCM' } } });
-            const ready = await prisma.processionQueue.count({ where: { status: 'ready', user: { campus: req.user?.campus || 'HCM' } } });
-            const holding = await prisma.processionQueue.count({ where: { status: 'holding', user: { campus: req.user?.campus || 'HCM' } } });
-            const totalQueued = await prisma.processionQueue.count({ where: { user: { campus: req.user?.campus || 'HCM' } } });
+            const onStage = await prisma.processionQueue.count({ where: { status: 'on_stage', user: { campus: req.user.campus } } });
+            const completed = await prisma.processionQueue.count({ where: { status: 'completed', user: { campus: req.user.campus } } });
+            const waiting = await prisma.processionQueue.count({ where: { status: 'waiting', user: { campus: req.user.campus } } });
+            const ready = await prisma.processionQueue.count({ where: { status: 'ready', user: { campus: req.user.campus } } });
+            const holding = await prisma.processionQueue.count({ where: { status: 'holding', user: { campus: req.user.campus } } });
+            const totalQueued = await prisma.processionQueue.count({ where: { user: { campus: req.user.campus } } });
 
             return {
                 students: {
@@ -210,7 +210,7 @@ export const getCeremonyOverview = async (req, res, next) => {
 export const getCheckedInStudents = async (req, res, next) => {
     try {
         const scannedTickets = await prisma.ticket.findMany({
-            where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } },
+            where: { isScanned: true, ticketType: 'student', user: { campus: req.user.campus } },
             include: {
                 user: {
                     select: {
@@ -284,7 +284,7 @@ export const updateStudentCeremonyStatus = async (req, res, next) => {
             
             // Auto-complete the currently on-stage student if someone else is called
             const existingOnStage = await prisma.processionQueue.findFirst({
-                where: { status: 'on_stage', user: { campus: req.user?.campus || 'HCM' } },
+                where: { status: 'on_stage', user: { campus: req.user.campus } },
                 include: { user: true }
             });
             if (existingOnStage && existingOnStage.id !== id) {
@@ -390,7 +390,7 @@ export const addToProcessionQueue = async (req, res, next) => {
             return res.status(400).json(formatResponse(false, 'Student is already in the procession queue'));
         }
 
-        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user?.campus || 'HCM' } }, orderBy: { queueNumber: 'desc' } });
+        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user.campus } }, orderBy: { queueNumber: 'desc' } });
         const queueNumber = (lastEntry?.queueNumber || 0) + 1;
 
         const user = await prisma.user.findUnique({ where: { id: userId }, select: { major: true } });
@@ -511,7 +511,7 @@ const parseSeatForSorting = (seatNumber) => {
 export const autoPopulateQueue = async (req, res, next) => {
     try {
         const checkedInTickets = await prisma.ticket.findMany({
-            where: { isScanned: true, ticketType: 'student', user: { campus: req.user?.campus || 'HCM' } },
+            where: { isScanned: true, ticketType: 'student', user: { campus: req.user.campus } },
             include: {
                 user: {
                     select: {
@@ -549,7 +549,7 @@ export const autoPopulateQueue = async (req, res, next) => {
             return seatA.number - seatB.number;
         });
 
-        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user?.campus || 'HCM' } }, orderBy: { queueNumber: 'desc' } });
+        const lastEntry = await prisma.processionQueue.findFirst({ where: { user: { campus: req.user.campus } }, orderBy: { queueNumber: 'desc' } });
         let nextNumber = (lastEntry?.queueNumber || 0) + 1;
 
         const created = await prisma.$transaction(
@@ -588,7 +588,7 @@ export const sortProcessionQueue = async (req, res, next) => {
         const activeEntries = await prisma.processionQueue.findMany({
             where: {
                 status: { in: ['waiting', 'ready', 'holding'] },
-                user: { campus: req.user?.campus || 'HCM' }
+                user: { campus: req.user.campus }
             },
             include: {
                 user: {
@@ -638,7 +638,7 @@ export const sortProcessionQueue = async (req, res, next) => {
         const sortedList = await prisma.processionQueue.findMany({
             where: {
                 status: { in: ['waiting', 'ready', 'holding'] },
-                user: { campus: req.user?.campus || 'HCM' }
+                user: { campus: req.user.campus }
             },
             select: { id: true, queueNumber: true, status: true },
             orderBy: [{ queueNumber: 'asc' }]
