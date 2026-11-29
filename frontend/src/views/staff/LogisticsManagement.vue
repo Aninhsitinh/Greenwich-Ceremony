@@ -322,9 +322,9 @@ const toggleItem = async (reg, item) => {
     if (item === 'invitation') payload.invitationCollected = !reg.invitationCollected;
     if (item === 'wristband') payload.wristbandCollected = !reg.wristbandCollected;
     
+    recentlyUpdatedByMeId = reg.id;
     const response = await api.patch(`/registrations/${reg.id}/logistics`, payload);
     if (response.data.success) {
-      recentlyUpdatedByMeId = reg.id;
       setTimeout(() => { if (recentlyUpdatedByMeId === reg.id) recentlyUpdatedByMeId = null; }, 2500);
       // Update local state
       const updated = response.data.data.registration;
@@ -335,6 +335,7 @@ const toggleItem = async (reg, item) => {
       toast.success(t('staff.logistics_status_updated', 'Logistics status updated'));
       }
   } catch (error) {
+    recentlyUpdatedByMeId = null;
     console.error('Error toggling logistics:', error);
     toast.error(t('staff.failed_update_status', 'Failed to update status'));
   } finally {
