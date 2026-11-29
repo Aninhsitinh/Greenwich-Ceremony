@@ -261,6 +261,10 @@ const handleIncomingMessage = (msg) => {
   }
 };
 
+const handleSocketConnect = () => {
+  socketService.joinRoom(ROOM_ID);
+};
+
 onMounted(() => {
   // Connect and join internal room if not student
   if (authStore.user && ['mc', 'staff', 'admin'].includes(authStore.user.role)) {
@@ -275,9 +279,7 @@ onMounted(() => {
     }
     
     // Always rejoin on connect (handles reconnects and initial delayed connects)
-    socketService.on('connect', () => {
-      socketService.joinRoom(ROOM_ID);
-    });
+    socketService.on('connect', handleSocketConnect);
     
     socketService.on('chat:message', handleIncomingMessage);
     
@@ -287,6 +289,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   socketService.leaveRoom(ROOM_ID);
+  socketService.off('connect', handleSocketConnect);
   socketService.off('chat:message', handleIncomingMessage);
 });
 </script>

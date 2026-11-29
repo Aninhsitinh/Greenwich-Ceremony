@@ -26,6 +26,7 @@ export function useStaffSeats() {
   const assignSearch = ref('');
   const assignTarget = ref(null);
   const assigningSeats = ref(false);
+  let suppressSelfSeatSocketBanner = false;
   const assignForm = ref({ studentSeat: '', parent1Seat: '', parent2Seat: '' });
   const allStudents = ref([]);
 
@@ -107,11 +108,14 @@ export function useStaffSeats() {
         ...(assignForm.value.parent1Seat?.trim() ? { parentSeat1Number: assignForm.value.parent1Seat.trim() } : {}),
         ...(assignForm.value.parent2Seat?.trim() ? { parentSeat2Number: assignForm.value.parent2Seat.trim() } : {}),
       };
+      suppressSelfSeatSocketBanner = true;
+      setTimeout(() => { suppressSelfSeatSocketBanner = false; }, 2000);
       await api.post('/seats/staff-assign', payload);
       showNotification('success', `✓ ${t('staff.seats_assigned_success_for', 'Seats assigned successfully for')} ${assignTarget.value.fullName}`);
       closeAssignModal();
       await refreshData();
     } catch (err) {
+      suppressSelfSeatSocketBanner = false;
       showNotification('error', err.response?.data?.message || t('staff.assignment_failed', 'Assignment failed.'));
     } finally {
       assigningSeats.value = false;
@@ -181,10 +185,13 @@ export function useStaffSeats() {
     }
 
     try {
+      suppressSelfSeatSocketBanner = true;
+      setTimeout(() => { suppressSelfSeatSocketBanner = false; }, 2000);
       await api.patch(`/seats/${bookingId}/drag-move`, { targetSeatNumber: targetSeat.id });
       showNotification('success', `${t('staff.moved_seat', 'Moved')} ${sourceSeatId} → ${targetSeat.id}`);
       await refreshData();
     } catch (err) {
+      suppressSelfSeatSocketBanner = false;
       showNotification('error', err.response?.data?.message || t('staff.move_failed', 'Move failed.'));
     }
   };
@@ -357,6 +364,10 @@ export function useStaffSeats() {
     socket.on('disconnect', () => { isConnected.value = false; });
     socket.on('seats:updated', async (data) => {
       await refreshData();
+      if (suppressSelfSeatSocketBanner) {
+        suppressSelfSeatSocketBanner = false;
+        return;
+      }
       showNotification('success', `${t('staff.seats_updated', 'Seats updated:')} ${data.action || 'change'}`);
     });
   };

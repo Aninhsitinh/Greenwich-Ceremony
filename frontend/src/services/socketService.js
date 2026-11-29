@@ -7,8 +7,7 @@ class SocketService {
     }
 
     connect(token, userId) {
-        if (this.socket && this.connected) {
-            console.log('Socket already connected');
+        if (this.socket) {
             return this.socket;
         }
 
@@ -64,6 +63,7 @@ class SocketService {
             this.socket = null;
             this.connected = false;
         }
+        this.listeners = [];
     }
 
     // Notification events
@@ -142,19 +142,31 @@ class SocketService {
     // Generic event listener
     on(event, callback) {
         if (!this.listeners) this.listeners = [];
-        this.listeners.push({ event, callback });
+        const alreadyRegistered = this.listeners.some(l => l.event === event && l.callback === callback);
+        if (!alreadyRegistered) {
+            this.listeners.push({ event, callback });
+        }
         
         if (this.socket) {
+            this.socket.off(event, callback);
             this.socket.on(event, callback);
         }
     }
 
     off(event, callback) {
         if (this.listeners) {
-            this.listeners = this.listeners.filter(l => !(l.event === event && l.callback === callback));
+            if (callback) {
+                this.listeners = this.listeners.filter(l => !(l.event === event && l.callback === callback));
+            } else {
+                this.listeners = this.listeners.filter(l => l.event !== event);
+            }
         }
         if (this.socket) {
-            this.socket.off(event, callback);
+            if (callback) {
+                this.socket.off(event, callback);
+            } else {
+                this.socket.off(event);
+            }
         }
     }
 

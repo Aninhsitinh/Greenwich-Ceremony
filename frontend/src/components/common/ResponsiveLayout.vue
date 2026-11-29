@@ -243,8 +243,8 @@
       </div>
     </transition>
 
-    <!-- Internal Chat Widget -->
-    <InternalChatWidget v-if="['admin', 'staff', 'mc'].includes(userRole)" />
+    <!-- Internal Chat Widget (hidden on dedicated full-page /mc/chat to avoid duplicate listeners & alerts) -->
+    <InternalChatWidget v-if="['admin', 'staff', 'mc'].includes(userRole) && $route.path !== '/mc/chat'" />
 
     <!-- Student AI Chatbot -->
     <FloatingChat v-if="userRole === 'student'" />

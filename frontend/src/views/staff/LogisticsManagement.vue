@@ -239,7 +239,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import api from '@/services/api';
 import { useToast } from 'vue-toastification';
@@ -276,6 +276,7 @@ const authStore = useAuthStore();
 const registrations = ref([]);
 const loading = ref(true);
 const processingId = ref(null);
+let recentlyUpdatedByMeId = null;
 const searchQuery = ref('');
 const filterStatus = ref('all');
 
@@ -323,6 +324,8 @@ const toggleItem = async (reg, item) => {
     
     const response = await api.patch(`/registrations/${reg.id}/logistics`, payload);
     if (response.data.success) {
+      recentlyUpdatedByMeId = reg.id;
+      setTimeout(() => { if (recentlyUpdatedByMeId === reg.id) recentlyUpdatedByMeId = null; }, 2500);
       // Update local state
       const updated = response.data.data.registration;
       const index = registrations.value.findIndex(r => r.id === reg.id);
@@ -342,11 +345,13 @@ const toggleItem = async (reg, item) => {
 const collectAll = async (reg) => {
   processingId.value = reg.id;
   try {
+    recentlyUpdatedByMeId = reg.id;
     const response = await api.patch(`/registrations/${reg.id}/logistics`, {
       invitationCollected: true,
       wristbandCollected: true
     });
     if (response.data.success) {
+      setTimeout(() => { if (recentlyUpdatedByMeId === reg.id) recentlyUpdatedByMeId = null; }, 2500);
       const updated = response.data.data.registration;
       const index = registrations.value.findIndex(r => r.id === reg.id);
       if (index !== -1) {
@@ -355,6 +360,7 @@ const collectAll = async (reg) => {
       toast.success(t('staff.all_items_collected', 'All items marked as collected'));
       }
   } catch (error) {
+    recentlyUpdatedByMeId = null;
     console.error('Error collecting all:', error);
     toast.error(t('staff.failed_update_status', 'Failed to update status'));
   } finally {
@@ -373,6 +379,28 @@ const formatDate = (date) => {
   });
 };
 
+const handleLogisticsSocketUpdate = (data) => {
+  const index = registrations.value.findIndex(r => r.id === data.registrationId);
+  if (index !== -1) {
+    // Create a shallow copy and update specific fields
+    registrations.value[index] = {
+      ...registrations.value[index],
+      invitationCollected: data.invitationCollected,
+      wristbandCollected: data.wristbandCollected,
+      collectionConfirmedAt: data.collectionConfirmedAt,
+      collectionConfirmedBy: { fullName: data.confirmedBy }
+    };
+
+    // Only show live toast if updated by ANOTHER staff member (avoid double toast on self-click)
+    if (recentlyUpdatedByMeId !== data.registrationId) {
+      toast.info(t('staff.student_collection_updated', { name: data.studentName }, `Updated: ${data.studentName} collection state changed`), { 
+        timeout: 2000,
+        position: 'bottom-right'
+      });
+    }
+  }
+};
+
 onMounted(() => {
   loadRegistrations();
   
@@ -384,25 +412,11 @@ onMounted(() => {
     });
   }
 
-  socketService.on('logistics:updated', (data) => {
-    const index = registrations.value.findIndex(r => r.id === data.registrationId);
-    if (index !== -1) {
-      // Create a shallow copy and update specific fields
-      registrations.value[index] = {
-        ...registrations.value[index],
-        invitationCollected: data.invitationCollected,
-        wristbandCollected: data.wristbandCollected,
-        collectionConfirmedAt: data.collectionConfirmedAt,
-        collectionConfirmedBy: { fullName: data.confirmedBy }
-      };
-      
-      // Flash the row (optional, can be handled by CSS if needed)
-      toast.info(t('staff.student_collection_updated', { name: data.studentName }, `Updated: ${data.studentName} collection state changed`), { 
-        timeout: 2000,
-        position: 'bottom-right'
-      });
-    }
-  });
+  socketService.on('logistics:updated', handleLogisticsSocketUpdate);
+});
+
+onUnmounted(() => {
+  socketService.off('logistics:updated', handleLogisticsSocketUpdate);
 });
 </script>
 

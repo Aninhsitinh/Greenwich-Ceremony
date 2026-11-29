@@ -22,9 +22,11 @@ const toast = useToast();
 
 let darkModeInterval;
 let mediaQueryList;
+let socketListenersAttached = false;
 
 const setupSocketListeners = () => {
-  if (!authStore.isAuthenticated || !authStore.user) return;
+  if (!authStore.isAuthenticated || !authStore.user || socketListenersAttached) return;
+  socketListenersAttached = true;
 
   socketService.connect(authStore.token, authStore.user.id);
 
@@ -89,6 +91,7 @@ watch(() => authStore.isAuthenticated, (val) => {
   if (val) {
     setupSocketListeners();
   } else {
+    socketListenersAttached = false;
     socketService.disconnect();
   }
 });
